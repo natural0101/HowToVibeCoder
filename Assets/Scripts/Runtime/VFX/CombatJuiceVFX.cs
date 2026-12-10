@@ -44,6 +44,7 @@ namespace HowToVibeCoder.VFX
         private Texture2D _lightningNoiseTex;
         private Texture2D _scorchDecalTex;
         private Texture2D _waterPuddleTex;
+        private List<Texture2D> _diskTextures = new List<Texture2D>();
 
         private Texture2D _softGlowTex;
         private Texture2D _ringTex;
@@ -152,6 +153,7 @@ namespace HowToVibeCoder.VFX
 
         private void OnDestroy()
         {
+            if (_steamWisps != null) SafeDestroy(_steamWisps.gameObject);
             SafeDestroy(_blackbodyExplosionMat);
             SafeDestroy(_darkSmokePlumeMat);
             SafeDestroy(_realisticFireMat);
@@ -176,7 +178,31 @@ namespace HowToVibeCoder.VFX
             SafeDestroy(_ringTex);
             SafeDestroy(_whipSlashTex);
             SafeDestroy(_fallbackSparkTex);
+            foreach (var texture in _diskTextures) SafeDestroy(texture);
             if (Instance == this) Instance = null;
+        }
+
+        internal static Texture2D LoadVfxTexture(string fileName, out bool owned)
+        {
+            // Registry and Resources textures are borrowed. Only the loader's disk fallback
+            // creates a private Texture2D that must die with the effect's materials.
+            owned = false;
+            var registry = GameAssetRegistry.Instance;
+            var texture = registry != null ? registry.GetTexture("VFX", fileName) : null;
+            if (texture != null) return texture;
+            string key = System.IO.Path.GetFileNameWithoutExtension(fileName);
+            texture = Resources.Load<Texture2D>("Art/VFX/" + key) ?? Resources.Load<Texture2D>("Textures/VFX/" + key);
+            if (texture != null) return texture;
+            texture = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", fileName);
+            owned = texture != null;
+            return texture;
+        }
+
+        private Texture2D LoadVfxTexture(string fileName)
+        {
+            var texture = LoadVfxTexture(fileName, out bool owned);
+            if (owned) _diskTextures.Add(texture);
+            return texture;
         }
 
         private void EnsureInitialized()
@@ -197,19 +223,19 @@ namespace HowToVibeCoder.VFX
             _whipSlashTex = CreateWhipSlashTexture(128, 64);
 
             // Load studio-grade VFX textures from Assets/Art/VFX/ via GameAssetRegistry / disk
-            _explosionSmokeTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_explosion_smoke_4x4.png");
-            _fireTonguesTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_fire_tongues_4x4.png");
-            _sparkStreakTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_spark_streak.png");
+            _explosionSmokeTex = LoadVfxTexture("vfx_explosion_smoke_4x4.png");
+            _fireTonguesTex = LoadVfxTexture("vfx_fire_tongues_4x4.png");
+            _sparkStreakTex = LoadVfxTexture("vfx_spark_streak.png");
             if (_sparkStreakTex == null)
             {
                 _fallbackSparkTex = CreateNeedleSparkFallback(128, 32);
                 _sparkStreakTex = _fallbackSparkTex;
             }
-            _muzzleFlashTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_muzzle_flash_2x2.png");
-            _smokeWispTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_smoke_wisp_4x4.png");
-            _lightningNoiseTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_lightning_noise.png");
-            _scorchDecalTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_scorch_decal.png");
-            _waterPuddleTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_water_puddle.png");
+            _muzzleFlashTex = LoadVfxTexture("vfx_muzzle_flash_2x2.png");
+            _smokeWispTex = LoadVfxTexture("vfx_smoke_wisp_4x4.png");
+            _lightningNoiseTex = LoadVfxTexture("vfx_lightning_noise.png");
+            _scorchDecalTex = LoadVfxTexture("vfx_scorch_decal.png");
+            _waterPuddleTex = LoadVfxTexture("vfx_water_puddle.png");
 
             if (_lightningNoiseTex != null)
             {
@@ -521,6 +547,7 @@ namespace HowToVibeCoder.VFX
         /// </summary>
         public GameObject SpawnFirePillar(Vector3 worldPos, float scale = 1f, float duration = 0f)
         {
+            if (!float.IsFinite(duration)) return null;
             EnsureInitialized();
             float s = Mathf.Clamp(scale, 0.35f, 1.55f);
 
@@ -1306,7 +1333,7 @@ namespace HowToVibeCoder.VFX
             float crispCoreWidth = Mathf.Clamp(width * 0.45f, 0.014f, 0.018f);
             var go = new GameObject("BulletTracer");
             var tracer = go.AddComponent<BulletTracerEffect>();
-            tracer.Initialize(_tracerCoreMat, _tracerMat, start, end, crispCoreWidth, Mathf.Max(0.065f, lifetime));
+            tracer.Initialize(_tracerCoreMat, _tracerMat, start, end, crispCoreWidth, FiniteDuration(lifetime, 0.065f));
         }
 
         /// <summary>
@@ -1682,7 +1709,7 @@ namespace HowToVibeCoder.VFX
             var go = new GameObject("HologramSpeechBubble_VFX");
             go.transform.position = worldPos;
             var bubble = go.AddComponent<HologramSpeechBubbleEffect>();
-            bubble.Initialize(_quadMesh, string.IsNullOrWhiteSpace(text) ? LocalizationDB.T("KYC НЕ ПРОЙДЕН", "KYC FAILED", "KYC 验证失败") : text, Mathf.Max(0.4f, duration));
+            bubble.Initialize(_quadMesh, string.IsNullOrWhiteSpace(text) ? LocalizationDB.T("KYC НЕ ПРОЙДЕН", "KYC FAILED", "KYC 验证失败") : text, duration);
             return go;
         }
 
@@ -1755,6 +1782,7 @@ namespace HowToVibeCoder.VFX
         /// </summary>
         public void SpawnShockwaveRing(Vector3 center, float maxRadius = 11f, float duration = 0.62f)
         {
+            duration = FiniteDuration(duration, 0.1f);
             EnsureInitialized();
             var go = new GameObject("ShockwaveRing");
             go.transform.position = center + Vector3.up * 0.18f;
@@ -1891,6 +1919,11 @@ namespace HowToVibeCoder.VFX
             SpawnFirePillar(center + new Vector3(-1.7f, 0f, -0.8f), 0.95f, 12f);
         }
 
+        internal static float FiniteDuration(float duration, float minimum)
+        {
+            return float.IsFinite(duration) ? Mathf.Max(minimum, duration) : minimum;
+        }
+
         internal static void SafeDestroy(Object obj, float delay = 0f)
         {
             if (obj == null) return;
@@ -1981,7 +2014,7 @@ namespace HowToVibeCoder.VFX
                 }
             }
             _basePos = transform.position;
-            _duration = Mathf.Max(0.4f, duration);
+            _duration = CombatJuiceVFX.FiniteDuration(duration, 0.4f);
             _age = 0f;
 
             const float width = 2.10f;
@@ -2163,7 +2196,7 @@ namespace HowToVibeCoder.VFX
             _light.shadows = LightShadows.None;
 
             _startIntensity = intensity;
-            _duration = Mathf.Max(0.03f, duration);
+            _duration = CombatJuiceVFX.FiniteDuration(duration, 0.03f);
             _age = 0f;
             _hotFlicker = hotFlicker;
         }
@@ -2199,7 +2232,7 @@ namespace HowToVibeCoder.VFX
             _start = start;
             _end = end;
             _baseWidth = Mathf.Clamp(width, 0.012f, 0.020f);
-            _duration = Mathf.Max(0.05f, duration);
+            _duration = CombatJuiceVFX.FiniteDuration(duration, 0.05f);
 
             AnimationCurve taper = new AnimationCurve(
                 new Keyframe(0f, 0.14f),
@@ -2284,7 +2317,7 @@ namespace HowToVibeCoder.VFX
         {
             _length = length;
             _width = width;
-            _duration = Mathf.Max(0.035f, duration);
+            _duration = CombatJuiceVFX.FiniteDuration(duration, 0.035f);
 
             _axialMesh = CreateAxialQuadMesh();
             _finH = CreateFinQuad("MuzzleAxialJet_H", _axialMesh, coreMat, Quaternion.identity);
@@ -2381,7 +2414,7 @@ namespace HowToVibeCoder.VFX
             _forward = forward;
             _right = right;
             _radius = radius;
-            _duration = Mathf.Max(0.12f, duration);
+            _duration = CombatJuiceVFX.FiniteDuration(duration, 0.12f);
 
             AnimationCurve crescentWidth = new AnimationCurve(
                 new Keyframe(0f, 0.05f),
@@ -2469,8 +2502,9 @@ namespace HowToVibeCoder.VFX
         public void Initialize(Material mat, float maxRadius, float duration)
         {
             _maxRadius = maxRadius;
-            _duration = Mathf.Max(0.1f, duration);
-            _lr = gameObject.AddComponent<LineRenderer>();
+            _duration = CombatJuiceVFX.FiniteDuration(duration, 0.1f);
+            _age = 0f;
+            if (!_lr) _lr = gameObject.AddComponent<LineRenderer>();
             _lr.sharedMaterial = mat;
             _lr.useWorldSpace = false;
             _lr.loop = true;
@@ -2484,10 +2518,13 @@ namespace HowToVibeCoder.VFX
 
         public void AttachInnerCore(Material coreMat)
         {
-            if (coreMat == null) return;
-            var child = new GameObject("ShockwaveInnerCore");
-            child.transform.SetParent(transform, false);
-            _coreLr = child.AddComponent<LineRenderer>();
+            if (!_lr || coreMat == null) return;
+            if (!_coreLr)
+            {
+                var child = new GameObject("ShockwaveInnerCore");
+                child.transform.SetParent(transform, false);
+                _coreLr = child.AddComponent<LineRenderer>();
+            }
             _coreLr.sharedMaterial = coreMat;
             _coreLr.useWorldSpace = false;
             _coreLr.loop = true;
@@ -2502,12 +2539,12 @@ namespace HowToVibeCoder.VFX
         private void Update()
         {
             _age += Time.deltaTime;
-            float t = Mathf.Clamp01(_age / _duration);
-            UpdateRing(t);
-            if (_age >= _duration)
+            if (!_lr || _age >= _duration)
             {
                 Destroy(gameObject);
+                return;
             }
+            UpdateRing(Mathf.Clamp01(_age / _duration));
         }
 
         private void UpdateRing(float t)

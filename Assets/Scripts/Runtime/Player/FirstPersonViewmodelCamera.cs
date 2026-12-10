@@ -55,7 +55,7 @@ namespace HowToVibeCoder.Player
             _presentation.SetParent(world.transform, false);
             anchor.SetParent(_presentation, false);
             foreach (Transform child in anchor.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = layer;
-            UpdatePresentation(0f);
+            UpdatePresentation(0f, snap: true);
         }
 
         bool IsWorldSurface(Collider collider) => collider && !collider.transform.IsChildOf(_owner);
@@ -74,29 +74,39 @@ namespace HowToVibeCoder.Player
 
         internal void ResetForRelocation()
         {
-            if (isActiveAndEnabled) UpdatePresentation(0f);
+            if (isActiveAndEnabled) UpdatePresentation(0f, snap: true);
+        }
+
+        bool SyncOverlayViewport()
+        {
+            if (!_world || !_world.isActiveAndEnabled) return false;
+            int width = _world.pixelWidth, height = _world.pixelHeight;
+            if (width <= 0 || height <= 0) return false;
+            OverlayCamera.targetDisplay = _world.targetDisplay;
+            OverlayCamera.rect = _world.rect;
+            OverlayCamera.aspect = (float)width / height;
+            OverlayCamera.fieldOfView = ViewmodelFov;
+            return true;
         }
 
         void LateUpdate() => UpdatePresentation(Time.unscaledDeltaTime);
-        void UpdatePresentation(float dt)
+        void UpdatePresentation(float dt, bool snap = false)
         {
-            if (!_world || !_anchor || !OverlayCamera) return;
-            bool visible = _world.enabled && _anchor.gameObject.activeInHierarchy;
+            if (!OverlayCamera) return;
+            bool visible = _owner && _presentation && _anchor && _anchor.gameObject.activeInHierarchy && SyncOverlayViewport();
             // The lift restores Camera.enabled itself; it isn't a record of the last clearance sample.
             bool wasVisible = _wasVisible && OverlayCamera.enabled;
             _wasVisible = visible;
             OverlayCamera.enabled = visible;
-            OverlayCamera.rect = _world.rect;
-            OverlayCamera.targetDisplay = _world.targetDisplay;
-            OverlayCamera.fieldOfView = ViewmodelFov;
+            if (!_presentation) return;
             float target = visible ? FindObstruction() : 0f;
             // A new view starts at its measured clearance, not the pose from the last screen.
-            if (!visible || !wasVisible || dt <= 0f)
+            if (!visible || !wasVisible || snap)
             {
                 ObstructionWeight = target;
                 _clearGraceRemaining = target > 0f ? ClearGraceSeconds : 0f;
             }
-            else
+            else if (dt > 0f)
             {
                 // A single missed cast at a door jamb shouldn't swing the hands back out.
                 if (target > 0f)
