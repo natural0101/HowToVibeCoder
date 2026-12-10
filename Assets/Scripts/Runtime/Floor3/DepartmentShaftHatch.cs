@@ -2,27 +2,40 @@ using UnityEngine;
 
 namespace HowToVibeCoder.Floor3
 {
-    // Two floor leaves lower clear of the slab before retracting into the underfloor pockets.
-    // The visible frame and its native BoxCollider remain on the same transform throughout.
     public sealed class DepartmentShaftHatch : MonoBehaviour
     {
         public Transform Left, Right;
         public Vector3 LeftClosed, RightClosed;
-        public float DropDepth=.35f, SlideDistance=4.15f;
+        public float DropDepth = .35f, SlideDistance = 4.15f;
         public float Openness { get; private set; }
-        public Vector3 LocalPose(bool right,float openness)
+
+        public Vector3 LocalPose(bool right, float openness)
         {
-            float t=Mathf.Clamp01(openness);
-            float lowered=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/.24f));
-            float slid=Mathf.SmoothStep(0,1,Mathf.Clamp01((t-.24f)/.76f));
-            return (right?RightClosed:LeftClosed)+Vector3.down*(DropDepth*lowered)+Vector3.right*((right?1:-1)*SlideDistance*slid);
+            // Both frames clear the pocket mouths before the left runner takes the lead.
+            // Sampling the same pose in reverse brings both frames home before they lift.
+            float lowered = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .24f, openness));
+            float runnerStart = right ? .38f : .26f;
+            float runnerEnd = right ? 1f : .88f;
+            float travel = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(runnerStart, runnerEnd, openness));
+            Vector3 closed = right ? RightClosed : LeftClosed;
+            float signedTravel = (right ? SlideDistance : -SlideDistance) * travel;
+            return closed + new Vector3(signedTravel, -DropDepth * lowered, 0f);
         }
+
         public void SetOpen(float openness)
         {
-            Openness=Mathf.Clamp01(openness);
-            if(Left)Left.localPosition=LocalPose(false,Openness);
-            if(Right)Right.localPosition=LocalPose(true,Openness);
-            Physics.SyncTransforms();
+            Openness = Mathf.Clamp01(openness);
+            bool leftMoved = MoveLeaf(Left, LocalPose(false, Openness));
+            bool rightMoved = MoveLeaf(Right, LocalPose(true, Openness));
+            if (leftMoved || rightMoved)
+                Physics.SyncTransforms();
+        }
+
+        private static bool MoveLeaf(Transform leaf, Vector3 position)
+        {
+            if (!leaf || leaf.localPosition.Equals(position)) return false;
+            leaf.localPosition = position;
+            return true;
         }
     }
 }

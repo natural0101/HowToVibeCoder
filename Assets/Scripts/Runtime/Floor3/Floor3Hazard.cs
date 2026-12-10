@@ -1,4 +1,5 @@
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.VFX;
 using UnityEngine;
@@ -6,6 +7,7 @@ using UnityEngine;
 namespace HowToVibeCoder.Floor3
 {
     public enum Floor3HazardKind { LiveCable, CryoMist }
+
     public sealed class Floor3Hazard : MonoBehaviour
     {
         public Floor3HazardKind Kind;
@@ -13,42 +15,103 @@ namespace HowToVibeCoder.Floor3
         public BoxCollider Area;
         public Transform ArcStart, ArcEnd;
         public ParticleSystem Mist;
-        private float _cooldown, _arcTimer;
-        private Vector3 _previousPosition, _slide;
-        private bool _inside, _tracked;
+
+        private const float CableCharge = .75f, CableRest = .95f, ContactGrace = .18f;
+        private const float MistLead = .65f;
+        private readonly AttackWindupCue _warning = new AttackWindupCue();
+        private float _cableTime, _mistTime, _contactTime;
+        private bool _touching;
+        private Vector3 _slide;
+
         private void Start()
         {
             if (!Area) Area = GetComponent<BoxCollider>();
             if (Area) Area.isTrigger = true;
         }
+
+        private void OnDisable() => ResetHazard();
+
+        private void ResetHazard()
+        {
+            _warning.Hide();
+            if (Mist && Mist.isPlaying) Mist.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            _cableTime = _mistTime = _contactTime = 0f;
+            _touching = false;
+            _slide = Vector3.zero;
+        }
+
         private void LateUpdate()
         {
-            var g = GameStateManager.Instance; var d = Floor3Director.Instance; var p = PlayerFPSController.Instance;
-            if (!g || g.CurrentScreen != GameScreen.Playing || !d || !p || !Area) return;
-            float dt = Time.deltaTime; _cooldown -= dt; _arcTimer -= dt;
-            bool active = Kind == Floor3HazardKind.LiveCable ? !d.PowerOnline : (d.CoolingMask & (1 << BranchIndex)) != 0;
-            if (Mist && Mist.isPlaying != active) { if (active) Mist.Play(); else Mist.Stop(); }
-            if (active && Kind == Floor3HazardKind.LiveCable && _arcTimer <= 0 && ArcStart && ArcEnd)
+            var game = GameStateManager.Instance;
+            var director = Floor3Director.Instance;
+            var player = PlayerFPSController.Instance;
+            if (!game || game.CurrentScreen != GameScreen.Playing || !director || !player || !Area || !Area.enabled)
             {
-                _arcTimer = 1.6f;
-                VolumetricLightningVFX.SpawnArc(ArcStart.position, ArcEnd.position, .3f, .07f, 2);
+                ResetHazard();
+                return;
             }
-            Vector3 position = p.transform.position;
-            bool inside = active && Area.bounds.Contains(position + Vector3.up * .15f);
-            if (inside && p.IsGrounded)
+
+            bool cable = Kind == Floor3HazardKind.LiveCable;
+            bool active = cable ? !director.PowerOnline : (director.CoolingMask & (1 << BranchIndex)) != 0;
+            if (!active)
             {
-                if (Kind == Floor3HazardKind.LiveCable && _cooldown <= 0)
-                {
-                    _cooldown = 1f; p.TakeDamage(9, transform.position);
-                }
-                else if (Kind == Floor3HazardKind.CryoMist)
-                {
-                    if (!_inside && _tracked && dt > .0001f) { _slide = Vector3.ClampMagnitude((position - _previousPosition) / dt, 3f); _slide.y = 0; }
-                    _slide = Vector3.MoveTowards(_slide, Vector3.zero, dt * .7f);
-                    p.ApplySurfaceDrift(_slide * (dt * 6.5f));
-                }
+                ResetHazard();
+                return;
             }
-            _inside = inside; _tracked = true; _previousPosition = position;
+
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            bool contact = !player.IsDowned && player.IsGrounded && Area.bounds.Contains(player.transform.position + Vector3.up * .15f);
+            if (cable) TickCable(player, contact, dt);
+            else TickMist(player, contact, dt);
+        }
+
+        private void TickCable(PlayerFPSController player, bool contact, float dt)
+        {
+            if (!ArcStart || !ArcEnd) return;
+            _contactTime = contact && _touching ? _contactTime + dt : 0f;
+            _touching = contact;
+
+            if (_cableTime < 0f)
+            {
+                _cableTime = Mathf.Min(0f, _cableTime + dt);
+                return;
+            }
+            if (_cableTime < CableCharge)
+            {
+                _warning.Aim(transform, ArcStart.position, ArcEnd.position, _cableTime / CableCharge);
+                _cableTime += dt;
+                return;
+            }
+
+            _warning.Hide();
+            _cableTime = -CableRest;
+            VolumetricLightningVFX.SpawnArc(ArcStart.position, ArcEnd.position, .25f, .07f, 2);
+            if (contact && _contactTime >= ContactGrace) player.TakeDamage(9, transform.position);
+        }
+
+        private void TickMist(PlayerFPSController player, bool contact, float dt)
+        {
+            if (!Mist) return;
+            if (!Mist.isPlaying) Mist.Play();
+            if (_mistTime < MistLead)
+            {
+                _mistTime += dt;
+                return;
+            }
+
+            if (contact)
+            {
+                if (!_touching)
+                {
+                    Vector3 entryVelocity = player.GetComponent<CharacterController>().velocity;
+                    entryVelocity.y = 0f;
+                    _slide = Vector3.ClampMagnitude(entryVelocity, 3f);
+                }
+                _slide = Vector3.MoveTowards(_slide, Vector3.zero, dt * .7f);
+                player.ApplySurfaceDrift(_slide * (dt * 6.5f));
+            }
+            _touching = contact;
         }
     }
 }
