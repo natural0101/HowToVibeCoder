@@ -45,8 +45,9 @@ namespace HowToVibeCoder.Core
             if (IsActive || GameSaveSystem.IsTravelPending) return false;
             if (!GameSaveSystem.CanTravelToFloor(nextFloor, out string reason))
             { GameStateManager.Instance?.RequestBanner(reason, 4f); return false; }
+            // Build synchronously on an active root: even a partially built cabin and its
+            // model asset owners must receive OnDestroy if a mesh or font is unavailable.
             var root = new GameObject("CampaignLiftTransition");
-            root.SetActive(false);
             var lift = root.AddComponent<CampaignLiftTransition>();
             try
             {
@@ -56,7 +57,7 @@ namespace HowToVibeCoder.Core
                 lift._cursorVisible = Cursor.visible; lift._cursorLock = Cursor.lockState;
                 lift.BuildCabin();
                 _instance = lift;
-                DontDestroyOnLoad(root); root.SetActive(true);
+                DontDestroyOnLoad(root);
                 if (Floor2Director.Instance && nextFloor == 3) Floor2Director.Instance.CompleteFloor();
                 if (Floor3Director.Instance && nextFloor == 4) Floor3Director.Instance.CompleteFloor();
                 SceneManager.sceneLoaded += lift.SceneLoaded;
@@ -69,7 +70,8 @@ namespace HowToVibeCoder.Core
             catch (Exception ex)
             {
                 Debug.LogWarning("[CampaignLift] Cabin unavailable: " + ex.Message);
-                if (_instance == lift) _instance = null;
+                lift.Cleanup();
+                root.SetActive(false);
                 Destroy(root);
                 GameStateManager.Instance?.RequestBanner(LocalizationDB.T("Кабина лифта недоступна. Смена осталась на текущем этаже.", "Lift cabin unavailable. Your shift remains on this floor."), 4f);
                 return false;
@@ -144,7 +146,8 @@ namespace HowToVibeCoder.Core
             if (!steel || !brass || !dark) throw new InvalidOperationException("Missing CAD lift panel finishes");
             var panel = new GameObject("CabinFloorDisplay"); panel.transform.SetParent(transform, false);
             panel.transform.localPosition = new Vector3(0, 2.66f, -4.408f);
-            _indicatorFrame = BuildIndicatorFrame();
+            _indicatorFrame = new Mesh { name = "Lift indicator enclosure", subMeshCount = 2 };
+            BuildIndicatorFrame(_indicatorFrame);
             panel.AddComponent<MeshFilter>().sharedMesh = _indicatorFrame;
             var frameRenderer = panel.AddComponent<MeshRenderer>();
             frameRenderer.sharedMaterials = new[] { steel, brass };
@@ -180,7 +183,7 @@ namespace HowToVibeCoder.Core
             _indicator.textWrappingMode = TextWrappingModes.NoWrap;
             _indicator.text = _departureFloor.ToString("00");
         }
-        private static Mesh BuildIndicatorFrame()
+        private static void BuildIndicatorFrame(Mesh mesh)
         {
             // Bevelled, chamfer-cornered enclosure: structural sides and one continuous brass rim.
             var vertices = new List<Vector3>(); var sides = new List<int>(); var rim = new List<int>();
@@ -207,9 +210,8 @@ namespace HowToVibeCoder.Core
             var front = Ring(.712f, .192f, .010f, .032f);
             var aperture = Ring(.696f, .176f, .008f, .032f);
             Join(rear, shoulder, sides); Join(shoulder, front, sides); Join(front, aperture, rim);
-            var mesh = new Mesh { name = "Lift indicator enclosure", subMeshCount = 2 };
             mesh.SetVertices(vertices); mesh.SetTriangles(sides, 0); mesh.SetTriangles(rim, 1);
-            mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
         }
         private void PlayDoor()
         {
@@ -344,17 +346,18 @@ namespace HowToVibeCoder.Core
         private void FinishAbort()
         {
             Cleanup();
+            Destroy(gameObject);
             bool atDeparture = SceneManager.GetActiveScene().name == _departureScene;
             GameStateManager.Instance?.RequestBanner(atDeparture
                 ? LocalizationDB.T("Поездка отменена. Смена осталась на этаже отправления.", "Journey cancelled. Your shift remains on the departure floor.")
                 : LocalizationDB.T("Поездка прервана. Сохранение отправления доступно через «Загрузить».", "Journey interrupted. The departure checkpoint is available through Load."), 4f);
-            Destroy(gameObject);
         }
         private void Finish()
         {
             // Finish can be called again before Destroy runs; only a real, arrived trip may speak.
             if (_cleaned || _success || !_queued || !_arrived || _stage != Stage.Leaving) return;
             _success = true;
+            Destroy(gameObject); // Deferred; a throwing completion listener cannot strand the cabin.
             var p = PlayerFPSController.Instance;
             if (p) p.RestoreSavedPose(new Vector3(0, .05f, 20), 180, 0, p.Health, p.Stamina);
             Cleanup();
@@ -362,11 +365,11 @@ namespace HowToVibeCoder.Core
             Time.timeScale = 1;
             FloorArrivalNarrative.QueueAfterLift(_nextFloor);
             OnCompleted?.Invoke(_nextFloor);
-            Destroy(gameObject);
         }
         private void Cleanup()
         {
             if (_cleaned) return; _cleaned = true;
+            if (_instance != this) return;
             SceneManager.sceneLoaded -= SceneLoaded; GameSaveSystem.OnTravelArrived -= Arrived;
             foreach (var pair in _behaviours) if (pair.Key) pair.Key.enabled = pair.Value;
             foreach (var pair in _renderers) if (pair.Key) pair.Key.enabled = pair.Value;
@@ -374,7 +377,7 @@ namespace HowToVibeCoder.Core
             if (_motor) _motor.Stop();
             Time.timeScale = _success ? 1 : _oldTimeScale;
             if (!_success) { Cursor.lockState = _cursorLock; Cursor.visible = _cursorVisible; }
-            if (_instance == this) _instance = null;
+            _instance = null;
         }
         private void OnDestroy()
         {

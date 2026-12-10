@@ -87,31 +87,34 @@ namespace HowToVibeCoder.Core
             return string.IsNullOrWhiteSpace(code) ? LangRu : code.Trim().Replace('_', '-').ToLowerInvariant();
         }
 
-        private static string ResolveLanguage(string normalized)
+        internal static string ResolveLanguage(string code)
         {
+            string normalized = NormalizeLanguage(code);
             if (LocaleTables.ContainsKey(normalized)) return normalized;
             int separator = normalized.IndexOf('-');
             if (separator > 0)
             {
                 string primary = normalized.Substring(0, separator);
-                if (primary == LangRu || primary == LangEn || primary == LangZh) return primary;
+                if (primary == LangRu || primary == LangEn || primary == LangZh || LocaleTables.ContainsKey(primary)) return primary;
             }
             return normalized;
         }
 
-        private static void RefreshLanguage()
+        private static void RefreshLanguage(string updatedTable = null)
         {
             string language = ResolveLanguage(_requestedLanguage);
-            if (language == _currentLanguage) return;
+            bool usesUpdatedTable = language == updatedTable || (updatedTable == LangEn && language != LangRu);
+            if (language == _currentLanguage && !usesUpdatedTable) return;
             _currentLanguage = language;
             OnLanguageChanged?.Invoke(language);
         }
 
         public static string T(string ru, string en) => T(ru, en, null);
 
-        public static string T(string ru, string en, string zh)
+        public static string T(string ru, string en, string zh) => Translate(CurrentLanguage, ru, en, zh);
+
+        internal static string Translate(string language, string ru, string en, string zh)
         {
-            string language = CurrentLanguage;
             if (language == LangRu && !string.IsNullOrWhiteSpace(ru)) return ru;
             if (language == LangZh && !string.IsNullOrWhiteSpace(zh)) return zh;
             if (language != LangEn && language != LangRu && TryLookup(language, ru, out var mapped))
@@ -130,7 +133,7 @@ namespace HowToVibeCoder.Core
             return TryLookup(CurrentLanguage, ru, out translated);
         }
 
-        private static bool TryLookup(string language, string ru, out string translated)
+        internal static bool TryLookup(string language, string ru, out string translated)
         {
             if (!string.IsNullOrEmpty(ru) && LocaleTables.TryGetValue(language, out var table) &&
                 table.TryGetValue(ru, out translated) && !string.IsNullOrWhiteSpace(translated)) return true;
@@ -197,10 +200,11 @@ namespace HowToVibeCoder.Core
             return RuntimeModelLoader.LoadFontOrBuiltin("06_JetBrains_Mono.ttf");
         }
 
-        public static Font GetWorldFont()
+        public static Font GetWorldFont() => GetWorldFont(CurrentLanguage);
+
+        internal static Font GetWorldFont(string language)
         {
-            EnsureInitialized();
-            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSerifCJKsc-Regular.otf" : "01_Unbounded.ttf");
+            return RuntimeModelLoader.LoadFontOrBuiltin(language == LangZh ? "NotoSerifCJKsc-Regular.otf" : "01_Unbounded.ttf");
         }
 
         public static Font GetDisplayFont(Font latinFallback = null)
@@ -222,8 +226,9 @@ namespace HowToVibeCoder.Core
         {
             EnsureInitialized();
             if (string.IsNullOrWhiteSpace(langCode) || ruToTarget == null) return;
-            LocaleTables[NormalizeLanguage(langCode)] = ruToTarget;
-            RefreshLanguage();
+            string language = NormalizeLanguage(langCode);
+            LocaleTables[language] = ruToTarget;
+            RefreshLanguage(language);
         }
 
         private static void SeedBuiltInZhFallbacks(Dictionary<string, string> zh)
