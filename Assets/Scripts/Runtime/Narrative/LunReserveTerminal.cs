@@ -8,17 +8,25 @@ namespace HowToVibeCoder.Narrative
     {
         // The introduction has three banners; later check-ins have just one.
         private const float IntroductionCooldown = 12f;
-        private float nextTalk;
+        private float talkCooldownRemaining;
+
+        private void Update()
+        {
+            // The HUD pauses queued dialogue outside gameplay, including in the shop.
+            if (talkCooldownRemaining > 0f && GameStateManager.Instance
+                && GameStateManager.Instance.CurrentScreen == GameScreen.Playing)
+                talkCooldownRemaining -= GameStateManager.UnscaledStep;
+        }
+
         public string GetPromptText() => "[E] " + LunNarrative.TerminalPrompt;
-        public bool CanInteract() => GameStateManager.Instance
+        public bool CanInteract() => isActiveAndEnabled && GameStateManager.Instance
             && GameStateManager.Instance.CurrentScreen == GameScreen.Playing
             && (!Floor2Director.Instance || !Floor2Director.Instance.BossActive)
-            && Time.unscaledTime >= nextTalk;
+            && talkCooldownRemaining <= 0f;
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
-            float cooldown = LunNarrative.HasMet ? LunNarrative.CheckInDuration : IntroductionCooldown;
-            nextTalk = Time.unscaledTime + cooldown;
+            talkCooldownRemaining = LunNarrative.HasMet ? LunNarrative.CheckInDuration : IntroductionCooldown;
             LunNarrative.Introduce();
         }
     }
