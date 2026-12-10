@@ -21,7 +21,7 @@ namespace HowToVibeCoder.Core
             bool hasGeometry = false;
             Dictionary<Renderer, Material[]> changedSlots = null;
             Dictionary<Material, Material> repairs = null;
-            Dictionary<Renderer, Mesh> normalRepairs = null;
+            Dictionary<Renderer, Mesh> shadingRepairs = null;
             Dictionary<Mesh, Mesh> meshCopies = null;
             bool committed = false;
             try
@@ -56,6 +56,10 @@ namespace HowToVibeCoder.Core
                     if (changed) (changedSlots ??= new Dictionary<Renderer, Material[]>()).Add(renderer, materials);
 
                     bool needsNormals = false;
+                    bool canRepairBasis = repair && mesh.isReadable && mesh.blendShapeCount == 0;
+                    bool checkTangents = canRepairBasis && !mesh.HasVertexAttribute(VertexAttribute.Tangent) &&
+                        mesh.HasVertexAttribute(VertexAttribute.TexCoord0);
+                    bool needsTangents = false;
                     bool trianglesOnly = true;
                     for (int sub = 0; sub < mesh.subMeshCount; sub++)
                     {
@@ -65,27 +69,28 @@ namespace HowToVibeCoder.Core
                         if (triangles && !mesh.HasVertexAttribute(VertexAttribute.Normal) &&
                             materials[sub].shader.name.IndexOf("unlit", System.StringComparison.OrdinalIgnoreCase) < 0)
                             needsNormals = true;
+                        if (triangles && checkTangents && !needsTangents)
+                            needsTangents = UsesUv0NormalMap(materials[sub]);
                     }
-                    if (needsNormals)
-                    {
-                        if (!repair || !trianglesOnly || !mesh.isReadable || mesh.blendShapeCount != 0) return false;
-                        (normalRepairs ??= new Dictionary<Renderer, Mesh>()).Add(renderer, mesh);
-                    }
+                    if (needsNormals && (!canRepairBasis || !trianglesOnly)) return false;
+                    if (trianglesOnly && (needsNormals || needsTangents))
+                        (shadingRepairs ??= new Dictionary<Renderer, Mesh>()).Add(renderer, mesh);
                     hasGeometry |= renderer.enabled;
                 }
                 if (!hasGeometry) return false;
-                if (normalRepairs != null)
+                if (shadingRepairs != null)
                 {
                     meshCopies = new Dictionary<Mesh, Mesh>();
-                    foreach (var pair in normalRepairs)
+                    foreach (var pair in shadingRepairs)
                     {
                         if (meshCopies.ContainsKey(pair.Value)) continue;
                         var clone = Object.Instantiate(pair.Value);
                         meshCopies.Add(pair.Value, clone);
-                        clone.RecalculateNormals();
+                        if (!clone.HasVertexAttribute(VertexAttribute.Normal))
+                            RecalculateSmoothNormals(clone, clone.vertices);
                         if (clone.HasVertexAttribute(VertexAttribute.TexCoord0)) clone.RecalculateTangents();
                     }
-                    foreach (var pair in normalRepairs)
+                    foreach (var pair in shadingRepairs)
                     {
                         var clone = meshCopies[pair.Value];
                         if (pair.Key is SkinnedMeshRenderer skinned) skinned.sharedMesh = clone;
@@ -114,6 +119,14 @@ namespace HowToVibeCoder.Core
         {
             if (renderer is SkinnedMeshRenderer skinned) return skinned.sharedMesh;
             return renderer.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
+        }
+
+        private static bool UsesUv0NormalMap(Material material)
+        {
+            // Unity generates tangents from UV0; do not invent that basis for a different normal-map UV set.
+            if (material.HasProperty("normalTexture") && material.GetTexture("normalTexture"))
+                return !material.HasProperty("normalTexture_texCoord") || material.GetFloat("normalTexture_texCoord") == 0f;
+            return material.IsKeywordEnabled("_NORMALMAP") && material.HasProperty("_BumpMap") && material.GetTexture("_BumpMap");
         }
 
         private static bool MissingExpectedTexture(Material material, Mesh mesh)
@@ -817,7 +830,7 @@ namespace HowToVibeCoder.Core
                 }
                 clone.SetTriangles(tris, sub, false, (int)src.GetBaseVertex(sub));
             }
-            if (missingNormals) clone.RecalculateNormals();
+            if (missingNormals) RecalculateSmoothNormals(clone, verts);
             else if (invertNormals)
             {
                 for (int i = 0; i < normals.Length; i++) normals[i] = -normals[i];
@@ -830,6 +843,40 @@ namespace HowToVibeCoder.Core
                 clone.RecalculateTangents();
             outMesh = clone;
             return true;
+        }
+
+        private static void RecalculateSmoothNormals(Mesh mesh, Vector3[] positions)
+        {
+            mesh.RecalculateNormals();
+            // UV islands split indices. Blend compatible generated normals without welding UVs
+            // or tangents: mirrored islands must retain their own tangent handedness.
+            var heads = new Dictionary<Vector3, int>(positions.Length);
+            var next = new int[positions.Length];
+            for (int i = 0; i < positions.Length; i++)
+            {
+                next[i] = heads.TryGetValue(positions[i], out int head) ? head : -1;
+                heads[positions[i]] = i;
+            }
+            if (heads.Count == positions.Length) return;
+
+            const float minSmoothDot = 0.707107f; // 45 degrees; keep split hard corners sharp.
+            var normals = mesh.normals;
+            var sums = (Vector3[])normals.Clone();
+            foreach (int head in heads.Values)
+            {
+                if (next[head] < 0) continue;
+                for (int i = head; i >= 0; i = next[i])
+                {
+                    for (int j = next[i]; j >= 0; j = next[j])
+                    {
+                        if (Vector3.Dot(normals[i], normals[j]) < minSmoothDot) continue;
+                        sums[i] += normals[j];
+                        sums[j] += normals[i];
+                    }
+                    sums[i].Normalize();
+                }
+            }
+            mesh.normals = sums;
         }
 
         private static bool IsSingleClosedShell(Mesh mesh, Vector3[] vertices)
