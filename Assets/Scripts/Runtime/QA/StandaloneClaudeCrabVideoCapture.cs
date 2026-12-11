@@ -76,21 +76,29 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
 
-            gsm.SetScreen(GameScreen.Playing);
-            yield return WaitSeconds(0.25f);
+            gsm.StartNewShift(skipIntroComic: true);
+            yield return WaitSeconds(0.30f);
             gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.SolderingIron);
             gsm.HasElevatorKeycard = true;
-            gsm.ElevatorRepaired = true;
+            gsm.OnElevatorRepair();
+            var boss = HowToVibeCoder.Entities.ElevatorBossController.Instance;
+            if (boss != null)
+            {
+                var enc = boss.CaptureState();
+                enc.State = HowToVibeCoder.Entities.ElevatorBossState.Defeated;
+                enc.Hp = 0f;
+                boss.RestoreState(enc);
+            }
             gsm.BossDefeated = true;
             gsm.IsFloor2Unlocked = true;
             gsm.ApplyBossVerdict(AgentVerdict.Contained);
             gsm.SetScreen(GameScreen.Playing);
-            yield return WaitSeconds(0.20f);
+            yield return WaitSeconds(0.25f);
 
             if (!CampaignLiftTransition.TryBegin(2))
             {
                 GameSaveSystem.CanTravelToFloor(2, out string reason);
-                Abort("CampaignLiftTransition.TryBegin(2) returned false: " + (reason ?? "unknown"));
+                Abort("CampaignLiftTransition.TryBegin(2) returned false: " + (reason ?? GameSaveSystem.TravelFailureReason ?? "unknown"));
                 yield break;
             }
             float loadWait = 0f;
@@ -103,7 +111,7 @@ namespace HowToVibeCoder.QA
             StudioAudioSystem.EnforceReviewSilence();
             if (SceneManager.GetActiveScene().name != "Floor2_HR")
             {
-                Abort("Expected Floor2_HR scene, got " + SceneManager.GetActiveScene().name);
+                Abort("Expected Floor2_HR scene, got " + SceneManager.GetActiveScene().name + " reason=" + (GameSaveSystem.TravelFailureReason ?? "none"));
                 yield break;
             }
 
