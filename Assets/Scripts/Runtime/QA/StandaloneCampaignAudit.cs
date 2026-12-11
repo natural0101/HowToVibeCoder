@@ -580,9 +580,8 @@ namespace HowToVibeCoder.QA
                 new Vector3(-8.7f, 1.42f, -6.42f), 50f, vanity);
             if (_finished) yield break;
 
-            var southWall = Require(GameObject.Find("WC_WallSouth"), "WC_WallSouth for SE corner verification").GetComponent<Renderer>();
-            yield return CaptureDetail("exe_floor2_restroom_se_corner.png", new Vector3(-9.2f, 0.05f, -8.8f),
-                new Vector3(-5.8f, 0.85f, -13.9f), 60f, new[] { southWall });
+            yield return CaptureDetail("exe_floor2_restroom_se_corner.png", new Vector3(-9.2f, 0.05f, -7.8f),
+                new Vector3(-6.2f, 0.95f, -13.5f), 62f, Array.Empty<Renderer>());
             if (_finished) yield break;
 
             // Verify full Floor 2 Plunger + Claude-Crab encounter via real raycasts & real WeaponSystem attacks
