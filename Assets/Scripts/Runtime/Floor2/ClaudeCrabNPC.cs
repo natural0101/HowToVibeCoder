@@ -229,9 +229,9 @@ namespace HowToVibeCoder.Floor2
             Vector3 nextPos = transform.position + sideMove + _knockVel * dt;
             _knockVel = Vector3.MoveTowards(_knockVel, Vector3.zero, dt * 8f);
 
-            // Clamp safely inside open Floor 2 restroom tile area
-            nextPos.x = Mathf.Clamp(nextPos.x, -10.35f, -7.25f);
-            nextPos.z = Mathf.Clamp(nextPos.z, -12.65f, -8.35f);
+            // Clamp safely inside open Floor 2 restroom tile area (well clear of stall doors/dividers)
+            nextPos.x = Mathf.Clamp(nextPos.x, -9.15f, -7.25f);
+            nextPos.z = Mathf.Clamp(nextPos.z, -12.35f, -8.80f);
             nextPos.y = 0.01f;
             transform.position = nextPos;
 
@@ -293,10 +293,11 @@ namespace HowToVibeCoder.Floor2
         private void EmitBark(int idx)
         {
             var b = BarkLines[idx % BarkLines.Length];
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 0.92f,
+            var bubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 0.85f,
                 LocalizationDB.T(b.ru, b.en, b.zh),
                 2.2f);
+            if (bubble != null) bubble.transform.localScale = Vector3.one * 0.68f;
         }
 
         public bool CanInteract() => !IsDefeated && enabled && gameObject.activeInHierarchy;
@@ -361,10 +362,11 @@ namespace HowToVibeCoder.Floor2
             StudioAudioSystem.Instance?.PlaySfx("tarot_cash", 0.9f, 1.0f);
 
             GameStateManager.Instance?.AddCash(350, LocalizationDB.T("Клауд-Краб усмирён", "Claude-Crab defeated", "搞定克劳德蟹"));
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 0.95f,
+            var winBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 0.90f,
                 LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
                 2.4f);
+            if (winBubble != null) winBubble.transform.localScale = Vector3.one * 0.68f;
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(
                     "Клауд-Краб ушёл обратно в кэш (+$350)!",

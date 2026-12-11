@@ -39,6 +39,9 @@ namespace HowToVibeCoder.Floor2
         public bool CanHandlePlunge() =>
             Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3 && !_animating;
 
+        public bool CanShowPlungePrompt() =>
+            Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3;
+
         public void ResetEncounter()
         {
             PlungeStage = 0;
@@ -109,10 +112,11 @@ namespace HowToVibeCoder.Floor2
                 CombatJuiceVFX.Instance?.SpawnImpactSparks(_waterWorldPos + Vector3.up * 0.22f, Vector3.up, 18, new Color(1f, 0.52f, 0.20f), spawnScorch: false);
                 StudioAudioSystem.Instance?.PlaySfx("boss_impact", 0.75f, 1.15f);
                 PlayerFPSController.Instance?.AddCameraShake(0.32f);
-                CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                    _waterWorldPos + Vector3.up * 0.65f,
+                var clawBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                    _waterWorldPos + new Vector3(0.32f, 0.72f, 0f),
                     LocalizationDB.T("НЕ СМЫВАЙ! Я ПОЧИНЮ ПРОД!", "DON'T FLUSH! I'LL FIX PROD!", "别冲我！我还能修线上！"),
                     2.5f);
+                if (clawBubble != null) clawBubble.transform.localScale = Vector3.one * 0.56f;
                 GameStateManager.Instance?.RequestBanner(
                     LocalizationDB.T("Из унитаза вылезли клешни и схватили вантуз! Жми E!", "Giant terracotta claws grabbed the plunger! Press E!", "红色巨钳抓住皮搋子了！快按 E 拔出！"),
                     3.0f);
@@ -130,7 +134,7 @@ namespace HowToVibeCoder.Floor2
 
                 SpawnedCrab = ClaudeCrabNPC.SpawnFromBowl(
                     _waterWorldPos + new Vector3(0.24f, 0.16f, 0f),
-                    new Vector3(-9.15f, 0.01f, -11.30f));
+                    new Vector3(-8.65f, 0.01f, -11.30f));
                 OnEncounterEvent?.Invoke("pump_3_erupt");
             }
         }

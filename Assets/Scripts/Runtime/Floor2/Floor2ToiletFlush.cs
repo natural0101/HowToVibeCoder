@@ -220,7 +220,7 @@ namespace HowToVibeCoder.Floor2
 
         public string GetPromptText()
         {
-            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.CanHandlePlunge())
+            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.CanShowPlungePrompt())
                 return crabToilet.GetPlungePrompt();
             return LocalizationDB.T(
                 "[E] Смыть унитаз",
