@@ -119,6 +119,12 @@ namespace HowToVibeCoder.QA
                 Abort("Expected Floor2_HR scene, got " + SceneManager.GetActiveScene().name + " reason=" + (GameSaveSystem.TravelFailureReason ?? "none"));
                 yield break;
             }
+            gsm = GameStateManager.Instance;
+            if (gsm == null)
+            {
+                Abort("Floor 2 GameStateManager missing after scene load");
+                yield break;
+            }
 
             Floor2PlungerPickup.ResetForNewAttempt();
             var bowl = GameObject.Find("WC_ToiletBowl_1");
