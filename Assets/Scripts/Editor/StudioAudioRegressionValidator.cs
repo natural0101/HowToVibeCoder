@@ -23,6 +23,7 @@ namespace HowToVibeCoder.Editor
         [Serializable] sealed class Report
         {
             public string utc, status = "RUNNING", failure;
+            public float audioListenerVolume;
             public List<string> checks = new(), errors = new();
             public List<int> musicSamples = new();
         }
@@ -171,6 +172,7 @@ namespace HowToVibeCoder.Editor
                 PlayerPrefs.SetFloat(keys[0], float.NaN); PlayerPrefs.SetFloat(keys[1], float.PositiveInfinity);
                 PlayerPrefs.SetFloat(keys[2], -2f); PlayerPrefs.SetFloat(keys[3], 8f);
                 AudioListener.volume = 0f; AudioListener.pause = false;
+                report.audioListenerVolume = AudioListener.volume;
                 EditorSceneManager.playModeStartScene = testScene;
                 requestedPlayMode = true;
                 EditorApplication.EnterPlaymode();
@@ -229,7 +231,9 @@ namespace HowToVibeCoder.Editor
                 await VerifyFloor("Floor4_Security", 4, "department_security_ambient", id, deck);
                 await VerifyFloor("Floor2_HR", 2, "department_design_ambient", id, deck);
                 Check(Object.FindObjectsByType<StudioAudioSystem>(FindObjectsSortMode.None).Length == 1, "Only one audio owner remains after three scene loads");
+                Check(AudioListener.volume == 0f, "Output AudioListener stays muted at 0.0 throughout audio verification");
                 Check(report.errors.Count == 0, "No runtime errors or assertions during audio verification");
+                report.audioListenerVolume = AudioListener.volume;
                 report.status = "PASS";
             }
             catch (Exception ex) { RecordFailure(ex); }

@@ -48,6 +48,7 @@ namespace HowToVibeCoder.Floor2
         private float _defeatSpinTimer = -1f;
         private float _bubbleCooldown = 0.25f;
         private int _bubbleIndex;
+        private GameObject _activeBubble;
         private Vector3 _knockVel;
         private SphereCollider _hitCollider;
 
@@ -292,14 +293,28 @@ namespace HowToVibeCoder.Floor2
             if (_tailCable) _tailCable.localRotation = _tailRest * Quaternion.Euler(Mathf.Sin(t * 8f) * 9f, Mathf.Cos(t * 5f) * 12f, 0f);
         }
 
+        private void ClearActiveBubble()
+        {
+            if (_activeBubble != null)
+            {
+                Destroy(_activeBubble);
+                _activeBubble = null;
+            }
+        }
+
         private void EmitBark(int idx)
         {
+            ClearActiveBubble();
             var b = BarkLines[idx % BarkLines.Length];
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 0.90f,
+            _activeBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 0.86f,
                 LocalizationDB.T(b.ru, b.en, b.zh),
                 2.2f,
                 0.34f);
+            if (_activeBubble != null && _activeBubble.TryGetComponent<HologramSpeechBubbleEffect>(out var fx))
+            {
+                fx.SetFollowTarget(transform, Vector3.up * 0.86f);
+            }
         }
 
         public bool CanInteract()
@@ -361,7 +376,9 @@ namespace HowToVibeCoder.Floor2
         {
             IsDefeated = true;
             _defeatSpinTimer = 0f;
+            _knockVel = Vector3.zero;
             if (_hitCollider != null) _hitCollider.enabled = false;
+            ClearActiveBubble();
 
             Vector3 burstPos = transform.position + Vector3.up * 0.32f;
             CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos, Vector3.up, 38, new Color(0.32f, 0.92f, 1f), spawnScorch: false);
@@ -369,10 +386,10 @@ namespace HowToVibeCoder.Floor2
             StudioAudioSystem.Instance?.PlaySfx("tarot_cash", 0.9f, 1.0f);
 
             GameStateManager.Instance?.AddCash(350, LocalizationDB.T("Клауд-Краб усмирён", "Claude-Crab defeated", "搞定克劳德蟹"));
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 0.92f,
+            _activeBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 0.78f,
                 LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
-                2.4f,
+                3.2f,
                 0.34f);
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(

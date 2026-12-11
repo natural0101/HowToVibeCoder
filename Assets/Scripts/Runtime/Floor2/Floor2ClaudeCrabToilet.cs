@@ -24,6 +24,7 @@ namespace HowToVibeCoder.Floor2
 
         private GameObject _bowlPlungerGo;
         private GameObject _peekClawsGo;
+        private GameObject _peekBubble;
         private Transform _peekArmL, _peekArmR, _peekTopL, _peekBotL, _peekTopR, _peekBotR;
         private Quaternion _peekArmLRest, _peekArmRRest, _peekTopLRest, _peekBotLRest, _peekTopRRest, _peekBotRRest;
 
@@ -53,6 +54,7 @@ namespace HowToVibeCoder.Floor2
             ActiveBowlPlungerRig = false;
             if (_bowlPlungerGo != null) Destroy(_bowlPlungerGo);
             if (_peekClawsGo != null) Destroy(_peekClawsGo);
+            if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
             if (SpawnedCrab != null) Destroy(SpawnedCrab.gameObject);
             SpawnedCrab = null;
         }
@@ -67,6 +69,7 @@ namespace HowToVibeCoder.Floor2
             ActiveBowlPlungerRig = false;
             if (_bowlPlungerGo != null) Destroy(_bowlPlungerGo);
             if (_peekClawsGo != null) Destroy(_peekClawsGo);
+            if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
         }
 
         public string GetPlungePrompt()
@@ -116,7 +119,7 @@ namespace HowToVibeCoder.Floor2
                 CombatJuiceVFX.Instance?.SpawnImpactSparks(_waterWorldPos + Vector3.up * 0.22f, Vector3.up, 18, new Color(1f, 0.52f, 0.20f), spawnScorch: false);
                 StudioAudioSystem.Instance?.PlaySfx("boss_impact", 0.75f, 1.15f);
                 PlayerFPSController.Instance?.AddCameraShake(0.32f);
-                CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                _peekBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
                     _waterWorldPos + new Vector3(0.55f, 0.96f, 0f),
                     LocalizationDB.T("НЕ СМЫВАЙ! Я ПОЧИНЮ ПРОД!", "DON'T FLUSH! I'LL FIX PROD!", "别冲我！我还能修线上！"),
                     2.4f,
@@ -130,6 +133,7 @@ namespace HowToVibeCoder.Floor2
             {
                 _clawsVisible = false;
                 if (_peekClawsGo != null) _peekClawsGo.SetActive(false);
+                if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
 
                 CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
                 CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos + new Vector3(0.14f, 0.08f, 0f), Vector3.up);
@@ -141,9 +145,9 @@ namespace HowToVibeCoder.Floor2
                     new Vector3(-8.80f, 0.01f, -11.30f));
                 GameStateManager.Instance?.RequestBanner(
                     LocalizationDB.T(
-                        "КРАБ ВЫРВАЛСЯ! Бей ремнём или паяльником!",
-                        "CLAUDE-CRAB BROKE FREE! Hit with Belt or Soldering Iron!",
-                        "克劳德蟹冲出来了！用皮带或电烙铁揍它！"),
+                        "КРАБ ВЫРВАЛСЯ! Бей ремнём или паяльником (в присяде)!",
+                        "CLAUDE-CRAB BROKE FREE! Hit with Belt or Soldering Iron (crouched)!",
+                        "克劳德蟹冲出来了！用皮带或蹲下用电烙铁揍它！"),
                     2.4f);
                 OnEncounterEvent?.Invoke("pump_3_erupt");
             }
@@ -172,8 +176,8 @@ namespace HowToVibeCoder.Floor2
             if (_peekClawsGo == null)
             {
                 _peekClawsGo = new GameObject("ClaudeCrabBowlClawsPeek");
-                // Offset back behind the plunger shaft so claws reach forward and grip the handle in front of the carapace
-                _peekClawsGo.transform.position = _waterWorldPos + new Vector3(-0.08f, -0.02f, 0f);
+                // Position cleanly inside the bowl rim forward of rear tank lid
+                _peekClawsGo.transform.position = _waterWorldPos + new Vector3(0.03f, -0.02f, 0.02f);
                 _peekClawsGo.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
                 var model = RuntimeModelLoader.TryInstantiateModel("Characters", "char_claude_crab", _peekClawsGo.transform);
@@ -181,7 +185,7 @@ namespace HowToVibeCoder.Floor2
                 {
                     model.transform.localPosition = Vector3.zero;
                     model.transform.localRotation = Quaternion.identity;
-                    model.transform.localScale = Vector3.one * 1.55f;
+                    model.transform.localScale = Vector3.one * 1.32f;
 
                     // Hide lower legs so only carapace crest, eyestalks and giant claws breach the porcelain rim!
                     foreach (var t in model.GetComponentsInChildren<Transform>(true))
@@ -223,10 +227,10 @@ namespace HowToVibeCoder.Floor2
             {
                 _clawAnimTime += dt;
                 float emerge = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_clawAnimTime / 0.25f));
-                _peekClawsGo.transform.position = _waterWorldPos + new Vector3(-0.08f, Mathf.Lerp(-0.22f, 0.04f, emerge) + Mathf.Sin(_clawAnimTime * 9f) * 0.02f, 0f);
+                _peekClawsGo.transform.position = _waterWorldPos + new Vector3(0.03f, Mathf.Lerp(-0.22f, 0.04f, emerge) + Mathf.Sin(_clawAnimTime * 9f) * 0.02f, 0.02f);
                 float snap = Mathf.Max(0f, Mathf.Sin(_clawAnimTime * 10f));
-                if (_peekArmL) _peekArmL.localRotation = _peekArmLRest * Quaternion.Euler(-16f, 24f + 10f * snap, 0f);
-                if (_peekArmR) _peekArmR.localRotation = _peekArmRRest * Quaternion.Euler(-16f, -24f - 10f * snap, 0f);
+                if (_peekArmL) _peekArmL.localRotation = _peekArmLRest * Quaternion.Euler(-24f, -38f - 8f * snap, 0f);
+                if (_peekArmR) _peekArmR.localRotation = _peekArmRRest * Quaternion.Euler(-24f, 38f + 8f * snap, 0f);
                 if (_peekTopL) _peekTopL.localRotation = _peekTopLRest * Quaternion.Euler(-18f * snap, 0f, 0f);
                 if (_peekBotL) _peekBotL.localRotation = _peekBotLRest * Quaternion.Euler(16f * snap, 0f, 0f);
                 if (_peekTopR) _peekTopR.localRotation = _peekTopRRest * Quaternion.Euler(-18f * snap, 0f, 0f);
@@ -234,8 +238,8 @@ namespace HowToVibeCoder.Floor2
 
                 if (!_animating && _bowlPlungerGo != null)
                 {
-                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.24f, -0.02f, 0f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(0f, 0f, -12f);
+                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.26f, -0.02f, -0.14f);
+                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(14f, 0f, -18f);
                 }
             }
 
@@ -254,18 +258,18 @@ namespace HowToVibeCoder.Floor2
                 }
                 else if (_animStage == 2)
                 {
-                    // Yanked violently forward-down in front of crab face while claws grip handle
+                    // Yanked violently forward-left in front of crab while inward left claw grips handle
                     float yank = Mathf.Sin(u * Mathf.PI);
-                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.24f + Mathf.Sin(u * 40f) * 0.012f, -0.02f - 0.06f * yank, Mathf.Cos(u * 34f) * 0.012f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(Mathf.Sin(u * 26f) * 10f, 0f, -12f + Mathf.Cos(u * 22f) * 10f);
+                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.26f + Mathf.Sin(u * 40f) * 0.012f, -0.02f - 0.06f * yank, -0.14f + Mathf.Cos(u * 34f) * 0.012f);
+                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(14f + Mathf.Sin(u * 26f) * 10f, 0f, -18f + Mathf.Cos(u * 22f) * 10f);
                 }
                 else
                 {
                     float pop = Mathf.SmoothStep(0f, 1f, u);
-                    Vector3 tossStart = _waterWorldPos + new Vector3(0.24f, -0.02f, 0f);
+                    Vector3 tossStart = _waterWorldPos + new Vector3(0.26f, -0.02f, -0.14f);
                     Vector3 tossFloor = new Vector3(-9.55f, 0.06f, -12.02f);
                     _bowlPlungerGo.transform.position = Vector3.Lerp(tossStart, tossFloor, pop) + Vector3.up * (Mathf.Sin(pop * Mathf.PI) * 0.35f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Slerp(Quaternion.Euler(0f, 0f, -12f), Quaternion.Euler(78f, 35f, 0f), pop);
+                    _bowlPlungerGo.transform.rotation = Quaternion.Slerp(Quaternion.Euler(14f, 0f, -18f), Quaternion.Euler(78f, 35f, 0f), pop);
                 }
             }
 

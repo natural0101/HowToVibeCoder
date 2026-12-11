@@ -2140,6 +2140,8 @@ namespace HowToVibeCoder.VFX
         private CanvasGroup _textCanvasGroup;
         private Vector3 _basePos;
         private Vector3 _baseScale = Vector3.one;
+        private Transform _followTarget;
+        private Vector3 _followOffset;
         private bool _cameraPlaneBillboard;
         private float _duration;
         private float _age;
@@ -2253,6 +2255,18 @@ namespace HowToVibeCoder.VFX
             FaceActiveCamera();
         }
 
+        public void SetFollowTarget(Transform target, Vector3 worldOffset)
+        {
+            _followTarget = target;
+            _followOffset = worldOffset;
+            if (_followTarget != null)
+            {
+                _basePos = _followTarget.position + _followOffset;
+                transform.position = _basePos;
+                FaceActiveCamera();
+            }
+        }
+
         private void LateUpdate()
         {
             _age += Time.deltaTime;
@@ -2263,7 +2277,12 @@ namespace HowToVibeCoder.VFX
             float fadeOut = t > 0.78f ? Mathf.Clamp01((1f - t) / 0.22f) : 1f;
             float alpha = Mathf.Min(pop, fadeOut);
 
-            transform.position = _basePos + Vector3.up * (Mathf.Sin(_age * 2.2f) * 0.03f * _baseScale.y + t * 0.16f * _baseScale.y);
+            if (_followTarget != null)
+            {
+                _basePos = _followTarget.position + _followOffset;
+            }
+            float rise = _followTarget != null ? 0.05f : 0.16f;
+            transform.position = _basePos + Vector3.up * (Mathf.Sin(_age * 2.2f) * 0.03f * _baseScale.y + t * rise * _baseScale.y);
             transform.localScale = _baseScale * scale;
             FaceActiveCamera();
 
