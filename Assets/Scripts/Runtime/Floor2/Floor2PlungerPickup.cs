@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
@@ -23,8 +24,9 @@ namespace HowToVibeCoder.Floor2
         private Transform _visualRoot;
         private Collider _collider;
         private GameObject _heldViewProp;
-        private Vector3 _heldBaseLocalPos = new Vector3(-0.30f, -0.28f, 0.52f);
-        private Quaternion _heldBaseLocalRot = Quaternion.Euler(22f, -14f, -12f);
+        private readonly List<Material> _heldMaterials = new List<Material>();
+        private Vector3 _heldBaseLocalPos = Vector3.zero;
+        private Quaternion _heldBaseLocalRot = Quaternion.identity;
         private readonly StationPromptRing _promptRing = new StationPromptRing();
         private bool _consumed;
         private float _bobTime;
@@ -86,8 +88,16 @@ namespace HowToVibeCoder.Floor2
         {
             if (Instance == this) Instance = null;
             if (_heldViewProp != null) Destroy(_heldViewProp);
+            ClearHeldMaterials();
             PlayerHasPlunger = false;
             PlungerExpendedInToilet = false;
+        }
+
+        private void ClearHeldMaterials()
+        {
+            foreach (var m in _heldMaterials)
+                if (m != null) Destroy(m);
+            _heldMaterials.Clear();
         }
 
         private void BuildWorldVisual()
@@ -221,41 +231,46 @@ namespace HowToVibeCoder.Floor2
             var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _heldViewProp.transform);
             if (model != null)
             {
-                model.transform.localPosition = Vector3.zero;
-                model.transform.localRotation = Quaternion.identity;
+                model.transform.localPosition = new Vector3(-0.26f, -0.43f, 0.52f);
+                model.transform.localRotation = Quaternion.Euler(10f, 0f, -8f);
                 model.transform.localScale = Vector3.one * 0.72f;
             }
 
-            // Sculpt a 90s left crimson sleeve, cuff, and gripping hand around the plunger shaft (never floating).
-            var sleeveMat = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.OutfitColor, 0.08f, 0.34f);
-            var cuffMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.94f, 0.94f, 0.92f), 0.02f, 0.28f);
-            var skinMat = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.SkinColor, 0.02f, 0.25f);
+            // Use the real sculpted 5-finger 1P left hand model matching the right weapon hands
+            ClearHeldMaterials();
+            var handsObj = RuntimeModelLoader.TryInstantiateModel("Weapons", "fps_hands_net", _heldViewProp.transform);
+            if (handsObj != null)
+            {
+                handsObj.transform.localPosition = new Vector3(-0.08f, -0.02f, -0.05f);
+                handsObj.transform.localRotation = Quaternion.identity;
+                handsObj.transform.localScale = Vector3.one;
 
-            var hand = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            hand.name = "FpsHand_L";
-            hand.transform.SetParent(_heldViewProp.transform, false);
-            hand.transform.localPosition = new Vector3(0.004f, 0.24f, 0.01f);
-            hand.transform.localScale = new Vector3(0.085f, 0.075f, 0.095f);
-            Destroy(hand.GetComponent<Collider>());
-            hand.GetComponent<Renderer>().sharedMaterial = skinMat;
+                var rightChild = handsObj.transform.Find("Right");
+                if (rightChild != null) rightChild.gameObject.SetActive(false);
 
-            var cuff = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            cuff.name = "ShirtCuff_L";
-            cuff.transform.SetParent(_heldViewProp.transform, false);
-            cuff.transform.localPosition = new Vector3(-0.02f, 0.16f, -0.04f);
-            cuff.transform.localRotation = Quaternion.Euler(52f, 22f, -12f);
-            cuff.transform.localScale = new Vector3(0.092f, 0.032f, 0.092f);
-            Destroy(cuff.GetComponent<Collider>());
-            cuff.GetComponent<Renderer>().sharedMaterial = cuffMat;
-
-            var sleeve = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            sleeve.name = "BlazerSleeve_L";
-            sleeve.transform.SetParent(_heldViewProp.transform, false);
-            sleeve.transform.localPosition = new Vector3(-0.08f, 0.04f, -0.17f);
-            sleeve.transform.localRotation = Quaternion.Euler(58f, 22f, -12f);
-            sleeve.transform.localScale = new Vector3(0.115f, 0.18f, 0.115f);
-            Destroy(sleeve.GetComponent<Collider>());
-            sleeve.GetComponent<Renderer>().sharedMaterial = sleeveMat;
+                var skinShader = Resources.Load<Shader>("FpsSkin");
+                if (skinShader != null)
+                {
+                    foreach (var renderer in handsObj.GetComponentsInChildren<Renderer>(true))
+                    {
+                        var mats = renderer.sharedMaterials;
+                        for (int i = 0; i < mats.Length; i++)
+                        {
+                            var src = mats[i];
+                            if (src == null || !(src.name.Contains("skin") || src.name.Contains("nail"))) continue;
+                            var skin = new Material(skinShader) { name = src.name };
+                            if (src.HasProperty("baseColorTexture"))
+                                skin.SetTexture("baseColorTexture", src.GetTexture("baseColorTexture"));
+                            mats[i] = skin;
+                            _heldMaterials.Add(skin);
+                        }
+                        renderer.sharedMaterials = mats;
+                    }
+                }
+                GameAppearance.Current.ApplyMaterialsToFpsHands(handsObj);
+                foreach (var c in handsObj.GetComponentsInChildren<Collider>(true))
+                    Destroy(c);
+            }
         }
     }
 }

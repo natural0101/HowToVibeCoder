@@ -58,7 +58,9 @@ namespace HowToVibeCoder.QA
             public bool toiletFlushed;
             public int toiletFlushCount;
             public bool toiletFlushAudioPlaying;
+            public bool plungerRaycastTargeted;
             public bool plungerPickedUp;
+            public bool toiletPlungeRaycastTargeted;
             public bool pump2FlushLockVerified;
             public bool claudeCrabSpawned;
             public bool claudeCrabBeltHitVerified;
@@ -1415,6 +1417,7 @@ namespace HowToVibeCoder.QA
             yield return null;
             if (!ReferenceEquals(player.CurrentInteractable, pickup))
             { Fail("Plunger pickup not targeted by CurrentInteractable raycast"); yield break; }
+            _report.plungerRaycastTargeted = true;
             player.CurrentInteractable.Interact(player.gameObject);
             _report.plungerPickedUp = Floor2PlungerPickup.PlayerHasPlunger;
             if (!_report.plungerPickedUp) { Fail("Plunger pickup failed to set PlayerHasPlunger"); yield break; }
@@ -1427,6 +1430,7 @@ namespace HowToVibeCoder.QA
             yield return null;
             if (!ReferenceEquals(player.CurrentInteractable, flush))
             { Fail("Pump 1 toilet not targeted by CurrentInteractable raycast"); yield break; }
+            bool pump1Targeted = true;
             player.CurrentInteractable.Interact(player.gameObject);
             yield return WaitSeconds(0.75f);
 
@@ -1436,6 +1440,7 @@ namespace HowToVibeCoder.QA
             yield return null;
             if (!ReferenceEquals(player.CurrentInteractable, flush))
             { Fail("Pump 2 toilet not targeted by CurrentInteractable raycast"); yield break; }
+            bool pump2Targeted = true;
             int flushBefore = flush.FlushCount;
             player.CurrentInteractable.Interact(player.gameObject);
             flush.Interact(player.gameObject); // Immediate click during _animating must NOT flush!
@@ -1450,6 +1455,7 @@ namespace HowToVibeCoder.QA
             yield return null;
             if (!ReferenceEquals(player.CurrentInteractable, flush))
             { Fail("Pump 3 toilet not targeted by CurrentInteractable raycast"); yield break; }
+            _report.toiletPlungeRaycastTargeted = pump1Targeted && pump2Targeted;
             player.CurrentInteractable.Interact(player.gameObject);
             float waitLand = 0f;
             while (waitLand < 1.2f && (crabToilet.SpawnedCrab == null || !crabToilet.SpawnedCrab.HasLanded))

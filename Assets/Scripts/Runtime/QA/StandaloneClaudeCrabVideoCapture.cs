@@ -323,7 +323,7 @@ namespace HowToVibeCoder.QA
             WriteEventsJson();
             _done = true;
 
-            Debug.Log($"[ClaudeCrabVideo] Captured {_frameIndex} frames into {_outDir}");
+            Debug.Log($"[ClaudeCrabVideo] Captured {_frameIndex} frames into {_outDir} audioListenerVolume={AudioListener.volume:0.0} paused={AudioListener.pause}");
             Application.Quit(0);
         }
 

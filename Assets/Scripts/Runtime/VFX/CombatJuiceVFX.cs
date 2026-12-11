@@ -2140,9 +2140,11 @@ namespace HowToVibeCoder.VFX
         private CanvasGroup _textCanvasGroup;
         private Vector3 _basePos;
         private Vector3 _baseScale = Vector3.one;
+        private bool _cameraPlaneBillboard;
         private float _duration;
         private float _age;
         private static readonly int GlobalAlphaPropId = Shader.PropertyToID("_GlobalAlpha");
+        private static readonly int GlassColorPropId = Shader.PropertyToID("_GlassColor");
         private static readonly int AspectPropId = Shader.PropertyToID("_Aspect");
         private static readonly int UseBaseMapPropId = Shader.PropertyToID("_UseBaseMap");
         private static readonly int TailHeightPropId = Shader.PropertyToID("_TailHeight");
@@ -2151,16 +2153,20 @@ namespace HowToVibeCoder.VFX
         public void Initialize(Mesh quadMesh, string text, float duration, float scaleMultiplier = 1f)
         {
             _baseScale = Vector3.one * Mathf.Clamp(scaleMultiplier, 0.2f, 2f);
+            _cameraPlaneBillboard = scaleMultiplier < 0.7f;
             // Anti-overlap: lift slightly if another active speech bubble is nearby
             var existingBubbles = FindObjectsByType<HologramSpeechBubbleEffect>(FindObjectsSortMode.None);
+            float nearSq = _cameraPlaneBillboard ? 1.8f : 6.5f;
+            float nearY = _cameraPlaneBillboard ? 0.45f : 0.95f;
+            float liftY = _cameraPlaneBillboard ? 0.42f : 1.12f * _baseScale.y;
             for (int i = 0; i < existingBubbles.Length; i++)
             {
                 var other = existingBubbles[i];
                 if (other == null || other == this) continue;
                 Vector3 d = transform.position - other.transform.position;
-                if (new Vector2(d.x, d.z).sqrMagnitude < 6.5f && Mathf.Abs(d.y) < 0.95f)
+                if (new Vector2(d.x, d.z).sqrMagnitude < nearSq && Mathf.Abs(d.y) < nearY)
                 {
-                    transform.position += Vector3.up * (1.12f * _baseScale.y);
+                    transform.position += Vector3.up * liftY;
                 }
             }
             _basePos = transform.position;
@@ -2191,6 +2197,8 @@ namespace HowToVibeCoder.VFX
                 if (_bubbleMat.HasProperty(AspectPropId)) _bubbleMat.SetFloat(AspectPropId, aspect);
                 if (_bubbleMat.HasProperty(TailHeightPropId)) _bubbleMat.SetFloat(TailHeightPropId, 0.18f);
                 if (_bubbleMat.HasProperty(TailXPropId)) _bubbleMat.SetFloat(TailXPropId, -0.14f);
+                if (_bubbleMat.HasProperty(GlassColorPropId) && _cameraPlaneBillboard)
+                    _bubbleMat.SetColor(GlassColorPropId, new Color(0.02f, 0.10f, 0.16f, 0.88f));
                 if (_bubbleMat.HasProperty(GlobalAlphaPropId)) _bubbleMat.SetFloat(GlobalAlphaPropId, 1f);
             }
             else
@@ -2282,6 +2290,13 @@ namespace HowToVibeCoder.VFX
                 cam = FindFirstObjectByType<Camera>();
             }
             if (cam == null) return;
+
+            if (_cameraPlaneBillboard)
+            {
+                // Keep close-up floor bubbles 100% horizontal relative to camera view even at sharp downward pitch
+                transform.rotation = Quaternion.LookRotation(cam.transform.forward, cam.transform.up);
+                return;
+            }
 
             Vector3 toCam = cam.transform.position - transform.position;
             toCam.y *= 0.25f;

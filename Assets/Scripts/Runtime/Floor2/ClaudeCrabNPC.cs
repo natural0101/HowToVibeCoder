@@ -296,20 +296,25 @@ namespace HowToVibeCoder.Floor2
         {
             var b = BarkLines[idx % BarkLines.Length];
             CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 0.62f,
+                transform.position + Vector3.up * 0.90f,
                 LocalizationDB.T(b.ru, b.en, b.zh),
                 2.2f,
-                0.36f);
+                0.34f);
         }
 
-        public bool CanInteract() => !IsDefeated && enabled && gameObject.activeInHierarchy;
+        public bool CanInteract()
+        {
+            if (IsDefeated || !enabled || !gameObject.activeInHierarchy) return false;
+            var ws = WeaponSystem.Instance;
+            return !GameInput.GetMouseButton(0) && (ws == null || !ws.ReviewHoldPrimaryFire);
+        }
 
         public string GetPromptText()
         {
             return LocalizationDB.T(
-                "Прихлопнуть Клауд-Краба",
-                "Smack Claude-Crab",
-                "拍扁克劳德蟹");
+                "[E] Пинок / ЛКМ — оружие",
+                "[E] Kick / LMB — weapon",
+                "[E] 踢飞 / 左键攻击");
         }
 
         public void Interact(GameObject interactor)
@@ -365,10 +370,10 @@ namespace HowToVibeCoder.Floor2
 
             GameStateManager.Instance?.AddCash(350, LocalizationDB.T("Клауд-Краб усмирён", "Claude-Crab defeated", "搞定克劳德蟹"));
             CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 0.64f,
+                transform.position + Vector3.up * 0.92f,
                 LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
                 2.4f,
-                0.36f);
+                0.34f);
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(
                     "Клауд-Краб ушёл обратно в кэш (+$350)!",

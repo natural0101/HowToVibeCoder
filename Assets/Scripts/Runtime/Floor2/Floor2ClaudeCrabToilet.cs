@@ -139,6 +139,12 @@ namespace HowToVibeCoder.Floor2
                 SpawnedCrab = ClaudeCrabNPC.SpawnFromBowl(
                     _waterWorldPos + new Vector3(0.32f, 0.04f, 0f),
                     new Vector3(-8.80f, 0.01f, -11.30f));
+                GameStateManager.Instance?.RequestBanner(
+                    LocalizationDB.T(
+                        "КРАБ ВЫРВАЛСЯ! Бей ремнём или паяльником!",
+                        "CLAUDE-CRAB BROKE FREE! Hit with Belt or Soldering Iron!",
+                        "克劳德蟹冲出来了！用皮带或电烙铁揍它！"),
+                    2.4f);
                 OnEncounterEvent?.Invoke("pump_3_erupt");
             }
         }
@@ -166,8 +172,8 @@ namespace HowToVibeCoder.Floor2
             if (_peekClawsGo == null)
             {
                 _peekClawsGo = new GameObject("ClaudeCrabBowlClawsPeek");
-                // Offset forward (+X toward doorway) and tucked low so body/legs hide inside bowl while claws burst over rim!
-                _peekClawsGo.transform.position = _waterWorldPos + new Vector3(0.06f, -0.02f, 0f);
+                // Offset back behind the plunger shaft so claws reach forward and grip the handle in front of the carapace
+                _peekClawsGo.transform.position = _waterWorldPos + new Vector3(-0.08f, -0.02f, 0f);
                 _peekClawsGo.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
                 var model = RuntimeModelLoader.TryInstantiateModel("Characters", "char_claude_crab", _peekClawsGo.transform);
@@ -217,14 +223,20 @@ namespace HowToVibeCoder.Floor2
             {
                 _clawAnimTime += dt;
                 float emerge = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_clawAnimTime / 0.25f));
-                _peekClawsGo.transform.position = _waterWorldPos + new Vector3(0.06f, Mathf.Lerp(-0.22f, 0.06f, emerge) + Mathf.Sin(_clawAnimTime * 9f) * 0.02f, 0f);
+                _peekClawsGo.transform.position = _waterWorldPos + new Vector3(-0.08f, Mathf.Lerp(-0.22f, 0.04f, emerge) + Mathf.Sin(_clawAnimTime * 9f) * 0.02f, 0f);
                 float snap = Mathf.Max(0f, Mathf.Sin(_clawAnimTime * 10f));
-                if (_peekArmL) _peekArmL.localRotation = _peekArmLRest * Quaternion.Euler(-38f - 16f * snap, -18f, 0f);
-                if (_peekArmR) _peekArmR.localRotation = _peekArmRRest * Quaternion.Euler(-38f - 16f * snap, 18f, 0f);
-                if (_peekTopL) _peekTopL.localRotation = _peekTopLRest * Quaternion.Euler(-30f * snap, 0f, 0f);
-                if (_peekBotL) _peekBotL.localRotation = _peekBotLRest * Quaternion.Euler(26f * snap, 0f, 0f);
-                if (_peekTopR) _peekTopR.localRotation = _peekTopRRest * Quaternion.Euler(-30f * snap, 0f, 0f);
-                if (_peekBotR) _peekBotR.localRotation = _peekBotRRest * Quaternion.Euler(26f * snap, 0f, 0f);
+                if (_peekArmL) _peekArmL.localRotation = _peekArmLRest * Quaternion.Euler(-16f, 24f + 10f * snap, 0f);
+                if (_peekArmR) _peekArmR.localRotation = _peekArmRRest * Quaternion.Euler(-16f, -24f - 10f * snap, 0f);
+                if (_peekTopL) _peekTopL.localRotation = _peekTopLRest * Quaternion.Euler(-18f * snap, 0f, 0f);
+                if (_peekBotL) _peekBotL.localRotation = _peekBotLRest * Quaternion.Euler(16f * snap, 0f, 0f);
+                if (_peekTopR) _peekTopR.localRotation = _peekTopRRest * Quaternion.Euler(-18f * snap, 0f, 0f);
+                if (_peekBotR) _peekBotR.localRotation = _peekBotRRest * Quaternion.Euler(16f * snap, 0f, 0f);
+
+                if (!_animating && _bowlPlungerGo != null)
+                {
+                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.24f, -0.02f, 0f);
+                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(0f, 0f, -12f);
+                }
             }
 
             if (!_animating) return;
@@ -242,19 +254,18 @@ namespace HowToVibeCoder.Floor2
                 }
                 else if (_animStage == 2)
                 {
-                    // Yanked violently downward & jittered left-right as crab claws grip the handle
+                    // Yanked violently forward-down in front of crab face while claws grip handle
                     float yank = Mathf.Sin(u * Mathf.PI);
-                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(Mathf.Sin(u * 40f) * 0.015f, -0.06f - 0.08f * yank, Mathf.Cos(u * 34f) * 0.015f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(Mathf.Sin(u * 26f) * 14f, 0f, Mathf.Cos(u * 22f) * 14f);
+                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.24f + Mathf.Sin(u * 40f) * 0.012f, -0.02f - 0.06f * yank, Mathf.Cos(u * 34f) * 0.012f);
+                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(Mathf.Sin(u * 26f) * 10f, 0f, -12f + Mathf.Cos(u * 22f) * 10f);
                 }
                 else
                 {
                     float pop = Mathf.SmoothStep(0f, 1f, u);
-                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(
-                        0.28f * pop,
-                        0.24f * Mathf.Sin(pop * Mathf.PI) - 0.36f * pop,
-                        -0.36f * pop);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(pop * 85f, pop * 240f, pop * 110f);
+                    Vector3 tossStart = _waterWorldPos + new Vector3(0.24f, -0.02f, 0f);
+                    Vector3 tossFloor = new Vector3(-9.55f, 0.06f, -12.02f);
+                    _bowlPlungerGo.transform.position = Vector3.Lerp(tossStart, tossFloor, pop) + Vector3.up * (Mathf.Sin(pop * Mathf.PI) * 0.35f);
+                    _bowlPlungerGo.transform.rotation = Quaternion.Slerp(Quaternion.Euler(0f, 0f, -12f), Quaternion.Euler(78f, 35f, 0f), pop);
                 }
             }
 
@@ -265,9 +276,9 @@ namespace HowToVibeCoder.Floor2
             {
                 _animating = false;
                 transform.localPosition = _bowlRestLocalPos;
-                if (_bowlPlungerGo != null && _animStage == 3)
+                if (_animStage == 3)
                 {
-                    _bowlPlungerGo.SetActive(false);
+                    // Leave ejected plunger lying visibly on the restroom floor beside Stall 1
                     ActiveBowlPlungerRig = false;
                 }
             }
