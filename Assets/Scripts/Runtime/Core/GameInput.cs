@@ -78,6 +78,12 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        public static void ClearScrollWheel()
+        {
+            _wheelPending = 0f;
+            _wheelStep = 0f;
+        }
+
         public static float MouseScrollY
         {
             get

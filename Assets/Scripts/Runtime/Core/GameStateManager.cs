@@ -1199,10 +1199,13 @@ namespace HowToVibeCoder.Core
             PocketFrogCount = AddClamped(PocketFrogCount, 1);
             PocketFrogValue = AddClamped(PocketFrogValue, Mathf.Max(1, dollarValue));
             if (Onboarding == OnboardingStep.CatchFrogs) AdvanceOnboarding(OnboardingStep.DepositFrogs);
-            TryTriggerStoryBeat(1 << 0, LocalizationDB.T(
-                "Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
-                "Hero: Nice, caught a chunky bug-frog! Jumping like a Friday prod bug — turning it in at the Bug Tracker for cash!",
-                "主角：哈，抓到一只肥蛤蟆！蹦得像周五生产环境的 Bug——拿到前台 Bug 追踪器换现金！"), 4.0f, queue: false);
+            if (CurrentFloor <= 1)
+            {
+                TryTriggerStoryBeat(1 << 0, LocalizationDB.T(
+                    "Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
+                    "Hero: Nice, caught a chunky bug-frog! Jumping like a Friday prod bug — turning it in at the Bug Tracker for cash!",
+                    "主角：哈，抓到一只肥蛤蟆！蹦得像周五生产环境的 Bug——拿到前台 Bug 追踪器换现金！"), 4.0f, queue: false);
+            }
             OnEconomyChanged?.Invoke();
         }
 

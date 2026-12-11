@@ -65,6 +65,7 @@ namespace HowToVibeCoder.Core
             public int HubDecorOwnedMask;
             public float StylePoints;
             public int MicroGrantsIssued;
+            public bool HasFloor2Plunger;
             [NonSerialized] public bool UseFloorEntrance, RecoveredFromBackup;
         }
 
@@ -118,6 +119,7 @@ namespace HowToVibeCoder.Core
                     HubDecorOwnedMask = HubDecorProgression.Instance != null ? HubDecorProgression.Instance.OwnedMask : 0,
                     StylePoints = gsm.StylePoints,
                     MicroGrantsIssued = gsm.MicroGrantsIssued,
+                    HasFloor2Plunger = HowToVibeCoder.Floor2.Floor2PlungerPickup.PlayerHasPlunger,
                     Coders = VibeCoderManager.CapturePopulation(),
                     Stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).Select(s => s.CaptureState()).ToArray()
                 };
@@ -437,6 +439,9 @@ namespace HowToVibeCoder.Core
             else RestoreLegacySeats(stations, gsm.SeatedCodersCount);
             if (ElevatorBossController.Instance) ElevatorBossController.Instance.RestoreState(data.Boss);
             if (Floor2Director.Instance) Floor2Director.Instance.RestoreState(data.Floor2);
+            HowToVibeCoder.Floor2.Floor2PlungerPickup.RestoreSavedState(
+                data.HasFloor2Plunger || (data.Floor2 != null && data.Floor2.HasPlunger),
+                data.Floor2 != null && data.Floor2.CrabDefeated);
             if (CampaignProgress.Active != null && CampaignProgress.Active.FloorIndex == gsm.CurrentFloor)
                 CampaignProgress.Active.RestoreProgressJson(data.UpperFloorProgress);
             var progression = WeaponProgressionState.EnsureInstance();

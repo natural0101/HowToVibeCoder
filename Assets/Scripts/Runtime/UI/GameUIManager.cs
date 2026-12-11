@@ -2020,7 +2020,7 @@ namespace HowToVibeCoder.UI
                 if (_hudWeaponText != null)
                 {
                     _hudWeaponText.text = plungerOut
-                        ? LocalizationDB.T("Вантуз 90-х  [ЛКМ / 1–5]", "90s Plunger  [LMB / 1–5]", "90年代皮搋子  [左键 / 1–5]")
+                        ? LocalizationDB.T("Вантуз 90-х", "90s Plunger", "90年代皮搋子")
                         : (string.IsNullOrEmpty(ammo) ? wName : $"{wName}  {ammo}");
                 }
 

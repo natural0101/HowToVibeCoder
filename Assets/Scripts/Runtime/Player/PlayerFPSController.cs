@@ -1046,8 +1046,8 @@ namespace HowToVibeCoder.Player
                 }
             }
 
-            // Tactical consumables: [6] Coffee 3-in-1 (yields to permanent 3D Plunger on [6] once picked up in Floor 2), [7] Anti-Bug Spray, [8] Backup Floppy 1998, [9] Rosin Flux, [0] Deadline Bar
-            if (GameInput.GetKeyDown(KeyCode.Alpha6) && !HowToVibeCoder.Floor2.Floor2PlungerPickup.PlayerHasPlunger) TryUseConsumableHotkey(gsm, ConsumableId.Coffee3In1);
+            // Tactical consumables: [6] Coffee 3-in-1, [7] Anti-Bug Spray, [8] Backup Floppy 1998, [9] Rosin Flux, [0] Deadline Bar
+            if (GameInput.GetKeyDown(KeyCode.Alpha6)) TryUseConsumableHotkey(gsm, ConsumableId.Coffee3In1);
             else if (GameInput.GetKeyDown(KeyCode.Alpha7)) TryUseConsumableHotkey(gsm, ConsumableId.AntiBugSpray);
             else if (GameInput.GetKeyDown(KeyCode.Alpha8)) TryUseConsumableHotkey(gsm, ConsumableId.BackupFloppy1998);
             else if (GameInput.GetKeyDown(KeyCode.Alpha9)) TryUseConsumableHotkey(gsm, ConsumableId.RosinFlux);

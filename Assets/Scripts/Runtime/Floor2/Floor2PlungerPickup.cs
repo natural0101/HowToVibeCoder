@@ -28,6 +28,8 @@ namespace HowToVibeCoder.Floor2
         private Transform _visualRoot;
         private Collider _collider;
         private GameObject _heldViewProp;
+        private GameObject _worldShadowGo;
+        private Material _contactShadowMat;
         private readonly List<Material> _heldMaterials = new List<Material>();
         private Vector3 _heldBaseLocalPos = new Vector3(0f, -0.107f, -0.175f);
         private Quaternion _heldBaseLocalRot = Quaternion.identity;
@@ -91,6 +93,30 @@ namespace HowToVibeCoder.Floor2
             WeaponSystem.Instance?.SyncPlungerVisibility();
         }
 
+        public static void RestoreSavedState(bool hasPlunger, bool crabDefeated)
+        {
+            EnsureInFloor2Restroom();
+            if (hasPlunger && Instance != null)
+            {
+                Instance._consumed = true;
+                PlayerHasPlunger = true;
+                IsPlungerEquipped = false;
+                if (Instance._visualRoot != null) Instance._visualRoot.gameObject.SetActive(false);
+                if (Instance._worldShadowGo != null) Instance._worldShadowGo.SetActive(false);
+                if (Instance._collider != null) Instance._collider.enabled = false;
+                Instance._promptRing.Hide();
+                Instance.MountHeldPlunger();
+                if (Instance._heldViewProp != null) Instance._heldViewProp.SetActive(false);
+            }
+            if (crabDefeated)
+            {
+                var bowl1 = GameObject.Find("WC_ToiletBowl_1");
+                var ct1 = bowl1 != null ? bowl1.GetComponent<Floor2ClaudeCrabToilet>() : null;
+                ct1?.ApplySavedClearedState(true);
+            }
+            WeaponSystem.Instance?.SyncPlungerVisibility();
+        }
+
         public static void SetPlungerEquipped(bool equipped)
         {
             if (equipped && !PlayerHasPlunger) return;
@@ -128,6 +154,7 @@ namespace HowToVibeCoder.Floor2
         {
             if (Instance == this) Instance = null;
             if (_heldViewProp != null) Destroy(_heldViewProp);
+            if (_contactShadowMat != null) Destroy(_contactShadowMat);
             ClearHeldMaterials();
             PlayerHasPlunger = false;
             IsPlungerEquipped = false;
@@ -145,6 +172,31 @@ namespace HowToVibeCoder.Floor2
             var vr = new GameObject("PlungerVisual");
             vr.transform.SetParent(transform, false);
             _visualRoot = vr.transform;
+
+            _worldShadowGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            _worldShadowGo.name = "PlungerContactShadow";
+            Destroy(_worldShadowGo.GetComponent<Collider>());
+            _worldShadowGo.transform.SetParent(transform, false);
+            _worldShadowGo.transform.localPosition = new Vector3(0f, 0.002f, 0f);
+            _worldShadowGo.transform.localScale = new Vector3(0.26f, 0.001f, 0.26f);
+            var shadowShader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Standard");
+            _contactShadowMat = shadowShader != null ? new Material(shadowShader) : RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.14f, 0.15f, 0.17f), 0f, 0.1f);
+            if (_contactShadowMat != null)
+            {
+                Color c = new Color(0.10f, 0.11f, 0.13f, 0.34f);
+                if (_contactShadowMat.HasProperty("_Surface")) _contactShadowMat.SetFloat("_Surface", 1f);
+                if (_contactShadowMat.HasProperty("_SrcBlend")) _contactShadowMat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                if (_contactShadowMat.HasProperty("_DstBlend")) _contactShadowMat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                if (_contactShadowMat.HasProperty("_ZWrite")) _contactShadowMat.SetFloat("_ZWrite", 0f);
+                if (_contactShadowMat.HasProperty("_BaseColor")) _contactShadowMat.SetColor("_BaseColor", c);
+                if (_contactShadowMat.HasProperty("_Color")) _contactShadowMat.SetColor("_Color", c);
+                _contactShadowMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                _contactShadowMat.renderQueue = 3000;
+            }
+            var shadowMr = _worldShadowGo.GetComponent<MeshRenderer>();
+            shadowMr.sharedMaterial = _contactShadowMat;
+            shadowMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            shadowMr.receiveShadows = false;
 
             var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _visualRoot);
             if (model == null)
@@ -403,6 +455,7 @@ namespace HowToVibeCoder.Floor2
             _thrustCooldown = 0f;
             _tugRattleTimer = 0f;
             if (_visualRoot != null) _visualRoot.gameObject.SetActive(true);
+            if (_worldShadowGo != null) _worldShadowGo.SetActive(true);
             if (_collider != null) _collider.enabled = true;
             if (_heldViewProp != null)
             {
@@ -432,6 +485,7 @@ namespace HowToVibeCoder.Floor2
             _consumed = true;
             PlayerHasPlunger = true;
             if (_visualRoot != null) _visualRoot.gameObject.SetActive(false);
+            if (_worldShadowGo != null) _worldShadowGo.SetActive(false);
             if (_collider != null) _collider.enabled = false;
             _promptRing.Hide();
 
@@ -441,9 +495,9 @@ namespace HowToVibeCoder.Floor2
 
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(
-                    "Вантуз 90-х в руке! Бей засор в унитазе на ЛКМ (или E). Оружие: 1–5, вантуз: 6.",
-                    "90s Plunger equipped! Plunge any toilet with LMB (or E). Weapons: 1–5, Plunger: 6.",
-                    "已装备90年代皮搋子！用左键（或 E）疏通马桶。武器：1–5，皮搋子：6。"),
+                    "Вантуз 90-х в руке! Бей засор на ЛКМ или E. Смена: B / 1–5.",
+                    "90s Plunger equipped! Plunge on LMB or E. Swap: B / 1–5.",
+                    "已装备90年代皮搋子！用左键或 E 疏通马桶。切换：B / 1–5。"),
                 4.0f);
         }
 

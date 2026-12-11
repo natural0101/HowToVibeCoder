@@ -67,6 +67,8 @@ namespace HowToVibeCoder.QA
             public bool plungerPickedUp;
             public bool plungerToolCombatVerified;
             public bool plungerAlpha6NoConsumableConflictVerified;
+            public bool coffee3In1WithPlungerVerified;
+            public bool plungerSavePersistenceVerified;
             public bool plungerOutsideRestroomVerified;
             public bool plungerRegularNpcHitVerified;
             public bool allStallsPlungeVerified;
@@ -1516,9 +1518,11 @@ namespace HowToVibeCoder.QA
                 Vector3 aim0 = col0 != null ? col0.bounds.center : bowl0.transform.position + Vector3.up * 0.3f;
                 AimPlayerAt(player, new Vector3(aim0.x + 1.45f, 0.05f, aim0.z), aim0);
                 yield return null;
-                yield return ClickBeltLmb();
+                yield return null;
+                bool stall0Targeted = ReferenceEquals(player.CurrentInteractable, flush0);
+                yield return PressKeyE();
                 yield return WaitSeconds(0.40f);
-                stall0Ok = ct0.ClearPlungeCount >= 1 && flush0.CanInteract();
+                stall0Ok = stall0Targeted && ct0.ClearPlungeCount >= 1 && flush0.CanInteract();
             }
             if (bowl2 != null && flush2 != null && ct2 != null)
             {
@@ -1533,7 +1537,7 @@ namespace HowToVibeCoder.QA
             }
             _report.allStallsPlungeVerified = stall0Ok && stall2Ok;
             if (!_report.allStallsPlungeVerified)
-            { ReleaseInputs(); Fail($"Stall 0/2 LMB plunger verification failed: stall0Ok={stall0Ok}, stall2Ok={stall2Ok}"); yield break; }
+            { ReleaseInputs(); Fail($"Stall 0 [E] / Stall 2 LMB plunger verification failed: stall0Ok={stall0Ok}, stall2Ok={stall2Ok}"); yield break; }
 
             // Ensure GodMode is OFF and player HP is full before live combat damage + heal checks
             if (DeveloperConsoleController.GodModeEnabled)
@@ -1627,7 +1631,8 @@ namespace HowToVibeCoder.QA
             if (!_report.plungerToolCombatVerified)
             { ReleaseInputs(); Fail("InputSystem MouseButton.Left 1P Plunger bash failed to hit ClaudeCrab"); yield break; }
 
-            // Test hotkey switching: Key.Digit2 equips Belt (stows Plunger), Key.Digit6 & Numpad6 re-equip Plunger without touching Coffee 3-in-1!
+            // Test hotkey switching: Key.Digit2 equips Belt (stows Plunger), Key.B re-equips Plunger, and Key.Digit6 still consumes Coffee 3-in-1 when owned!
+            prog.AddConsumable(ConsumableId.Coffee3In1, 1);
             int coffeeBefore = prog.GetConsumableCount(ConsumableId.Coffee3In1);
 #if ENABLE_INPUT_SYSTEM
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit2));
@@ -1640,32 +1645,22 @@ namespace HowToVibeCoder.QA
             if (Floor2PlungerPickup.IsPlungerEquipped)
             { ReleaseInputs(); Fail("Pressing Digit2 did not stow 3D Plunger"); yield break; }
 #if ENABLE_INPUT_SYSTEM
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.B));
+            yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState());
+            yield return WaitSeconds(0.15f);
+            bool reequippedViaB = Floor2PlungerPickup.IsPlungerEquipped;
+
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit6));
             yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState());
             yield return WaitSeconds(0.15f);
-            string bannerAfter6 = ReadUiText(GameUIManager.Instance, "HudBanner");
-            bool numpad6Ok = true;
-            if (Floor2PlungerPickup.IsPlungerEquipped)
-            {
-                InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit2));
-                yield return null;
-                InputSystem.QueueStateEvent(kb, new KeyboardState());
-                yield return null;
-                InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Numpad6));
-                yield return null;
-                InputSystem.QueueStateEvent(kb, new KeyboardState());
-                yield return WaitSeconds(0.10f);
-                numpad6Ok = Floor2PlungerPickup.IsPlungerEquipped;
-            }
-            _report.plungerAlpha6NoConsumableConflictVerified = Floor2PlungerPickup.IsPlungerEquipped
-                && numpad6Ok
-                && prog.GetConsumableCount(ConsumableId.Coffee3In1) == coffeeBefore
-                && !bannerAfter6.Contains("Нет расходника")
-                && !bannerAfter6.Contains("Кофе")
-                && !bannerAfter6.Contains("Out of");
+            int coffeeAfter = prog.GetConsumableCount(ConsumableId.Coffee3In1);
+            _report.coffee3In1WithPlungerVerified = coffeeBefore >= 1 && coffeeAfter == coffeeBefore - 1 && Floor2PlungerPickup.IsPlungerEquipped;
+            _report.plungerAlpha6NoConsumableConflictVerified = reequippedViaB && _report.coffee3In1WithPlungerVerified;
             if (!_report.plungerAlpha6NoConsumableConflictVerified)
-            { ReleaseInputs(); Fail($"Key [6] Plunger hotkey conflict/failure: eq={Floor2PlungerPickup.IsPlungerEquipped} num6={numpad6Ok} banner='{bannerAfter6}'"); yield break; }
+            { ReleaseInputs(); Fail($"Key [B] / Coffee [6] check failed: reequippedViaB={reequippedViaB} coffeeBefore={coffeeBefore} coffeeAfter={coffeeAfter}"); yield break; }
+
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit2));
             yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState());
@@ -1737,9 +1732,12 @@ namespace HowToVibeCoder.QA
             if (!_report.claudeCrabDefeated || _report.claudeCrabCashDelta != 0 || _report.claudeCrabPocketFrogDelta != 1 || !_report.crabDamageAndHealVerified)
             { ReleaseInputs(); Fail($"ClaudeCrab defeat/heal/reward failed: defeated={crab.IsDefeated} hpBefore={hpBeforeDefeat:F1} hpAfter={player.Health:F1} cashDelta={_report.claudeCrabCashDelta} frogDelta={_report.claudeCrabPocketFrogDelta}"); yield break; }
 
-            // Verify the crab's +1 PocketFrog genuinely turns in at Floor 2 Onboarding!
+            // Verify the crab's +1 PocketFrog genuinely turns in at Floor 2 Onboarding Intake station via real raycast + Key.E!
             var f2DirCheck = Floor2Director.Instance;
-            if (f2DirCheck != null)
+            Floor2InteractableStation intakeStation = null;
+            foreach (var st in FindObjectsByType<Floor2InteractableStation>(FindObjectsSortMode.None))
+                if (st != null && st.Kind == Floor2StationKind.Intake) { intakeStation = st; break; }
+            if (f2DirCheck != null && intakeStation != null)
             {
                 int prevDelivered = f2DirCheck.FrogsDelivered;
                 int prevNodes = f2DirCheck.CompletedNodes;
@@ -1748,8 +1746,26 @@ namespace HowToVibeCoder.QA
                 int prevFrogValSnap = gsm.PocketFrogValue;
                 f2DirCheck.CompletedNodes &= ~1;
                 f2DirCheck.FrogsDelivered = 0;
-                bool submitted = f2DirCheck.SubmitFrogs();
-                _report.crabOnboardingDeliveryVerified = submitted && f2DirCheck.FrogsDelivered == 1;
+
+                var intakeCol = intakeStation.GetComponent<Collider>() ?? intakeStation.GetComponentInChildren<Collider>();
+                Vector3 intakeAim = intakeCol != null ? intakeCol.bounds.center : intakeStation.transform.position + Vector3.up * 0.6f;
+                bool targetedIntake = false;
+                foreach (Vector3 dir in new[] { Vector3.back, Vector3.right, Vector3.forward, Vector3.left })
+                {
+                    Vector3 feet = intakeAim + dir * 1.35f;
+                    feet.y = 0.05f;
+                    AimPlayerAt(player, feet, intakeAim);
+                    yield return null;
+                    yield return null;
+                    if (ReferenceEquals(player.CurrentInteractable, intakeStation))
+                    { targetedIntake = true; break; }
+                }
+                if (targetedIntake)
+                {
+                    yield return PressKeyE();
+                    yield return WaitSeconds(0.15f);
+                }
+                _report.crabOnboardingDeliveryVerified = targetedIntake && f2DirCheck.FrogsDelivered == 1 && gsm.PocketFrogCount == frogsBefore;
                 f2DirCheck.FrogsDelivered = prevDelivered;
                 f2DirCheck.CompletedNodes = prevNodes;
                 gsm.Cash = prevDirCash;
@@ -1757,7 +1773,7 @@ namespace HowToVibeCoder.QA
                 gsm.PocketFrogValue = prevFrogValSnap;
             }
             if (!_report.crabOnboardingDeliveryVerified)
-            { ReleaseInputs(); Fail("Floor2Director.SubmitFrogs failed to accept crab rare bug-frog"); yield break; }
+            { ReleaseInputs(); Fail("Onboarding Intake raycast + Key.E failed to accept crab rare bug-frog"); yield break; }
 
             // Wait past the 1.05s defeat spin so natural Destroy + OnDestroy() clear the victory bubble, and verify flush unlocks
             yield return WaitSeconds(1.25f);
@@ -1878,7 +1894,7 @@ namespace HowToVibeCoder.QA
 
             // 7. Outside-restroom Plunger persistence & regular Floor 2 NPC LMB Plunger melee test
 #if ENABLE_INPUT_SYSTEM
-            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit6));
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.B));
             yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState());
             yield return null;
@@ -1948,6 +1964,27 @@ namespace HowToVibeCoder.QA
                 InputSystem.settings.backgroundBehavior = prevBg;
 #endif
                 Fail("3D Plunger LMB thrust failed to damage a regular Floor 2 employee NPC");
+                yield break;
+            }
+
+            // 8. Save/load Snapshot roundtrip keeps Plunger ownership and cleared crab state
+            if (f2DirCheck != null)
+            {
+                var snap = f2DirCheck.CaptureState();
+                Floor2PlungerPickup.ResetForNewAttempt();
+                crabToilet.ResetEncounter();
+                f2DirCheck.RestoreState(snap);
+                _report.plungerSavePersistenceVerified = snap.HasPlunger
+                    && snap.CrabDefeated
+                    && Floor2PlungerPickup.PlayerHasPlunger
+                    && crabToilet.PlungeStage >= 3;
+            }
+            if (!_report.plungerSavePersistenceVerified)
+            {
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail("Floor 2 Snapshot Capture/Restore did not persist PlayerHasPlunger and CrabDefeated");
                 yield break;
             }
 

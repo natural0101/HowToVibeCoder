@@ -254,15 +254,28 @@ namespace HowToVibeCoder.Floor2
         [Serializable] public sealed class Snapshot
         {
             public bool Briefed, Finished, InterviewVerified, CatRecruited;
+            public bool HasPlunger, CrabDefeated;
             public int CompletedNodes, EmployeeRecords, FrogsDelivered, Verdict;
             public float Elapsed;
             public HRDirectorBoss.Snapshot Boss;
             public Floor2Employee.Snapshot[] Employees;
         }
-        public Snapshot CaptureState() => new Snapshot { Briefed = Briefed, Finished = Finished,
-            InterviewVerified = InterviewVerified, CatRecruited = CatRecruited, CompletedNodes = CompletedNodes,
-            EmployeeRecords = EmployeeRecords, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed,
-            Boss = Boss ? Boss.CaptureState() : null, Employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).Select(employee => employee.CaptureState()).ToArray() };
+        public Snapshot CaptureState()
+        {
+            var bowl1 = GameObject.Find("WC_ToiletBowl_1");
+            var ct1 = bowl1 ? bowl1.GetComponent<Floor2ClaudeCrabToilet>() : null;
+            return new Snapshot
+            {
+                Briefed = Briefed, Finished = Finished,
+                InterviewVerified = InterviewVerified, CatRecruited = CatRecruited,
+                HasPlunger = Floor2PlungerPickup.PlayerHasPlunger,
+                CrabDefeated = ct1 != null && ct1.IsEncounterCleared,
+                CompletedNodes = CompletedNodes,
+                EmployeeRecords = EmployeeRecords, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed,
+                Boss = Boss ? Boss.CaptureState() : null,
+                Employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).Select(employee => employee.CaptureState()).ToArray()
+            };
+        }
         public void RestoreState(Snapshot saved)
         {
             if (!this || saved == null) return;
@@ -270,6 +283,7 @@ namespace HowToVibeCoder.Floor2
             CatRecruited = saved.CatRecruited; CompletedNodes = saved.CompletedNodes & 7;
             EmployeeRecords = saved.EmployeeRecords & 7; FrogsDelivered = Mathf.Clamp(saved.FrogsDelivered, 0, 3);
             Verdict = Mathf.Clamp(saved.Verdict, 0, 2); Elapsed = Mathf.Max(0f, saved.Elapsed);
+            Floor2PlungerPickup.RestoreSavedState(saved.HasPlunger, saved.CrabDefeated);
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
             if (Boss) Boss.RestoreState(saved.Boss);
             if (Arena) Arena.RestoreAfterLoad();

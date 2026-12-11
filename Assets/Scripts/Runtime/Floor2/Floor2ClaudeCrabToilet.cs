@@ -39,18 +39,37 @@ namespace HowToVibeCoder.Floor2
         private Vector3 _bowlRestLocalPos;
         private Vector3 _waterWorldPos;
 
+        public bool IsEncounterCleared => IsCrabStall && PlungeStage >= 3 && (SpawnedCrab == null || SpawnedCrab.IsDefeated);
+
         public bool IsEncounterOwningToilet() =>
-            IsCrabStall && Floor2PlungerPickup.PlayerHasPlunger && (PlungeStage < 3 || _animating || (SpawnedCrab != null && !SpawnedCrab.IsDefeated));
+            Floor2PlungerPickup.PlayerHasPlunger
+            && (IsCrabStall
+                ? (PlungeStage < 3 || _animating || (SpawnedCrab != null && !SpawnedCrab.IsDefeated))
+                : (Floor2PlungerPickup.IsPlungerEquipped && (ClearPlungeCount == 0 || _animating)));
 
         public bool CanHandlePlunge() =>
-            IsCrabStall && Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3 && !_animating;
+            Floor2PlungerPickup.PlayerHasPlunger && !_animating
+            && (IsCrabStall ? PlungeStage < 3 : (Floor2PlungerPickup.IsPlungerEquipped && ClearPlungeCount == 0));
 
         public bool CanShowPlungePrompt() =>
-            IsCrabStall && Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3;
+            Floor2PlungerPickup.PlayerHasPlunger
+            && (IsCrabStall ? PlungeStage < 3 : (Floor2PlungerPickup.IsPlungerEquipped && ClearPlungeCount == 0));
 
         public void ConfigureStall(bool isCrabStall)
         {
             IsCrabStall = isCrabStall;
+            UpdateClogFoam();
+        }
+
+        public void ApplySavedClearedState(bool crabDefeated)
+        {
+            if (!IsCrabStall || !crabDefeated) return;
+            PlungeStage = 3;
+            _animating = false;
+            _clawsVisible = false;
+            if (_peekClawsGo != null) Destroy(_peekClawsGo);
+            if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
+            if (SpawnedCrab != null) { Destroy(SpawnedCrab.gameObject); SpawnedCrab = null; }
             UpdateClogFoam();
         }
 
@@ -83,6 +102,13 @@ namespace HowToVibeCoder.Floor2
 
         public string GetPlungePrompt()
         {
+            if (!IsCrabStall)
+            {
+                return LocalizationDB.T(
+                    "[E] Проверить трубу вантузом (или ЛКМ)",
+                    "[E] Check pipe with plunger (or LMB)",
+                    "[E] 用皮搋子检查管道（或左键）");
+            }
             return PlungeStage switch
             {
                 0 => LocalizationDB.T("[E] Прокачать засор (или ЛКМ)", "[E] Plunge clog (or LMB)", "[E] 疏通马桶（或左键）"),
@@ -175,7 +201,7 @@ namespace HowToVibeCoder.Floor2
                     2.8f,
                     0.33f);
                 GameStateManager.Instance?.RequestBanner(
-                    LocalizationDB.T("Из унитаза вылезли клешни и рвут вантуз! Бей ЛКМ или Жми E!", "Giant terracotta claws grabbed back! Strike LMB or Press E!", "红色巨钳反抓皮搋子！快用左键或按 E 拔出！"),
+                    LocalizationDB.T("Из унитаза вылезли клешни и рвут вантуз! Бей ЛКМ или жми E!", "Giant terracotta claws grabbed back! Strike LMB or press E!", "红色巨钳反抓皮搋子！快用左键或按 E 拔出！"),
                     3.0f);
                 OnEncounterEvent?.Invoke("pump_2_claws");
             }

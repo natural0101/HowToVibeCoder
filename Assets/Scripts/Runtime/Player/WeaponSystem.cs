@@ -777,10 +777,12 @@ namespace HowToVibeCoder.Player
                 RestoreWeaponAfterCarry();
             }
 
-            if ((GameInput.GetKeyDown(KeyCode.Alpha6) || GameInput.GetKeyDown(KeyCode.Keypad6))
+            if (GameInput.GetKeyDown(KeyCode.B)
                 && HowToVibeCoder.Floor2.Floor2PlungerPickup.PlayerHasPlunger)
             {
-                HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(true);
+                GameInput.ClearScrollWheel();
+                HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(
+                    !HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped);
                 return;
             }
 
@@ -806,9 +808,27 @@ namespace HowToVibeCoder.Player
             if (Mathf.Abs(scroll) > 0.1f)
             {
                 int dir = scroll > 0f ? 1 : -1;
-                int slot = SelectedHotbarSlot < 0 ? 0 : SelectedHotbarSlot;
-                slot = (slot + dir + 5) % 5;
-                TrySelectWeaponSlot(gsm, (WeaponType)(slot + 1));
+                if (HowToVibeCoder.Floor2.Floor2PlungerPickup.PlayerHasPlunger)
+                {
+                    int cur = HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped
+                        ? 5
+                        : (SelectedHotbarSlot < 0 ? 0 : SelectedHotbarSlot);
+                    int next = (cur + dir + 6) % 6;
+                    if (next == 5)
+                    {
+                        HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(true);
+                    }
+                    else
+                    {
+                        TrySelectWeaponSlot(gsm, (WeaponType)(next + 1));
+                    }
+                }
+                else
+                {
+                    int slot = SelectedHotbarSlot < 0 ? 0 : SelectedHotbarSlot;
+                    slot = (slot + dir + 5) % 5;
+                    TrySelectWeaponSlot(gsm, (WeaponType)(slot + 1));
+                }
             }
         }
 
@@ -829,6 +849,11 @@ namespace HowToVibeCoder.Player
 
         private void QuickToggleWeapon(GameStateManager gsm)
         {
+            if (HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped)
+            {
+                HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(false);
+                return;
+            }
             int ownedNonBare = 0;
             WeaponType singleNonBare = WeaponType.Belt;
             for (int i = 1; i <= (int)WeaponType.SawedOff; i++)
