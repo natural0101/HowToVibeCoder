@@ -1597,31 +1597,69 @@ namespace HowToVibeCoder.QA
             bool stall2Ok = false;
             if (bowl0 != null && flush0 != null && ct0 != null)
             {
-                ct0.ResetEncounter();
                 var col0 = bowl0.GetComponentInChildren<Collider>();
                 Vector3 aim0 = col0 != null ? col0.bounds.center : bowl0.transform.position + Vector3.up * 0.3f;
-                AimPlayerAt(player, new Vector3(aim0.x + 1.45f, 0.05f, aim0.z), aim0);
+                Vector3 feet0 = new Vector3(aim0.x + 1.45f, 0.05f, aim0.z);
+
+                ct0.ResetEncounter();
+                AimPlayerAt(player, feet0, aim0);
                 yield return null;
                 yield return null;
-                bool stall0Targeted = ReferenceEquals(player.CurrentInteractable, flush0);
+                bool stall0TargetedE = ReferenceEquals(player.CurrentInteractable, flush0);
                 yield return PressKeyE();
-                yield return WaitSeconds(0.40f);
-                stall0Ok = stall0Targeted && ct0.ClearPlungeCount >= 1 && flush0.CanInteract();
+                yield return WaitSeconds(0.55f);
+                bool stall0PlungeE = stall0TargetedE && ct0.ClearPlungeCount >= 1 && flush0.CanInteract();
+
+                ct0.ResetEncounter();
+                AimPlayerAt(player, feet0, aim0);
+                yield return null;
+                yield return ClickBeltLmb();
+                yield return WaitSeconds(0.55f);
+                bool stall0PlungeLmb = ct0.ClearPlungeCount >= 1 && flush0.CanInteract();
+
+                AimPlayerAt(player, feet0, aim0);
+                yield return null;
+                yield return null;
+                bool stall0FlushTargeted = ReferenceEquals(player.CurrentInteractable, flush0);
+                int f0Before = flush0.FlushCount;
+                yield return PressKeyE();
+                yield return WaitSeconds(0.20f);
+                stall0Ok = stall0PlungeE && stall0PlungeLmb && stall0FlushTargeted && flush0.FlushCount > f0Before;
             }
             if (bowl2 != null && flush2 != null && ct2 != null)
             {
-                ct2.ResetEncounter();
                 var col2 = bowl2.GetComponentInChildren<Collider>();
                 Vector3 aim2 = col2 != null ? col2.bounds.center : bowl2.transform.position + Vector3.up * 0.3f;
-                AimPlayerAt(player, new Vector3(aim2.x + 1.45f, 0.05f, aim2.z), aim2);
+                Vector3 feet2 = new Vector3(aim2.x + 1.45f, 0.05f, aim2.z);
+
+                ct2.ResetEncounter();
+                AimPlayerAt(player, feet2, aim2);
+                yield return null;
+                yield return null;
+                bool stall2TargetedE = ReferenceEquals(player.CurrentInteractable, flush2);
+                yield return PressKeyE();
+                yield return WaitSeconds(0.55f);
+                bool stall2PlungeE = stall2TargetedE && ct2.ClearPlungeCount >= 1 && flush2.CanInteract();
+
+                ct2.ResetEncounter();
+                AimPlayerAt(player, feet2, aim2);
                 yield return null;
                 yield return ClickBeltLmb();
-                yield return WaitSeconds(0.40f);
-                stall2Ok = ct2.ClearPlungeCount >= 1 && flush2.CanInteract();
+                yield return WaitSeconds(0.55f);
+                bool stall2PlungeLmb = ct2.ClearPlungeCount >= 1 && flush2.CanInteract();
+
+                AimPlayerAt(player, feet2, aim2);
+                yield return null;
+                yield return null;
+                bool stall2FlushTargeted = ReferenceEquals(player.CurrentInteractable, flush2);
+                int f2Before = flush2.FlushCount;
+                yield return PressKeyE();
+                yield return WaitSeconds(0.20f);
+                stall2Ok = stall2PlungeE && stall2PlungeLmb && stall2FlushTargeted && flush2.FlushCount > f2Before;
             }
             _report.allStallsPlungeVerified = stall0Ok && stall2Ok;
             if (!_report.allStallsPlungeVerified)
-            { ReleaseInputs(); Fail($"Stall 0 [E] / Stall 2 LMB plunger verification failed: stall0Ok={stall0Ok}, stall2Ok={stall2Ok}"); yield break; }
+            { ReleaseInputs(); Fail($"Stall 0 / Stall 2 E + LMB plunge & real E flush verification failed: stall0Ok={stall0Ok}, stall2Ok={stall2Ok}"); yield break; }
 
             // Ensure GodMode is OFF and player HP is full before live combat damage + heal checks
             if (DeveloperConsoleController.GodModeEnabled)
@@ -1720,11 +1758,17 @@ namespace HowToVibeCoder.QA
             { ReleaseInputs(); Fail("InputSystem MouseButton.Left 1P Plunger bash failed to hit ClaudeCrab"); yield break; }
 
             // Test hotkey switching: Key.Digit2 equips Belt (stows Plunger), Key.B re-equips Plunger,
-            // Key.Digit6 consumes Coffee 3-in-1 & Key.Digit0 consumes DeadlineBar WITHOUT stowing Plunger!
+            // and ALL 5 Consumables [6..0] consume cleanly WITHOUT stowing Plunger or touching weapons!
             float hpBeforeHotkeys = player.Health;
             prog.AddConsumable(ConsumableId.Coffee3In1, 1);
+            prog.AddConsumable(ConsumableId.AntiBugSpray, 1);
+            prog.AddConsumable(ConsumableId.BackupFloppy1998, 1);
+            prog.AddConsumable(ConsumableId.RosinFlux, 1);
             prog.AddConsumable(ConsumableId.DeadlineBar, 1);
             int coffeeBefore = prog.GetConsumableCount(ConsumableId.Coffee3In1);
+            int sprayBefore = prog.GetConsumableCount(ConsumableId.AntiBugSpray);
+            int floppyBefore = prog.GetConsumableCount(ConsumableId.BackupFloppy1998);
+            int fluxBefore = prog.GetConsumableCount(ConsumableId.RosinFlux);
             int barBefore = prog.GetConsumableCount(ConsumableId.DeadlineBar);
 #if ENABLE_INPUT_SYSTEM
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit2));
@@ -1746,23 +1790,42 @@ namespace HowToVibeCoder.QA
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit6));
             yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState());
-            yield return WaitSeconds(0.15f);
+            yield return WaitSeconds(0.12f);
             int coffeeAfter = prog.GetConsumableCount(ConsumableId.Coffee3In1);
+
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit7));
+            yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState());
+            yield return WaitSeconds(0.12f);
+            int sprayAfter = prog.GetConsumableCount(ConsumableId.AntiBugSpray);
+
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit8));
+            yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState());
+            yield return WaitSeconds(0.12f);
+            int floppyAfter = prog.GetConsumableCount(ConsumableId.BackupFloppy1998);
+
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit9));
+            yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState());
+            yield return WaitSeconds(0.12f);
+            int fluxAfter = prog.GetConsumableCount(ConsumableId.RosinFlux);
 
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit0));
             yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState());
-            yield return WaitSeconds(0.15f);
+            yield return WaitSeconds(0.12f);
             int barAfter = prog.GetConsumableCount(ConsumableId.DeadlineBar);
 
-            _report.coffee3In1WithPlungerVerified = coffeeBefore >= 1
-                && coffeeAfter == coffeeBefore - 1
-                && barBefore >= 1
-                && barAfter == barBefore - 1
+            _report.coffee3In1WithPlungerVerified = coffeeBefore >= 1 && coffeeAfter == coffeeBefore - 1
+                && sprayBefore >= 1 && sprayAfter == sprayBefore - 1
+                && floppyBefore >= 1 && floppyAfter == floppyBefore - 1
+                && fluxBefore >= 1 && fluxAfter == fluxBefore - 1
+                && barBefore >= 1 && barAfter == barBefore - 1
                 && Floor2PlungerPickup.IsPlungerEquipped;
             _report.plungerAlpha6NoConsumableConflictVerified = reequippedViaB && _report.coffee3In1WithPlungerVerified;
             if (!_report.plungerAlpha6NoConsumableConflictVerified)
-            { ReleaseInputs(); Fail($"Key [B] / Consumable [6]/[0] check failed: reequippedViaB={reequippedViaB} coffee={coffeeBefore}->{coffeeAfter} bar={barBefore}->{barAfter} plunger={Floor2PlungerPickup.IsPlungerEquipped}"); yield break; }
+            { ReleaseInputs(); Fail($"Key [B] / Consumables [6..0] check failed: reequippedViaB={reequippedViaB} 6={coffeeBefore}->{coffeeAfter} 7={sprayBefore}->{sprayAfter} 8={floppyBefore}->{floppyAfter} 9={fluxBefore}->{fluxAfter} 0={barBefore}->{barAfter} plunger={Floor2PlungerPickup.IsPlungerEquipped}"); yield break; }
 
             // Verify Key.Q toggles Plunger OFF and ON, and MouseScrollY cycles SawedOff (slot 4) -> Plunger (slot 5) -> CaptureNet (slot 0)
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q));
