@@ -2119,7 +2119,7 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
 
-            // 6b. Verify CaptureNet (slot 1), Micro-Uzi (slot 4) & Sawed-Off Shotgun (slot 5) all damage ClaudeCrabNPC via LMB
+            // 6b. Verify Micro-Uzi (slot 4: 3->2), Sawed-Off Shotgun (slot 5: 2->1) & CaptureNet (slot 1: 1->0) all damage ClaudeCrabNPC via LMB
             var crabGunTest = ClaudeCrabNPC.SpawnFromBowl(
                 bowlCollider.bounds.center + new Vector3(0.32f, 0.04f, 0f),
                 new Vector3(-8.55f, 0.01f, -12.55f));
@@ -2132,40 +2132,25 @@ namespace HowToVibeCoder.QA
             ws.UziAmmo = Mathf.Max(ws.UziAmmo, 10);
             ws.SawedOffAmmo = Mathf.Max(ws.SawedOffAmmo, 2);
 
-            Vector3 netFeet = crabGunTest.transform.position + Vector3.right * 1.05f;
-            netFeet.y = 0.05f;
-            netFeet.x = Mathf.Clamp(netFeet.x, -9.4f, -6.5f);
-            netFeet.z = Mathf.Clamp(netFeet.z, -12.8f, -8.0f);
-            ws.Equip(WeaponType.CaptureNet);
-            yield return WaitSeconds(0.15f);
-            AimPlayerAt(player, netFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
-            yield return null;
-            int netHpBefore = crabGunTest.Health;
-            yield return ClickBeltLmb();
-            yield return WaitSeconds(0.30f);
-            bool netDamaged = crabGunTest.Health < netHpBefore;
+            Vector3 AimOffsetSide(float dist) => (crabGunTest.transform.position.x > -8.0f ? Vector3.left : Vector3.right) * dist;
 
-            bool uziDamaged = false;
-            if (!crabGunTest.IsDefeated)
-            {
-                Vector3 uziFeet = crabGunTest.transform.position + Vector3.right * 1.15f;
-                uziFeet.y = 0.05f;
-                uziFeet.x = Mathf.Clamp(uziFeet.x, -9.4f, -6.5f);
-                uziFeet.z = Mathf.Clamp(uziFeet.z, -12.8f, -8.0f);
-                ws.Equip(WeaponType.MicroUzi);
-                yield return WaitSeconds(0.15f);
-                AimPlayerAt(player, uziFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
-                yield return null;
-                int uziHpBefore = crabGunTest.Health;
-                yield return ClickBeltLmb();
-                yield return WaitSeconds(0.22f);
-                uziDamaged = crabGunTest.IsDefeated || crabGunTest.Health < uziHpBefore;
-            }
+            Vector3 uziFeet = crabGunTest.transform.position + AimOffsetSide(1.15f);
+            uziFeet.y = 0.05f;
+            uziFeet.x = Mathf.Clamp(uziFeet.x, -9.4f, -6.5f);
+            uziFeet.z = Mathf.Clamp(uziFeet.z, -12.8f, -8.0f);
+            ws.Equip(WeaponType.MicroUzi);
+            yield return WaitSeconds(0.15f);
+            AimPlayerAt(player, uziFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
+            yield return null;
+            int uziHpBefore = crabGunTest.Health;
+            yield return ClickBeltLmb();
+            yield return WaitSeconds(0.32f);
+            bool uziDamaged = crabGunTest.Health < uziHpBefore;
 
             bool shotgunDamaged = false;
             if (!crabGunTest.IsDefeated)
             {
-                Vector3 sgFeet = crabGunTest.transform.position + Vector3.right * 1.15f;
+                Vector3 sgFeet = crabGunTest.transform.position + AimOffsetSide(1.15f);
                 sgFeet.y = 0.05f;
                 sgFeet.x = Mathf.Clamp(sgFeet.x, -9.4f, -6.5f);
                 sgFeet.z = Mathf.Clamp(sgFeet.z, -12.8f, -8.0f);
@@ -2175,21 +2160,38 @@ namespace HowToVibeCoder.QA
                 yield return null;
                 int sgHpBefore = crabGunTest.Health;
                 yield return ClickBeltLmb();
-                yield return WaitSeconds(0.25f);
+                yield return WaitSeconds(0.32f);
                 shotgunDamaged = crabGunTest.IsDefeated || crabGunTest.Health < sgHpBefore;
+            }
+
+            bool netDamaged = false;
+            if (!crabGunTest.IsDefeated)
+            {
+                Vector3 netFeet = crabGunTest.transform.position + AimOffsetSide(1.05f);
+                netFeet.y = 0.05f;
+                netFeet.x = Mathf.Clamp(netFeet.x, -9.4f, -6.5f);
+                netFeet.z = Mathf.Clamp(netFeet.z, -12.8f, -8.0f);
+                ws.Equip(WeaponType.CaptureNet);
+                yield return WaitSeconds(0.18f);
+                AimPlayerAt(player, netFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
+                yield return null;
+                int netHpBefore = crabGunTest.Health;
+                yield return ClickBeltLmb();
+                yield return WaitSeconds(0.32f);
+                netDamaged = crabGunTest.IsDefeated || crabGunTest.Health < netHpBefore;
             }
             if (crabGunTest != null) Destroy(crabGunTest.gameObject);
             foreach (var extraBubble in FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None))
                 if (extraBubble != null) Destroy(extraBubble.gameObject);
             gsm.PocketFrogCount = frogsAfterLoad;
             gsm.PocketFrogValue = frogValAfterLoad;
-            _report.claudeCrabAllWeaponsVerified = netDamaged && uziDamaged && shotgunDamaged;
+            _report.claudeCrabAllWeaponsVerified = uziDamaged && shotgunDamaged && netDamaged;
             if (!_report.claudeCrabAllWeaponsVerified)
             {
 #if ENABLE_INPUT_SYSTEM
                 InputSystem.settings.backgroundBehavior = prevBg;
 #endif
-                Fail($"ClaudeCrab weapons test failed: netDamaged={netDamaged}, uziDamaged={uziDamaged}, shotgunDamaged={shotgunDamaged}");
+                Fail($"ClaudeCrab weapons test failed: uziDamaged={uziDamaged}, shotgunDamaged={shotgunDamaged}, netDamaged={netDamaged}");
                 yield break;
             }
 
