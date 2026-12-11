@@ -1617,6 +1617,49 @@ namespace HowToVibeCoder.QA
             if (!_report.claudeCrabDefeated || _report.claudeCrabCashDelta != 350)
             { ReleaseInputs(); Fail($"ClaudeCrab defeat or cash failed: defeated={crab.IsDefeated} delta={_report.claudeCrabCashDelta}"); yield break; }
 
+            // Wait past the 1.05s defeat spin so natural Destroy + OnDestroy() clear the victory bubble, and verify flush unlocks
+            yield return WaitSeconds(1.25f);
+            int remainingBubbles1 = FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None).Length;
+            bool encounterReleased = !crabToilet.IsEncounterOwningToilet() && !crabToilet.CanShowPlungePrompt();
+            bool flushUnlockedAfterFight = flush.CanInteract();
+            if (remainingBubbles1 != 0 || !encounterReleased || !flushUnlockedAfterFight)
+            {
+                ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail($"Post-defeat cleanup failed: remainingBubbles={remainingBubbles1}, encounterReleased={encounterReleased}, flushUnlockedAfterFight={flushUnlockedAfterFight}");
+                yield break;
+            }
+
+            // Verify normal toilet flush is genuinely re-enabled via real InputSystem Key.E after defeating Claude-Crab
+            AimPlayerAt(player, pumpFeet, bowlAim);
+            yield return null;
+            yield return null;
+            if (!ReferenceEquals(player.CurrentInteractable, flush))
+            {
+                ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail("Post-defeat toilet flush not targeted by CurrentInteractable raycast");
+                yield break;
+            }
+            int flushBeforePost = flush.FlushCount;
+            yield return PressKeyE();
+            yield return WaitSeconds(0.25f);
+            _report.toiletFlushCount = flush.FlushCount;
+            _report.postDefeatFlushVerified = flush.FlushCount >= 2 && flush.FlushCount > flushBeforePost;
+            if (!_report.postDefeatFlushVerified)
+            {
+                ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail($"Post-defeat flush failed: before={flushBeforePost}, after={flush.FlushCount}");
+                yield break;
+            }
+
             // 6. Verify 100% Crouched Soldering-Iron-only kill (3 -> 0 HP) via InputSystem Key.LeftCtrl + MouseButton.Left
             crabToilet.ResetEncounter();
             yield return null;
@@ -1678,45 +1721,15 @@ namespace HowToVibeCoder.QA
             }
             _report.claudeCrabInputSystemVerified = true;
 
-            // Wait past the 1.25s defeat spin so natural Destroy + OnDestroy() clear the victory bubble, and verify flush unlocks
-            yield return WaitSeconds(1.45f);
-            int remainingBubbles = FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None).Length;
-            bool flushUnlockedAfterFight = flush.CanInteract();
-            _report.claudeCrabPostDefeatCleanupVerified = remainingBubbles == 0 && flushUnlockedAfterFight;
-            if (!_report.claudeCrabPostDefeatCleanupVerified)
+            yield return WaitSeconds(1.25f);
+            int remainingBubbles2 = FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None).Length;
+            _report.claudeCrabPostDefeatCleanupVerified = remainingBubbles1 == 0 && remainingBubbles2 == 0 && encounterReleased && flushUnlockedAfterFight;
+            if (remainingBubbles2 != 0)
             {
 #if ENABLE_INPUT_SYSTEM
                 InputSystem.settings.backgroundBehavior = prevBg;
 #endif
-                Fail($"Post-defeat cleanup failed: remainingBubbles={remainingBubbles}, flushUnlockedAfterFight={flushUnlockedAfterFight}");
-                yield break;
-            }
-
-            // Verify normal toilet flush is genuinely re-enabled via real InputSystem Key.E after defeating Claude-Crab
-            AimPlayerAt(player, pumpFeet, bowlAim);
-            yield return null;
-            yield return null;
-            if (!ReferenceEquals(player.CurrentInteractable, flush))
-            {
-                ReleaseInputs();
-#if ENABLE_INPUT_SYSTEM
-                InputSystem.settings.backgroundBehavior = prevBg;
-#endif
-                Fail("Post-defeat toilet flush not targeted by CurrentInteractable raycast");
-                yield break;
-            }
-            int flushBeforePost = flush.FlushCount;
-            yield return PressKeyE();
-            yield return WaitSeconds(0.25f);
-            _report.toiletFlushCount = flush.FlushCount;
-            _report.postDefeatFlushVerified = flush.FlushCount >= 2 && flush.FlushCount > flushBeforePost;
-            if (!_report.postDefeatFlushVerified)
-            {
-                ReleaseInputs();
-#if ENABLE_INPUT_SYSTEM
-                InputSystem.settings.backgroundBehavior = prevBg;
-#endif
-                Fail($"Post-defeat flush failed: before={flushBeforePost}, after={flush.FlushCount}");
+                Fail($"Post-defeat cleanup after solder-only kill failed: remainingBubbles={remainingBubbles2}");
                 yield break;
             }
 
