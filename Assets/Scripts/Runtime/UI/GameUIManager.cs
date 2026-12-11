@@ -5858,14 +5858,14 @@ namespace HowToVibeCoder.UI
                         gsm.StartNewShift(false);
                     }
                 },
-                iconFile: "indie_icon_play.png", fontSize: 25, tiltDeg: -0.6f, align: TextAnchor.MiddleLeft, anchor: Vector2.right);
+                iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter, anchor: Vector2.right);
             _lobbyStartBtnBg = startBtn.GetComponent<Image>();
             _lobbyStartBtnLabel = startBtn.transform.Find("Label")?.GetComponent<Text>();
-            _lobbyStartBtnLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _lobbyStartBtnLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
             _lobbyStartBtnLabel.verticalOverflow = VerticalWrapMode.Truncate;
             _lobbyStartBtnLabel.resizeTextForBestFit = true;
-            _lobbyStartBtnLabel.resizeTextMinSize = 17;
-            _lobbyStartBtnLabel.resizeTextMaxSize = 25;
+            _lobbyStartBtnLabel.resizeTextMinSize = 13;
+            _lobbyStartBtnLabel.resizeTextMaxSize = 21;
         }
 
         private void CloseCoopLobbyToMenu()

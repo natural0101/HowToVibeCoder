@@ -194,6 +194,7 @@ namespace HowToVibeCoder.Player
                 PlayerCamera.fieldOfView = FieldOfView;
             }
             if (TryGetComponent<WeaponSystem>(out var weapon)) weapon.ResetTransientState();
+            Physics.SyncTransforms();
         }
 
         public event Action<float> OnPlayerDamaged;

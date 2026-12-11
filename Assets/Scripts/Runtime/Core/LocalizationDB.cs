@@ -254,6 +254,7 @@ namespace HowToVibeCoder.Core
             zh["КУС НЕ ПРОЙДЕН"] = "KYC 验证失败";
             zh["ЩИТ ПРОБИТ!"] = "护盾击碎！";
             zh["КРИТИЧЕСКИЙ СБОЙ"] = "核心严重故障";
+            zh["V — голос    E — поднять напарника    R — нести\nF — бросить кадра    F1–F4 — эмоции 90-х"] = "V 语音　 E 扶起队友　 R 扛起\nF 投掷程序员　 F1–F4 复古表情";
         }
 
         private static void SeedBuiltInFallbacks(Dictionary<string, string> en)
@@ -312,6 +313,7 @@ namespace HowToVibeCoder.Core
             en["Захлопнуть двери лифта — ПРОРЫВ НА 2-Й ЭТАЖ!"] = "Slam Elevator Doors — BREAKOUT TO FLOOR 2!";
             en["[ENTER] НАДЕТЬ СКИН"] = "[ENTER] EQUIP SKIN";
             en["[ESC] В КОЛЛЕКЦИЮ"] = "[ESC] STORE IN COLLECTION";
+            en["V — голос    E — поднять напарника    R — нести\nF — бросить кадра    F1–F4 — эмоции 90-х"] = "V — voice    E — revive teammate    R — carry\nF — throw coder    F1–F4 — ’90s emotes";
         }
 
         private static void TryLoadJsonSection(string configBaseName, string sectionName, Dictionary<string, string> target)
