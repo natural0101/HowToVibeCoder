@@ -78,10 +78,19 @@ namespace HowToVibeCoder.QA
 
             gsm.SetScreen(GameScreen.Playing);
             yield return WaitSeconds(0.25f);
+            gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.SolderingIron);
+            gsm.HasElevatorKeycard = true;
+            gsm.ElevatorRepaired = true;
+            gsm.BossDefeated = true;
+            gsm.IsFloor2Unlocked = true;
+            gsm.ApplyBossVerdict(AgentVerdict.Contained);
+            gsm.SetScreen(GameScreen.Playing);
+            yield return WaitSeconds(0.20f);
 
             if (!CampaignLiftTransition.TryBegin(2))
             {
-                Abort("CampaignLiftTransition.TryBegin(2) returned false");
+                GameSaveSystem.CanTravelToFloor(2, out string reason);
+                Abort("CampaignLiftTransition.TryBegin(2) returned false: " + (reason ?? "unknown"));
                 yield break;
             }
             float loadWait = 0f;
