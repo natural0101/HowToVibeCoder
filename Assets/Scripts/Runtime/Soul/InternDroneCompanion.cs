@@ -231,9 +231,21 @@ namespace HowToVibeCoder.Soul
             KeepCarriedCoderOnTray();
         }
 
+        private static Vector3 ClampOutsideFloor2Restroom(Vector3 target, Vector3 playerPos)
+        {
+            if (SceneManager.GetActiveScene().name == "Floor2_HR" &&
+                ((playerPos.x < -3.9f && playerPos.z > -14.2f && playerPos.z < -5.8f) ||
+                 (target.x < -3.9f && target.z > -14.2f && target.z < -5.8f)))
+            {
+                return new Vector3(-2.4f, target.y, -10.0f);
+            }
+            return target;
+        }
+
         private void SnapNearPlayer(Transform playerTf)
         {
             Vector3 desired = playerTf.position - playerTf.forward * FollowDistance + playerTf.right * FollowSideOffset;
+            desired = ClampOutsideFloor2Restroom(desired, playerTf.position);
             desired.y = ResolveGroundY(desired, playerTf.position.y);
             transform.position = desired;
             Vector3 flatForward = new Vector3(playerTf.forward.x, 0f, playerTf.forward.z);
@@ -412,6 +424,7 @@ namespace HowToVibeCoder.Soul
 
                 default:
                     Vector3 desired = player.transform.position - player.transform.forward * FollowDistance + player.transform.right * FollowSideOffset;
+                    desired = ClampOutsideFloor2Restroom(desired, player.transform.position);
                     float distToPlayer = Vector3.Distance(
                         new Vector3(transform.position.x, 0f, transform.position.z),
                         new Vector3(player.transform.position.x, 0f, player.transform.position.z));

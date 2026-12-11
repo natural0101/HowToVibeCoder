@@ -67,6 +67,7 @@ namespace HowToVibeCoder.QA
             public bool toiletPlungeRaycastTargeted;
             public bool pump2FlushLockVerified;
             public bool postPump3FlushLockVerified;
+            public bool postDefeatFlushVerified;
             public bool claudeCrabInputSystemVerified;
             public bool claudeCrabSpawned;
             public bool claudeCrabBeltHitVerified;
@@ -577,6 +578,11 @@ namespace HowToVibeCoder.QA
             vanity.Add(DetailMesh(roomDetails, "Quartz worktop with two cutouts"));
             yield return CaptureDetail("exe_floor2_restroom_vanity.png", new Vector3(-8.5f, 0.05f, -9.60f),
                 new Vector3(-8.7f, 1.42f, -6.42f), 50f, vanity);
+            if (_finished) yield break;
+
+            var southWall = Require(GameObject.Find("WC_WallSouth"), "WC_WallSouth for SE corner verification").GetComponent<Renderer>();
+            yield return CaptureDetail("exe_floor2_restroom_se_corner.png", new Vector3(-9.2f, 0.05f, -8.8f),
+                new Vector3(-5.8f, 0.85f, -13.9f), 60f, new[] { southWall });
             if (_finished) yield break;
 
             // Verify full Floor 2 Plunger + Claude-Crab encounter via real raycasts & real WeaponSystem attacks
@@ -1684,6 +1690,34 @@ namespace HowToVibeCoder.QA
                 InputSystem.settings.backgroundBehavior = prevBg;
 #endif
                 Fail($"Post-defeat cleanup failed: remainingBubbles={remainingBubbles}, flushUnlockedAfterFight={flushUnlockedAfterFight}");
+                yield break;
+            }
+
+            // Verify normal toilet flush is genuinely re-enabled via real InputSystem Key.E after defeating Claude-Crab
+            AimPlayerAt(player, pumpFeet, bowlAim);
+            yield return null;
+            yield return null;
+            if (!ReferenceEquals(player.CurrentInteractable, flush))
+            {
+                ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail("Post-defeat toilet flush not targeted by CurrentInteractable raycast");
+                yield break;
+            }
+            int flushBeforePost = flush.FlushCount;
+            yield return PressKeyE();
+            yield return WaitSeconds(0.25f);
+            _report.toiletFlushCount = flush.FlushCount;
+            _report.postDefeatFlushVerified = flush.FlushCount >= 2 && flush.FlushCount > flushBeforePost;
+            if (!_report.postDefeatFlushVerified)
+            {
+                ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail($"Post-defeat flush failed: before={flushBeforePost}, after={flush.FlushCount}");
                 yield break;
             }
 

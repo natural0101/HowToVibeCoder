@@ -19,7 +19,7 @@ namespace HowToVibeCoder.Floor2
         public static bool PlungerExpendedInToilet { get; set; }
         public static Floor2PlungerPickup Instance { get; private set; }
 
-        private static readonly Vector3 DefaultPickupPos = new Vector3(-7.65f, 0f, -8.85f);
+        private static readonly Vector3 DefaultPickupPos = new Vector3(-7.65f, 0.032f, -8.85f);
 
         private Transform _visualRoot;
         private Collider _collider;
@@ -58,7 +58,7 @@ namespace HowToVibeCoder.Floor2
             if (GameObject.Find("WC_PlungerPickup") != null) return;
 
             var go = new GameObject("WC_PlungerPickup");
-            go.transform.SetPositionAndRotation(DefaultPickupPos, Quaternion.Euler(0f, -125f, 8f));
+            go.transform.SetPositionAndRotation(DefaultPickupPos, Quaternion.Euler(0f, -125f, 0f));
             var col = go.AddComponent<BoxCollider>();
             col.isTrigger = true;
             col.center = new Vector3(0f, 0.34f, 0f);
@@ -135,7 +135,7 @@ namespace HowToVibeCoder.Floor2
                 _promptRing.UpdateFor(this, new Color(0.88f, 0.44f, 0.28f));
                 if (_visualRoot != null)
                 {
-                    _visualRoot.localRotation = Quaternion.Euler(0f, Mathf.Sin(_bobTime * 1.4f) * 6f, 0f);
+                    _visualRoot.localRotation = Quaternion.Euler(0f, Mathf.Sin(_bobTime * 1.4f) * 6f, 8f);
                 }
                 return;
             }
@@ -231,8 +231,8 @@ namespace HowToVibeCoder.Floor2
             var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _heldViewProp.transform);
             if (model != null)
             {
-                model.transform.localPosition = new Vector3(-0.205f, -0.435f, 0.480f);
-                model.transform.localRotation = Quaternion.Euler(6f, 0f, -11f);
+                model.transform.localPosition = new Vector3(-0.245f, -0.435f, 0.505f);
+                model.transform.localRotation = Quaternion.Euler(8f, 0f, -8f);
                 model.transform.localScale = Vector3.one * 0.72f;
             }
 
@@ -242,7 +242,7 @@ namespace HowToVibeCoder.Floor2
             if (handsObj != null)
             {
                 handsObj.transform.localPosition = new Vector3(-0.08f, -0.02f, -0.05f);
-                handsObj.transform.localRotation = Quaternion.identity;
+                handsObj.transform.localRotation = Quaternion.Euler(0f, 12f, -6f);
                 handsObj.transform.localScale = Vector3.one;
 
                 var rightChild = handsObj.transform.Find("Right");

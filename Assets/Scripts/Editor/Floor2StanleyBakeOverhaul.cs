@@ -1112,9 +1112,9 @@ namespace HowToVibeCoder.Editor
                     }
                     if (hits) toDestroy.Add(t.gameObject);
                 }
-                else if (n.StartsWith("f2_pitch_bench", StringComparison.Ordinal) && t.position.x < -3.8f && t.position.z > -15.6f)
+                else if (n.StartsWith("f2_pitch_bench", StringComparison.Ordinal) && t.position.x < -3.8f && t.position.z > -17.3f)
                 {
-                    t.position = new Vector3(-4.8f, 0f, -16.65f);
+                    t.position = new Vector3(-4.8f, 0f, -17.50f);
                     EditorUtility.SetDirty(t);
                 }
             }

@@ -72,7 +72,7 @@ namespace HowToVibeCoder.Editor
                 var radial=Quaternion.Euler(0,angle,0)*Vector3.forward*6;
                 var c=PhysicsBoxObject("PitchGlazingCollision",new Vector3(0,1.575f,-15)+radial,new Vector3(2.08f,3.15f,.08f));c.transform.rotation=Quaternion.Euler(0,angle,0);
             }
-            Place("f2_pitch_bench",new Vector3(-4.8f,0,-16.65f),-90f,Vector3.one,true,_architecture);
+            Place("f2_pitch_bench",new Vector3(-4.8f,0,-17.50f),-90f,Vector3.one,true,_architecture);
             Place("f2_pitch_bench",new Vector3(4.8f,0,-15f),90f,Vector3.one,true,_architecture);
             var entryPortal=Place("elevator_lobby_facade_floor2",new Vector3(0,0,22.7f),180,parent:_architecture,folder:"Assets/Models/Environment/");
             var exitPortal=Place("elevator_lobby_facade_floor2",new Vector3(0,0,-23),0,parent:_architecture,folder:"Assets/Models/Environment/");

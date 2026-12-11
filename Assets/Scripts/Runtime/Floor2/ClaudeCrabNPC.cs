@@ -176,13 +176,17 @@ namespace HowToVibeCoder.Floor2
                 _defeatSpinTimer += dt;
                 if (_visualRoot != null)
                 {
-                    float u = Mathf.Clamp01(_defeatSpinTimer / 1.22f);
+                    float u = Mathf.Clamp01(_defeatSpinTimer / 1.05f);
                     _visualRoot.localPosition = Vector3.up * (Mathf.Sin(u * Mathf.PI) * 0.52f);
                     _visualRoot.localRotation = Quaternion.Euler(u * 380f, u * 540f, u * 180f);
-                    float s = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.90f, u));
+                    float s = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.72f, 1.0f, u));
                     _visualRoot.localScale = Vector3.one * Mathf.Max(0.01f, s);
                 }
-                if (_defeatSpinTimer >= 1.25f) Destroy(gameObject);
+                if (_defeatSpinTimer >= 1.05f)
+                {
+                    ClearActiveBubble();
+                    Destroy(gameObject);
+                }
                 return;
             }
 
@@ -397,7 +401,7 @@ namespace HowToVibeCoder.Floor2
             _activeBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
                 transform.position + Vector3.up * 0.78f,
                 LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
-                1.25f,
+                1.05f,
                 0.34f);
             if (_activeBubble != null && _activeBubble.TryGetComponent<HologramSpeechBubbleEffect>(out var defeatFx))
             {
