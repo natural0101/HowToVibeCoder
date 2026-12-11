@@ -898,8 +898,10 @@ namespace HowToVibeCoder.Editor
             Transform Part(Transform parent, string name, Mesh mesh, Material material, Vector3 position)
             {
                 Transform part = At(parent, name, position);
-                var filter = part.GetComponent<MeshFilter>() ?? part.gameObject.AddComponent<MeshFilter>();
-                var renderer = part.GetComponent<MeshRenderer>() ?? part.gameObject.AddComponent<MeshRenderer>();
+                var filter = part.GetComponent<MeshFilter>();
+                if (!filter) filter = part.gameObject.AddComponent<MeshFilter>();
+                var renderer = part.GetComponent<MeshRenderer>();
+                if (!renderer) renderer = part.gameObject.AddComponent<MeshRenderer>();
                 filter.sharedMesh = mesh;
                 renderer.sharedMaterial = material;
                 renderer.lightmapIndex = -1;
@@ -1415,7 +1417,8 @@ namespace HowToVibeCoder.Editor
         // =====================================================================
         private static void CaptureZoneScreenshots()
         {
-            var camera = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+            var camera = Camera.main;
+            if (!camera) camera = UnityEngine.Object.FindFirstObjectByType<Camera>();
             if (!camera) throw new InvalidOperationException("No Floor 2 camera available for architectural capture.");
             Directory.CreateDirectory(ShotDir);
 

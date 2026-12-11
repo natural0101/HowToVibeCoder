@@ -211,6 +211,8 @@ namespace HowToVibeCoder.Floor2
 
         public bool CanInteract()
         {
+            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.CanHandlePlunge())
+                return enabled && gameObject.activeInHierarchy && (GameStateManager.Instance == null || GameStateManager.Instance.CurrentScreen == GameScreen.Playing);
             if (!enabled || !gameObject.activeInHierarchy || CooldownRemaining > 0f) return false;
             var gsm = GameStateManager.Instance;
             return gsm == null || gsm.CurrentScreen == GameScreen.Playing;
@@ -218,6 +220,8 @@ namespace HowToVibeCoder.Floor2
 
         public string GetPromptText()
         {
+            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.CanHandlePlunge())
+                return crabToilet.GetPlungePrompt();
             return LocalizationDB.T(
                 "[E] Смыть унитаз",
                 "[E] Flush toilet",
@@ -226,6 +230,12 @@ namespace HowToVibeCoder.Floor2
 
         public void Interact(GameObject interactor)
         {
+            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.CanHandlePlunge())
+            {
+                if (!CanInteract()) return;
+                crabToilet.TriggerNextPump(waterDisc);
+                return;
+            }
             if (!CanInteract()) return;
 
             StopPulse(tankReady: true); // Input may arrive on the first ready frame before our Update.

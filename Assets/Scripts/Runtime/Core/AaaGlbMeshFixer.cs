@@ -11,13 +11,21 @@ namespace HowToVibeCoder.Core
     public static class AaaGlbMeshFixer
     {
         private static readonly ShaderTagId LightMode = new ShaderTagId("LightMode");
+        private static string _lastRejectReason = "unknown";
 
         internal static bool IsModelReady(GameObject root) => PrepareModel(root, false);
         internal static bool TryPrepareModel(GameObject root) => PrepareModel(root, true);
 
+        private static bool Reject(string reason)
+        {
+            _lastRejectReason = reason;
+            return false;
+        }
+
         private static bool PrepareModel(GameObject root, bool repair)
         {
-            if (!root) return false;
+            _lastRejectReason = "unknown";
+            if (!root) return Reject("null root");
             bool hasGeometry = false;
             Dictionary<Renderer, Material[]> changedSlots = null;
             Dictionary<Material, Material> repairs = null;
@@ -32,22 +40,36 @@ namespace HowToVibeCoder.Core
                     var mesh = RenderedMesh(renderer);
                     // An explicitly disabled, unbound renderer can be a socket/helper. Empty bound LODs are defects.
                     if (!mesh && !renderer.enabled) continue;
-                    if (!mesh || mesh.vertexCount == 0 || mesh.subMeshCount == 0) return false;
+                    if (!mesh || mesh.vertexCount == 0 || mesh.subMeshCount == 0)
+                        return Reject($"empty/missing mesh on {renderer.name}");
                     var materials = renderer.sharedMaterials;
-                    if (materials.Length < mesh.subMeshCount) return false;
+                    if (materials.Length < mesh.subMeshCount)
+                        return Reject($"material count {materials.Length} < subMeshCount {mesh.subMeshCount} on {renderer.name}");
                     bool changed = false;
                     for (int i = 0; i < materials.Length; i++)
                     {
                         var source = materials[i];
-                        if (!source || !source.shader || IsPlaceholder(source, mesh) || MissingExpectedTexture(source, mesh)) return false;
+                        if (!source) return Reject($"{renderer.name}[{i}] null material");
+                        if (!source.shader) return Reject($"{renderer.name}[{i}] ({source.name}) null shader");
+                        if (IsPlaceholder(source, mesh)) return Reject($"{renderer.name}[{i}] ({source.name}) IsPlaceholder shader={source.shader.name}");
+                        if (MissingExpectedTexture(source, mesh)) return Reject($"{renderer.name}[{i}] ({source.name}) MissingExpectedTexture shader={source.shader.name}");
                         if (UsesSupportedShader(source)) continue;
-                        if (!repair || mesh.HasVertexAttribute(VertexAttribute.Color) ||
-                            !mesh.HasVertexAttribute(VertexAttribute.TexCoord0)) return false;
+                        if (!repair) return Reject($"{renderer.name}[{i}] ({source.name}) unsupported shader={source.shader.name} (no repair)");
+                        if (mesh.HasVertexAttribute(VertexAttribute.Color) || !mesh.HasVertexAttribute(VertexAttribute.TexCoord0))
+                            return Reject($"{renderer.name}[{i}] ({source.name}) unsupported shader={source.shader.name} vcolor={mesh.HasVertexAttribute(VertexAttribute.Color)} uv0={mesh.HasVertexAttribute(VertexAttribute.TexCoord0)}");
                         repairs ??= new Dictionary<Material, Material>();
                         if (!repairs.TryGetValue(source, out var replacement))
                         {
                             replacement = RecoverOpaqueMaterial(source);
-                            if (!replacement) return false;
+                            if (!replacement)
+                            {
+                                var rp = GraphicsSettings.currentRenderPipeline;
+                                var rpTag = source.GetTag("RenderPipeline", false);
+                                var pNames = new System.Text.StringBuilder();
+                                for (int pi = 0; pi < source.passCount; pi++)
+                                    pNames.Append(pi > 0 ? "," : "").Append(source.GetPassName(pi)).Append(":").Append(source.shader.FindPassTagValue(pi, LightMode).name);
+                                return Reject($"{renderer.name}[{i}] ({source.name}) RecoverOpaqueMaterial null shader={source.shader.name} sup={source.shader.isSupported} tag={rpTag} rp={rp?.renderPipelineShaderTag} srcPasses=[{pNames}]");
+                            }
                             repairs.Add(source, replacement);
                         }
                         materials[i] = replacement;
@@ -63,7 +85,7 @@ namespace HowToVibeCoder.Core
                     bool trianglesOnly = true;
                     for (int sub = 0; sub < mesh.subMeshCount; sub++)
                     {
-                        if (mesh.GetIndexCount(sub) == 0) return false;
+                        if (mesh.GetIndexCount(sub) == 0) return Reject($"{renderer.name} sub={sub} zero indices");
                         bool triangles = mesh.GetTopology(sub) == MeshTopology.Triangles;
                         trianglesOnly &= triangles;
                         if (triangles && !mesh.HasVertexAttribute(VertexAttribute.Normal) &&
@@ -72,12 +94,13 @@ namespace HowToVibeCoder.Core
                         if (triangles && checkTangents && !needsTangents)
                             needsTangents = UsesUv0NormalMap(materials[sub]);
                     }
-                    if (needsNormals && (!canRepairBasis || !trianglesOnly)) return false;
+                    if (needsNormals && (!canRepairBasis || !trianglesOnly))
+                        return Reject($"{renderer.name} needsNormals readable={mesh.isReadable} blend={mesh.blendShapeCount} tris={trianglesOnly}");
                     if (trianglesOnly && (needsNormals || needsTangents))
                         (shadingRepairs ??= new Dictionary<Renderer, Mesh>()).Add(renderer, mesh);
                     hasGeometry |= renderer.enabled;
                 }
-                if (!hasGeometry) return false;
+                if (!hasGeometry) return Reject("no enabled geometry");
                 if (shadingRepairs != null)
                 {
                     meshCopies = new Dictionary<Mesh, Mesh>();
@@ -185,6 +208,11 @@ namespace HowToVibeCoder.Core
             var tag = source.GetTag("RenderPipeline", false);
             if (!string.IsNullOrEmpty(tag)) return pipeline && tag == pipeline.renderPipelineShaderTag;
             if (!pipeline) return true;
+            if (pipeline.renderPipelineShaderTag == "UniversalPipeline" &&
+                (shader.name == "Shader Graphs/glTF-pbrMetallicRoughness" ||
+                 shader.name == "Shader Graphs/glTF-unlit" ||
+                 shader.name == "Shader Graphs/glTF-pbrSpecularGlossiness"))
+                return true;
             // Hardware support does not imply a drawable pass (e.g. built-in Mobile/Diffuse).
             for (int i = 0; i < shader.passCount; i++)
             {
@@ -204,14 +232,26 @@ namespace HowToVibeCoder.Core
                 source.renderQueue >= (int)RenderQueue.AlphaTest || source.IsKeywordEnabled("_ALPHATEST_ON") ||
                 source.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")) return null;
             string map = BaseMapProperty(source);
-            if (map == null || source.GetTexture(map) == Texture2D.whiteTexture) return null;
+            bool gltfColorFactor = map == null &&
+                source.shader.name.StartsWith("Shader Graphs/glTF-", System.StringComparison.Ordinal) &&
+                source.HasProperty("baseColorFactor");
+            if (!gltfColorFactor && (map == null || source.GetTexture(map) == Texture2D.whiteTexture)) return null;
             var material = new Material(lit) { name = source.name + "_Recovered" };
-            CopyBaseMap(source, map, material);
+            if (map != null) CopyBaseMap(source, map, material);
+            else material.SetColor("_BaseColor", source.GetColor("baseColorFactor"));
             if (source.HasProperty("_Metallic")) material.SetFloat("_Metallic", source.GetFloat("_Metallic"));
             else if (source.HasProperty("metallicFactor")) material.SetFloat("_Metallic", source.GetFloat("metallicFactor"));
             if (source.HasProperty("_Glossiness")) material.SetFloat("_Smoothness", source.GetFloat("_Glossiness"));
             else if (source.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", source.GetFloat("_Smoothness"));
             else if (source.HasProperty("roughnessFactor")) material.SetFloat("_Smoothness", 1f - source.GetFloat("roughnessFactor"));
+            var emissiveTex = ExtractTexture(source, "emissiveTexture", "_EmissionMap");
+            if (emissiveTex != null || (source.HasProperty("emissiveFactor") && source.GetColor("emissiveFactor").maxColorComponent > 0.001f))
+            {
+                material.EnableKeyword("_EMISSION");
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                if (emissiveTex != null) material.SetTexture("_EmissionMap", emissiveTex);
+                if (source.HasProperty("emissiveFactor")) material.SetColor("_EmissionColor", source.GetColor("emissiveFactor"));
+            }
             var normal = ExtractTexture(source, "normalTexture", "_BumpMap");
             if (normal)
             {
@@ -268,7 +308,7 @@ namespace HowToVibeCoder.Core
             if (!root) return;
             if (!TryPrepareModel(root))
             {
-                string message = $"[AaaGlbFix] Rejected incomplete model {label ?? root.name}.";
+                string message = $"[AaaGlbFix] Rejected incomplete model {label ?? root.name}: {_lastRejectReason}.";
                 if (root.scene.IsValid()) root.SetActive(false);
                 // The editor ingestor has no result to check. Don't let it bake an empty replacement.
                 if (!Application.isPlaying) throw new System.InvalidOperationException(message);

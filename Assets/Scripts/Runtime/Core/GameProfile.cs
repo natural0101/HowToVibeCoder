@@ -17,7 +17,7 @@ namespace HowToVibeCoder.Core
 #else
         internal static bool IsCampaignAudit { get; } =
             Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1" &&
-            Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "-reviewCampaignSuite" || IsMenuReviewArgument(arg));
+            Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "-reviewCampaignSuite" || arg == "-captureClaudeCrabVideo" || IsMenuReviewArgument(arg));
 #endif
         private static readonly Dictionary<string, object> AuditPrefs =
             IsCampaignAudit ? new Dictionary<string, object>() : null;

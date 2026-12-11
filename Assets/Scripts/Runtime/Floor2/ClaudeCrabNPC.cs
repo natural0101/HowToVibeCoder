@@ -1,0 +1,392 @@
+using System;
+using System.Collections.Generic;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Player;
+using HowToVibeCoder.VFX;
+using UnityEngine;
+
+namespace HowToVibeCoder.Floor2
+{
+    /// <summary>
+    /// Terracotta Claude-inspired mutant crab bursting out of the Floor 2 toilet bowl after 3 plunger pumps.
+    /// Scuttles across the restroom tiles, snaps articulated pincers, throws holo-bubbles, and drops +$350 when defeated.
+    /// </summary>
+    public sealed class ClaudeCrabNPC : MonoBehaviour, IDamageable, IInteractable
+    {
+        public event Action OnDefeated;
+
+        public int Health { get; private set; } = 3;
+        public bool IsDefeated { get; private set; }
+        public bool HasLanded { get; private set; }
+
+        private Transform _visualRoot;
+        private Transform _bodyShell, _eyeL, _eyeR, _tailCable;
+        private Transform _clawArmL, _clawTopL, _clawBotL;
+        private Transform _clawArmR, _clawTopR, _clawBotR;
+        private readonly Transform[] _legsL = new Transform[3];
+        private readonly Transform[] _legsR = new Transform[3];
+
+        private Quaternion _armLRest, _armRRest, _topLRest, _topRRest, _botLRest, _botRRest;
+        private readonly Quaternion[] _legLRest = new Quaternion[3];
+        private readonly Quaternion[] _legRRest = new Quaternion[3];
+        private Quaternion _eyeLRest, _eyeRRest, _tailRest;
+
+        private readonly List<Renderer> _renderers = new List<Renderer>();
+        private MaterialPropertyBlock _flashBlock;
+        private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+
+        private Vector3 _launchStart, _launchLand;
+        private float _launchTimer = -1f;
+        private const float LaunchDuration = 0.68f;
+
+        private float _scuttleTime;
+        private float _strafeDir = 1f;
+        private float _strafeTimer = 1.15f;
+        private float _hitCooldown;
+        private float _flashTimer;
+        private float _defeatSpinTimer = -1f;
+        private float _bubbleCooldown = 0.25f;
+        private int _bubbleIndex;
+        private Vector3 _knockVel;
+        private SphereCollider _hitCollider;
+
+        private static readonly (string ru, string en, string zh)[] BarkLines =
+        {
+            ("НЕ СМЫВАЙ! Я ПОЧИНЮ ПРОД!", "DON'T FLUSH! I'LL FIX PROD!", "别冲我！我还能修线上问题！"),
+            ("429: СЛИШКОМ МНОГО ВАНТУЗА!", "429: TOO MANY PLUNGERS!", "429：皮搋子请求过多！"),
+            ("Я НЕ БАГ — Я КЛАУД-КРАБ!", "NOT A BUG — I'M CLAUDE-CRAB!", "我不是 Bug —— 我是克劳德蟹！"),
+        };
+
+        public static ClaudeCrabNPC SpawnFromBowl(Vector3 bowlRimPos, Vector3 landingFloorPos)
+        {
+            var go = new GameObject("Floor2_ClaudeCrabNPC");
+            go.transform.position = bowlRimPos;
+            var npc = go.AddComponent<ClaudeCrabNPC>();
+            npc.BeginEruption(bowlRimPos, landingFloorPos);
+            return npc;
+        }
+
+        private void Awake()
+        {
+            _flashBlock = new MaterialPropertyBlock();
+            _hitCollider = gameObject.AddComponent<SphereCollider>();
+            _hitCollider.center = new Vector3(0f, 0.26f, 0f);
+            _hitCollider.radius = 0.48f;
+            _hitCollider.isTrigger = false;
+
+            BuildVisualRig();
+        }
+
+        private void BuildVisualRig()
+        {
+            var vr = new GameObject("CrabVisualRoot");
+            vr.transform.SetParent(transform, false);
+            _visualRoot = vr.transform;
+
+            var model = RuntimeModelLoader.TryInstantiateModel("Characters", "char_claude_crab", _visualRoot);
+            if (model == null)
+            {
+                var fallback = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                fallback.transform.SetParent(_visualRoot, false);
+                fallback.transform.localScale = new Vector3(0.65f, 0.34f, 0.48f);
+                fallback.transform.localPosition = new Vector3(0f, 0.22f, 0f);
+                Destroy(fallback.GetComponent<Collider>());
+                _renderers.AddRange(fallback.GetComponentsInChildren<Renderer>());
+                return;
+            }
+
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            model.transform.localScale = Vector3.one * 1.65f;
+
+            _renderers.AddRange(model.GetComponentsInChildren<Renderer>(true));
+
+            _bodyShell = FindNode(model.transform, "Body_Shell");
+            _eyeL = FindNode(model.transform, "Eye_L");
+            _eyeR = FindNode(model.transform, "Eye_R");
+            _tailCable = FindNode(model.transform, "Tail_Cable");
+            _clawArmL = FindNode(model.transform, "ClawArm_L");
+            _clawTopL = FindNode(model.transform, "ClawPincer_L_Top");
+            _clawBotL = FindNode(model.transform, "ClawPincer_L_Bot");
+            _clawArmR = FindNode(model.transform, "ClawArm_R");
+            _clawTopR = FindNode(model.transform, "ClawPincer_R_Top");
+            _clawBotR = FindNode(model.transform, "ClawPincer_R_Bot");
+
+            for (int i = 0; i < 3; i++)
+            {
+                _legsL[i] = FindNode(model.transform, "Leg_L" + (i + 1));
+                _legsR[i] = FindNode(model.transform, "Leg_R" + (i + 1));
+                if (_legsL[i]) _legLRest[i] = _legsL[i].localRotation;
+                if (_legsR[i]) _legRRest[i] = _legsR[i].localRotation;
+            }
+
+            if (_clawArmL) _armLRest = _clawArmL.localRotation;
+            if (_clawArmR) _armRRest = _clawArmR.localRotation;
+            if (_clawTopL) _topLRest = _clawTopL.localRotation;
+            if (_clawTopR) _topRRest = _clawTopR.localRotation;
+            if (_clawBotL) _botLRest = _clawBotL.localRotation;
+            if (_clawBotR) _botRRest = _clawBotR.localRotation;
+            if (_eyeL) _eyeLRest = _eyeL.localRotation;
+            if (_eyeR) _eyeRRest = _eyeR.localRotation;
+            if (_tailCable) _tailRest = _tailCable.localRotation;
+        }
+
+        private static Transform FindNode(Transform root, string exactName)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == exactName || t.name.StartsWith(exactName + " ", StringComparison.Ordinal))
+                    return t;
+            }
+            return null;
+        }
+
+        private void BeginEruption(Vector3 bowlRimPos, Vector3 landingFloorPos)
+        {
+            _launchStart = bowlRimPos;
+            _launchLand = new Vector3(landingFloorPos.x, 0.01f, landingFloorPos.z);
+            _launchTimer = 0f;
+            HasLanded = false;
+
+            var player = PlayerFPSController.Instance;
+            if (player != null)
+            {
+                Vector3 toPlayer = player.transform.position - _launchLand;
+                toPlayer.y = 0f;
+                if (toPlayer.sqrMagnitude > 0.01f)
+                    transform.rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
+            }
+
+            CombatJuiceVFX.Instance?.SpawnWaterSplash(bowlRimPos, Vector3.up);
+            StudioAudioSystem.Instance?.PlaySfx("toilet_flush", 0.9f, 1.12f);
+            EmitBark(0);
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+
+            if (_hitCooldown > 0f) _hitCooldown = Mathf.Max(0f, _hitCooldown - dt);
+            UpdateHitFlash(dt);
+
+            if (IsDefeated)
+            {
+                _defeatSpinTimer += dt;
+                if (_visualRoot != null)
+                {
+                    float u = Mathf.Clamp01(_defeatSpinTimer / 0.85f);
+                    _visualRoot.localPosition = Vector3.up * (Mathf.Sin(u * Mathf.PI) * 0.52f);
+                    _visualRoot.localRotation = Quaternion.Euler(u * 380f, u * 540f, u * 180f);
+                    float s = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.85f, u));
+                    _visualRoot.localScale = Vector3.one * Mathf.Max(0.01f, s);
+                }
+                if (_defeatSpinTimer >= 0.88f) Destroy(gameObject);
+                return;
+            }
+
+            if (_launchTimer >= 0f && !HasLanded)
+            {
+                _launchTimer += dt;
+                float u = Mathf.Clamp01(_launchTimer / LaunchDuration);
+                Vector3 p = Vector3.Lerp(_launchStart, _launchLand, u);
+                p.y += Mathf.Sin(u * Mathf.PI) * 0.92f;
+                transform.position = p;
+                AnimateLimbs(u * 10f, furious: true);
+                if (u >= 1f)
+                {
+                    HasLanded = true;
+                    transform.position = _launchLand;
+                    CombatJuiceVFX.Instance?.SpawnWaterSplash(_launchLand + Vector3.up * 0.1f, Vector3.up);
+                    StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.82f, 0.95f);
+                }
+                return;
+            }
+
+            _scuttleTime += dt;
+            _strafeTimer -= dt;
+            if (_strafeTimer <= 0f)
+            {
+                _strafeDir = -_strafeDir;
+                _strafeTimer = 1.05f;
+            }
+
+            // Face player smoothly while scuttling sideways across the restroom tiles
+            var player = PlayerFPSController.Instance;
+            if (player != null)
+            {
+                Vector3 look = player.transform.position - transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude > 0.04f)
+                {
+                    var targetRot = Quaternion.LookRotation(look.normalized, Vector3.up);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, dt * 7f);
+                }
+            }
+
+            Vector3 sideMove = transform.right * (_strafeDir * 1.35f * dt);
+            Vector3 nextPos = transform.position + sideMove + _knockVel * dt;
+            _knockVel = Vector3.MoveTowards(_knockVel, Vector3.zero, dt * 8f);
+
+            // Clamp safely inside open Floor 2 restroom tile area
+            nextPos.x = Mathf.Clamp(nextPos.x, -10.35f, -7.25f);
+            nextPos.z = Mathf.Clamp(nextPos.z, -12.65f, -8.35f);
+            nextPos.y = 0.01f;
+            transform.position = nextPos;
+
+            if (_bubbleCooldown > 0f)
+            {
+                _bubbleCooldown -= dt;
+                if (_bubbleCooldown <= 0f)
+                {
+                    _bubbleIndex = (_bubbleIndex + 1) % BarkLines.Length;
+                    EmitBark(_bubbleIndex);
+                    _bubbleCooldown = 2.6f;
+                }
+            }
+
+            AnimateLimbs(_scuttleTime, furious: false);
+        }
+
+        private void AnimateLimbs(float t, bool furious)
+        {
+            float speed = furious ? 16f : 11f;
+            if (_bodyShell)
+            {
+                float hop = Mathf.Abs(Mathf.Sin(t * speed)) * (furious ? 0.032f : 0.018f);
+                _bodyShell.localPosition = new Vector3(0f, 0.165f + hop, 0f);
+                _bodyShell.localRotation = Quaternion.Euler(
+                    Mathf.Sin(t * 7f) * 3.5f,
+                    0f,
+                    Mathf.Cos(t * speed) * 4.5f);
+            }
+
+            // Snap left/right claws aggressively out of phase
+            float snapL = Mathf.Max(0f, Mathf.Sin(t * 7.5f));
+            float snapR = Mathf.Max(0f, Mathf.Sin(t * 7.5f + 1.8f));
+            if (_clawArmL)
+                _clawArmL.localRotation = _armLRest * Quaternion.Euler(-14f - 18f * snapL, 12f * Mathf.Sin(t * 4f), 0f);
+            if (_clawArmR)
+                _clawArmR.localRotation = _armRRest * Quaternion.Euler(-14f - 18f * snapR, -12f * Mathf.Sin(t * 4f), 0f);
+            if (_clawTopL) _clawTopL.localRotation = _topLRest * Quaternion.Euler(-28f * snapL, 0f, 0f);
+            if (_clawBotL) _clawBotL.localRotation = _botLRest * Quaternion.Euler(26f * snapL, 0f, 0f);
+            if (_clawTopR) _clawTopR.localRotation = _topRRest * Quaternion.Euler(-28f * snapR, 0f, 0f);
+            if (_clawBotR) _clawBotR.localRotation = _botRRest * Quaternion.Euler(26f * snapR, 0f, 0f);
+
+            // Alternating tripod gait for 6 jointed crab legs
+            for (int i = 0; i < 3; i++)
+            {
+                float phL = t * speed + i * 2.1f;
+                float phR = t * speed + i * 2.1f + Mathf.PI;
+                if (_legsL[i])
+                    _legsL[i].localRotation = _legLRest[i] * Quaternion.Euler(Mathf.Sin(phL) * 14f, 0f, Mathf.Cos(phL) * 10f);
+                if (_legsR[i])
+                    _legsR[i].localRotation = _legRRest[i] * Quaternion.Euler(Mathf.Sin(phR) * 14f, 0f, -Mathf.Cos(phR) * 10f);
+            }
+
+            if (_eyeL) _eyeL.localRotation = _eyeLRest * Quaternion.Euler(Mathf.Sin(t * 6f) * 8f, Mathf.Cos(t * 4f) * 10f, 0f);
+            if (_eyeR) _eyeR.localRotation = _eyeRRest * Quaternion.Euler(-Mathf.Sin(t * 6f) * 8f, Mathf.Cos(t * 4f) * 10f, 0f);
+            if (_tailCable) _tailCable.localRotation = _tailRest * Quaternion.Euler(Mathf.Sin(t * 8f) * 9f, Mathf.Cos(t * 5f) * 12f, 0f);
+        }
+
+        private void EmitBark(int idx)
+        {
+            var b = BarkLines[idx % BarkLines.Length];
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 0.92f,
+                LocalizationDB.T(b.ru, b.en, b.zh),
+                2.2f);
+        }
+
+        public bool CanInteract() => !IsDefeated && enabled && gameObject.activeInHierarchy;
+
+        public string GetPromptText()
+        {
+            return LocalizationDB.T(
+                "Прихлопнуть Клауд-Краба",
+                "Smack Claude-Crab",
+                "拍扁克劳德蟹");
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            if (IsDefeated) return;
+            Vector3 dir = interactor != null
+                ? (transform.position - interactor.transform.position).normalized
+                : -transform.forward;
+            ApplyDamage(new DamageInfo
+            {
+                Amount = 1f,
+                Kind = DamageKind.Belt,
+                HitPoint = transform.position + Vector3.up * 0.28f,
+                HitDirection = dir,
+                Instigator = interactor,
+            });
+        }
+
+        public bool ApplyDamage(DamageInfo info)
+        {
+            if (IsDefeated || _hitCooldown > 0f) return false;
+            _hitCooldown = 0.24f;
+            Health = Mathf.Max(0, Health - 1);
+            _flashTimer = 0.16f;
+
+            Vector3 knock = info.HitDirection;
+            knock.y = 0f;
+            if (knock.sqrMagnitude < 0.01f) knock = -transform.forward;
+            _knockVel = knock.normalized * 2.4f;
+
+            Vector3 hp = info.HitPoint.sqrMagnitude > 0.01f ? info.HitPoint : transform.position + Vector3.up * 0.26f;
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(hp, Vector3.up, 22, new Color(1f, 0.56f, 0.22f), spawnScorch: false);
+            PlayerFPSController.Instance?.AddCameraShake(0.22f);
+            StudioAudioSystem.Instance?.PlaySfx("hitmarker", 0.78f, 1.05f);
+
+            if (Health <= 0)
+            {
+                DefeatCrab();
+            }
+            return true;
+        }
+
+        private void DefeatCrab()
+        {
+            IsDefeated = true;
+            _defeatSpinTimer = 0f;
+            if (_hitCollider != null) _hitCollider.enabled = false;
+
+            Vector3 burstPos = transform.position + Vector3.up * 0.32f;
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos, Vector3.up, 38, new Color(0.32f, 0.92f, 1f), spawnScorch: false);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos + Vector3.up * 0.08f, Vector3.up, 28, new Color(1f, 0.78f, 0.24f), spawnScorch: false);
+            StudioAudioSystem.Instance?.PlaySfx("tarot_cash", 0.9f, 1.0f);
+
+            GameStateManager.Instance?.AddCash(350, LocalizationDB.T("Клауд-Краб усмирён", "Claude-Crab defeated", "搞定克劳德蟹"));
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 0.95f,
+                LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
+                2.4f);
+            GameStateManager.Instance?.RequestBanner(
+                LocalizationDB.T(
+                    "Клауд-Краб ушёл обратно в кэш (+$350)!",
+                    "Claude-Crab cleared from the pipes (+$350)!",
+                    "克劳德蟹已被清出管道（+$350）！"),
+                3.2f);
+
+            OnDefeated?.Invoke();
+        }
+
+        private void UpdateHitFlash(float dt)
+        {
+            if (_flashTimer <= 0f) return;
+            _flashTimer = Mathf.Max(0f, _flashTimer - dt);
+            float w = _flashTimer > 0f ? (_flashTimer / 0.16f) : 0f;
+            foreach (var r in _renderers)
+            {
+                if (!r) continue;
+                r.GetPropertyBlock(_flashBlock);
+                _flashBlock.SetColor(EmissionId, new Color(1f, 0.65f, 0.35f) * (w * 2.2f));
+                r.SetPropertyBlock(_flashBlock);
+            }
+        }
+    }
+}

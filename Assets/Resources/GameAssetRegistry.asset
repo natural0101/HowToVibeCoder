@@ -17,6 +17,10 @@ MonoBehaviour:
     Prefab: {fileID: 6635245195314443262, guid: 4f062d1f8673e9a4a8a20fb098adbe51, type: 3}
   - Key: Hero90s_Unity
     Prefab: {fileID: 6635245195314443262, guid: 4f062d1f8673e9a4a8a20fb098adbe51, type: 3}
+  - Key: Characters/char_claude_crab
+    Prefab: {fileID: -7802146412044204075, guid: a8a3ac8cd433bac4b8ff165b975002c1, type: 3}
+  - Key: char_claude_crab
+    Prefab: {fileID: -7802146412044204075, guid: a8a3ac8cd433bac4b8ff165b975002c1, type: 3}
   - Key: Characters/char_partner_90s
     Prefab: {fileID: -5769692649204435575, guid: 0fa8411fa60db6c45bb8c469d4e8b4b6, type: 3}
   - Key: char_partner_90s
@@ -241,6 +245,10 @@ MonoBehaviour:
     Prefab: {fileID: -7919868219363215847, guid: ae14229e70cce014f8867fb84e59b009, type: 3}
   - Key: f2_laptop
     Prefab: {fileID: -7919868219363215847, guid: ae14229e70cce014f8867fb84e59b009, type: 3}
+  - Key: Floor2_CAD/prop_plunger_90s
+    Prefab: {fileID: -3248465083136402020, guid: ed14ce2f3d7805c49b621c05dcf4a5b8, type: 3}
+  - Key: prop_plunger_90s
+    Prefab: {fileID: -3248465083136402020, guid: ed14ce2f3d7805c49b621c05dcf4a5b8, type: 3}
   - Key: Floor1_AAA/f1_acc_rfid_badge
     Prefab: {fileID: 569496125694053626, guid: 6ed23162698c64146bd670e760120504, type: 3}
   - Key: f1_acc_rfid_badge
@@ -257,6 +265,8 @@ MonoBehaviour:
     Prefab: {fileID: 2107409826236812522, guid: e3d3732c2835f254eae7d7fb49af18de, type: 3}
   - Key: f1_boss_ai_agent_v01
     Prefab: {fileID: 2107409826236812522, guid: e3d3732c2835f254eae7d7fb49af18de, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/f1_cad_desk_lamp
+    Prefab: {fileID: 8771091787928289351, guid: dce992eb6a2791044b4803933446be40, type: 3}
   - Key: Floor1_AAA/f1_cad_desk_lamp
     Prefab: {fileID: 8771091787928289351, guid: dce992eb6a2791044b4803933446be40, type: 3}
   - Key: f1_cad_desk_lamp
@@ -369,38 +379,56 @@ MonoBehaviour:
     Prefab: {fileID: 7822290431687498401, guid: 32e561401726b3043abd1dc27a804d8a, type: 3}
   - Key: f1_skyline_glass_tower
     Prefab: {fileID: 7822290431687498401, guid: 32e561401726b3043abd1dc27a804d8a, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/intake_folders
+    Prefab: {fileID: 8771091787928289351, guid: 46b830c93ed4d9e47a3fd790f049ee19, type: 3}
   - Key: Floor1_AAA/intake_folders
     Prefab: {fileID: 8771091787928289351, guid: 46b830c93ed4d9e47a3fd790f049ee19, type: 3}
   - Key: intake_folders
     Prefab: {fileID: 8771091787928289351, guid: 46b830c93ed4d9e47a3fd790f049ee19, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/lift_call_station
+    Prefab: {fileID: 8771091787928289351, guid: d14f6279560718d48bcc95e96c476bf2, type: 3}
   - Key: Floor1_AAA/lift_call_station
     Prefab: {fileID: 8771091787928289351, guid: d14f6279560718d48bcc95e96c476bf2, type: 3}
   - Key: lift_call_station
     Prefab: {fileID: 8771091787928289351, guid: d14f6279560718d48bcc95e96c476bf2, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/lift_indicator_err
+    Prefab: {fileID: 8771091787928289351, guid: 04bc7b940383e4147a35ad1ef3fbf511, type: 3}
   - Key: Floor1_AAA/lift_indicator_err
     Prefab: {fileID: 8771091787928289351, guid: 04bc7b940383e4147a35ad1ef3fbf511, type: 3}
   - Key: lift_indicator_err
     Prefab: {fileID: 8771091787928289351, guid: 04bc7b940383e4147a35ad1ef3fbf511, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/memo_pad
+    Prefab: {fileID: -5028766804151427883, guid: 3c2df94042dfe1b4983b4245db5e6599, type: 3}
   - Key: Floor1_AAA/memo_pad
     Prefab: {fileID: -5028766804151427883, guid: 3c2df94042dfe1b4983b4245db5e6599, type: 3}
   - Key: memo_pad
     Prefab: {fileID: -5028766804151427883, guid: 3c2df94042dfe1b4983b4245db5e6599, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/plaque_bezel
+    Prefab: {fileID: 6121752705775504443, guid: b26eed33dfae01d49b5cb3f45722b8ea, type: 3}
   - Key: Floor1_AAA/plaque_bezel
     Prefab: {fileID: 6121752705775504443, guid: b26eed33dfae01d49b5cb3f45722b8ea, type: 3}
   - Key: plaque_bezel
     Prefab: {fileID: 6121752705775504443, guid: b26eed33dfae01d49b5cb3f45722b8ea, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/plaque_pin
+    Prefab: {fileID: 8771091787928289351, guid: e8d51744be49ec7459adb0a857e21446, type: 3}
   - Key: Floor1_AAA/plaque_pin
     Prefab: {fileID: 8771091787928289351, guid: e8d51744be49ec7459adb0a857e21446, type: 3}
   - Key: plaque_pin
     Prefab: {fileID: 8771091787928289351, guid: e8d51744be49ec7459adb0a857e21446, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/porcelain_cup
+    Prefab: {fileID: 8771091787928289351, guid: 393c1fe941fd89f42b8cedf693407c0a, type: 3}
   - Key: Floor1_AAA/porcelain_cup
     Prefab: {fileID: 8771091787928289351, guid: 393c1fe941fd89f42b8cedf693407c0a, type: 3}
   - Key: porcelain_cup
     Prefab: {fileID: 8771091787928289351, guid: 393c1fe941fd89f42b8cedf693407c0a, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/power_bar
+    Prefab: {fileID: 8771091787928289351, guid: 003a29879dadc254684c82d126a9cbe2, type: 3}
   - Key: Floor1_AAA/power_bar
     Prefab: {fileID: 8771091787928289351, guid: 003a29879dadc254684c82d126a9cbe2, type: 3}
   - Key: power_bar
     Prefab: {fileID: 8771091787928289351, guid: 003a29879dadc254684c82d126a9cbe2, type: 3}
+  - Key: Floor1_AAA/Arch_Detail/spiral_ledger
+    Prefab: {fileID: 8771091787928289351, guid: 39ed268ab9441b342a371087b6be0423, type: 3}
   - Key: Floor1_AAA/spiral_ledger
     Prefab: {fileID: 8771091787928289351, guid: 39ed268ab9441b342a371087b6be0423, type: 3}
   - Key: spiral_ledger
@@ -1453,12 +1481,44 @@ MonoBehaviour:
     Font: {fileID: 12800000, guid: 2adbe3b4d72c43e2b2ce493ad97246ab, type: 3}
   - Key: 06_JetBrains_Mono
     Font: {fileID: 12800000, guid: c2238881bd1a4e62b568ac871d64d077, type: 3}
+  - Key: Bitter-SemiBold
+    Font: {fileID: 12800000, guid: 1fdc89f42df04d5ba53695c2e2d7d9e1, type: 3}
   - Key: NotoSansCJKsc-Bold
     Font: {fileID: 12800000, guid: 9f5ea1c63a6ca7843ae8970244c9397f, type: 3}
   - Key: NotoSerifCJKsc-Bold
     Font: {fileID: 12800000, guid: e2b7f6c2afb240f29cacf46ddfce497f, type: 3}
   - Key: NotoSerifCJKsc-Regular
     Font: {fileID: 12800000, guid: d97f33623764453bbe8aae1818302a73, type: 3}
+  - Key: Onest-Bold
+    Font: {fileID: 12800000, guid: 1f120293b1c693a40ad1c35c9393b09a, type: 3}
+  - Key: Onest-ExtraBold
+    Font: {fileID: 12800000, guid: 6c6c4c1f2bc3d3a47a53465e1ed08a7f, type: 3}
+  - Key: Onest-Medium
+    Font: {fileID: 12800000, guid: e4a771265e3852e47a998dff2b7efe5d, type: 3}
+  - Key: Onest-Regular
+    Font: {fileID: 12800000, guid: 802aba7e8ee4b0c43a2870d07a9e2180, type: 3}
+  - Key: Onest-SemiBold
+    Font: {fileID: 12800000, guid: ea7a781a99765014497179c0c2713f02, type: 3}
+  - Key: Onest-Variable
+    Font: {fileID: 12800000, guid: 3de5ee84ff6dded4ab120d2349c74c4b, type: 3}
+  - Key: Podkova-ExtraBold
+    Font: {fileID: 12800000, guid: 27e275e070134753a52ba272d2f2f8b2, type: 3}
+  - Key: Podkova-SemiBold
+    Font: {fileID: 12800000, guid: e2a0f63dfc1940628adea98a21819974, type: 3}
+  - Key: RussoOne-Regular
+    Font: {fileID: 12800000, guid: 3543636b0cab5a046a8538364791ec1e, type: 3}
+  - Key: SourceSans3-Regular
+    Font: {fileID: 12800000, guid: 0d23f347fbfd40ce9b01e626e2fb1932, type: 3}
+  - Key: SourceSans3-Semibold
+    Font: {fileID: 12800000, guid: f7159fb191514687a886a2da50a9817b, type: 3}
+  - Key: Unbounded-Bold
+    Font: {fileID: 12800000, guid: c3736bf536c5f8348983cd27524f1da1, type: 3}
+  - Key: Unbounded-ExtraBold
+    Font: {fileID: 12800000, guid: 2d52dc8d67a916345859cb95b942850f, type: 3}
+  - Key: Unbounded-SemiBold
+    Font: {fileID: 12800000, guid: b0f6ecb23bdf70241b30654cae2c0c9a, type: 3}
+  - Key: Unbounded-Variable
+    Font: {fileID: 12800000, guid: 05f8c3a70928ea24fbeae88dbc48b726, type: 3}
   AudioEntries:
   - Key: VO/en/vo_boss90s_0
     Clip: {fileID: 8300000, guid: cac2c84f92f246348b7d72519e459df1, type: 3}
@@ -1712,6 +1772,10 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 29420d4eed9a41928db0b65f730345d1, type: 3}
   - Key: SFX/shotgun_blast_03
     Clip: {fileID: 8300000, guid: 7e6e6f553c3c40a4921ea6f62928e8a8, type: 3}
+  - Key: SFX/slot_win_fanfare
+    Clip: {fileID: 8300000, guid: e59f44b46a4b47afae4a4033e71651b2, type: 3}
+  - Key: SFX/slot_win_jackpot
+    Clip: {fileID: 8300000, guid: b167b5d292a3fc24baa2109c01866601, type: 3}
   - Key: SFX/solder_sizzle
     Clip: {fileID: 8300000, guid: 17910cd892b1f0741ab149e069a5ed75, type: 3}
   - Key: SFX/subdued_drop
@@ -1720,10 +1784,6 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 58580c9b8c27b4a439943aec4dee62f7, type: 3}
   - Key: SFX/toilet_flush
     Clip: {fileID: 8300000, guid: d263965cbe264ec4b324c57cd3525b44, type: 3}
-  - Key: SFX/slot_win_fanfare
-    Clip: {fileID: 8300000, guid: e59f44b46a4b47afae4a4033e71651b2, type: 3}
-  - Key: SFX/slot_win_jackpot
-    Clip: {fileID: 8300000, guid: b167b5d292a3fc24baa2109c01866601, type: 3}
   - Key: SFX/ui_click
     Clip: {fileID: 8300000, guid: 91144bf1f9632384db1c32c4073745bb, type: 3}
   - Key: SFX/ui_hover

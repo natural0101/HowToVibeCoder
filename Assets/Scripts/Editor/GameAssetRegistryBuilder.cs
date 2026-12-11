@@ -193,6 +193,7 @@ namespace HowToVibeCoder.Editor
             foreach (string key in GameStateManager.WeaponModelNames.Select(name => "Weapons/" + name).Concat(new[]
             {
                 "Floor1_AAA/intake_folders", "Floor1_AAA/porcelain_cup", "Floor2_CAD/f2_laptop",
+                "Floor2_CAD/prop_plunger_90s", "Characters/char_claude_crab",
                 "Weapons/fps_hands_bare", "Weapons/fps_hands_net", "Weapons/fps_hands_belt",
                 "Weapons/fps_hands_solder", "Weapons/fps_hands_uzi", "Weapons/fps_hands_shotgun"
             }))
@@ -237,9 +238,10 @@ namespace HowToVibeCoder.Editor
         private static bool IsRuntimeModelIncluded(string subFolder, string baseName)
         {
             if (string.IsNullOrEmpty(baseName)) return false;
-            // Portable Wi-Fi bait is runtime-spawned. Other Floor2 CAD stays scene-baked.
+            // Portable Wi-Fi bait & toilet plunger are runtime-spawned. Other Floor2 CAD stays scene-baked.
             if (string.Equals(subFolder, "Floor2_CAD", StringComparison.OrdinalIgnoreCase))
-                return string.Equals(baseName, "f2_laptop", StringComparison.OrdinalIgnoreCase);
+                return string.Equals(baseName, "f2_laptop", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "prop_plunger_90s", StringComparison.OrdinalIgnoreCase);
 
             if (string.Equals(subFolder, "Hero", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(subFolder, "Cosmetics", StringComparison.OrdinalIgnoreCase)
@@ -257,7 +259,8 @@ namespace HowToVibeCoder.Editor
                     || string.Equals(baseName, "char_partner_90s", StringComparison.OrdinalIgnoreCase)
                     || string.Equals(baseName, "escaped_ai_boss", StringComparison.OrdinalIgnoreCase)
                     || string.Equals(baseName, "prop_bug_frog", StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(baseName, "prop_frog_jaba", StringComparison.OrdinalIgnoreCase);
+                    || string.Equals(baseName, "prop_frog_jaba", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "char_claude_crab", StringComparison.OrdinalIgnoreCase);
             }
 
             if (string.Equals(subFolder, "Environment", StringComparison.OrdinalIgnoreCase))

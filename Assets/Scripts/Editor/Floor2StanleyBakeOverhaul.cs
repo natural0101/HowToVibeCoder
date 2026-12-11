@@ -1307,7 +1307,8 @@ namespace HowToVibeCoder.Editor
             renderer.sharedMaterial = backing;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
-            var planar = glass.GetComponent<PlanarMirrorReflection>() ?? glass.gameObject.AddComponent<PlanarMirrorReflection>();
+            var planar = glass.GetComponent<PlanarMirrorReflection>();
+            if (!planar) planar = glass.gameObject.AddComponent<PlanarMirrorReflection>();
             planar.SetTemplateMaterial(template);
             var settings = new SerializedObject(planar);
             settings.FindProperty("clipPlaneOffset").floatValue = 0.003f;
@@ -1393,7 +1394,8 @@ namespace HowToVibeCoder.Editor
                 Transform door = RequireStallPart(pivot, $"WC_StallDoor_{s}");
 
                 // The sculpted bowl is authored in metres; the old collider used a scaled cylinder.
-                var hitBox = bowl.GetComponent<BoxCollider>() ?? bowl.gameObject.AddComponent<BoxCollider>();
+                var hitBox = bowl.GetComponent<BoxCollider>();
+                if (!hitBox) hitBox = bowl.gameObject.AddComponent<BoxCollider>();
                 hitBox.center = new Vector3(-0.075f, 0.045f, 0f);
                 hitBox.size = new Vector3(0.84f, 0.87f, 0.48f);
                 hitBox.isTrigger = false;
@@ -1419,14 +1421,17 @@ namespace HowToVibeCoder.Editor
                 surface.shadowCastingMode = ShadowCastingMode.Off;
                 surface.receiveShadows = false;
 
-                var flush = bowl.GetComponent<Floor2ToiletFlush>() ?? bowl.gameObject.AddComponent<Floor2ToiletFlush>();
+                var flush = bowl.GetComponent<Floor2ToiletFlush>();
+                if (!flush) flush = bowl.gameObject.AddComponent<Floor2ToiletFlush>();
                 flush.ConfigureReferences(button, water);
                 EditorUtility.SetDirty(flush);
 
-                var doorCollider = door.GetComponent<BoxCollider>() ?? door.gameObject.AddComponent<BoxCollider>();
+                var doorCollider = door.GetComponent<BoxCollider>();
+                if (!doorCollider) doorCollider = door.gameObject.AddComponent<BoxCollider>();
                 doorCollider.enabled = true;
                 doorCollider.isTrigger = false;
-                var swing = door.GetComponent<Floor2StallDoor>() ?? door.gameObject.AddComponent<Floor2StallDoor>();
+                var swing = door.GetComponent<Floor2StallDoor>();
+                if (!swing) swing = door.gameObject.AddComponent<Floor2StallDoor>();
                 swing.Configure(pivot, startOpen: s == 1);
                 GameObjectUtility.SetStaticEditorFlags(pivot.gameObject, 0);
                 GameObjectUtility.SetStaticEditorFlags(button.gameObject, 0);
