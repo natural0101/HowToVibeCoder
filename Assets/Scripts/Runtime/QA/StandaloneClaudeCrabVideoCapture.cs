@@ -362,7 +362,28 @@ namespace HowToVibeCoder.QA
                 LogEvent("crab_hit_3");
                 LogEvent("crab_defeat");
             }
+            Vector3 postCombatLookPos = crab != null ? crab.transform.position + Vector3.up * 0.28f : bowlAim;
             yield return WaitSimSeconds(1.70f);
+
+            // Phase 6: Walk back to Stall 1, show "[E] Смыть унитаз" badge, and flush via real InputSystem Key.E
+            yield return GlideLook(player, player.transform.position, stallCamGround, postCombatLookPos, bowlAim, 0.85f);
+            yield return WaitSimSeconds(0.35f);
+            if (crabToilet.IsEncounterOwningToilet() || !flush.CanInteract())
+            {
+                ReleaseInputs();
+                Abort($"Post-defeat toilet flush locked: owning={crabToilet.IsEncounterOwningToilet()}, canInteract={flush.CanInteract()}");
+                yield break;
+            }
+            bool postFlushed = false;
+            yield return InteractViaRaycast(player, flush, "post_defeat_flush", ok => postFlushed = ok);
+            if (!postFlushed || flush.FlushCount < 1)
+            {
+                ReleaseInputs();
+                Abort($"Post-defeat flush Key.E failed: postFlushed={postFlushed}, flushCount={flush.FlushCount}");
+                yield break;
+            }
+            LogEvent("post_defeat_flush");
+            yield return WaitSimSeconds(1.20f);
 
             ReleaseInputs();
             _recordingFrames = false;

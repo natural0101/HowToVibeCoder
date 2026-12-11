@@ -580,8 +580,8 @@ namespace HowToVibeCoder.QA
                 new Vector3(-8.7f, 1.42f, -6.42f), 50f, vanity);
             if (_finished) yield break;
 
-            yield return CaptureDetail("exe_floor2_restroom_se_corner.png", new Vector3(-9.2f, 0.05f, -7.8f),
-                new Vector3(-6.2f, 0.95f, -13.5f), 62f, Array.Empty<Renderer>());
+            yield return CaptureDetail("exe_floor2_restroom_se_corner.png", new Vector3(-8.4f, 0.05f, -9.8f),
+                new Vector3(-5.8f, 1.05f, -13.4f), 62f, Array.Empty<Renderer>());
             if (_finished) yield break;
 
             // Verify full Floor 2 Plunger + Claude-Crab encounter via real raycasts & real WeaponSystem attacks
@@ -667,6 +667,9 @@ namespace HowToVibeCoder.QA
             yield return CaptureSign("F2_RetroPrompt", "zh", "F2:ZH", "exe_floor2_signs_zh.png");
             if (_finished) yield break;
             yield return CaptureSign("F2_PitchLabel", "ru", "F2:RU", "exe_floor2_pitch_ru.png");
+            if (_finished) yield break;
+            yield return CaptureDetail("exe_floor2_pitch_south.png", new Vector3(0.5f, 0.05f, -16.8f),
+                new Vector3(-5.0f, 1.10f, -16.2f), 62f, Array.Empty<Renderer>());
             if (_finished) yield break;
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 

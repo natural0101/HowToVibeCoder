@@ -663,7 +663,6 @@ namespace HowToVibeCoder.Editor
 
             // Internal L-Shaped Privacy Vestibule Baffle Wall at X = -5.65, Z in [-11.8, -8.8]
             CreateBox(zone, "WC_PrivacyBaffle", new Vector3(-5.65f, 1.65f, -10.3f), new Vector3(0.14f, 3.30f, 2.90f), mats["ceramic_wc"], true);
-            CreateBox(zone, "WC_PrivacyBaffleTrim", new Vector3(-5.65f, 3.31f, -10.3f), new Vector3(0.16f, 0.04f, 2.94f), mats["metal"], false);
 
             // Interior WC sign
             AddSign(zone, "Sign_WC_Inside", "САНУЗЕЛ / WC", new Vector3(-5.74f, 2.35f, -10.3f), 90f, 1.2f, 0.20f, DarkSignSurface, DarkSignInk);

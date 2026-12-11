@@ -111,6 +111,21 @@ namespace HowToVibeCoder.Editor
                 throw new IOException("Could not save the Floor 2 restroom.");
         }
 
+        [MenuItem("Tools/HowToVibeCoder/Floor 2 Restroom Visuals + GPU Lightmap Rebake")]
+        public static void ApplyRestroomVisualsAndRebakeBatch()
+        {
+            AudioListener.volume = 0f;
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            ApplyRestroomAndSkirting();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new IOException("Could not save the Floor 2 restroom before lightmap bake.");
+            StanleyBakeLighting.BakeGpuLightmaps(LightingSettingsPath, 2);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new IOException("Could not save the Floor 2 restroom after lightmap bake.");
+        }
+
         private const string DetailRootName = "F2_RoomDetails";
 
         private static void PolishRoomDetails()
@@ -1083,6 +1098,8 @@ namespace HowToVibeCoder.Editor
         {
             ClearPitchArenaRestroomIntrusions();
             var zone = RequireDetailObject("Zone_02_RestroomWC").transform;
+            var baffleTrim = zone.Find("WC_PrivacyBaffleTrim");
+            if (baffleTrim != null) UnityEngine.Object.DestroyImmediate(baffleTrim.gameObject);
             ApplyVanityFinishes(zone);
             RebuildRestroomStalls(zone);
             Floor2ArchitecturalLevelOverhaul.ApplyCorridorSkirting(

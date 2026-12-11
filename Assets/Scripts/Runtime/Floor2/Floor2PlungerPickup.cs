@@ -25,7 +25,7 @@ namespace HowToVibeCoder.Floor2
         private Collider _collider;
         private GameObject _heldViewProp;
         private readonly List<Material> _heldMaterials = new List<Material>();
-        private Vector3 _heldBaseLocalPos = Vector3.zero;
+        private Vector3 _heldBaseLocalPos = new Vector3(-0.04f, -0.10f, 0.02f);
         private Quaternion _heldBaseLocalRot = Quaternion.identity;
         private readonly StationPromptRing _promptRing = new StationPromptRing();
         private bool _consumed;
@@ -228,25 +228,15 @@ namespace HowToVibeCoder.Floor2
             _heldViewProp.transform.localPosition = _heldBaseLocalPos;
             _heldViewProp.transform.localRotation = _heldBaseLocalRot;
 
-            var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _heldViewProp.transform);
-            if (model != null)
-            {
-                model.transform.localPosition = new Vector3(-0.245f, -0.435f, 0.505f);
-                model.transform.localRotation = Quaternion.Euler(8f, 0f, -8f);
-                model.transform.localScale = Vector3.one * 0.72f;
-            }
-
-            // Use the real sculpted 5-finger 1P left hand model matching the right weapon hands
+            // Mirror the real sculpted 5-finger closed-grip hand (`fps_hands_solder`) to the left hand
+            // so the fingers tightly wrap the wooden shaft with zero air gap or watch clipping.
             ClearHeldMaterials();
-            var handsObj = RuntimeModelLoader.TryInstantiateModel("Weapons", "fps_hands_net", _heldViewProp.transform);
+            var handsObj = RuntimeModelLoader.TryInstantiateModel("Weapons", "fps_hands_solder", _heldViewProp.transform);
             if (handsObj != null)
             {
-                handsObj.transform.localPosition = new Vector3(-0.08f, -0.02f, -0.05f);
-                handsObj.transform.localRotation = Quaternion.Euler(0f, 12f, -6f);
-                handsObj.transform.localScale = Vector3.one;
-
-                var rightChild = handsObj.transform.Find("Right");
-                if (rightChild != null) rightChild.gameObject.SetActive(false);
+                handsObj.transform.localPosition = Vector3.zero;
+                handsObj.transform.localRotation = Quaternion.identity;
+                handsObj.transform.localScale = new Vector3(-1f, 1f, 1f);
 
                 var skinShader = Resources.Load<Shader>("FpsSkin");
                 if (skinShader != null)
@@ -270,6 +260,18 @@ namespace HowToVibeCoder.Floor2
                 GameAppearance.Current.ApplyMaterialsToFpsHands(handsObj);
                 foreach (var c in handsObj.GetComponentsInChildren<Collider>(true))
                     Destroy(c);
+            }
+
+            var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _heldViewProp.transform);
+            if (model != null)
+            {
+                Vector3 mirroredPalm = new Vector3(-0.188f, -0.068f, 0.532f);
+                Quaternion plungerRot = Quaternion.Euler(-15f, 24f, 0f) * Quaternion.Euler(-90f, 0f, 0f);
+                const float plungerScale = 0.76f;
+                Vector3 gripHandleLocal = new Vector3(0f, 0.44f, 0f) * plungerScale;
+                model.transform.localRotation = plungerRot;
+                model.transform.localScale = Vector3.one * plungerScale;
+                model.transform.localPosition = mirroredPalm - plungerRot * gripHandleLocal;
             }
         }
     }

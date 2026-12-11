@@ -240,8 +240,8 @@ namespace HowToVibeCoder.Floor2
 
                 if (!_animating && _bowlPlungerGo != null)
                 {
-                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.11f, -0.06f, -0.18f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(-14f, 0f, -10f);
+                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.05f, -0.02f, -0.14f);
+                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(-12f, 0f, -8f);
                 }
             }
 
