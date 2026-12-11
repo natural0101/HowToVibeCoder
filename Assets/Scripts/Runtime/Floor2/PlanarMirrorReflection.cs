@@ -267,9 +267,10 @@ namespace HowToVibeCoder.Floor2
         {
             if (!_runtimeMat.HasProperty(property)) return;
             _runtimeMat.SetTexture(property, _renderTexture);
-            // Flip the reflected camera's horizontal axis into the glass mesh's UV space.
-            _runtimeMat.SetTextureScale(property, new Vector2(-1f, 1f));
-            _runtimeMat.SetTextureOffset(property, new Vector2(1f, 0f));
+            // Flip horizontally for planar mirror space; on top-origin APIs (D3D11) also flip Y so RenderTexture is right-side up.
+            bool flipY = SystemInfo.graphicsUVStartsAtTop;
+            _runtimeMat.SetTextureScale(property, new Vector2(-1f, flipY ? -1f : 1f));
+            _runtimeMat.SetTextureOffset(property, new Vector2(1f, flipY ? 1f : 0f));
         }
 
         private void CleanupResources()

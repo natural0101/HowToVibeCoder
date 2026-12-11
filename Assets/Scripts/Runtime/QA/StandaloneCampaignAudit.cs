@@ -15,6 +15,10 @@ using System.Reflection;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.UI;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+#endif
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -42,7 +46,7 @@ namespace HowToVibeCoder.QA
             public List<int> floorsVisited = new List<int>();
             public bool northLiftDoorsOpen;
             public List<string> floorSignsLanguagesVerified = new List<string>();
-            public string auditModeNote = "Scene loads, lift rides, interactions and screenshots are exercised directly; equipment, boss defeat, verdicts and floor nodes are fast-forwarded; combat invokes the weapon attack method without mouse input and UI screens are opened directly. Screenshots require visual review; this is not a full combat playthrough.";
+            public string auditModeNote = "Scene loads, lift rides and Floor 2 Claude-Crab pickup/pumps/crouch/Belt+SolderingIron combat run via Unity InputSystem queued Key.E, Key.LeftCtrl and MouseButton.Left events; other floor nodes/bosses are fast-forwarded and UI screens open directly. AudioListener stays muted at 0.0 per silent-PC policy.";
             public int liftTransitionsTested;
             public bool liftMotorValidBeforeTransitions;
             public bool liftMotorStillValidAfterTransitions;
@@ -62,9 +66,11 @@ namespace HowToVibeCoder.QA
             public bool plungerPickedUp;
             public bool toiletPlungeRaycastTargeted;
             public bool pump2FlushLockVerified;
+            public bool claudeCrabInputSystemVerified;
             public bool claudeCrabSpawned;
             public bool claudeCrabBeltHitVerified;
             public bool claudeCrabSolderHitVerified;
+            public bool claudeCrabSolderOnlyKillVerified;
             public bool claudeCrabDefeated;
             public int claudeCrabCashDelta;
             public bool vacuumPresent;
@@ -591,7 +597,8 @@ namespace HowToVibeCoder.QA
                 ("water_splash", "water_splash"),
                 ("boss_impact", "boss_impact"),
                 ("hitmarker", "hitmarker"),
-                ("tarot_cash", "tarot_cash")
+                ("tarot_cash", "tarot_cash"),
+                ("shiny_sparkle", "shiny_sparkle")
             };
             foreach (var (triggerKey, expectedClipName) in sfxChecks)
             {
@@ -1409,54 +1416,95 @@ namespace HowToVibeCoder.QA
             if (pickup == null || crabToilet == null)
             { Fail("Floor2PlungerPickup or Floor2ClaudeCrabToilet missing"); yield break; }
 
-            // 1. Real raycast [E] pickup
+#if ENABLE_INPUT_SYSTEM
+            var prevBg = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            var mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            void ReleaseInputs()
+            {
+                InputSystem.QueueStateEvent(kb, new KeyboardState());
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+            }
+            IEnumerator PressKeyE()
+            {
+                InputSystem.QueueStateEvent(kb, new KeyboardState(Key.E));
+                yield return null;
+                InputSystem.QueueStateEvent(kb, new KeyboardState());
+                yield return null;
+            }
+            IEnumerator ClickBeltLmb()
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left, true));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+            }
+#else
+            void ReleaseInputs() { }
+            IEnumerator PressKeyE()
+            {
+                player.CurrentInteractable?.Interact(player.gameObject);
+                yield return null;
+            }
+            IEnumerator ClickBeltLmb()
+            {
+                var wsLocal = WeaponSystem.Instance;
+                var m = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(GameStateManager) }, null);
+                m?.Invoke(wsLocal, new object[] { gsm });
+                yield return null;
+            }
+#endif
+
+            // 1. Real raycast + InputSystem Key.E pickup
             var pCol = pickup.GetComponentInChildren<Collider>();
             Vector3 pickupAim = pCol != null ? pCol.bounds.center : pickup.transform.position + Vector3.up * 0.34f;
             AimPlayerAt(player, new Vector3(-7.75f, 0.05f, -9.85f), pickupAim);
             yield return null;
             yield return null;
             if (!ReferenceEquals(player.CurrentInteractable, pickup))
-            { Fail("Plunger pickup not targeted by CurrentInteractable raycast"); yield break; }
+            { ReleaseInputs(); Fail("Plunger pickup not targeted by CurrentInteractable raycast"); yield break; }
             _report.plungerRaycastTargeted = true;
-            player.CurrentInteractable.Interact(player.gameObject);
+            yield return PressKeyE();
             _report.plungerPickedUp = Floor2PlungerPickup.PlayerHasPlunger;
-            if (!_report.plungerPickedUp) { Fail("Plunger pickup failed to set PlayerHasPlunger"); yield break; }
+            if (!_report.plungerPickedUp) { ReleaseInputs(); Fail("Plunger pickup failed via InputSystem Key.E"); yield break; }
 
-            // 2. Pump 1 via raycast
+            // 2. Pump 1 via raycast + InputSystem Key.E
             Vector3 bowlAim = bowlCollider.bounds.center;
             Vector3 pumpFeet = new Vector3(-8.85f, 0.05f, -11.25f);
             AimPlayerAt(player, pumpFeet, bowlAim);
             yield return null;
             yield return null;
             if (!ReferenceEquals(player.CurrentInteractable, flush))
-            { Fail("Pump 1 toilet not targeted by CurrentInteractable raycast"); yield break; }
+            { ReleaseInputs(); Fail("Pump 1 toilet not targeted by CurrentInteractable raycast"); yield break; }
             bool pump1Targeted = true;
-            player.CurrentInteractable.Interact(player.gameObject);
+            yield return PressKeyE();
             yield return WaitSeconds(0.75f);
 
-            // 3. Pump 2 via raycast + verify early press during animation NEVER triggers normal flush!
+            // 3. Pump 2 via raycast + InputSystem Key.E; also press Key.E again mid-animation to verify flush lock!
             AimPlayerAt(player, pumpFeet, bowlAim);
             yield return null;
             yield return null;
             if (!ReferenceEquals(player.CurrentInteractable, flush))
-            { Fail("Pump 2 toilet not targeted by CurrentInteractable raycast"); yield break; }
+            { ReleaseInputs(); Fail("Pump 2 toilet not targeted by CurrentInteractable raycast"); yield break; }
             bool pump2Targeted = true;
             int flushBefore = flush.FlushCount;
-            player.CurrentInteractable.Interact(player.gameObject);
-            flush.Interact(player.gameObject); // Immediate click during _animating must NOT flush!
+            yield return PressKeyE();
+            yield return PressKeyE(); // Real second [E] mid-animation must NOT fall through to normal flush!
             _report.pump2FlushLockVerified = !flush.CanInteract() && flush.FlushCount == flushBefore;
             if (!_report.pump2FlushLockVerified)
-            { Fail("Pump 2 animation allowed premature normal flush fallthrough"); yield break; }
+            { ReleaseInputs(); Fail("Pump 2 animation allowed premature normal flush fallthrough"); yield break; }
             yield return WaitSeconds(0.85f);
 
-            // 4. Pump 3 via raycast -> ClaudeCrab spawns & lands cleanly
+            // 4. Pump 3 via raycast + InputSystem Key.E -> ClaudeCrab spawns & lands cleanly
             AimPlayerAt(player, pumpFeet, bowlAim);
             yield return null;
             yield return null;
             if (!ReferenceEquals(player.CurrentInteractable, flush))
-            { Fail("Pump 3 toilet not targeted by CurrentInteractable raycast"); yield break; }
+            { ReleaseInputs(); Fail("Pump 3 toilet not targeted by CurrentInteractable raycast"); yield break; }
             _report.toiletPlungeRaycastTargeted = pump1Targeted && pump2Targeted;
-            player.CurrentInteractable.Interact(player.gameObject);
+            yield return PressKeyE();
             float waitLand = 0f;
             while (waitLand < 1.2f && (crabToilet.SpawnedCrab == null || !crabToilet.SpawnedCrab.HasLanded))
             {
@@ -1466,87 +1514,169 @@ namespace HowToVibeCoder.QA
             var crab = crabToilet.SpawnedCrab;
             _report.claudeCrabSpawned = crab != null && crab.HasLanded;
             if (!_report.claudeCrabSpawned)
-            { Fail("ClaudeCrab did not spawn and land after Pump 3"); yield break; }
+            { ReleaseInputs(); Fail("ClaudeCrab did not spawn and land after Pump 3"); yield break; }
 
-            // 5. Real WeaponSystem Belt + Soldering Iron combat & +$350 reward verification
+            // 5. Mixed WeaponSystem combat driven by real InputSystem events (LMB Belt + LeftCtrl/LMB SolderingIron + LMB Belt finale)
             var ws = Require(WeaponSystem.Instance, "WeaponSystem for Claude-Crab combat audit");
             var prevMask = gsm.OwnedWeaponsMask;
             gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.SolderingIron);
-            var attackMethod = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance,
-                null, new[] { typeof(GameStateManager) }, null);
-            var attack = (Action<GameStateManager>)attackMethod.CreateDelegate(typeof(Action<GameStateManager>), ws);
 
-            // Hit 1: Belt
+            // Hit 1: Belt via InputSystem MouseButton.Left -> BeginMeleeSwing -> ExecutePrimaryAttack
             ws.Equip(WeaponType.Belt);
-            Vector3 beltFeet = crab.transform.position + Vector3.right * 1.45f;
+            Vector3 beltFeet = crab.transform.position + Vector3.right * 1.25f;
             beltFeet.y = 0.05f;
             beltFeet.x = Mathf.Clamp(beltFeet.x, -9.8f, -7.2f);
+            beltFeet.z = Mathf.Clamp(beltFeet.z, -12.6f, -8.3f);
             AimPlayerAt(player, beltFeet, crab.transform.position + Vector3.up * 0.28f);
             yield return null;
             int hp1 = crab.Health;
-            attack(gsm);
-            yield return null;
+            yield return ClickBeltLmb();
+            float b1Wait = 0f;
+            while (crab.Health >= hp1 && b1Wait < 0.55f)
+            {
+                b1Wait += Time.deltaTime;
+                yield return null;
+            }
             _report.claudeCrabBeltHitVerified = crab.Health < hp1;
             if (!_report.claudeCrabBeltHitVerified)
-            { Fail("WeaponSystem Belt ExecutePrimaryAttack failed to hit ClaudeCrab"); yield break; }
+            { ReleaseInputs(); Fail("InputSystem MouseButton.Left Belt swing failed to hit ClaudeCrab"); yield break; }
             yield return WaitSeconds(0.32f);
 
-            // Hit 2: Crouched Soldering Iron driven natively by WeaponSystem.Update via ReviewHoldPrimaryFire
+            // Hit 2: Crouched Soldering Iron driven via real InputSystem Key.LeftCtrl + held MouseButton.Left
             ws.Equip(WeaponType.SolderingIron);
-            player.ReviewForceCrouch = true;
-            yield return WaitSeconds(0.25f);
-            Vector3 sFeet = crab.transform.position + Vector3.right * 0.75f;
+#if ENABLE_INPUT_SYSTEM
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.LeftCtrl));
+#endif
+            yield return WaitSeconds(0.28f);
+            if (!player.IsCrouching)
+            { ReleaseInputs(); Fail("InputSystem Key.LeftCtrl did not put player into crouch"); yield break; }
+            Vector3 sFeet = crab.transform.position + Vector3.right * 0.72f;
             sFeet.y = 0.05f;
             sFeet.x = Mathf.Clamp(sFeet.x, -9.8f, -7.2f);
+            sFeet.z = Mathf.Clamp(sFeet.z, -12.6f, -8.3f);
             AimPlayerAt(player, sFeet, crab.transform.position + Vector3.up * 0.28f);
             yield return null;
             int hp2 = crab.Health;
-            ws.ReviewHoldPrimaryFire = true;
+#if ENABLE_INPUT_SYSTEM
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left, true));
+#endif
             float sTimer = 0f;
             bool reaimedSolder = false;
-            while (!crab.IsDefeated && crab.Health >= hp2 && sTimer < 0.65f)
+            while (!crab.IsDefeated && crab.Health >= hp2 && sTimer < 0.75f)
             {
-                if (!reaimedSolder && sTimer >= 0.26f)
+                if (!reaimedSolder && sTimer >= 0.28f)
                 {
                     reaimedSolder = true;
-                    Vector3 sFeet2 = crab.transform.position + Vector3.right * 0.75f;
+                    Vector3 sFeet2 = crab.transform.position + Vector3.right * 0.72f;
                     sFeet2.y = 0.05f;
                     sFeet2.x = Mathf.Clamp(sFeet2.x, -9.8f, -7.2f);
+                    sFeet2.z = Mathf.Clamp(sFeet2.z, -12.6f, -8.3f);
                     AimPlayerAt(player, sFeet2, crab.transform.position + Vector3.up * 0.28f);
                 }
                 sTimer += Time.deltaTime;
                 yield return null;
             }
-            ws.ReviewHoldPrimaryFire = false;
-            player.ReviewForceCrouch = false;
+            ReleaseInputs();
             yield return WaitSeconds(0.32f);
             _report.claudeCrabSolderHitVerified = crab.Health < hp2;
             if (!_report.claudeCrabSolderHitVerified)
-            { Fail("WeaponSystem TickSolderContact failed to hit ClaudeCrab"); yield break; }
+            { ReleaseInputs(); Fail("InputSystem Key.LeftCtrl + MouseButton.Left TickSolderContact failed to hit ClaudeCrab"); yield break; }
 
-            // Hit 3: Belt finale + cash verification
+            // Hit 3: Belt finale via InputSystem MouseButton.Left + cash verification
             ws.Equip(WeaponType.Belt);
             yield return null;
-            Vector3 beltFeet3 = crab.transform.position + Vector3.right * 1.45f;
+            Vector3 beltFeet3 = crab.transform.position + Vector3.right * 1.25f;
             beltFeet3.y = 0.05f;
             beltFeet3.x = Mathf.Clamp(beltFeet3.x, -9.8f, -7.2f);
+            beltFeet3.z = Mathf.Clamp(beltFeet3.z, -12.6f, -8.3f);
             AimPlayerAt(player, beltFeet3, crab.transform.position + Vector3.up * 0.28f);
             yield return null;
             int cashBefore = gsm.Cash;
-            attack(gsm);
-            yield return null;
+            yield return ClickBeltLmb();
+            float b3Wait = 0f;
+            while (!crab.IsDefeated && b3Wait < 0.55f)
+            {
+                b3Wait += Time.deltaTime;
+                yield return null;
+            }
             _report.claudeCrabDefeated = crab.IsDefeated;
             _report.claudeCrabCashDelta = gsm.Cash - cashBefore;
             if (!_report.claudeCrabDefeated || _report.claudeCrabCashDelta != 350)
-            { Fail($"ClaudeCrab defeat or cash failed: defeated={crab.IsDefeated} delta={_report.claudeCrabCashDelta}"); yield break; }
+            { ReleaseInputs(); Fail($"ClaudeCrab defeat or cash failed: defeated={crab.IsDefeated} delta={_report.claudeCrabCashDelta}"); yield break; }
+
+            // 6. Verify 100% Crouched Soldering-Iron-only kill (3 -> 0 HP) via InputSystem Key.LeftCtrl + MouseButton.Left
+            crabToilet.ResetEncounter();
+            yield return null;
+            var crabSolderOnly = ClaudeCrabNPC.SpawnFromBowl(
+                bowlCollider.bounds.center + new Vector3(0.32f, 0.04f, 0f),
+                new Vector3(-8.55f, 0.01f, -12.55f));
+            float waitLand2 = 0f;
+            while (waitLand2 < 1.2f && !crabSolderOnly.HasLanded)
+            {
+                waitLand2 += Time.deltaTime;
+                yield return null;
+            }
+            ws.Equip(WeaponType.SolderingIron);
+#if ENABLE_INPUT_SYSTEM
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.LeftCtrl));
+#endif
+            yield return WaitSeconds(0.28f);
+            int cashBefore2 = gsm.Cash;
+            float soTimer = 0f;
+            float sinceAim = 99f;
+            int lastHp = crabSolderOnly.Health;
+            while (!crabSolderOnly.IsDefeated && soTimer < 4.0f)
+            {
+                if (crabSolderOnly.Health < lastHp)
+                {
+                    lastHp = crabSolderOnly.Health;
+                    sinceAim = 99f;
+                }
+                if (sinceAim >= 0.34f)
+                {
+                    sinceAim = 0f;
+#if ENABLE_INPUT_SYSTEM
+                    InputSystem.QueueStateEvent(mouse, new MouseState());
+#endif
+                    Vector3 aimGround = crabSolderOnly.transform.position + Vector3.right * 0.72f;
+                    aimGround.y = 0.05f;
+                    aimGround.x = Mathf.Clamp(aimGround.x, -9.8f, -7.2f);
+                    aimGround.z = Mathf.Clamp(aimGround.z, -12.6f, -8.3f);
+                    AimPlayerAt(player, aimGround, crabSolderOnly.transform.position + Vector3.up * 0.28f);
+                    yield return null;
+#if ENABLE_INPUT_SYSTEM
+                    InputSystem.QueueStateEvent(kb, new KeyboardState(Key.LeftCtrl));
+                    InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left, true));
+#endif
+                }
+                sinceAim += Time.deltaTime;
+                soTimer += Time.deltaTime;
+                yield return null;
+            }
+            ReleaseInputs();
+            _report.claudeCrabSolderOnlyKillVerified = crabSolderOnly.IsDefeated && (gsm.Cash - cashBefore2 == 350);
+            if (!_report.claudeCrabSolderOnlyKillVerified)
+            {
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail($"100% Crouched SolderingIron kill failed: defeated={crabSolderOnly.IsDefeated} hp={crabSolderOnly.Health} delta={gsm.Cash - cashBefore2}");
+                yield break;
+            }
+            _report.claudeCrabInputSystemVerified = true;
 
             // Clean up Floor 2 restroom FX/inventory before subsequent audit frames
             gsm.OwnedWeaponsMask = prevMask;
             ws.Equip(WeaponType.Belt);
             foreach (var b in FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None))
                 if (b != null) Destroy(b.gameObject);
+            if (crabSolderOnly != null) Destroy(crabSolderOnly.gameObject);
             Floor2PlungerPickup.ResetForNewAttempt();
             crabToilet.ResetEncounter();
+            ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+            InputSystem.settings.backgroundBehavior = prevBg;
+#endif
             yield return null;
         }
 

@@ -176,13 +176,13 @@ namespace HowToVibeCoder.Floor2
                 _defeatSpinTimer += dt;
                 if (_visualRoot != null)
                 {
-                    float u = Mathf.Clamp01(_defeatSpinTimer / 0.85f);
+                    float u = Mathf.Clamp01(_defeatSpinTimer / 1.22f);
                     _visualRoot.localPosition = Vector3.up * (Mathf.Sin(u * Mathf.PI) * 0.52f);
                     _visualRoot.localRotation = Quaternion.Euler(u * 380f, u * 540f, u * 180f);
-                    float s = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.85f, u));
+                    float s = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.90f, u));
                     _visualRoot.localScale = Vector3.one * Mathf.Max(0.01f, s);
                 }
-                if (_defeatSpinTimer >= 0.88f) Destroy(gameObject);
+                if (_defeatSpinTimer >= 1.25f) Destroy(gameObject);
                 return;
             }
 
@@ -363,6 +363,8 @@ namespace HowToVibeCoder.Floor2
             Vector3 hp = info.HitPoint.sqrMagnitude > 0.01f ? info.HitPoint : transform.position + Vector3.up * 0.26f;
             CombatJuiceVFX.Instance?.SpawnImpactSparks(hp, Vector3.up, 22, new Color(1f, 0.56f, 0.22f), spawnScorch: false);
             PlayerFPSController.Instance?.AddCameraShake(0.22f);
+            if (info.Kind == DamageKind.SolderingIron)
+                StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.72f, 1.05f);
             StudioAudioSystem.Instance?.PlaySfx("hitmarker", 0.78f, 1.05f);
 
             if (Health <= 0)
@@ -384,12 +386,13 @@ namespace HowToVibeCoder.Floor2
             CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos, Vector3.up, 38, new Color(0.32f, 0.92f, 1f), spawnScorch: false);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos + Vector3.up * 0.08f, Vector3.up, 28, new Color(1f, 0.78f, 0.24f), spawnScorch: false);
             StudioAudioSystem.Instance?.PlaySfx("tarot_cash", 0.9f, 1.0f);
+            StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.75f, 1.08f);
 
             GameStateManager.Instance?.AddCash(350, LocalizationDB.T("Клауд-Краб усмирён", "Claude-Crab defeated", "搞定克劳德蟹"));
             _activeBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
                 transform.position + Vector3.up * 0.78f,
                 LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
-                3.2f,
+                1.25f,
                 0.34f);
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(

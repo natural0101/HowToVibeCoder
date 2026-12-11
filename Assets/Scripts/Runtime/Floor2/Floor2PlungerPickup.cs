@@ -192,9 +192,9 @@ namespace HowToVibeCoder.Floor2
         public string GetPromptText()
         {
             return LocalizationDB.T(
-                "Взять вантуз (проверить трубы)",
-                "Grab plunger (check pipes)",
-                "拿起皮搋子（检查管道）");
+                "[E] Взять вантуз (проверить трубы)",
+                "[E] Grab plunger (check pipes)",
+                "[E] 拿起皮搋子（检查管道）");
         }
 
         public void Interact(GameObject interactor)
@@ -231,8 +231,8 @@ namespace HowToVibeCoder.Floor2
             var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _heldViewProp.transform);
             if (model != null)
             {
-                model.transform.localPosition = new Vector3(-0.26f, -0.43f, 0.52f);
-                model.transform.localRotation = Quaternion.Euler(10f, 0f, -8f);
+                model.transform.localPosition = new Vector3(-0.235f, -0.44f, 0.485f);
+                model.transform.localRotation = Quaternion.Euler(8f, 0f, -6f);
                 model.transform.localScale = Vector3.one * 0.72f;
             }
 
