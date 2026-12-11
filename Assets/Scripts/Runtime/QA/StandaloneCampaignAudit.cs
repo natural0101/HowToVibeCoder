@@ -1425,16 +1425,34 @@ namespace HowToVibeCoder.QA
                 desk.TransformPoint(new Vector3(0f, 1.18f, 0f)), 42f, Array.Empty<Renderer>(), checkDetails: CheckDisplays);
         }
 
+        private static Collider FirstWorldObstruction(Camera camera, Vector3 point, Renderer subject = null)
+        {
+            Vector3 origin = camera.transform.position;
+            Vector3 delta = point - origin;
+            float dist = delta.magnitude;
+            if (dist <= 0.001f) return null;
+
+            var hits = Physics.RaycastAll(origin, delta / dist, dist, ~0, QueryTriggerInteraction.Ignore);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            var viewerRoot = camera.transform.root;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var hit = hits[i];
+                if (hit.transform.IsChildOf(viewerRoot)) continue;
+                if (subject != null && (subject.transform.IsChildOf(hit.transform) || hit.transform.IsChildOf(subject.transform))) continue;
+                return hit.collider;
+            }
+            return null;
+        }
+
         private static string FixtureFramingIssue(Camera camera, Renderer renderer, Bounds bounds, Matrix4x4 toWorld, bool checkFace = false)
         {
             if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy ||
                 (camera.cullingMask & (1 << renderer.gameObject.layer)) == 0) return "missing visible fixture";
             string Obstruction(Vector3 point)
             {
-                if (Physics.Linecast(camera.transform.position, point, out var hit, ~0, QueryTriggerInteraction.Ignore) &&
-                    !renderer.transform.IsChildOf(hit.transform) && !hit.transform.IsChildOf(renderer.transform))
-                    return renderer.name + " obscured by " + hit.collider.name;
-                return null;
+                var blocking = FirstWorldObstruction(camera, point, renderer);
+                return blocking != null ? renderer.name + " obscured by " + blocking.name : null;
             }
             Vector3 center = toWorld.MultiplyPoint3x4(bounds.center);
             string issue = Obstruction(center);
@@ -1477,8 +1495,9 @@ namespace HowToVibeCoder.QA
                         for (int i = 1; i <= 3; i++)
                         {
                             Vector3 point = Vector3.Lerp(beam.BeamStart.position, beam.BeamEnd.position, i * .25f);
-                            if (Physics.Linecast(camera.transform.position, point, out var hit, ~0, QueryTriggerInteraction.Ignore))
-                                return beam.name + " obscured by " + hit.collider.name;
+                            var blocking = FirstWorldObstruction(camera, point);
+                            if (blocking != null)
+                                return beam.name + " obscured by " + blocking.name;
                         }
                 return checkDetails?.Invoke(camera);
             }
