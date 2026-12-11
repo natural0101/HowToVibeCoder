@@ -233,7 +233,7 @@ namespace HowToVibeCoder.Floor2
             if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.IsEncounterOwningToilet())
             {
                 if (crabToilet.CanHandlePlunge() && CanInteract())
-                    crabToilet.TriggerNextPump(waterDisc);
+                    crabToilet.TriggerPlungeHit(this);
                 return;
             }
             if (!CanInteract()) return;

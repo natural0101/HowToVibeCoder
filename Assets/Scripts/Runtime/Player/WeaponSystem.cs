@@ -503,10 +503,22 @@ namespace HowToVibeCoder.Player
 
         public void Equip(WeaponType weapon) => ApplyEquippedWeapon(weapon, holsterFirst: false);
 
+        public void SyncPlungerVisibility() => ShowEquippedViewmodel();
+
+        public void CancelActiveContactPublic() => CancelActiveContact();
+
+        public void RegisterHitFeedbackPublic(bool crit) => RegisterHitFeedback(crit);
+
         private void ApplyEquippedWeapon(WeaponType weapon, bool holsterFirst)
         {
             var gsm = GameStateManager.Instance;
             if (gsm != null && !gsm.HasWeapon(weapon) && weapon != WeaponType.BareHands) return;
+
+            if (HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped)
+            {
+                HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(false);
+                holsterFirst = false;
+            }
 
             bool changed = EquippedWeapon != weapon;
             if (changed)
@@ -546,9 +558,10 @@ namespace HowToVibeCoder.Player
         private void ShowEquippedViewmodel()
         {
             _visibleWeapon = EquippedWeapon;
+            bool hideForPlunger = HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped;
             foreach (var kv in _viewmodels)
             {
-                if (kv.Value != null) kv.Value.SetActive(kv.Key == _visibleWeapon);
+                if (kv.Value != null) kv.Value.SetActive(!hideForPlunger && kv.Key == _visibleWeapon);
             }
         }
 
@@ -747,6 +760,8 @@ namespace HowToVibeCoder.Player
                 || (Player != null && (Player.IsDowned || Player.CarriedPartner != null));
             if (carryingBareForced)
             {
+                if (HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped)
+                    HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(false);
                 if (!_wasCarrying)
                 {
                     _wasCarrying = true;
@@ -760,6 +775,13 @@ namespace HowToVibeCoder.Player
             else if (_wasCarrying)
             {
                 RestoreWeaponAfterCarry();
+            }
+
+            if ((GameInput.GetKeyDown(KeyCode.Alpha6) || GameInput.GetKeyDown(KeyCode.Keypad6))
+                && HowToVibeCoder.Floor2.Floor2PlungerPickup.PlayerHasPlunger)
+            {
+                HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(true);
+                return;
             }
 
             if (GameInput.GetKeyDown(KeyCode.Alpha0) || GameInput.GetKeyDown(KeyCode.Keypad0))
@@ -848,6 +870,11 @@ namespace HowToVibeCoder.Player
 
         private void HandleCombatInput(GameStateManager gsm)
         {
+            if (HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped)
+            {
+                CancelActiveContact();
+                return;
+            }
             if (Player == null || !Player.isActiveAndEnabled || Player.IsDowned || Player.Health <= 0f || Player.CarriedPartner != null)
             {
                 CancelActiveContact();

@@ -10,27 +10,32 @@ using UnityEngine.SceneManagement;
 namespace HowToVibeCoder.Floor2
 {
     /// <summary>
-    /// Interactive 3D plunger inside the Floor 2 Restroom.
-    /// Picking it up mounts a 1P plunger view prop and unlocks the 3-pump Claude-Crab toilet encounter.
+    /// Playable first-person 3D Plunger tool picked up in the Floor 2 Restroom.
+    /// Once picked up, sits permanently in slot [6] (right-hand closed-fist grip),
+    /// drives real LMB plunger thrusts into any restroom toilet or Floor 2 enemy,
+    /// and can be stowed/re-equipped anytime alongside weapons [1]–[5].
     /// </summary>
     public sealed class Floor2PlungerPickup : MonoBehaviour, IInteractable
     {
         public static bool PlayerHasPlunger { get; private set; }
-        public static bool PlungerExpendedInToilet { get; set; }
+        public static bool IsPlungerEquipped { get; private set; }
         public static Floor2PlungerPickup Instance { get; private set; }
 
-        private static readonly Vector3 DefaultPickupPos = new Vector3(-7.65f, 0.032f, -8.85f);
+        private static readonly Vector3 DefaultPickupPos = new Vector3(-9.05f, 0.032f, -8.45f);
 
         private Transform _visualRoot;
         private Collider _collider;
         private GameObject _heldViewProp;
         private readonly List<Material> _heldMaterials = new List<Material>();
-        private Vector3 _heldBaseLocalPos = new Vector3(-0.04f, -0.10f, 0.02f);
+        private Vector3 _heldBaseLocalPos = new Vector3(0f, -0.107f, -0.175f);
         private Quaternion _heldBaseLocalRot = Quaternion.identity;
         private readonly StationPromptRing _promptRing = new StationPromptRing();
         private bool _consumed;
         private float _bobTime;
-        private float _dipTimer;
+        private float _thrustTimer;
+        private float _thrustCooldown;
+        private float _tugRattleTimer;
+        private float _drawAnimT;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void RegisterHook()
@@ -43,17 +48,23 @@ namespace HowToVibeCoder.Floor2
         private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             PlayerHasPlunger = false;
-            PlungerExpendedInToilet = false;
+            IsPlungerEquipped = false;
             EnsureInFloor2Restroom();
         }
 
         public static void EnsureInFloor2Restroom()
         {
-            var bowl = GameObject.Find("WC_ToiletBowl_1");
-            if (bowl == null) return;
-
-            if (bowl.GetComponent<Floor2ClaudeCrabToilet>() == null)
-                bowl.AddComponent<Floor2ClaudeCrabToilet>();
+            Floor2ClaudeCrabToilet primary = null;
+            for (int s = 0; s < 3; s++)
+            {
+                var bowl = GameObject.Find($"WC_ToiletBowl_{s}");
+                if (bowl == null) continue;
+                var ct = bowl.GetComponent<Floor2ClaudeCrabToilet>();
+                if (ct == null) ct = bowl.AddComponent<Floor2ClaudeCrabToilet>();
+                ct.ConfigureStall(isCrabStall: s == 1);
+                if (s == 1) primary = ct;
+            }
+            if (primary == null) return;
 
             if (GameObject.Find("WC_PlungerPickup") != null) return;
 
@@ -69,12 +80,39 @@ namespace HowToVibeCoder.Floor2
         public static void ResetForNewAttempt()
         {
             PlayerHasPlunger = false;
-            PlungerExpendedInToilet = false;
+            IsPlungerEquipped = false;
             if (Instance != null)
             {
                 Instance.RestorePickup();
             }
             EnsureInFloor2Restroom();
+            WeaponSystem.Instance?.SyncPlungerVisibility();
+        }
+
+        public static void SetPlungerEquipped(bool equipped)
+        {
+            if (equipped && !PlayerHasPlunger) return;
+            if (IsPlungerEquipped == equipped) return;
+            IsPlungerEquipped = equipped;
+            if (Instance != null)
+            {
+                if (equipped)
+                {
+                    if (Instance._heldViewProp == null) Instance.MountHeldPlunger();
+                    Instance._drawAnimT = 1f;
+                }
+                else
+                {
+                    Instance._thrustTimer = 0f;
+                    Instance._tugRattleTimer = 0f;
+                    if (Instance._heldViewProp != null) Instance._heldViewProp.SetActive(false);
+                }
+            }
+            if (WeaponSystem.Instance != null)
+            {
+                if (equipped) WeaponSystem.Instance.CancelActiveContactPublic();
+                WeaponSystem.Instance.SyncPlungerVisibility();
+            }
         }
 
         private void Awake()
@@ -90,7 +128,7 @@ namespace HowToVibeCoder.Floor2
             if (_heldViewProp != null) Destroy(_heldViewProp);
             ClearHeldMaterials();
             PlayerHasPlunger = false;
-            PlungerExpendedInToilet = false;
+            IsPlungerEquipped = false;
         }
 
         private void ClearHeldMaterials()
@@ -127,6 +165,32 @@ namespace HowToVibeCoder.Floor2
             model.transform.localScale = Vector3.one * 1.15f;
         }
 
+        private void Update()
+        {
+            if (!_consumed || !PlayerHasPlunger) return;
+            float dt = Time.deltaTime;
+            _thrustCooldown = Mathf.Max(0f, _thrustCooldown - dt);
+            _thrustTimer = Mathf.Max(0f, _thrustTimer - dt);
+            _tugRattleTimer = Mathf.Max(0f, _tugRattleTimer - dt);
+            _drawAnimT = Mathf.MoveTowards(_drawAnimT, 0f, dt * 4.5f);
+
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+            if (DeveloperConsoleController.IsOpen || VibeCodePromptSystem.IsModalOpen) return;
+
+            var player = PlayerFPSController.Instance;
+            if (player == null || !player.isActiveAndEnabled || player.IsDowned || player.Health <= 0f || player.CarriedPartner != null)
+            {
+                if (IsPlungerEquipped) SetPlungerEquipped(false);
+                return;
+            }
+
+            if (IsPlungerEquipped && GameInput.GetMouseButtonDown(0) && _thrustCooldown <= 0f)
+            {
+                PerformPlungerThrust(player);
+            }
+        }
+
         private void LateUpdate()
         {
             if (!_consumed)
@@ -143,36 +207,138 @@ namespace HowToVibeCoder.Floor2
             _promptRing.Hide();
             if (_heldViewProp != null)
             {
+                var gsm = GameStateManager.Instance;
                 var player = PlayerFPSController.Instance;
-                bool showInRestroom = !PlungerExpendedInToilet && player != null && player.isActiveAndEnabled &&
-                    player.transform.position.x < -5.2f && player.transform.position.z < -5.2f &&
-                    Floor2ClaudeCrabToilet.ActiveBowlPlungerRig == false;
-                if (_heldViewProp.activeSelf != showInRestroom)
-                    _heldViewProp.SetActive(showInRestroom);
+                bool visible = IsPlungerEquipped && gsm != null && gsm.CurrentScreen == GameScreen.Playing
+                    && player != null && player.isActiveAndEnabled && !player.IsDowned;
+                if (_heldViewProp.activeSelf != visible)
+                    _heldViewProp.SetActive(visible);
 
-                if (showInRestroom)
+                if (visible)
                 {
                     float t = Time.unscaledTime;
-                    if (_dipTimer > 0f) _dipTimer = Mathf.Max(0f, _dipTimer - Time.deltaTime);
-                    Vector3 bob = new Vector3(Mathf.Sin(t * 2.3f) * 0.008f, Mathf.Cos(t * 3.1f) * 0.009f, 0f);
-                    _heldViewProp.transform.localPosition = _heldBaseLocalPos + bob;
-                    _heldViewProp.transform.localRotation = _heldBaseLocalRot;
+                    Vector3 bob = new Vector3(Mathf.Sin(t * 2.1f) * 0.0045f, Mathf.Cos(t * 4.2f) * 0.0025f, 0f);
+                    Vector3 thrustPos = Vector3.zero;
+                    Quaternion thrustRot = Quaternion.identity;
+
+                    if (_drawAnimT > 0f)
+                    {
+                        float d = _drawAnimT * _drawAnimT;
+                        thrustPos += new Vector3(0.02f * d, -0.18f * d, -0.06f * d);
+                        thrustRot *= Quaternion.Euler(14f * d, 0f, -6f * d);
+                    }
+
+                    if (_thrustTimer > 0f)
+                    {
+                        float u = 1f - (_thrustTimer / 0.34f);
+                        float jab = u < 0.30f
+                            ? Mathf.SmoothStep(0f, 1f, u / 0.30f)
+                            : Mathf.SmoothStep(1f, 0f, (u - 0.30f) / 0.70f);
+                        thrustPos += new Vector3(-0.04f * jab, -0.05f * jab, 0.28f * jab);
+                        thrustRot *= Quaternion.Euler(16f * jab, -8f * jab, 0f);
+                    }
+
+                    if (_tugRattleTimer > 0f)
+                    {
+                        float f = _tugRattleTimer * 42f;
+                        thrustPos += new Vector3(Mathf.Sin(f) * 0.018f, Mathf.Cos(f * 1.3f) * 0.015f, -0.04f);
+                        thrustRot *= Quaternion.Euler(Mathf.Sin(f * 0.9f) * 6f, Mathf.Cos(f * 1.1f) * 7f, Mathf.Sin(f) * 8f);
+                    }
+
+                    _heldViewProp.transform.localPosition = _heldBaseLocalPos + bob + thrustPos;
+                    _heldViewProp.transform.localRotation = _heldBaseLocalRot * thrustRot;
                 }
             }
         }
 
         private void OnDisable() => _promptRing.Hide();
 
-        public void SetTemporarilyHiddenDuringPlunge(bool hidden)
+        public void PlayPlungeThrustAnim()
         {
-            _dipTimer = hidden ? 0.5f : 0f;
-            if (_heldViewProp != null && hidden)
-                _heldViewProp.SetActive(false);
+            _thrustCooldown = 0.40f;
+            _thrustTimer = 0.34f;
+        }
+
+        public void TriggerTugRattle(float duration)
+        {
+            _tugRattleTimer = Mathf.Max(_tugRattleTimer, duration);
+        }
+
+        private void PerformPlungerThrust(PlayerFPSController player)
+        {
+            PlayPlungeThrustAnim();
+            Camera cam = player.PlayerCamera != null ? player.PlayerCamera : Camera.main;
+            if (cam == null) return;
+
+            Vector3 origin = cam.transform.position;
+            Vector3 forward = cam.transform.forward;
+            RaycastHit[] hits = Physics.SphereCastAll(origin, 0.24f, forward, 2.75f, ~0, QueryTriggerInteraction.Collide);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var col = hits[i].collider;
+                if (col == null || col.transform.IsChildOf(player.transform)) continue;
+
+                var crabToilet = col.GetComponentInParent<Floor2ClaudeCrabToilet>();
+                var flush = col.GetComponentInParent<Floor2ToiletFlush>();
+                if (crabToilet != null || flush != null)
+                {
+                    if (crabToilet == null && flush != null) crabToilet = flush.GetComponent<Floor2ClaudeCrabToilet>();
+                    if (crabToilet != null)
+                    {
+                        crabToilet.TriggerPlungeHit(flush);
+                        player.AddRecoil(0.95f, 0f);
+                        return;
+                    }
+                }
+
+                if (col.isTrigger) continue;
+
+                var dmg = col.GetComponentInParent<IDamageable>();
+                if (dmg != null)
+                {
+                    bool hitOk = dmg.ApplyDamage(new DamageInfo
+                    {
+                        Amount = 26f,
+                        EgoBreakMultiplier = 1.6f,
+                        ArmorPiercing = 0.5f,
+                        Kind = DamageKind.Belt,
+                        HitPoint = hits[i].point.sqrMagnitude > 0.001f ? hits[i].point : col.bounds.center,
+                        HitDirection = forward,
+                        Instigator = player.gameObject,
+                    });
+                    if (hitOk)
+                    {
+                        WeaponSystem.Instance?.RegisterHitFeedbackPublic(false);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(
+                            hits[i].point.sqrMagnitude > 0.001f ? hits[i].point : col.bounds.center,
+                            -forward, 16, new Color(1f, 0.56f, 0.22f), spawnScorch: false);
+                    }
+                    StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.90f, 1.18f);
+                    player.AddCameraShake(0.16f);
+                    player.AddRecoil(0.85f, -0.35f);
+                    return;
+                }
+
+                // World surface whack
+                CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hits[i].point, hits[i].normal);
+                StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.65f, 1.24f);
+                player.AddRecoil(0.55f, 0f);
+                return;
+            }
+
+            // Air whiff
+            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.52f, 1.32f);
+            player.AddRecoil(0.40f, 0f);
         }
 
         private void RestorePickup()
         {
             _consumed = false;
+            _thrustTimer = 0f;
+            _thrustCooldown = 0f;
+            _tugRattleTimer = 0f;
             if (_visualRoot != null) _visualRoot.gameObject.SetActive(true);
             if (_collider != null) _collider.enabled = true;
             if (_heldViewProp != null)
@@ -207,14 +373,15 @@ namespace HowToVibeCoder.Floor2
             _promptRing.Hide();
 
             MountHeldPlunger();
+            SetPlungerEquipped(true);
             StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.72f, 0.92f);
 
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(
-                    "Вантуз в руках. Теперь подойди к унитазу в открытой кабинке.",
-                    "Plunger equipped. Try it on the open stall toilet.",
-                    "已装备皮搋子。去试试敞开隔间里的马桶吧。"),
-                3.2f);
+                    "Вантуз 90-х в руке! Бей засор в унитазе на ЛКМ (или E). Оружие: 1–5, вантуз: 6.",
+                    "90s Plunger equipped! Plunge any toilet with LMB (or E). Weapons: 1–5, Plunger: 6.",
+                    "已装备90年代皮搋子！用左键（或 E）疏通马桶。武器：1–5，皮搋子：6。"),
+                4.0f);
         }
 
         private void MountHeldPlunger()
@@ -223,20 +390,25 @@ namespace HowToVibeCoder.Floor2
             var player = PlayerFPSController.Instance;
             if (player == null || player.PlayerCamera == null) return;
 
+            var ws = WeaponSystem.Instance;
+            Transform anchorParent = (ws != null && ws.ViewmodelAnchor != null && ws.ViewmodelAnchor.parent != null)
+                ? ws.ViewmodelAnchor.parent
+                : player.PlayerCamera.transform;
+            int vmLayer = LayerMask.NameToLayer(FirstPersonViewmodelCamera.LayerName);
+
             _heldViewProp = new GameObject("FirstPersonPlunger");
-            _heldViewProp.transform.SetParent(player.PlayerCamera.transform, false);
+            _heldViewProp.transform.SetParent(anchorParent, false);
             _heldViewProp.transform.localPosition = _heldBaseLocalPos;
             _heldViewProp.transform.localRotation = _heldBaseLocalRot;
 
-            // Mirror the real sculpted 5-finger closed-grip hand (`fps_hands_solder`) to the left hand
-            // so the fingers tightly wrap the wooden shaft with zero air gap or watch clipping.
+            // Real sculpted right-hand closed-fist model (`fps_hands_solder`) aligned cleanly in WeaponSystem palm space
             ClearHeldMaterials();
             var handsObj = RuntimeModelLoader.TryInstantiateModel("Weapons", "fps_hands_solder", _heldViewProp.transform);
             if (handsObj != null)
             {
                 handsObj.transform.localPosition = Vector3.zero;
                 handsObj.transform.localRotation = Quaternion.identity;
-                handsObj.transform.localScale = new Vector3(-1f, 1f, 1f);
+                handsObj.transform.localScale = Vector3.one;
 
                 var skinShader = Resources.Load<Shader>("FpsSkin");
                 if (skinShader != null)
@@ -265,13 +437,19 @@ namespace HowToVibeCoder.Floor2
             var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _heldViewProp.transform);
             if (model != null)
             {
-                Vector3 mirroredPalm = new Vector3(-0.188f, -0.068f, 0.532f);
-                Quaternion plungerRot = Quaternion.Euler(-15f, 24f, 0f) * Quaternion.Euler(-90f, 0f, 0f);
-                const float plungerScale = 0.76f;
+                Vector3 rightPalm = new Vector3(0.188f, -0.068f, 0.532f);
+                Quaternion plungerRot = Quaternion.Euler(-15f, -24f, 0f) * Quaternion.Euler(-90f, 0f, 0f);
+                const float plungerScale = 0.78f;
                 Vector3 gripHandleLocal = new Vector3(0f, 0.44f, 0f) * plungerScale;
                 model.transform.localRotation = plungerRot;
                 model.transform.localScale = Vector3.one * plungerScale;
-                model.transform.localPosition = mirroredPalm - plungerRot * gripHandleLocal;
+                model.transform.localPosition = rightPalm - plungerRot * gripHandleLocal;
+            }
+
+            if (vmLayer >= 0)
+            {
+                foreach (Transform t in _heldViewProp.GetComponentsInChildren<Transform>(true))
+                    t.gameObject.layer = vmLayer;
             }
         }
     }

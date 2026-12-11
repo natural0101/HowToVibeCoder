@@ -10,9 +10,10 @@ namespace HowToVibeCoder.Floor2
 {
     /// <summary>
     /// Terracotta Claude-inspired mutant crab bursting out of the Floor 2 toilet bowl after 3 plunger pumps.
-    /// Scuttles across the restroom tiles, snaps articulated pincers, throws holo-bubbles, and drops +$350 when defeated.
+    /// Chases and lunges at the player across the restroom tiles, takes hits from any weapon or the 3D plunger,
+    /// and yields +1 rare bug-frog into the player's pocket for real Floor 2 onboarding turn-in.
     /// </summary>
-    public sealed class ClaudeCrabNPC : MonoBehaviour, IDamageable, IInteractable
+    public sealed class ClaudeCrabNPC : MonoBehaviour, IDamageable
     {
         public event Action OnDefeated;
 
@@ -43,6 +44,11 @@ namespace HowToVibeCoder.Floor2
         private float _scuttleTime;
         private float _strafeDir = 1f;
         private float _strafeTimer = 1.15f;
+        private float _lungeCooldown = 1.35f;
+        private float _lungeWindup;
+        private float _lungeActive;
+        private Vector3 _lungeDir;
+        private bool _lungeHitApplied;
         private float _hitCooldown;
         private float _flashTimer;
         private float _defeatSpinTimer = -1f;
@@ -72,8 +78,8 @@ namespace HowToVibeCoder.Floor2
         {
             _flashBlock = new MaterialPropertyBlock();
             _hitCollider = gameObject.AddComponent<SphereCollider>();
-            _hitCollider.center = new Vector3(0f, 0.28f, 0f);
-            _hitCollider.radius = 0.50f;
+            _hitCollider.center = new Vector3(0f, 0.36f, 0f);
+            _hitCollider.radius = 0.56f;
             _hitCollider.isTrigger = false;
 
             BuildVisualRig();
@@ -216,29 +222,74 @@ namespace HowToVibeCoder.Floor2
             if (_strafeTimer <= 0f)
             {
                 _strafeDir = -_strafeDir;
-                _strafeTimer = 1.05f;
+                _strafeTimer = 0.95f;
             }
 
-            // Face player smoothly while scuttling sideways across the restroom tiles
+            // Active crab AI: track player, weave, and perform telegraphed claw lunges
             var player = PlayerFPSController.Instance;
+            Vector3 moveVec = _knockVel * dt;
             if (player != null)
             {
-                Vector3 look = player.transform.position - transform.position;
-                look.y = 0f;
-                if (look.sqrMagnitude > 0.04f)
+                Vector3 toPlayer = player.transform.position - transform.position;
+                toPlayer.y = 0f;
+                float dist = toPlayer.magnitude;
+                Vector3 fwd = dist > 0.05f ? toPlayer / dist : transform.forward;
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(fwd, Vector3.up), dt * 8f);
+
+                if (_lungeActive > 0f)
                 {
-                    var targetRot = Quaternion.LookRotation(look.normalized, Vector3.up);
-                    transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, dt * 7f);
+                    _lungeActive -= dt;
+                    moveVec += _lungeDir * (5.8f * dt);
+                    if (!_lungeHitApplied && dist <= 1.25f)
+                    {
+                        _lungeHitApplied = true;
+                        player.TakeDamage(8f, transform.position);
+                        player.ApplyComedyKnockback(fwd * 3.6f + Vector3.up * 1.4f, null);
+                    }
+                }
+                else if (_lungeWindup > 0f)
+                {
+                    _lungeWindup -= dt;
+                    if (_visualRoot != null)
+                        _visualRoot.localPosition = new Vector3(Mathf.Sin(_scuttleTime * 48f) * 0.025f, 0f, -0.05f);
+                    if (_lungeWindup <= 0f)
+                    {
+                        _lungeDir = fwd;
+                        _lungeActive = 0.26f;
+                        _lungeHitApplied = false;
+                        _lungeCooldown = 1.85f;
+                        if (_visualRoot != null) _visualRoot.localPosition = Vector3.zero;
+                        StudioAudioSystem.Instance?.PlaySfx("boss_impact", 0.55f, 1.35f);
+                    }
+                }
+                else
+                {
+                    if (_visualRoot != null) _visualRoot.localPosition = Vector3.zero;
+                    _lungeCooldown -= dt;
+                    if (_lungeCooldown <= 0f && dist <= 2.5f && dist > 0.5f)
+                    {
+                        _lungeWindup = 0.42f;
+                        _flashTimer = 0.22f;
+                        StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.48f, 0.72f);
+                    }
+                    else
+                    {
+                        float chaseSpeed = dist > 1.35f ? 2.15f : 0.4f;
+                        moveVec += (fwd * chaseSpeed + transform.right * (_strafeDir * 1.25f)) * dt;
+                    }
                 }
             }
+            else
+            {
+                moveVec += transform.right * (_strafeDir * 1.35f * dt);
+            }
 
-            Vector3 sideMove = transform.right * (_strafeDir * 1.35f * dt);
-            Vector3 nextPos = transform.position + sideMove + _knockVel * dt;
+            Vector3 nextPos = transform.position + moveVec;
             _knockVel = Vector3.MoveTowards(_knockVel, Vector3.zero, dt * 8f);
 
             // Clamp safely inside open Floor 2 restroom tile area (well clear of stall doors/dividers)
-            nextPos.x = Mathf.Clamp(nextPos.x, -9.15f, -7.25f);
-            nextPos.z = Mathf.Clamp(nextPos.z, -12.35f, -8.80f);
+            nextPos.x = Mathf.Clamp(nextPos.x, -9.45f, -6.25f);
+            nextPos.z = Mathf.Clamp(nextPos.z, -13.25f, -7.45f);
             nextPos.y = 0.01f;
             transform.position = nextPos;
 
@@ -326,42 +377,14 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
-        public bool CanInteract()
-        {
-            if (IsDefeated || !enabled || !gameObject.activeInHierarchy) return false;
-            var ws = WeaponSystem.Instance;
-            return !GameInput.GetMouseButton(0) && (ws == null || !ws.ReviewHoldPrimaryFire);
-        }
-
-        public string GetPromptText()
-        {
-            return LocalizationDB.T(
-                "[E] Пинок / ЛКМ — оружие",
-                "[E] Kick / LMB — weapon",
-                "[E] 踢飞 / 左键攻击");
-        }
-
-        public void Interact(GameObject interactor)
-        {
-            if (IsDefeated) return;
-            Vector3 dir = interactor != null
-                ? (transform.position - interactor.transform.position).normalized
-                : -transform.forward;
-            ApplyDamage(new DamageInfo
-            {
-                Amount = 1f,
-                Kind = DamageKind.Belt,
-                HitPoint = transform.position + Vector3.up * 0.28f,
-                HitDirection = dir,
-                Instigator = interactor,
-            });
-        }
-
         public bool ApplyDamage(DamageInfo info)
         {
             if (IsDefeated || _hitCooldown > 0f) return false;
             _hitCooldown = 0.24f;
-            Health = Mathf.Max(0, Health - 1);
+            _lungeWindup = 0f;
+            _lungeActive = 0f;
+            int step = info.Kind == DamageKind.Net ? 2 : 1;
+            Health = Mathf.Max(0, Health - step);
             _flashTimer = 0.16f;
 
             Vector3 knock = info.HitDirection;
@@ -394,25 +417,28 @@ namespace HowToVibeCoder.Floor2
             Vector3 burstPos = transform.position + Vector3.up * 0.32f;
             CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos, Vector3.up, 38, new Color(0.32f, 0.92f, 1f), spawnScorch: false);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos + Vector3.up * 0.08f, Vector3.up, 28, new Color(1f, 0.78f, 0.24f), spawnScorch: false);
-            StudioAudioSystem.Instance?.PlaySfx("tarot_cash", 0.9f, 1.0f);
-            StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.75f, 1.08f);
+            StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.80f, 1.08f);
 
-            GameStateManager.Instance?.AddCash(350, LocalizationDB.T("Клауд-Краб усмирён", "Claude-Crab defeated", "搞定克劳德蟹"));
+            var gsm = GameStateManager.Instance;
+            if (gsm != null) gsm.AddPocketFrog(120);
+            var player = PlayerFPSController.Instance;
+            if (player != null) player.Health = Mathf.Min(player.MaxHealth, player.Health + 15f);
+
             _activeBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
                 transform.position + Vector3.up * 0.78f,
-                LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
+                LocalizationDB.T("УШЁЛ В БАГ-ТРЕКЕР!", "SENT TO BUG TRACKER!", "已送入漏洞追踪器！"),
                 1.05f,
                 0.34f);
             if (_activeBubble != null && _activeBubble.TryGetComponent<HologramSpeechBubbleEffect>(out var defeatFx))
             {
                 defeatFx.SetFollowTarget(transform, Vector3.up * 0.78f);
             }
-            GameStateManager.Instance?.RequestBanner(
+            gsm?.RequestBanner(
                 LocalizationDB.T(
-                    "Клауд-Краб ушёл обратно в кэш (+$350)!",
-                    "Claude-Crab cleared from the pipes (+$350)!",
-                    "克劳德蟹已被清出管道（+$350）！"),
-                3.2f);
+                    "Клауд-Краб пойман! +1 редкий жабыч в карман — сдай на стойке онбординга.",
+                    "Claude-Crab caught! +1 rare bug-frog in pocket — turn in at Onboarding.",
+                    "抓到克劳德蟹！口袋+1稀有漏洞蛙——交给入职台。"),
+                3.4f);
 
             OnDefeated?.Invoke();
         }

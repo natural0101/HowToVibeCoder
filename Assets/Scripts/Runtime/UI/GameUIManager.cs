@@ -1979,8 +1979,9 @@ namespace HowToVibeCoder.UI
                 _hudDropCoderRow.SetActive(gsm.CarriedCoder != null);
             }
 
-            // Hotbar Sync Fix: when carrying a coder in BareHands, highlight NOTHING so it matches "Голые руки"!
-            bool carryingBare = ws != null && ws.EquippedWeapon == WeaponType.BareHands && gsm.CarriedCoder != null;
+            // Hotbar Sync Fix: when carrying a coder in BareHands or wielding the 3D Plunger, highlight NOTHING in slots 1–5!
+            bool plungerOut = HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped;
+            bool carryingBare = (ws != null && ws.EquippedWeapon == WeaponType.BareHands && gsm.CarriedCoder != null) || plungerOut;
             for (int i = 0; i < 5; i++)
             {
                 WeaponType slotWeapon = (WeaponType)(i + 1);
@@ -2018,7 +2019,9 @@ namespace HowToVibeCoder.UI
                 string ammo = ws.GetAmmoDisplayString();
                 if (_hudWeaponText != null)
                 {
-                    _hudWeaponText.text = string.IsNullOrEmpty(ammo) ? wName : $"{wName}  {ammo}";
+                    _hudWeaponText.text = plungerOut
+                        ? LocalizationDB.T("Вантуз 90-х  [ЛКМ / 1–5]", "90s Plunger  [LMB / 1–5]", "90年代皮搋子  [左键 / 1–5]")
+                        : (string.IsNullOrEmpty(ammo) ? wName : $"{wName}  {ammo}");
                 }
 
                 if (_hitmarkerImg != null)

@@ -8,21 +8,22 @@ using UnityEngine;
 namespace HowToVibeCoder.Floor2
 {
     /// <summary>
-    /// Handles the 3-pump toilet plunger surprise inside Floor 2 Stall 1:
-    /// Pump 1: vigorous water plunge & foam rumble.
-    /// Pump 2: plunger gets yanked while terracotta Claude-Crab claws snap above the rim!
-    /// Pump 3: splash fountain erupts and spawns a live ClaudeCrabNPC onto the restroom floor.
-    /// Leaves normal flush 100% intact whenever the player has NOT picked up the plunger.
+    /// Handles plunging on all 3 Floor 2 Restroom stalls:
+    /// Stalls 0 & 2: real LMB plunger splash feedback ("pipe clear; clog is in the middle stall").
+    /// Stall 1 (middle stall, bubbling clog foam): 3 real 1P plunger hits (LMB or E) with Pump 2 claw peek/pinch
+    /// and Pump 3 ClaudeCrabNPC eruption! Never steals the player's held 3D Plunger tool.
     /// </summary>
     public sealed class Floor2ClaudeCrabToilet : MonoBehaviour
     {
-        public static bool ActiveBowlPlungerRig { get; private set; }
+        public static bool ActiveBowlPlungerRig => false;
         public event Action<string> OnEncounterEvent;
 
+        public bool IsCrabStall { get; private set; } = true;
         public int PlungeStage { get; private set; }
         public ClaudeCrabNPC SpawnedCrab { get; private set; }
 
-        private GameObject _bowlPlungerGo;
+        private GameObject _clogFoamGo;
+        private Material _clogFoamMat;
         private GameObject _peekClawsGo;
         private GameObject _peekBubble;
         private Transform _peekArmL, _peekArmR, _peekTopL, _peekBotL, _peekTopR, _peekBotR;
@@ -31,32 +32,38 @@ namespace HowToVibeCoder.Floor2
         private bool _animating;
         private float _animTime;
         private float _animDuration;
-        private int _animStage;
         private bool _clawsVisible;
         private float _clawAnimTime;
+        private float _peekPinchTimer;
         private Vector3 _bowlRestLocalPos;
         private Vector3 _waterWorldPos;
 
         public bool IsEncounterOwningToilet() =>
-            Floor2PlungerPickup.PlayerHasPlunger && (PlungeStage < 3 || _animating || (SpawnedCrab != null && !SpawnedCrab.IsDefeated));
+            IsCrabStall && Floor2PlungerPickup.PlayerHasPlunger && (PlungeStage < 3 || _animating || (SpawnedCrab != null && !SpawnedCrab.IsDefeated));
 
         public bool CanHandlePlunge() =>
-            Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3 && !_animating;
+            IsCrabStall && Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3 && !_animating;
 
         public bool CanShowPlungePrompt() =>
-            Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3;
+            IsCrabStall && Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3;
+
+        public void ConfigureStall(bool isCrabStall)
+        {
+            IsCrabStall = isCrabStall;
+            UpdateClogFoam();
+        }
 
         public void ResetEncounter()
         {
             PlungeStage = 0;
             _animating = false;
             _clawsVisible = false;
-            ActiveBowlPlungerRig = false;
-            if (_bowlPlungerGo != null) Destroy(_bowlPlungerGo);
+            _peekPinchTimer = 0f;
             if (_peekClawsGo != null) Destroy(_peekClawsGo);
             if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
             if (SpawnedCrab != null) Destroy(SpawnedCrab.gameObject);
             SpawnedCrab = null;
+            UpdateClogFoam();
         }
 
         private void Awake()
@@ -66,8 +73,8 @@ namespace HowToVibeCoder.Floor2
 
         private void OnDestroy()
         {
-            ActiveBowlPlungerRig = false;
-            if (_bowlPlungerGo != null) Destroy(_bowlPlungerGo);
+            if (_clogFoamGo != null) Destroy(_clogFoamGo);
+            if (_clogFoamMat != null) Destroy(_clogFoamMat);
             if (_peekClawsGo != null) Destroy(_peekClawsGo);
             if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
         }
@@ -76,29 +83,66 @@ namespace HowToVibeCoder.Floor2
         {
             return PlungeStage switch
             {
-                0 => LocalizationDB.T("[E] Прокачать засор вантузом", "[E] Plunge clog", "[E] 用皮搋子疏通"),
-                1 => LocalizationDB.T("[E] Прокачать ещё глубже!", "[E] Plunge deeper!", "[E] 再用力通一下！"),
-                _ => LocalizationDB.T("[E] ВЫДЕРНУТЬ ВАНТУЗ!", "[E] YANK IT OUT!", "[E] 猛力拔出来！"),
+                0 => LocalizationDB.T("[ЛКМ / E] Прокачать засор вантузом", "[LMB / E] Plunge clog", "[左键 / E] 用皮搋子疏通"),
+                1 => LocalizationDB.T("[ЛКМ / E] Прокачать ещё глубже!", "[LMB / E] Plunge deeper!", "[左键 / E] 再用力通一下！"),
+                _ => LocalizationDB.T("[ЛКМ / E] ВЫДЕРНУТЬ ВАНТУЗ!", "[LMB / E] YANK IT OUT!", "[左键 / E] 猛力拔出来！"),
             };
         }
 
-        public void TriggerNextPump(Transform waterDisc)
+        public void TriggerPlungeHit(Floor2ToiletFlush flush)
         {
-            if (!CanHandlePlunge()) return;
+            if (!Floor2PlungerPickup.PlayerHasPlunger) return;
+            Transform waterDisc = flush != null ? FindWaterDisc() : null;
             _waterWorldPos = waterDisc != null
                 ? waterDisc.position + Vector3.up * 0.14f
-                : transform.position + Vector3.up * 0.08f;
+                : transform.position + Vector3.up * 0.24f;
 
+            if (!Floor2PlungerPickup.IsPlungerEquipped)
+                Floor2PlungerPickup.SetPlungerEquipped(true);
+            Floor2PlungerPickup.Instance?.PlayPlungeThrustAnim();
+
+            if (!IsCrabStall)
+            {
+                if (_animating) return;
+                _animating = true;
+                _animTime = 0f;
+                _animDuration = 0.28f;
+                CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
+                StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.72f, 1.06f);
+                GameStateManager.Instance?.RequestBanner(
+                    LocalizationDB.T(
+                        "Труба чиста! Засор булькает в средней кабинке.",
+                        "Pipe is clear! Something is scraping in the middle stall.",
+                        "管道通畅！中间隔间里好像有什么在抓挠。"),
+                    2.2f);
+                return;
+            }
+
+            if (PlungeStage >= 3)
+            {
+                if (!_animating && (SpawnedCrab == null || SpawnedCrab.IsDefeated))
+                {
+                    _animating = true;
+                    _animTime = 0f;
+                    _animDuration = 0.26f;
+                    CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
+                    StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.70f, 1.08f);
+                    GameStateManager.Instance?.RequestBanner(
+                        LocalizationDB.T(
+                            "Труба прочищена — теперь смывается как новая!",
+                            "Pipe cleared — flushes like new now!",
+                            "管道已疏通 —— 现在冲水如新！"),
+                        2.0f);
+                }
+                return;
+            }
+
+            if (_animating) return;
             PlungeStage++;
-            _animStage = PlungeStage;
             _animating = true;
             _animTime = 0f;
-            _animDuration = PlungeStage == 1 ? 0.62f : (PlungeStage == 2 ? 0.72f : 0.22f);
-
-            Floor2PlungerPickup.PlungerExpendedInToilet = true;
-            EnsureBowlPlungerRig();
-            if (Floor2PlungerPickup.Instance != null)
-                Floor2PlungerPickup.Instance.SetTemporarilyHiddenDuringPlunge(true);
+            _animDuration = PlungeStage == 1 ? 0.42f : (PlungeStage == 2 ? 0.48f : 0.22f);
+            UpdateClogFoam();
 
             if (PlungeStage == 1)
             {
@@ -106,7 +150,7 @@ namespace HowToVibeCoder.Floor2
                 StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.86f, 0.94f);
                 PlayerFPSController.Instance?.AddCameraShake(0.16f);
                 GameStateManager.Instance?.RequestBanner(
-                    LocalizationDB.T("Булькает... в трубе кто-то глухо скребётся!", "Something scrapes back from the pipe...", "管子里有东西在抓挠……"),
+                    LocalizationDB.T("Булькает... в трубе кто-то глухо скребётся! Жми ЛКМ или E!", "Something scrapes back from the pipe! Strike LMB or press E!", "管子里有东西在抓挠！快按左键或 E！"),
                     2.6f);
                 OnEncounterEvent?.Invoke("pump_1");
             }
@@ -115,6 +159,8 @@ namespace HowToVibeCoder.Floor2
                 EnsureClawPeekRig();
                 _clawsVisible = true;
                 _clawAnimTime = 0f;
+                _peekPinchTimer = 0f;
+                Floor2PlungerPickup.Instance?.TriggerTugRattle(0.65f);
                 CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
                 CombatJuiceVFX.Instance?.SpawnImpactSparks(_waterWorldPos + Vector3.up * 0.22f, Vector3.up, 18, new Color(1f, 0.52f, 0.20f), spawnScorch: false);
                 StudioAudioSystem.Instance?.PlaySfx("boss_impact", 0.75f, 1.15f);
@@ -123,10 +169,10 @@ namespace HowToVibeCoder.Floor2
                 _peekBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
                     _waterWorldPos + new Vector3(0.55f, 0.96f, 0f),
                     LocalizationDB.T("НЕ СМЫВАЙ! Я ПОЧИНЮ ПРОД!", "DON'T FLUSH! I'LL FIX PROD!", "别冲我！我还能修线上！"),
-                    2.4f,
+                    2.8f,
                     0.33f);
                 GameStateManager.Instance?.RequestBanner(
-                    LocalizationDB.T("Из унитаза вылезли клешни и схватили вантуз! Жми E!", "Giant terracotta claws grabbed the plunger! Press E!", "红色巨钳抓住皮搋子了！快按 E 拔出！"),
+                    LocalizationDB.T("Из унитаза вылезли клешни и рвут вантуз! Бей ЛКМ или Жми E!", "Giant terracotta claws grabbed back! Strike LMB or Press E!", "红色巨钳反抓皮搋子！快用左键或按 E 拔出！"),
                     3.0f);
                 OnEncounterEvent?.Invoke("pump_2_claws");
             }
@@ -144,33 +190,51 @@ namespace HowToVibeCoder.Floor2
 
                 SpawnedCrab = ClaudeCrabNPC.SpawnFromBowl(
                     _waterWorldPos + new Vector3(0.32f, 0.04f, 0f),
-                    new Vector3(-8.55f, 0.01f, -12.55f));
+                    new Vector3(-8.55f, 0.01f, -12.15f));
                 GameStateManager.Instance?.RequestBanner(
                     LocalizationDB.T(
-                        "КРАБ ВЫРВАЛСЯ! Бей ремнём или паяльником (в присяде)!",
-                        "CLAUDE-CRAB BROKE FREE! Hit with Belt or Soldering Iron (crouched)!",
-                        "克劳德蟹冲出来了！用皮带或蹲下用电烙铁揍它！"),
-                    2.4f);
+                        "КРАБ ВЫРВАЛСЯ! Бей вантузом (ЛКМ) или оружием (1–5)!",
+                        "CLAUDE-CRAB BROKE FREE! Bash with Plunger (LMB) or weapons (1–5)!",
+                        "克劳德蟹冲出来了！用皮搋子（左键）或武器（1–5）揍它！"),
+                    2.6f);
                 OnEncounterEvent?.Invoke("pump_3_erupt");
             }
         }
 
-        private void EnsureBowlPlungerRig()
+        private Transform FindWaterDisc()
         {
-            if (_bowlPlungerGo == null)
+            foreach (Transform t in GetComponentsInChildren<Transform>(true))
             {
-                _bowlPlungerGo = new GameObject("BowlPlungerActionRig");
-                _bowlPlungerGo.transform.position = _waterWorldPos;
-                var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _bowlPlungerGo.transform);
-                if (model != null)
-                {
-                    model.transform.localPosition = Vector3.zero;
-                    model.transform.localRotation = Quaternion.identity;
-                    model.transform.localScale = Vector3.one * 1.15f;
-                }
+                if (t.name.StartsWith("WC_ToiletWater_", StringComparison.Ordinal))
+                    return t;
             }
-            _bowlPlungerGo.SetActive(true);
-            ActiveBowlPlungerRig = true;
+            return null;
+        }
+
+        private void UpdateClogFoam()
+        {
+            bool show = IsCrabStall && PlungeStage < 3;
+            if (!show)
+            {
+                if (_clogFoamGo != null) _clogFoamGo.SetActive(false);
+                return;
+            }
+            if (_clogFoamGo == null)
+            {
+                Transform wd = FindWaterDisc();
+                _clogFoamGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                _clogFoamGo.name = "WC_ClogBubbleFoam";
+                Destroy(_clogFoamGo.GetComponent<Collider>());
+                _clogFoamGo.transform.SetParent(transform, false);
+                Vector3 localPos = wd != null ? transform.InverseTransformPoint(wd.position) : new Vector3(0f, 0.34f, 0f);
+                _clogFoamGo.transform.localPosition = localPos + new Vector3(0f, 0.025f, 0f);
+                _clogFoamGo.transform.localScale = new Vector3(0.22f, 0.008f, 0.22f);
+                _clogFoamMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.76f, 0.96f, 1f), 0f, 0.3f, new Color(0.24f, 0.80f, 1f) * 1.15f);
+                var mr = _clogFoamGo.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = _clogFoamMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            _clogFoamGo.SetActive(true);
         }
 
         private void EnsureClawPeekRig()
@@ -225,6 +289,12 @@ namespace HowToVibeCoder.Floor2
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
+            if (_clogFoamGo != null && _clogFoamGo.activeSelf)
+            {
+                float s = 0.20f + 0.045f * Mathf.Sin(Time.time * 5.2f);
+                _clogFoamGo.transform.localScale = new Vector3(s, 0.008f, s);
+            }
+
             if (_clawsVisible && _peekClawsGo != null)
             {
                 _clawAnimTime += dt;
@@ -238,42 +308,28 @@ namespace HowToVibeCoder.Floor2
                 if (_peekTopR) _peekTopR.localRotation = _peekTopRRest * Quaternion.Euler(-18f * snap, 0f, 0f);
                 if (_peekBotR) _peekBotR.localRotation = _peekBotRRest * Quaternion.Euler(16f * snap, 0f, 0f);
 
-                if (!_animating && _bowlPlungerGo != null)
+                // Active bowl threat if player lingers too close during Pump 2
+                var player = PlayerFPSController.Instance;
+                if (player != null && Vector3.Distance(player.transform.position, transform.position) < 2.1f)
                 {
-                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.05f, -0.02f, -0.14f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(-12f, 0f, -8f);
+                    _peekPinchTimer += dt;
+                    if (_peekPinchTimer >= 3.2f)
+                    {
+                        _peekPinchTimer = 0f;
+                        Vector3 push = (player.transform.position - transform.position);
+                        push.y = 0f;
+                        if (push.sqrMagnitude < 0.01f) push = Vector3.right;
+                        player.TakeDamage(5f, transform.position);
+                        player.ApplyComedyKnockback(push.normalized * 2.8f + Vector3.up * 1.1f, null);
+                        Floor2PlungerPickup.Instance?.TriggerTugRattle(0.35f);
+                        StudioAudioSystem.Instance?.PlaySfx("boss_impact", 0.65f, 1.32f);
+                    }
                 }
             }
 
             if (!_animating) return;
             _animTime += dt;
             float u = Mathf.Clamp01(_animTime / _animDuration);
-
-            if (_bowlPlungerGo != null)
-            {
-                if (_animStage == 1)
-                {
-                    float pump = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2f));
-                    _bowlPlungerGo.transform.position = _waterWorldPos + Vector3.up * (0.04f - 0.14f * pump);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(Mathf.Sin(u * Mathf.PI * 4f) * 8f, 0f, -12f);
-                    _bowlPlungerGo.transform.localScale = new Vector3(1f + 0.14f * pump, 1f - 0.12f * pump, 1f + 0.14f * pump);
-                }
-                else if (_animStage == 2)
-                {
-                    // Yanked downward-left inside bowl rim while left claw grips shaft below eye level
-                    float yank = Mathf.Sin(u * Mathf.PI);
-                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(0.11f + Mathf.Sin(u * 40f) * 0.012f, -0.06f - 0.05f * yank, -0.18f + Mathf.Cos(u * 34f) * 0.012f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(-14f + Mathf.Sin(u * 26f) * 8f, 0f, -10f + Mathf.Cos(u * 22f) * 8f);
-                }
-                else
-                {
-                    float pop = Mathf.SmoothStep(0f, 1f, u);
-                    Vector3 tossStart = _waterWorldPos + new Vector3(0.11f, -0.06f, -0.18f);
-                    Vector3 tossFloor = new Vector3(-9.35f, 0.05f, -12.25f);
-                    _bowlPlungerGo.transform.position = Vector3.Lerp(tossStart, tossFloor, pop) + Vector3.up * (Mathf.Sin(pop * Mathf.PI) * 0.35f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Slerp(Quaternion.Euler(-14f, 0f, -10f), Quaternion.Euler(78f, 35f, 0f), pop);
-                }
-            }
 
             // Subtle porcelain seat rattle
             transform.localPosition = _bowlRestLocalPos + new Vector3(0f, Mathf.Sin(_animTime * 42f) * (1f - u) * 0.008f, 0f);
@@ -282,11 +338,6 @@ namespace HowToVibeCoder.Floor2
             {
                 _animating = false;
                 transform.localPosition = _bowlRestLocalPos;
-                if (_animStage == 3)
-                {
-                    // Leave ejected plunger lying visibly on the restroom floor beside Stall 1
-                    ActiveBowlPlungerRig = false;
-                }
             }
         }
     }
