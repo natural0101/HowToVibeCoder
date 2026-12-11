@@ -4,6 +4,7 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.VFX;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
