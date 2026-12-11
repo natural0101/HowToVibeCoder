@@ -1081,11 +1081,47 @@ namespace HowToVibeCoder.Editor
 
         private static void ApplyRestroomAndSkirting()
         {
+            ClearPitchArenaRestroomIntrusions();
             var zone = RequireDetailObject("Zone_02_RestroomWC").transform;
             ApplyVanityFinishes(zone);
             RebuildRestroomStalls(zone);
             Floor2ArchitecturalLevelOverhaul.ApplyCorridorSkirting(
                 RequireDetailObject("Zone_00_CentralSpine").transform, DetailMaterial("BrushedMetal"), DetailMaterial("SatinBrass"));
+        }
+
+        private static void ClearPitchArenaRestroomIntrusions()
+        {
+            var wcBounds = new Bounds(new Vector3(-8.02f, 2.1f, -10.0f), new Vector3(7.90f, 4.6f, 7.80f));
+            var toDestroy = new List<GameObject>();
+            foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
+            {
+                if (t == null || EditorUtility.IsPersistent(t.gameObject) || t.gameObject.scene.name != "Floor2_HR") continue;
+                string n = t.name;
+                if (n.Contains("PitchGlazingCollision") || n.StartsWith("f2_arena_glass_arc", StringComparison.Ordinal))
+                {
+                    bool hits = wcBounds.Contains(t.position);
+                    if (!hits)
+                    {
+                        foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                            if (r != null && wcBounds.Intersects(r.bounds)) { hits = true; break; }
+                        if (!hits)
+                        {
+                            foreach (var c in t.GetComponentsInChildren<Collider>(true))
+                                if (c != null && wcBounds.Intersects(c.bounds)) { hits = true; break; }
+                        }
+                    }
+                    if (hits) toDestroy.Add(t.gameObject);
+                }
+                else if (n.StartsWith("f2_pitch_bench", StringComparison.Ordinal) && t.position.x < -3.8f && t.position.z > -15.6f)
+                {
+                    t.position = new Vector3(-4.8f, 0f, -16.65f);
+                    EditorUtility.SetDirty(t);
+                }
+            }
+            foreach (var go in toDestroy)
+            {
+                if (go != null) UnityEngine.Object.DestroyImmediate(go);
+            }
         }
 
         // Keep scene finishes on the renderers, not in the project-wide kitchen/office palette.

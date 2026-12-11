@@ -66,17 +66,14 @@ namespace HowToVibeCoder.Editor
             for(int i=0;i<3;i++)Place("f2_moss_wall",new Vector3(19+i*2,.4f,1.88f),180,parent:_architecture);
             for(int i=0;i<4;i++)Place("f2_oak_slat_panel",new Vector3(-23+i*2,0,-23.85f),0,parent:_architecture);
             Place("f2_arena_oak_floor",new Vector3(0,0,-15),parent:_architecture);
-            foreach(float angle in new[]{60f,80f,100f,120f,140f,-60f,-80f,-100f,-120f,-140f})
+            foreach(float angle in new[]{60f,80f,100f,120f,140f,-100f,-120f,-140f})
             {
                 Place("f2_arena_glass_arc",new Vector3(0,0,-15),angle,parent:_architecture);
                 var radial=Quaternion.Euler(0,angle,0)*Vector3.forward*6;
                 var c=PhysicsBoxObject("PitchGlazingCollision",new Vector3(0,1.575f,-15)+radial,new Vector3(2.08f,3.15f,.08f));c.transform.rotation=Quaternion.Euler(0,angle,0);
             }
-            foreach(float yaw in new[]{-90f,90f})
-            {
-                var radial=Quaternion.Euler(0,yaw,0)*new Vector3(0,0,4.8f);
-                Place("f2_pitch_bench",new Vector3(0,0,-15)+radial,yaw,Vector3.one,true,_architecture);
-            }
+            Place("f2_pitch_bench",new Vector3(-4.8f,0,-16.65f),-90f,Vector3.one,true,_architecture);
+            Place("f2_pitch_bench",new Vector3(4.8f,0,-15f),90f,Vector3.one,true,_architecture);
             var entryPortal=Place("elevator_lobby_facade_floor2",new Vector3(0,0,22.7f),180,parent:_architecture,folder:"Assets/Models/Environment/");
             var exitPortal=Place("elevator_lobby_facade_floor2",new Vector3(0,0,-23),0,parent:_architecture,folder:"Assets/Models/Environment/");
             UpperLiftCabinBuilder.Attach(entryPortal);UpperLiftCabinBuilder.Attach(exitPortal);

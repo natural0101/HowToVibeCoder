@@ -210,10 +210,11 @@ namespace HowToVibeCoder.QA
 
             StartCoroutine(RecordEveryFrameRoutine());
 
-            // Phase 1 (0.0 -> 1.6s): Walk to plunger pickup, verify live [E] raycast CurrentInteractable & press InputSystem Key.E
+            // Phase 1 (0.0 -> 2.1s): Walk to plunger pickup, pause to show [E] keycap badge on floor plunger, then press InputSystem Key.E
             yield return GlideLook(player,
                 new Vector3(-7.05f, 0.05f, -9.85f), new Vector3(-7.75f, 0.05f, -9.85f),
                 pickupAim, pickupAim, 1.30f);
+            yield return WaitSimSeconds(0.55f);
             bool pickedUp = false;
             yield return InteractViaRaycast(player, pickup, "plunger_pickup", ok => pickedUp = ok);
             if (!pickedUp) { ReleaseInputs(); yield break; }
@@ -361,7 +362,7 @@ namespace HowToVibeCoder.QA
                 LogEvent("crab_hit_3");
                 LogEvent("crab_defeat");
             }
-            yield return WaitSimSeconds(1.30f);
+            yield return WaitSimSeconds(1.70f);
 
             ReleaseInputs();
             _recordingFrames = false;

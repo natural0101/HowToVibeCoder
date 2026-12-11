@@ -66,11 +66,13 @@ namespace HowToVibeCoder.QA
             public bool plungerPickedUp;
             public bool toiletPlungeRaycastTargeted;
             public bool pump2FlushLockVerified;
+            public bool postPump3FlushLockVerified;
             public bool claudeCrabInputSystemVerified;
             public bool claudeCrabSpawned;
             public bool claudeCrabBeltHitVerified;
             public bool claudeCrabSolderHitVerified;
             public bool claudeCrabSolderOnlyKillVerified;
+            public bool claudeCrabPostDefeatCleanupVerified;
             public bool claudeCrabDefeated;
             public int claudeCrabCashDelta;
             public bool vacuumPresent;
@@ -1516,6 +1518,12 @@ namespace HowToVibeCoder.QA
             if (!_report.claudeCrabSpawned)
             { ReleaseInputs(); Fail("ClaudeCrab did not spawn and land after Pump 3"); yield break; }
 
+            int flushBeforeCombat = flush.FlushCount;
+            flush.Interact(player.gameObject);
+            _report.postPump3FlushLockVerified = !flush.CanInteract() && flush.FlushCount == flushBeforeCombat;
+            if (!_report.postPump3FlushLockVerified)
+            { ReleaseInputs(); Fail("Post-Pump-3 toilet flush unlocked while ClaudeCrab is still alive"); yield break; }
+
             // 5. Mixed WeaponSystem combat driven by real InputSystem events (LMB Belt + LeftCtrl/LMB SolderingIron + LMB Belt finale)
             var ws = Require(WeaponSystem.Instance, "WeaponSystem for Claude-Crab combat audit");
             var prevMask = gsm.OwnedWeaponsMask;
@@ -1665,12 +1673,23 @@ namespace HowToVibeCoder.QA
             }
             _report.claudeCrabInputSystemVerified = true;
 
-            // Clean up Floor 2 restroom FX/inventory before subsequent audit frames
+            // Wait past the 1.25s defeat spin so natural Destroy + OnDestroy() clear the victory bubble, and verify flush unlocks
+            yield return WaitSeconds(1.45f);
+            int remainingBubbles = FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None).Length;
+            bool flushUnlockedAfterFight = flush.CanInteract();
+            _report.claudeCrabPostDefeatCleanupVerified = remainingBubbles == 0 && flushUnlockedAfterFight;
+            if (!_report.claudeCrabPostDefeatCleanupVerified)
+            {
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail($"Post-defeat cleanup failed: remainingBubbles={remainingBubbles}, flushUnlockedAfterFight={flushUnlockedAfterFight}");
+                yield break;
+            }
+
+            // Restore inventory and reset encounter state cleanly before subsequent audit frames
             gsm.OwnedWeaponsMask = prevMask;
             ws.Equip(WeaponType.Belt);
-            foreach (var b in FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None))
-                if (b != null) Destroy(b.gameObject);
-            if (crabSolderOnly != null) Destroy(crabSolderOnly.gameObject);
             Floor2PlungerPickup.ResetForNewAttempt();
             crabToilet.ResetEncounter();
             ReleaseInputs();

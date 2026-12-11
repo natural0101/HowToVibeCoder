@@ -302,6 +302,11 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
+        private void OnDestroy()
+        {
+            ClearActiveBubble();
+        }
+
         private void EmitBark(int idx)
         {
             ClearActiveBubble();
@@ -394,6 +399,10 @@ namespace HowToVibeCoder.Floor2
                 LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
                 1.25f,
                 0.34f);
+            if (_activeBubble != null && _activeBubble.TryGetComponent<HologramSpeechBubbleEffect>(out var defeatFx))
+            {
+                defeatFx.SetFollowTarget(transform, Vector3.up * 0.78f);
+            }
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(
                     "Клауд-Краб ушёл обратно в кэш (+$350)!",

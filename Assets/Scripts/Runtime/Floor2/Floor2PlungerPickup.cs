@@ -231,8 +231,8 @@ namespace HowToVibeCoder.Floor2
             var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _heldViewProp.transform);
             if (model != null)
             {
-                model.transform.localPosition = new Vector3(-0.235f, -0.44f, 0.485f);
-                model.transform.localRotation = Quaternion.Euler(8f, 0f, -6f);
+                model.transform.localPosition = new Vector3(-0.205f, -0.435f, 0.480f);
+                model.transform.localRotation = Quaternion.Euler(6f, 0f, -11f);
                 model.transform.localScale = Vector3.one * 0.72f;
             }
 

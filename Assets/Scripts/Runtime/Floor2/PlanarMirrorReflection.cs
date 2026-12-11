@@ -267,10 +267,11 @@ namespace HowToVibeCoder.Floor2
         {
             if (!_runtimeMat.HasProperty(property)) return;
             _runtimeMat.SetTexture(property, _renderTexture);
-            // Flip horizontally for planar mirror space; on top-origin APIs (D3D11) also flip Y so RenderTexture is right-side up.
+            // The -Z front face of Unity Cube U=0..1 maps West->East; _mirrorCam looking South already swaps horizontal parity for mirror-reversed reflections.
+            // Flip Y on top-origin APIs (D3D11) so the reflection stays right-side up.
             bool flipY = SystemInfo.graphicsUVStartsAtTop;
-            _runtimeMat.SetTextureScale(property, new Vector2(-1f, flipY ? -1f : 1f));
-            _runtimeMat.SetTextureOffset(property, new Vector2(1f, flipY ? 1f : 0f));
+            _runtimeMat.SetTextureScale(property, new Vector2(1f, flipY ? -1f : 1f));
+            _runtimeMat.SetTextureOffset(property, new Vector2(0f, flipY ? 1f : 0f));
         }
 
         private void CleanupResources()
