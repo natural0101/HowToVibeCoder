@@ -54,6 +54,8 @@ namespace HowToVibeCoder.QA
         private void OnDestroy()
         {
             Time.captureFramerate = 0;
+            if (WeaponSystem.Instance != null)
+                WeaponSystem.Instance.ReviewHoldPrimaryFire = false;
             if (PlayerFPSController.Instance != null)
                 PlayerFPSController.Instance.ReviewForceCrouch = false;
             if (_readTex != null) Destroy(_readTex);
@@ -153,18 +155,12 @@ namespace HowToVibeCoder.QA
 
             var attackMethod = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance,
                 null, new[] { typeof(GameStateManager) }, null);
-            var tickSolderMethod = typeof(WeaponSystem).GetMethod("TickSolderContact", BindingFlags.NonPublic | BindingFlags.Instance,
-                null, new[] { typeof(GameStateManager), typeof(float) }, null);
-            var stopSolderMethod = typeof(WeaponSystem).GetMethod("StopSolderContact", BindingFlags.NonPublic | BindingFlags.Instance,
-                null, Type.EmptyTypes, null);
-            if (attackMethod == null || tickSolderMethod == null || stopSolderMethod == null)
+            if (attackMethod == null)
             {
-                Abort("WeaponSystem combat methods missing");
+                Abort("WeaponSystem ExecutePrimaryAttack method missing");
                 yield break;
             }
             var attack = (Action<GameStateManager>)attackMethod.CreateDelegate(typeof(Action<GameStateManager>), weaponSys);
-            var tickSolder = (Action<GameStateManager, float>)tickSolderMethod.CreateDelegate(typeof(Action<GameStateManager, float>), weaponSys);
-            var stopSolder = (Action)stopSolderMethod.CreateDelegate(typeof(Action), weaponSys);
 
             // Place player at restroom entry facing plunger pickup & open middle stall
             MovePlayerLookAt(player, new Vector3(-7.05f, 0.05f, -9.85f), pickupAim);
@@ -257,28 +253,33 @@ namespace HowToVibeCoder.QA
             LogEvent("crab_hit_1");
             yield return WaitSimSeconds(0.50f);
 
-            // Hit 2: Crouched Soldering Iron via real TickSolderContact
+            // Hit 2: Crouched Soldering Iron driven natively by WeaponSystem.Update via ReviewHoldPrimaryFire
             if (!crab.IsDefeated)
             {
                 weaponSys.Equip(WeaponType.SolderingIron);
                 player.ReviewForceCrouch = true;
-                yield return WaitSimSeconds(0.28f);
+                yield return WaitSimSeconds(0.25f);
 
-                Vector3 closeSolder = OffsetFromCrab(crab.transform.position, player.transform.position, 0.80f);
+                Vector3 closeSolder = OffsetFromCrab(crab.transform.position, player.transform.position, 0.75f);
                 yield return GlideLook(player, player.transform.position, closeSolder,
-                    crab.transform.position + Vector3.up * 0.28f, crab.transform.position + Vector3.up * 0.28f, 0.30f);
+                    crab.transform.position + Vector3.up * 0.28f, crab.transform.position + Vector3.up * 0.28f, 0.28f);
 
                 int hpBefore2 = crab.Health;
+                weaponSys.ReviewHoldPrimaryFire = true;
                 float solderTimer = 0f;
-                while (!crab.IsDefeated && crab.Health >= hpBefore2 && solderTimer < 0.85f)
+                bool reaimedSolder = false;
+                while (!crab.IsDefeated && crab.Health >= hpBefore2 && solderTimer < 0.65f)
                 {
-                    Vector3 sPos = OffsetFromCrab(crab.transform.position, player.transform.position, 0.78f);
-                    AimPlayerAt(player, sPos, crab.transform.position + Vector3.up * 0.28f);
-                    tickSolder(gsm, Time.deltaTime);
+                    if (!reaimedSolder && solderTimer >= 0.26f)
+                    {
+                        reaimedSolder = true;
+                        Vector3 sPos = OffsetFromCrab(crab.transform.position, player.transform.position, 0.75f);
+                        AimPlayerAt(player, sPos, crab.transform.position + Vector3.up * 0.28f);
+                    }
                     solderTimer += Time.deltaTime;
                     yield return null;
                 }
-                stopSolder();
+                weaponSys.ReviewHoldPrimaryFire = false;
                 player.ReviewForceCrouch = false;
                 if (crab.Health >= hpBefore2)
                 {

@@ -60,6 +60,7 @@ namespace HowToVibeCoder.Player
         public int SolderDamageApplications { get; private set; }
         public float SolderAppliedDamage { get; private set; }
         public Transform SolderTipAnchor => _solderTipAnchor;
+        public bool ReviewHoldPrimaryFire { get; set; }
         private FirstPersonViewmodelCamera _viewmodelPresentation;
 
         private float _attackCooldown;
@@ -168,6 +169,7 @@ namespace HowToVibeCoder.Player
 
         private void OnDestroy()
         {
+            ReviewHoldPrimaryFire = false;
             StopSolderContact();
             if (Instance == this) Instance = null;
             foreach (var material in _viewmodelMaterials) DestroyRuntimeMaterial(material);
@@ -895,7 +897,7 @@ namespace HowToVibeCoder.Player
                     }
                     return;
                 }
-                if (GameInput.GetMouseButton(0) && !IsReloading && Player.isActiveAndEnabled)
+                if ((GameInput.GetMouseButton(0) || ReviewHoldPrimaryFire) && !IsReloading && Player.isActiveAndEnabled)
                     TickSolderContact(gsm, Time.deltaTime);
                 else StopSolderContact();
                 return;

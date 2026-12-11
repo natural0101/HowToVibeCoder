@@ -1468,13 +1468,7 @@ namespace HowToVibeCoder.QA
             gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.SolderingIron);
             var attackMethod = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance,
                 null, new[] { typeof(GameStateManager) }, null);
-            var tickSolderMethod = typeof(WeaponSystem).GetMethod("TickSolderContact", BindingFlags.NonPublic | BindingFlags.Instance,
-                null, new[] { typeof(GameStateManager), typeof(float) }, null);
-            var stopSolderMethod = typeof(WeaponSystem).GetMethod("StopSolderContact", BindingFlags.NonPublic | BindingFlags.Instance,
-                null, Type.EmptyTypes, null);
             var attack = (Action<GameStateManager>)attackMethod.CreateDelegate(typeof(Action<GameStateManager>), ws);
-            var tickSolder = (Action<GameStateManager, float>)tickSolderMethod.CreateDelegate(typeof(Action<GameStateManager, float>), ws);
-            var stopSolder = (Action)stopSolderMethod.CreateDelegate(typeof(Action), ws);
 
             // Hit 1: Belt
             ws.Equip(WeaponType.Belt);
@@ -1491,23 +1485,33 @@ namespace HowToVibeCoder.QA
             { Fail("WeaponSystem Belt ExecutePrimaryAttack failed to hit ClaudeCrab"); yield break; }
             yield return WaitSeconds(0.32f);
 
-            // Hit 2: Crouched Soldering Iron
+            // Hit 2: Crouched Soldering Iron driven natively by WeaponSystem.Update via ReviewHoldPrimaryFire
             ws.Equip(WeaponType.SolderingIron);
             player.ReviewForceCrouch = true;
-            yield return WaitSeconds(0.28f);
+            yield return WaitSeconds(0.25f);
+            Vector3 sFeet = crab.transform.position + Vector3.right * 0.75f;
+            sFeet.y = 0.05f;
+            sFeet.x = Mathf.Clamp(sFeet.x, -9.8f, -7.2f);
+            AimPlayerAt(player, sFeet, crab.transform.position + Vector3.up * 0.28f);
+            yield return null;
             int hp2 = crab.Health;
+            ws.ReviewHoldPrimaryFire = true;
             float sTimer = 0f;
-            while (!crab.IsDefeated && crab.Health >= hp2 && sTimer < 0.85f)
+            bool reaimedSolder = false;
+            while (!crab.IsDefeated && crab.Health >= hp2 && sTimer < 0.65f)
             {
-                Vector3 sFeet = crab.transform.position + Vector3.right * 0.78f;
-                sFeet.y = 0.05f;
-                sFeet.x = Mathf.Clamp(sFeet.x, -9.8f, -7.2f);
-                AimPlayerAt(player, sFeet, crab.transform.position + Vector3.up * 0.28f);
-                tickSolder(gsm, Time.deltaTime);
+                if (!reaimedSolder && sTimer >= 0.26f)
+                {
+                    reaimedSolder = true;
+                    Vector3 sFeet2 = crab.transform.position + Vector3.right * 0.75f;
+                    sFeet2.y = 0.05f;
+                    sFeet2.x = Mathf.Clamp(sFeet2.x, -9.8f, -7.2f);
+                    AimPlayerAt(player, sFeet2, crab.transform.position + Vector3.up * 0.28f);
+                }
                 sTimer += Time.deltaTime;
                 yield return null;
             }
-            stopSolder();
+            ws.ReviewHoldPrimaryFire = false;
             player.ReviewForceCrouch = false;
             yield return WaitSeconds(0.32f);
             _report.claudeCrabSolderHitVerified = crab.Health < hp2;

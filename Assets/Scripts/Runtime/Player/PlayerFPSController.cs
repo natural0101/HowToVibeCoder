@@ -173,7 +173,7 @@ namespace HowToVibeCoder.Player
             if (_cc != null)
             {
                 _cc.enabled = false;
-                IsCrouching = !IsDowned && ExpansionBlockedAt(position, CrouchHeight, StandHeight);
+                IsCrouching = !IsDowned && (ReviewForceCrouch || ExpansionBlockedAt(position, CrouchHeight, StandHeight));
                 _cc.height = IsCrouching && ExpansionBlockedAt(position, DownedCapsuleHeight, CrouchHeight)
                     ? DownedCapsuleHeight : TargetCapsuleHeight;
                 _cc.center = Vector3.up * (_cc.height * 0.5f);
