@@ -5518,7 +5518,7 @@ namespace HowToVibeCoder.UI
                 capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0f, 0.5f);
                 capRt.anchoredPosition = new Vector2(0f, 0f);
 
-                float labelX = Mathf.Max(118f, capW + 14f);
+                float labelX = colIdx == 0 ? Mathf.Max(156f, capW + 14f) : Mathf.Max(118f, capW + 14f);
                 CreateIndieText(rowGo.transform, "Action", binds[b].Label, 16, IndieInk,
                     new Vector2(labelX, 1f), new Vector2(412f - labelX - 6f, 30f), TextAnchor.MiddleLeft,
                     new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: false);

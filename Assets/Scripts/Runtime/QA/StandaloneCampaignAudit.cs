@@ -1719,9 +1719,12 @@ namespace HowToVibeCoder.QA
             if (!_report.plungerToolCombatVerified)
             { ReleaseInputs(); Fail("InputSystem MouseButton.Left 1P Plunger bash failed to hit ClaudeCrab"); yield break; }
 
-            // Test hotkey switching: Key.Digit2 equips Belt (stows Plunger), Key.B re-equips Plunger, and Key.Digit6 still consumes Coffee 3-in-1 when owned!
+            // Test hotkey switching: Key.Digit2 equips Belt (stows Plunger), Key.B re-equips Plunger,
+            // Key.Digit6 consumes Coffee 3-in-1 & Key.Digit0 consumes DeadlineBar WITHOUT stowing Plunger!
             prog.AddConsumable(ConsumableId.Coffee3In1, 1);
+            prog.AddConsumable(ConsumableId.DeadlineBar, 1);
             int coffeeBefore = prog.GetConsumableCount(ConsumableId.Coffee3In1);
+            int barBefore = prog.GetConsumableCount(ConsumableId.DeadlineBar);
 #if ENABLE_INPUT_SYSTEM
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit2));
             yield return null;
@@ -1744,10 +1747,21 @@ namespace HowToVibeCoder.QA
             InputSystem.QueueStateEvent(kb, new KeyboardState());
             yield return WaitSeconds(0.15f);
             int coffeeAfter = prog.GetConsumableCount(ConsumableId.Coffee3In1);
-            _report.coffee3In1WithPlungerVerified = coffeeBefore >= 1 && coffeeAfter == coffeeBefore - 1 && Floor2PlungerPickup.IsPlungerEquipped;
+
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit0));
+            yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState());
+            yield return WaitSeconds(0.15f);
+            int barAfter = prog.GetConsumableCount(ConsumableId.DeadlineBar);
+
+            _report.coffee3In1WithPlungerVerified = coffeeBefore >= 1
+                && coffeeAfter == coffeeBefore - 1
+                && barBefore >= 1
+                && barAfter == barBefore - 1
+                && Floor2PlungerPickup.IsPlungerEquipped;
             _report.plungerAlpha6NoConsumableConflictVerified = reequippedViaB && _report.coffee3In1WithPlungerVerified;
             if (!_report.plungerAlpha6NoConsumableConflictVerified)
-            { ReleaseInputs(); Fail($"Key [B] / Coffee [6] check failed: reequippedViaB={reequippedViaB} coffeeBefore={coffeeBefore} coffeeAfter={coffeeAfter}"); yield break; }
+            { ReleaseInputs(); Fail($"Key [B] / Consumable [6]/[0] check failed: reequippedViaB={reequippedViaB} coffee={coffeeBefore}->{coffeeAfter} bar={barBefore}->{barAfter} plunger={Floor2PlungerPickup.IsPlungerEquipped}"); yield break; }
 
             // Verify Key.Q toggles Plunger OFF and ON, and MouseScrollY cycles SawedOff (slot 4) -> Plunger (slot 5) -> CaptureNet (slot 0)
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q));
@@ -1862,7 +1876,8 @@ namespace HowToVibeCoder.QA
             if (!_report.claudeCrabDefeated || _report.claudeCrabCashDelta != 0 || _report.claudeCrabPocketFrogDelta != 1 || !_report.crabDamageAndHealVerified)
             { ReleaseInputs(); Fail($"ClaudeCrab defeat/heal/reward failed: defeated={crab.IsDefeated} hpBefore={hpBeforeDefeat:F1} hpAfter={player.Health:F1} cashDelta={_report.claudeCrabCashDelta} frogDelta={_report.claudeCrabPocketFrogDelta}"); yield break; }
 
-            // Verify the crab's +1 PocketFrog genuinely turns in at Floor 2 Onboarding Intake station via real raycast + Key.E!
+            // Verify the crab's +1 PocketFrog genuinely turns in at Floor 2 Onboarding Intake station via real raycast + Key.E
+            // EVEN WHEN Node 0 (3 basic frogs) was already completed earlier (completeNode(0) ran on line 503)!
             var f2DirCheck = Floor2Director.Instance;
             Floor2InteractableStation intakeStation = null;
             foreach (var st in FindObjectsByType<Floor2InteractableStation>(FindObjectsSortMode.None))
@@ -1874,8 +1889,6 @@ namespace HowToVibeCoder.QA
                 int prevDirCash = gsm.Cash;
                 int prevFrogCountSnap = gsm.PocketFrogCount;
                 int prevFrogValSnap = gsm.PocketFrogValue;
-                f2DirCheck.CompletedNodes &= ~1;
-                f2DirCheck.FrogsDelivered = 0;
 
                 var intakeCol = intakeStation.GetComponent<Collider>() ?? intakeStation.GetComponentInChildren<Collider>();
                 Vector3 intakeAim = intakeCol != null ? intakeCol.bounds.center : intakeStation.transform.position + Vector3.up * 0.6f;
@@ -1895,7 +1908,10 @@ namespace HowToVibeCoder.QA
                     yield return PressKeyE();
                     yield return WaitSeconds(0.15f);
                 }
-                _report.crabOnboardingDeliveryVerified = targetedIntake && f2DirCheck.FrogsDelivered == 1 && gsm.PocketFrogCount == frogsBefore;
+                _report.crabOnboardingDeliveryVerified = targetedIntake
+                    && (prevNodes & 1) != 0
+                    && gsm.PocketFrogCount == frogsBefore
+                    && gsm.Cash > prevDirCash;
                 f2DirCheck.FrogsDelivered = prevDelivered;
                 f2DirCheck.CompletedNodes = prevNodes;
                 gsm.Cash = prevDirCash;
@@ -1903,7 +1919,7 @@ namespace HowToVibeCoder.QA
                 gsm.PocketFrogValue = prevFrogValSnap;
             }
             if (!_report.crabOnboardingDeliveryVerified)
-            { ReleaseInputs(); Fail("Onboarding Intake raycast + Key.E failed to accept crab rare bug-frog"); yield break; }
+            { ReleaseInputs(); Fail("Onboarding Intake raycast + Key.E failed to accept crab rare bug-frog after Node 0 completion"); yield break; }
 
             // Wait past the 1.05s defeat spin so natural Destroy + OnDestroy() clear the victory bubble, and verify flush unlocks
             yield return WaitSeconds(1.25f);
@@ -2100,7 +2116,7 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
 
-            // 6b. Verify Micro-Uzi (slot 4) & Sawed-Off Shotgun (slot 5) both damage ClaudeCrabNPC cleanly via LMB
+            // 6b. Verify CaptureNet (slot 1), Micro-Uzi (slot 4) & Sawed-Off Shotgun (slot 5) all damage ClaudeCrabNPC via LMB
             var crabGunTest = ClaudeCrabNPC.SpawnFromBowl(
                 bowlCollider.bounds.center + new Vector3(0.32f, 0.04f, 0f),
                 new Vector3(-8.55f, 0.01f, -12.55f));
@@ -2113,18 +2129,35 @@ namespace HowToVibeCoder.QA
             ws.UziAmmo = Mathf.Max(ws.UziAmmo, 10);
             ws.SawedOffAmmo = Mathf.Max(ws.SawedOffAmmo, 2);
 
-            Vector3 uziFeet = crabGunTest.transform.position + Vector3.right * 1.15f;
-            uziFeet.y = 0.05f;
-            uziFeet.x = Mathf.Clamp(uziFeet.x, -9.4f, -6.5f);
-            uziFeet.z = Mathf.Clamp(uziFeet.z, -12.8f, -8.0f);
-            ws.Equip(WeaponType.MicroUzi);
+            Vector3 netFeet = crabGunTest.transform.position + Vector3.right * 1.05f;
+            netFeet.y = 0.05f;
+            netFeet.x = Mathf.Clamp(netFeet.x, -9.4f, -6.5f);
+            netFeet.z = Mathf.Clamp(netFeet.z, -12.8f, -8.0f);
+            ws.Equip(WeaponType.CaptureNet);
             yield return WaitSeconds(0.15f);
-            AimPlayerAt(player, uziFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
+            AimPlayerAt(player, netFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
             yield return null;
-            int uziHpBefore = crabGunTest.Health;
+            int netHpBefore = crabGunTest.Health;
             yield return ClickBeltLmb();
-            yield return WaitSeconds(0.22f);
-            bool uziDamaged = crabGunTest.Health < uziHpBefore;
+            yield return WaitSeconds(0.30f);
+            bool netDamaged = crabGunTest.Health < netHpBefore;
+
+            bool uziDamaged = false;
+            if (!crabGunTest.IsDefeated)
+            {
+                Vector3 uziFeet = crabGunTest.transform.position + Vector3.right * 1.15f;
+                uziFeet.y = 0.05f;
+                uziFeet.x = Mathf.Clamp(uziFeet.x, -9.4f, -6.5f);
+                uziFeet.z = Mathf.Clamp(uziFeet.z, -12.8f, -8.0f);
+                ws.Equip(WeaponType.MicroUzi);
+                yield return WaitSeconds(0.15f);
+                AimPlayerAt(player, uziFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
+                yield return null;
+                int uziHpBefore = crabGunTest.Health;
+                yield return ClickBeltLmb();
+                yield return WaitSeconds(0.22f);
+                uziDamaged = crabGunTest.IsDefeated || crabGunTest.Health < uziHpBefore;
+            }
 
             bool shotgunDamaged = false;
             if (!crabGunTest.IsDefeated)
@@ -2147,13 +2180,13 @@ namespace HowToVibeCoder.QA
                 if (extraBubble != null) Destroy(extraBubble.gameObject);
             gsm.PocketFrogCount = frogsAfterLoad;
             gsm.PocketFrogValue = frogValAfterLoad;
-            _report.claudeCrabAllWeaponsVerified = uziDamaged && shotgunDamaged;
+            _report.claudeCrabAllWeaponsVerified = netDamaged && uziDamaged && shotgunDamaged;
             if (!_report.claudeCrabAllWeaponsVerified)
             {
 #if ENABLE_INPUT_SYSTEM
                 InputSystem.settings.backgroundBehavior = prevBg;
 #endif
-                Fail($"ClaudeCrab guns test failed: uziDamaged={uziDamaged}, shotgunDamaged={shotgunDamaged}");
+                Fail($"ClaudeCrab weapons test failed: netDamaged={netDamaged}, uziDamaged={uziDamaged}, shotgunDamaged={shotgunDamaged}");
                 yield break;
             }
 

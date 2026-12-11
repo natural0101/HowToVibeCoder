@@ -793,12 +793,7 @@ namespace HowToVibeCoder.Player
                 return;
             }
 
-            if (GameInput.GetKeyDown(KeyCode.Alpha0) || GameInput.GetKeyDown(KeyCode.Keypad0))
-            {
-                SelectedHotbarSlot = -1;
-                ApplyEquippedWeapon(WeaponType.BareHands, holsterFirst: true);
-            }
-            else if (GameInput.GetKeyDown(KeyCode.Alpha1) || GameInput.GetKeyDown(KeyCode.Keypad1))
+            if (GameInput.GetKeyDown(KeyCode.Alpha1) || GameInput.GetKeyDown(KeyCode.Keypad1))
                 TrySelectWeaponSlot(gsm, WeaponType.CaptureNet);
             else if (GameInput.GetKeyDown(KeyCode.Alpha2) || GameInput.GetKeyDown(KeyCode.Keypad2))
                 TrySelectWeaponSlot(gsm, WeaponType.Belt);

@@ -151,9 +151,24 @@ namespace HowToVibeCoder.Floor2
         }
         public bool SubmitFrogs()
         {
-            if ((CompletedNodes & 1) != 0) return false;
             var gsm = GameStateManager.Instance;
             if (gsm == null) return false;
+            if ((CompletedNodes & 1) != 0)
+            {
+                if (gsm.PocketFrogCount <= 0)
+                {
+                    Banner("Онбординг уже закрыт. Редких жабычей можно принести сюда.", "Onboarding is already cleared. You can bring rare bug-frogs here.");
+                    return false;
+                }
+                int count = gsm.PocketFrogCount;
+                int val = gsm.PocketFrogValue;
+                gsm.PocketFrogCount = 0;
+                gsm.PocketFrogValue = 0;
+                gsm.AddCash(ScaleFloor2Payout(Mathf.Max(val, count * 120)),
+                    LocalizationDB.T("Редкий жабыч (онбординг)", "Rare bug-frog (onboarding)", "稀有漏洞蛙（入职）"));
+                Banner("Редкий жабыч принят на стойке онбординга!", "Rare bug-frog accepted at onboarding!", "稀有漏洞蛙已在入职台提交！");
+                return true;
+            }
             int take = Mathf.Min(3 - FrogsDelivered, gsm.PocketFrogCount);
             if (take <= 0) { Banner("Поймай жабычей сачком и принеси к стойке онбординга.", "Catch bug-frogs with the net and bring them to onboarding."); return false; }
             int value = Mathf.RoundToInt(gsm.PocketFrogValue * (take / (float)gsm.PocketFrogCount));

@@ -284,7 +284,7 @@ namespace HowToVibeCoder.Floor2
             }
             return Kind switch
             {
-                Floor2StationKind.Intake => (director.CompletedNodes & 1) == 0,
+                Floor2StationKind.Intake => (director.CompletedNodes & 1) == 0 || gsm.PocketFrogCount > 0,
                 Floor2StationKind.Archive => (director.CompletedNodes & 2) == 0,
                 Floor2StationKind.Interview => (director.CompletedNodes & 4) == 0,
                 Floor2StationKind.BossStart => director.Boss && !director.Boss.Active && !director.Boss.Defeated && !(director.Arena && director.Arena.IsClosing),

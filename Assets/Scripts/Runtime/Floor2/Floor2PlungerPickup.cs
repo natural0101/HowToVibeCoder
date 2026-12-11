@@ -12,7 +12,7 @@ namespace HowToVibeCoder.Floor2
 {
     /// <summary>
     /// Playable first-person 3D Plunger tool picked up in the Floor 2 Restroom.
-    /// Once picked up, sits permanently in slot [6] (right-hand closed-fist grip),
+    /// Once picked up, sits permanently in the right-hand closed-fist grip (toggled via [B], [Q], or mouse wheel),
     /// drives real LMB plunger thrusts into any restroom toilet or Floor 2 enemy,
     /// and can be stowed/re-equipped anytime alongside weapons [1]–[5].
     /// </summary>
