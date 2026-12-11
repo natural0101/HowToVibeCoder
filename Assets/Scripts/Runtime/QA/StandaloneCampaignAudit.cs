@@ -1818,6 +1818,30 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
 
+            // 5b. Save/load Snapshot roundtrip keeps Plunger ownership and cleared crab state (before solder-only reset)
+            if (f2DirCheck != null)
+            {
+                var snap = f2DirCheck.CaptureState();
+                Floor2PlungerPickup.ResetForNewAttempt();
+                crabToilet.ResetEncounter();
+                f2DirCheck.RestoreState(snap);
+                _report.plungerSavePersistenceVerified = snap.HasPlunger
+                    && snap.CrabDefeated
+                    && Floor2PlungerPickup.PlayerHasPlunger
+                    && crabToilet.IsEncounterCleared
+                    && !crabToilet.IsEncounterOwningToilet()
+                    && flush.CanInteract();
+            }
+            if (!_report.plungerSavePersistenceVerified)
+            {
+                ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail("Floor 2 Snapshot Capture/Restore did not persist PlayerHasPlunger and CrabDefeated");
+                yield break;
+            }
+
             // 6. Verify 100% Crouched Soldering-Iron-only kill (3 -> 0 HP) via InputSystem Key.LeftCtrl + MouseButton.Left
             crabToilet.ResetEncounter();
             yield return null;
@@ -1964,27 +1988,6 @@ namespace HowToVibeCoder.QA
                 InputSystem.settings.backgroundBehavior = prevBg;
 #endif
                 Fail("3D Plunger LMB thrust failed to damage a regular Floor 2 employee NPC");
-                yield break;
-            }
-
-            // 8. Save/load Snapshot roundtrip keeps Plunger ownership and cleared crab state
-            if (f2DirCheck != null)
-            {
-                var snap = f2DirCheck.CaptureState();
-                Floor2PlungerPickup.ResetForNewAttempt();
-                crabToilet.ResetEncounter();
-                f2DirCheck.RestoreState(snap);
-                _report.plungerSavePersistenceVerified = snap.HasPlunger
-                    && snap.CrabDefeated
-                    && Floor2PlungerPickup.PlayerHasPlunger
-                    && crabToilet.PlungeStage >= 3;
-            }
-            if (!_report.plungerSavePersistenceVerified)
-            {
-#if ENABLE_INPUT_SYSTEM
-                InputSystem.settings.backgroundBehavior = prevBg;
-#endif
-                Fail("Floor 2 Snapshot Capture/Restore did not persist PlayerHasPlunger and CrabDefeated");
                 yield break;
             }
 
