@@ -242,7 +242,7 @@ namespace HowToVibeCoder.QA
             if (crabToilet.PlungeStage < 3) { ReleaseInputs(); Abort("LMB Plunger thrust failed Pump 3"); yield break; }
             LogEvent("pump_3_erupt");
 
-            Vector3 arenaViewGround = new Vector3(-7.45f, 0.05f, -11.00f);
+            Vector3 arenaViewGround = new Vector3(-7.75f, 0.05f, -11.35f);
             float emergeWait = 0f;
             while (crabToilet.SpawnedCrab != null && !crabToilet.SpawnedCrab.HasLanded && emergeWait < 1.2f)
             {
@@ -254,11 +254,20 @@ namespace HowToVibeCoder.QA
             }
             LogEvent("crab_land");
 
-            // Watch Claude-Crab actively chase & lunge on the clean tiles
+            // Watch Claude-Crab actively chase & lunge on the clean tiles (and visibly deal 1 non-lethal lunge hit so +15 HP heal is visible!)
             float scuttleWatch = 0f;
-            while (crabToilet.SpawnedCrab != null && scuttleWatch < 1.55f)
+            float hitSettledTime = -1f;
+            while (crabToilet.SpawnedCrab != null && scuttleWatch < 2.65f)
             {
-                AimPlayerAt(player, arenaViewGround, crabToilet.SpawnedCrab.transform.position + Vector3.up * 0.30f);
+                if (player.Health < 100f)
+                {
+                    if (hitSettledTime < 0f) hitSettledTime = scuttleWatch;
+                }
+                else
+                {
+                    AimPlayerAt(player, arenaViewGround, crabToilet.SpawnedCrab.transform.position + Vector3.up * 0.30f);
+                }
+                if (hitSettledTime >= 0f && scuttleWatch - hitSettledTime >= 0.42f) break;
                 scuttleWatch += Time.deltaTime;
                 yield return null;
             }

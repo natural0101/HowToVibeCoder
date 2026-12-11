@@ -21,6 +21,7 @@ namespace HowToVibeCoder.Floor2
         public static bool PlayerHasPlunger { get; private set; }
         public static bool IsPlungerEquipped { get; private set; }
         public static Floor2PlungerPickup Instance { get; private set; }
+        public bool IsHeldViewPropActive => _heldViewProp != null && _heldViewProp.activeInHierarchy;
 
         private static readonly Vector3 DefaultPickupPos = new Vector3(-9.05f, 0.032f, -8.45f);
 
@@ -276,21 +277,32 @@ namespace HowToVibeCoder.Floor2
             RaycastHit[] hits = Physics.SphereCastAll(origin, 0.24f, forward, 2.75f, ~0, QueryTriggerInteraction.Collide);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
+            Floor2ClaudeCrabToilet bestToilet = null;
+            Floor2ToiletFlush bestFlush = null;
+            IDamageable bestDamageable = null;
+            RaycastHit bestDamageHit = default;
+            bool hasWorldHit = false;
+            RaycastHit firstWorldHit = default;
+
             for (int i = 0; i < hits.Length; i++)
             {
                 var col = hits[i].collider;
                 if (col == null || col.transform.IsChildOf(player.transform)) continue;
 
-                var crabToilet = col.GetComponentInParent<Floor2ClaudeCrabToilet>();
-                var flush = col.GetComponentInParent<Floor2ToiletFlush>();
-                if (crabToilet != null || flush != null)
+                if (bestToilet == null)
                 {
+                    var crabToilet = col.GetComponentInParent<Floor2ClaudeCrabToilet>();
+                    var flush = col.GetComponentInParent<Floor2ToiletFlush>();
                     if (crabToilet == null && flush != null) crabToilet = flush.GetComponent<Floor2ClaudeCrabToilet>();
                     if (crabToilet != null)
                     {
-                        crabToilet.TriggerPlungeHit(flush);
-                        player.AddRecoil(0.95f, 0f);
-                        return;
+                        Vector3 aimPoint = hits[i].point.sqrMagnitude > 0.001f ? hits[i].point : col.bounds.center;
+                        if (!IsThrustBlocked(origin, aimPoint, player.transform, crabToilet.transform, null))
+                        {
+                            bestToilet = crabToilet;
+                            bestFlush = flush ?? crabToilet.GetComponent<Floor2ToiletFlush>();
+                        }
+                        continue;
                     }
                 }
 
@@ -299,31 +311,63 @@ namespace HowToVibeCoder.Floor2
                 var dmg = col.GetComponentInParent<IDamageable>();
                 if (dmg != null)
                 {
-                    bool hitOk = dmg.ApplyDamage(new DamageInfo
+                    if (bestDamageable == null)
                     {
-                        Amount = 26f,
-                        EgoBreakMultiplier = 1.6f,
-                        ArmorPiercing = 0.5f,
-                        Kind = DamageKind.Belt,
-                        HitPoint = hits[i].point.sqrMagnitude > 0.001f ? hits[i].point : col.bounds.center,
-                        HitDirection = forward,
-                        Instigator = player.gameObject,
-                    });
-                    if (hitOk)
-                    {
-                        WeaponSystem.Instance?.RegisterHitFeedbackPublic(false);
-                        CombatJuiceVFX.Instance?.SpawnImpactSparks(
-                            hits[i].point.sqrMagnitude > 0.001f ? hits[i].point : col.bounds.center,
-                            -forward, 16, new Color(1f, 0.56f, 0.22f), spawnScorch: false);
+                        Vector3 aimPoint = hits[i].point.sqrMagnitude > 0.001f ? hits[i].point : col.bounds.center;
+                        Transform dmgRoot = (dmg as Component)?.transform;
+                        if (!IsThrustBlocked(origin, aimPoint, player.transform, dmgRoot, dmg))
+                        {
+                            bestDamageable = dmg;
+                            bestDamageHit = hits[i];
+                        }
                     }
-                    StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.90f, 1.18f);
-                    player.AddCameraShake(0.16f);
-                    player.AddRecoil(0.85f, -0.35f);
-                    return;
+                    continue;
                 }
 
-                // World surface whack
-                CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hits[i].point, hits[i].normal);
+                if (!hasWorldHit)
+                {
+                    hasWorldHit = true;
+                    firstWorldHit = hits[i];
+                }
+            }
+
+            if (bestToilet != null)
+            {
+                bestToilet.TriggerPlungeHit(bestFlush);
+                player.AddRecoil(0.95f, 0f);
+                return;
+            }
+
+            if (bestDamageable != null)
+            {
+                Vector3 hitPoint = bestDamageHit.point.sqrMagnitude > 0.001f
+                    ? bestDamageHit.point
+                    : bestDamageHit.collider.bounds.center;
+                bool hitOk = bestDamageable.ApplyDamage(new DamageInfo
+                {
+                    Amount = 26f,
+                    EgoBreakMultiplier = 1.6f,
+                    ArmorPiercing = 0.5f,
+                    Kind = DamageKind.Belt,
+                    HitPoint = hitPoint,
+                    HitDirection = forward,
+                    Instigator = player.gameObject,
+                });
+                if (hitOk)
+                {
+                    WeaponSystem.Instance?.RegisterHitFeedbackPublic(false);
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(
+                        hitPoint, -forward, 16, new Color(1f, 0.56f, 0.22f), spawnScorch: false);
+                }
+                StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.90f, 1.18f);
+                player.AddCameraShake(0.16f);
+                player.AddRecoil(0.85f, -0.35f);
+                return;
+            }
+
+            if (hasWorldHit)
+            {
+                CombatJuiceVFX.Instance?.SpawnBeltDustImpact(firstWorldHit.point, firstWorldHit.normal);
                 StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.65f, 1.24f);
                 player.AddRecoil(0.55f, 0f);
                 return;
@@ -332,6 +376,24 @@ namespace HowToVibeCoder.Floor2
             // Air whiff
             StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.52f, 1.32f);
             player.AddRecoil(0.40f, 0f);
+        }
+
+        private static bool IsThrustBlocked(Vector3 origin, Vector3 targetPoint, Transform playerRoot, Transform allowedRoot, IDamageable allowedDamageable)
+        {
+            Vector3 delta = targetPoint - origin;
+            float dist = delta.magnitude;
+            if (dist <= 0.06f) return false;
+
+            RaycastHit[] blockers = Physics.RaycastAll(origin, delta / dist, Mathf.Max(0.01f, dist - 0.03f), ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < blockers.Length; i++)
+            {
+                var bCol = blockers[i].collider;
+                if (bCol == null || bCol.transform.IsChildOf(playerRoot)) continue;
+                if (allowedRoot != null && (bCol.transform.IsChildOf(allowedRoot) || allowedRoot.IsChildOf(bCol.transform))) continue;
+                if (allowedDamageable != null && ReferenceEquals(bCol.GetComponentInParent<IDamageable>(), allowedDamageable)) continue;
+                return true;
+            }
+            return false;
         }
 
         private void RestorePickup()

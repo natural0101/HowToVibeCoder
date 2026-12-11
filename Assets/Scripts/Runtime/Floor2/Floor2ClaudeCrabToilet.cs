@@ -20,6 +20,7 @@ namespace HowToVibeCoder.Floor2
 
         public bool IsCrabStall { get; private set; } = true;
         public int PlungeStage { get; private set; }
+        public int ClearPlungeCount { get; private set; }
         public ClaudeCrabNPC SpawnedCrab { get; private set; }
 
         private GameObject _clogFoamGo;
@@ -56,6 +57,7 @@ namespace HowToVibeCoder.Floor2
         public void ResetEncounter()
         {
             PlungeStage = 0;
+            ClearPlungeCount = 0;
             _animating = false;
             _clawsVisible = false;
             _peekPinchTimer = 0f;
@@ -83,9 +85,9 @@ namespace HowToVibeCoder.Floor2
         {
             return PlungeStage switch
             {
-                0 => LocalizationDB.T("[ЛКМ / E] Прокачать засор вантузом", "[LMB / E] Plunge clog", "[左键 / E] 用皮搋子疏通"),
-                1 => LocalizationDB.T("[ЛКМ / E] Прокачать ещё глубже!", "[LMB / E] Plunge deeper!", "[左键 / E] 再用力通一下！"),
-                _ => LocalizationDB.T("[ЛКМ / E] ВЫДЕРНУТЬ ВАНТУЗ!", "[LMB / E] YANK IT OUT!", "[左键 / E] 猛力拔出来！"),
+                0 => LocalizationDB.T("[E] Прокачать засор (или ЛКМ)", "[E] Plunge clog (or LMB)", "[E] 疏通马桶（或左键）"),
+                1 => LocalizationDB.T("[E] Прокачать глубже (или ЛКМ)!", "[E] Plunge deeper (or LMB)!", "[E] 继续用力疏通（或左键）！"),
+                _ => LocalizationDB.T("[E] ВЫДЕРНУТЬ ВАНТУЗ (или ЛКМ)!", "[E] YANK IT OUT (or LMB)!", "[E] 猛力拔出皮搋子（或左键）！"),
             };
         }
 
@@ -104,6 +106,7 @@ namespace HowToVibeCoder.Floor2
             if (!IsCrabStall)
             {
                 if (_animating) return;
+                ClearPlungeCount++;
                 _animating = true;
                 _animTime = 0f;
                 _animDuration = 0.28f;

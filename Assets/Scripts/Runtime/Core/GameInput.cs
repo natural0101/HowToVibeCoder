@@ -251,6 +251,7 @@ namespace HowToVibeCoder.Core
                 KeyCode.Keypad3 => Key.Numpad3,
                 KeyCode.Keypad4 => Key.Numpad4,
                 KeyCode.Keypad5 => Key.Numpad5,
+                KeyCode.Keypad6 => Key.Numpad6,
                 KeyCode.Space => Key.Space,
                 KeyCode.Escape => Key.Escape,
                 KeyCode.BackQuote => Key.Backquote,
