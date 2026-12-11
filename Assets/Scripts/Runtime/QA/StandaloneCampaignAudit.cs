@@ -1746,8 +1746,10 @@ namespace HowToVibeCoder.QA
                 int prevDirCash = gsm.Cash;
                 int prevFrogCountSnap = gsm.PocketFrogCount;
                 int prevFrogValSnap = gsm.PocketFrogValue;
+                f2DirCheck.CompletedNodes &= ~1;
+                f2DirCheck.FrogsDelivered = 0;
                 bool submitted = f2DirCheck.SubmitFrogs();
-                _report.crabOnboardingDeliveryVerified = submitted && f2DirCheck.FrogsDelivered == prevDelivered + 1;
+                _report.crabOnboardingDeliveryVerified = submitted && f2DirCheck.FrogsDelivered == 1;
                 f2DirCheck.FrogsDelivered = prevDelivered;
                 f2DirCheck.CompletedNodes = prevNodes;
                 gsm.Cash = prevDirCash;
