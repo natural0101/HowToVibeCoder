@@ -15,6 +15,7 @@ namespace HowToVibeCoder.Floor2
     public sealed class Floor2PlungerPickup : MonoBehaviour, IInteractable
     {
         public static bool PlayerHasPlunger { get; private set; }
+        public static bool PlungerExpendedInToilet { get; set; }
         public static Floor2PlungerPickup Instance { get; private set; }
 
         private static readonly Vector3 DefaultPickupPos = new Vector3(-7.65f, 0f, -8.85f);
@@ -40,6 +41,7 @@ namespace HowToVibeCoder.Floor2
         private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             PlayerHasPlunger = false;
+            PlungerExpendedInToilet = false;
             EnsureInFloor2Restroom();
         }
 
@@ -65,6 +67,7 @@ namespace HowToVibeCoder.Floor2
         public static void ResetForNewAttempt()
         {
             PlayerHasPlunger = false;
+            PlungerExpendedInToilet = false;
             if (Instance != null)
             {
                 Instance.RestorePickup();
@@ -84,6 +87,7 @@ namespace HowToVibeCoder.Floor2
             if (Instance == this) Instance = null;
             if (_heldViewProp != null) Destroy(_heldViewProp);
             PlayerHasPlunger = false;
+            PlungerExpendedInToilet = false;
         }
 
         private void BuildWorldVisual()
@@ -130,7 +134,7 @@ namespace HowToVibeCoder.Floor2
             if (_heldViewProp != null)
             {
                 var player = PlayerFPSController.Instance;
-                bool showInRestroom = player != null && player.isActiveAndEnabled &&
+                bool showInRestroom = !PlungerExpendedInToilet && player != null && player.isActiveAndEnabled &&
                     player.transform.position.x < -5.2f && player.transform.position.z < -5.2f &&
                     Floor2ClaudeCrabToilet.ActiveBowlPlungerRig == false;
                 if (_heldViewProp.activeSelf != showInRestroom)
@@ -221,6 +225,37 @@ namespace HowToVibeCoder.Floor2
                 model.transform.localRotation = Quaternion.identity;
                 model.transform.localScale = Vector3.one * 0.72f;
             }
+
+            // Sculpt a 90s left crimson sleeve, cuff, and gripping hand around the plunger shaft (never floating).
+            var sleeveMat = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.OutfitColor, 0.08f, 0.34f);
+            var cuffMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.94f, 0.94f, 0.92f), 0.02f, 0.28f);
+            var skinMat = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.SkinColor, 0.02f, 0.25f);
+
+            var hand = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            hand.name = "FpsHand_L";
+            hand.transform.SetParent(_heldViewProp.transform, false);
+            hand.transform.localPosition = new Vector3(0.004f, 0.24f, 0.01f);
+            hand.transform.localScale = new Vector3(0.085f, 0.075f, 0.095f);
+            Destroy(hand.GetComponent<Collider>());
+            hand.GetComponent<Renderer>().sharedMaterial = skinMat;
+
+            var cuff = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cuff.name = "ShirtCuff_L";
+            cuff.transform.SetParent(_heldViewProp.transform, false);
+            cuff.transform.localPosition = new Vector3(-0.02f, 0.16f, -0.04f);
+            cuff.transform.localRotation = Quaternion.Euler(52f, 22f, -12f);
+            cuff.transform.localScale = new Vector3(0.092f, 0.032f, 0.092f);
+            Destroy(cuff.GetComponent<Collider>());
+            cuff.GetComponent<Renderer>().sharedMaterial = cuffMat;
+
+            var sleeve = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            sleeve.name = "BlazerSleeve_L";
+            sleeve.transform.SetParent(_heldViewProp.transform, false);
+            sleeve.transform.localPosition = new Vector3(-0.08f, 0.04f, -0.17f);
+            sleeve.transform.localRotation = Quaternion.Euler(58f, 22f, -12f);
+            sleeve.transform.localScale = new Vector3(0.115f, 0.18f, 0.115f);
+            Destroy(sleeve.GetComponent<Collider>());
+            sleeve.GetComponent<Renderer>().sharedMaterial = sleeveMat;
         }
     }
 }

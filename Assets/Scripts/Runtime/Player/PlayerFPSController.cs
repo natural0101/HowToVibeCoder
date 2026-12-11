@@ -56,6 +56,7 @@ namespace HowToVibeCoder.Player
         public float LastDamageAngleDeg { get; private set; }
         public float DamageIndicatorAlpha { get; private set; }
         public bool IsCrouching { get; private set; }
+        public bool ReviewForceCrouch { get; set; }
         public bool IsSprinting { get; private set; }
         public float HorizontalSpeed { get; private set; }
         public bool IsGrounded => _cc != null && _cc.isGrounded;
@@ -424,6 +425,7 @@ namespace HowToVibeCoder.Player
             Vector2 input = GameInput.MoveAxis;
             // Clearance can change while rising or when a downed player is revived.
             IsCrouching = !IsDowned && (GameInput.GetKey(KeyCode.LeftControl)
+                || ReviewForceCrouch
                 || ExpansionBlockedAt(transform.position, _cc.height, StandHeight));
 
             bool shiftHeld = !IsDowned && (GameInput.GetKey(KeyCode.LeftShift) || GameInput.GetKey(KeyCode.RightShift));

@@ -211,8 +211,8 @@ namespace HowToVibeCoder.Floor2
 
         public bool CanInteract()
         {
-            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.CanHandlePlunge())
-                return enabled && gameObject.activeInHierarchy && (GameStateManager.Instance == null || GameStateManager.Instance.CurrentScreen == GameScreen.Playing);
+            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.IsEncounterOwningToilet())
+                return crabToilet.CanHandlePlunge() && enabled && gameObject.activeInHierarchy && (GameStateManager.Instance == null || GameStateManager.Instance.CurrentScreen == GameScreen.Playing);
             if (!enabled || !gameObject.activeInHierarchy || CooldownRemaining > 0f) return false;
             var gsm = GameStateManager.Instance;
             return gsm == null || gsm.CurrentScreen == GameScreen.Playing;
@@ -230,10 +230,10 @@ namespace HowToVibeCoder.Floor2
 
         public void Interact(GameObject interactor)
         {
-            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.CanHandlePlunge())
+            if (TryGetComponent<Floor2ClaudeCrabToilet>(out var crabToilet) && crabToilet.IsEncounterOwningToilet())
             {
-                if (!CanInteract()) return;
-                crabToilet.TriggerNextPump(waterDisc);
+                if (crabToilet.CanHandlePlunge() && CanInteract())
+                    crabToilet.TriggerNextPump(waterDisc);
                 return;
             }
             if (!CanInteract()) return;

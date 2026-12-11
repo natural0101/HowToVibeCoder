@@ -6,6 +6,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor2;
@@ -53,6 +54,8 @@ namespace HowToVibeCoder.QA
         private void OnDestroy()
         {
             Time.captureFramerate = 0;
+            if (PlayerFPSController.Instance != null)
+                PlayerFPSController.Instance.ReviewForceCrouch = false;
             if (_readTex != null) Destroy(_readTex);
         }
 
@@ -134,11 +137,37 @@ namespace HowToVibeCoder.QA
             if (!stallDoor.IsOpen) stallDoor.Interact(player.gameObject);
             yield return WaitSeconds(0.95f);
 
-            // Prepare Belt weapon cleanly for the finale smack
-            WeaponSystem.Instance?.Equip(WeaponType.Belt);
+            var pickupCollider = pickup.GetComponentInChildren<Collider>();
+            Vector3 pickupAim = pickupCollider != null ? pickupCollider.bounds.center : pickup.transform.position + Vector3.up * 0.34f;
+            var bowlCollider = bowl.GetComponentInChildren<Collider>();
+            Vector3 bowlAim = bowlCollider != null ? bowlCollider.bounds.center : bowl.transform.position + new Vector3(0.05f, 0.30f, 0f);
+
+            // Prepare Belt weapon cleanly for the encounter
+            var weaponSys = WeaponSystem.Instance;
+            if (weaponSys == null)
+            {
+                Abort("WeaponSystem missing");
+                yield break;
+            }
+            weaponSys.Equip(WeaponType.Belt);
+
+            var attackMethod = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance,
+                null, new[] { typeof(GameStateManager) }, null);
+            var tickSolderMethod = typeof(WeaponSystem).GetMethod("TickSolderContact", BindingFlags.NonPublic | BindingFlags.Instance,
+                null, new[] { typeof(GameStateManager), typeof(float) }, null);
+            var stopSolderMethod = typeof(WeaponSystem).GetMethod("StopSolderContact", BindingFlags.NonPublic | BindingFlags.Instance,
+                null, Type.EmptyTypes, null);
+            if (attackMethod == null || tickSolderMethod == null || stopSolderMethod == null)
+            {
+                Abort("WeaponSystem combat methods missing");
+                yield break;
+            }
+            var attack = (Action<GameStateManager>)attackMethod.CreateDelegate(typeof(Action<GameStateManager>), weaponSys);
+            var tickSolder = (Action<GameStateManager, float>)tickSolderMethod.CreateDelegate(typeof(Action<GameStateManager, float>), weaponSys);
+            var stopSolder = (Action)stopSolderMethod.CreateDelegate(typeof(Action), weaponSys);
 
             // Place player at restroom entry facing plunger pickup & open middle stall
-            MovePlayerLookAt(player, new Vector3(-7.05f, 0.05f, -9.85f), pickup.transform.position + Vector3.up * 0.35f);
+            MovePlayerLookAt(player, new Vector3(-7.05f, 0.05f, -9.85f), pickupAim);
             yield return null;
             yield return null;
 
@@ -150,84 +179,137 @@ namespace HowToVibeCoder.QA
 
             StartCoroutine(RecordEveryFrameRoutine());
 
-            // Phase 1 (0.0 -> 1.5s): Move smoothly toward plunger & pick it up
+            // Phase 1 (0.0 -> 1.6s): Walk to plunger pickup, verify live [E] raycast CurrentInteractable & pick up
             yield return GlideLook(player,
-                new Vector3(-7.05f, 0.05f, -9.85f), new Vector3(-7.60f, 0.05f, -9.55f),
-                pickup.transform.position + Vector3.up * 0.32f, new Vector3(-7.65f, 0.32f, -8.85f), 1.35f);
-            pickup.Interact(player.gameObject);
+                new Vector3(-7.05f, 0.05f, -9.85f), new Vector3(-7.75f, 0.05f, -9.85f),
+                pickupAim, pickupAim, 1.30f);
+            bool pickedUp = false;
+            yield return InteractViaRaycast(player, pickup, "plunger_pickup", ok => pickedUp = ok);
+            if (!pickedUp) yield break;
             LogEvent("plunger_pickup");
-            yield return WaitSimSeconds(0.65f);
+            yield return WaitSimSeconds(0.55f);
 
-            // Phase 2 (2.0 -> 3.8s): Glide into open stall framing sculpted porcelain toilet & interact -> Pump 1
+            // Phase 2 (1.9 -> 3.8s): Carry 1P plunger (in left sleeve hand) into open stall -> Pump 1 via raycast [E]
             Vector3 stallCamGround = new Vector3(-9.52f, 0.05f, -11.32f);
-            Vector3 bowlAim = bowl.transform.position + new Vector3(0.05f, 0.08f, 0f);
-            yield return GlideLook(player, player.transform.position, stallCamGround, pickup.transform.position + Vector3.up * 0.25f, bowlAim, 1.35f);
-            flush.Interact(player.gameObject);
+            yield return GlideLook(player, player.transform.position, stallCamGround, pickupAim, bowlAim, 1.25f);
+            bool p1 = false;
+            yield return InteractViaRaycast(player, flush, "pump_1", ok => p1 = ok);
+            if (!p1) yield break;
             LogEvent("pump_1");
-            yield return WaitSimSeconds(1.30f);
+            yield return WaitSimSeconds(1.05f);
 
-            // Phase 3 (5.1 -> 7.6s): Tight rim framing -> Pump 2 (terracotta claws burst out gripping plunger!)
-            flush.Interact(player.gameObject);
+            // Phase 3 (4.8 -> 6.8s): Pump 2 -> giant claws & compact bubble burst out inside open stall!
+            bool p2 = false;
+            yield return InteractViaRaycast(player, flush, "pump_2_claws", ok => p2 = ok);
+            if (!p2) yield break;
             LogEvent("pump_2_claws");
-            yield return WaitSimSeconds(1.90f);
+            yield return WaitSimSeconds(1.50f);
 
-            // Phase 4 (7.0 -> 10.6s): Step back to open tiled restroom floor so crab erupts in full frame -> Pump 3
-            Vector3 arenaViewGround = new Vector3(-7.35f, 0.05f, -11.20f);
-            yield return GlideLook(player, player.transform.position, arenaViewGround, bowlAim, bowlAim + Vector3.up * 0.15f, 0.85f);
-            flush.Interact(player.gameObject);
+            // Phase 4 (6.3 -> 9.4s): Stand within InteractDistance (3.6m) for Pump 3 raycast, yank -> step back to watch leap & land
+            Vector3 yankGround = new Vector3(-8.85f, 0.05f, -11.25f);
+            yield return GlideLook(player, player.transform.position, yankGround, bowlAim, bowlAim, 0.55f);
+            bool p3 = false;
+            yield return InteractViaRaycast(player, flush, "pump_3_erupt", ok => p3 = ok);
+            if (!p3) yield break;
             LogEvent("pump_3_erupt");
 
+            Vector3 arenaViewGround = new Vector3(-7.50f, 0.05f, -11.20f);
             float emergeWait = 0f;
-            while (crabToilet.SpawnedCrab != null && !crabToilet.SpawnedCrab.HasLanded && emergeWait < 1.5f)
+            while (crabToilet.SpawnedCrab != null && !crabToilet.SpawnedCrab.HasLanded && emergeWait < 1.2f)
             {
-                AimPlayerAt(player, arenaViewGround, crabToilet.SpawnedCrab.transform.position + Vector3.up * 0.28f);
+                float backT = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(emergeWait / 0.35f));
+                Vector3 camGround = Vector3.Lerp(yankGround, arenaViewGround, backT);
+                AimPlayerAt(player, camGround, crabToilet.SpawnedCrab.transform.position + Vector3.up * 0.28f);
                 emergeWait += Time.deltaTime;
                 yield return null;
             }
             LogEvent("crab_land");
 
-            // Watch Claude-Crab scuttle & snap claws for 2.1s
+            // Watch Claude-Crab scuttle & snap claws cleanly across the restroom floor
             float scuttleWatch = 0f;
-            while (crabToilet.SpawnedCrab != null && scuttleWatch < 2.1f)
+            while (crabToilet.SpawnedCrab != null && scuttleWatch < 1.65f)
             {
                 AimPlayerAt(player, arenaViewGround, crabToilet.SpawnedCrab.transform.position + Vector3.up * 0.26f);
                 scuttleWatch += Time.deltaTime;
                 yield return null;
             }
 
-            // Phase 5 (12.0 -> 15.6s): Close in and smack Claude-Crab 3 times for +$350 payoff
-            for (int hit = 1; hit <= 3; hit++)
+            // Phase 5: Real WeaponSystem combat — Belt hit 1, crouched Soldering Iron hit 2, Belt finale hit 3 (+$350)
+            var crab = crabToilet.SpawnedCrab;
+            if (crab == null || crab.IsDefeated)
             {
-                var crab = crabToilet.SpawnedCrab;
-                if (crab == null || crab.IsDefeated) break;
-
-                Vector3 closePos = crab.transform.position + (player.transform.position - crab.transform.position).normalized * 1.45f;
-                closePos.y = 0.05f;
-                closePos.x = Mathf.Clamp(closePos.x, -10.0f, -7.15f);
-                closePos.z = Mathf.Clamp(closePos.z, -12.6f, -8.3f);
-                yield return GlideLook(player, player.transform.position, closePos,
-                    crab.transform.position + Vector3.up * 0.26f, crab.transform.position + Vector3.up * 0.24f, 0.38f);
-
-                WeaponSystem.Instance?.SetSwingAnimForShowcase(0.85f);
-                var cam = player.PlayerCamera;
-                if (cam != null)
-                {
-                    HowToVibeCoder.VFX.CombatJuiceVFX.Instance?.SpawnBeltWhipTrail(
-                        cam.transform.position + cam.transform.forward * 0.45f,
-                        cam.transform.forward,
-                        cam.transform.right,
-                        2.15f);
-                }
-                if (!crab.IsDefeated)
-                    crab.Interact(player.gameObject);
-                LogEvent("crab_hit_" + hit);
-
-                if (hit < 3)
-                    yield return WaitSimSeconds(0.55f);
+                Abort("ClaudeCrab missing before combat phase");
+                yield break;
             }
 
-            LogEvent("crab_defeat");
-            yield return WaitSimSeconds(1.35f);
+            // Hit 1: Belt whip via real ExecutePrimaryAttack
+            Vector3 closeBelt1 = OffsetFromCrab(crab.transform.position, player.transform.position, 1.45f);
+            yield return GlideLook(player, player.transform.position, closeBelt1,
+                crab.transform.position + Vector3.up * 0.28f, crab.transform.position + Vector3.up * 0.28f, 0.36f);
+            int hpBefore1 = crab.Health;
+            attack(gsm);
+            yield return null;
+            if (crab.Health >= hpBefore1)
+            {
+                Abort($"Belt Hit 1 ExecutePrimaryAttack did not damage ClaudeCrab (hp={crab.Health})");
+                yield break;
+            }
+            LogEvent("crab_hit_1");
+            yield return WaitSimSeconds(0.50f);
+
+            // Hit 2: Crouched Soldering Iron via real TickSolderContact
+            if (!crab.IsDefeated)
+            {
+                weaponSys.Equip(WeaponType.SolderingIron);
+                player.ReviewForceCrouch = true;
+                yield return WaitSimSeconds(0.28f);
+
+                Vector3 closeSolder = OffsetFromCrab(crab.transform.position, player.transform.position, 0.80f);
+                yield return GlideLook(player, player.transform.position, closeSolder,
+                    crab.transform.position + Vector3.up * 0.28f, crab.transform.position + Vector3.up * 0.28f, 0.30f);
+
+                int hpBefore2 = crab.Health;
+                float solderTimer = 0f;
+                while (!crab.IsDefeated && crab.Health >= hpBefore2 && solderTimer < 0.85f)
+                {
+                    Vector3 sPos = OffsetFromCrab(crab.transform.position, player.transform.position, 0.78f);
+                    AimPlayerAt(player, sPos, crab.transform.position + Vector3.up * 0.28f);
+                    tickSolder(gsm, Time.deltaTime);
+                    solderTimer += Time.deltaTime;
+                    yield return null;
+                }
+                stopSolder();
+                player.ReviewForceCrouch = false;
+                if (crab.Health >= hpBefore2)
+                {
+                    Abort($"SolderingIron TickSolderContact did not damage ClaudeCrab (hp={crab.Health})");
+                    yield break;
+                }
+                LogEvent("crab_solder_hit");
+                yield return WaitSimSeconds(0.40f);
+            }
+
+            // Hit 3: Belt finale via real ExecutePrimaryAttack + verify +$350 cash delta
+            if (!crab.IsDefeated)
+            {
+                weaponSys.Equip(WeaponType.Belt);
+                yield return WaitSimSeconds(0.18f);
+                Vector3 closeBelt3 = OffsetFromCrab(crab.transform.position, player.transform.position, 1.45f);
+                yield return GlideLook(player, player.transform.position, closeBelt3,
+                    crab.transform.position + Vector3.up * 0.28f, crab.transform.position + Vector3.up * 0.28f, 0.32f);
+
+                int cashBefore = gsm.Cash;
+                attack(gsm);
+                yield return null;
+                if (!crab.IsDefeated || gsm.Cash - cashBefore != 350)
+                {
+                    Abort($"Belt finale failed: defeated={crab.IsDefeated}, cashDelta={gsm.Cash - cashBefore}");
+                    yield break;
+                }
+                LogEvent("crab_hit_3");
+                LogEvent("crab_defeat");
+            }
+            yield return WaitSimSeconds(1.25f);
 
             _recordingFrames = false;
             Time.captureFramerate = 0;
@@ -298,12 +380,41 @@ namespace HowToVibeCoder.QA
 
         private static void AimPlayerAt(PlayerFPSController player, Vector3 groundPos, Vector3 target)
         {
-            var eye = groundPos + Vector3.up * 1.60f;
+            float eyeH = player.IsCrouching ? player.CrouchEyeY : player.StandEyeY;
+            var eye = groundPos + Vector3.up * eyeH;
             var dir = target - eye;
             var yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             var flat = new Vector2(dir.x, dir.z).magnitude;
             var pitch = -Mathf.Atan2(dir.y, Mathf.Max(0.01f, flat)) * Mathf.Rad2Deg;
             player.RestoreSavedPose(groundPos, yaw, pitch, player.Health, player.Stamina);
+        }
+
+        private static Vector3 OffsetFromCrab(Vector3 crabPos, Vector3 playerPos, float dist)
+        {
+            Vector3 away = playerPos - crabPos;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = Vector3.right;
+            Vector3 pos = crabPos + away.normalized * dist;
+            pos.y = 0.05f;
+            pos.x = Mathf.Clamp(pos.x, -10.0f, -7.15f);
+            pos.z = Mathf.Clamp(pos.z, -12.6f, -8.3f);
+            return pos;
+        }
+
+        private IEnumerator InteractViaRaycast(PlayerFPSController player, IInteractable expected, string label, Action<bool> result)
+        {
+            for (int f = 0; f < 4; f++)
+            {
+                yield return null;
+                if (ReferenceEquals(player.CurrentInteractable, expected))
+                {
+                    player.CurrentInteractable.Interact(player.gameObject);
+                    result(true);
+                    yield break;
+                }
+            }
+            Abort($"Raycast miss for {label}: CurrentInteractable={player.CurrentInteractable}");
+            result(false);
         }
 
         private static IEnumerator GlideLook(PlayerFPSController player, Vector3 fromPos, Vector3 toPos, Vector3 fromTarget, Vector3 toTarget, float dur)

@@ -36,11 +36,14 @@ namespace HowToVibeCoder.Floor2
         private Vector3 _bowlRestLocalPos;
         private Vector3 _waterWorldPos;
 
+        public bool IsEncounterOwningToilet() =>
+            Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3;
+
         public bool CanHandlePlunge() =>
-            Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3 && !_animating;
+            IsEncounterOwningToilet() && !_animating;
 
         public bool CanShowPlungePrompt() =>
-            Floor2PlungerPickup.PlayerHasPlunger && PlungeStage < 3;
+            IsEncounterOwningToilet();
 
         public void ResetEncounter()
         {
@@ -87,8 +90,9 @@ namespace HowToVibeCoder.Floor2
             _animStage = PlungeStage;
             _animating = true;
             _animTime = 0f;
-            _animDuration = PlungeStage == 1 ? 0.85f : (PlungeStage == 2 ? 1.15f : 0.72f);
+            _animDuration = PlungeStage == 1 ? 0.62f : (PlungeStage == 2 ? 0.72f : 0.36f);
 
+            Floor2PlungerPickup.PlungerExpendedInToilet = true;
             EnsureBowlPlungerRig();
             if (Floor2PlungerPickup.Instance != null)
                 Floor2PlungerPickup.Instance.SetTemporarilyHiddenDuringPlunge(true);
@@ -112,11 +116,11 @@ namespace HowToVibeCoder.Floor2
                 CombatJuiceVFX.Instance?.SpawnImpactSparks(_waterWorldPos + Vector3.up * 0.22f, Vector3.up, 18, new Color(1f, 0.52f, 0.20f), spawnScorch: false);
                 StudioAudioSystem.Instance?.PlaySfx("boss_impact", 0.75f, 1.15f);
                 PlayerFPSController.Instance?.AddCameraShake(0.32f);
-                var clawBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                    _waterWorldPos + new Vector3(0.32f, 0.72f, 0f),
+                CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                    _waterWorldPos + new Vector3(0.55f, 0.96f, 0f),
                     LocalizationDB.T("НЕ СМЫВАЙ! Я ПОЧИНЮ ПРОД!", "DON'T FLUSH! I'LL FIX PROD!", "别冲我！我还能修线上！"),
-                    2.5f);
-                if (clawBubble != null) clawBubble.transform.localScale = Vector3.one * 0.56f;
+                    2.4f,
+                    0.33f);
                 GameStateManager.Instance?.RequestBanner(
                     LocalizationDB.T("Из унитаза вылезли клешни и схватили вантуз! Жми E!", "Giant terracotta claws grabbed the plunger! Press E!", "红色巨钳抓住皮搋子了！快按 E 拔出！"),
                     3.0f);
@@ -133,8 +137,8 @@ namespace HowToVibeCoder.Floor2
                 PlayerFPSController.Instance?.AddCameraShake(0.38f);
 
                 SpawnedCrab = ClaudeCrabNPC.SpawnFromBowl(
-                    _waterWorldPos + new Vector3(0.24f, 0.16f, 0f),
-                    new Vector3(-8.65f, 0.01f, -11.30f));
+                    _waterWorldPos + new Vector3(0.32f, 0.04f, 0f),
+                    new Vector3(-8.80f, 0.01f, -11.30f));
                 OnEncounterEvent?.Invoke("pump_3_erupt");
             }
         }
@@ -246,8 +250,11 @@ namespace HowToVibeCoder.Floor2
                 else
                 {
                     float pop = Mathf.SmoothStep(0f, 1f, u);
-                    _bowlPlungerGo.transform.position = _waterWorldPos + Vector3.up * (pop * 0.65f);
-                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(0f, pop * 320f, pop * 48f);
+                    _bowlPlungerGo.transform.position = _waterWorldPos + new Vector3(
+                        0.28f * pop,
+                        0.24f * Mathf.Sin(pop * Mathf.PI) - 0.36f * pop,
+                        -0.36f * pop);
+                    _bowlPlungerGo.transform.rotation = Quaternion.Euler(pop * 85f, pop * 240f, pop * 110f);
                 }
             }
 
@@ -258,12 +265,10 @@ namespace HowToVibeCoder.Floor2
             {
                 _animating = false;
                 transform.localPosition = _bowlRestLocalPos;
-                if (_bowlPlungerGo != null && _animStage != 2)
+                if (_bowlPlungerGo != null && _animStage == 3)
                 {
                     _bowlPlungerGo.SetActive(false);
                     ActiveBowlPlungerRig = false;
-                    if (Floor2PlungerPickup.Instance != null)
-                        Floor2PlungerPickup.Instance.SetTemporarilyHiddenDuringPlunge(false);
                 }
             }
         }

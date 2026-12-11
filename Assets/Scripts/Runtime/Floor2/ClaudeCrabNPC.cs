@@ -38,7 +38,7 @@ namespace HowToVibeCoder.Floor2
 
         private Vector3 _launchStart, _launchLand;
         private float _launchTimer = -1f;
-        private const float LaunchDuration = 0.68f;
+        private const float LaunchDuration = 0.46f;
 
         private float _scuttleTime;
         private float _strafeDir = 1f;
@@ -71,8 +71,8 @@ namespace HowToVibeCoder.Floor2
         {
             _flashBlock = new MaterialPropertyBlock();
             _hitCollider = gameObject.AddComponent<SphereCollider>();
-            _hitCollider.center = new Vector3(0f, 0.26f, 0f);
-            _hitCollider.radius = 0.48f;
+            _hitCollider.center = new Vector3(0f, 0.28f, 0f);
+            _hitCollider.radius = 0.50f;
             _hitCollider.isTrigger = false;
 
             BuildVisualRig();
@@ -160,7 +160,6 @@ namespace HowToVibeCoder.Floor2
 
             CombatJuiceVFX.Instance?.SpawnWaterSplash(bowlRimPos, Vector3.up);
             StudioAudioSystem.Instance?.PlaySfx("toilet_flush", 0.9f, 1.12f);
-            EmitBark(0);
         }
 
         private void Update()
@@ -191,7 +190,7 @@ namespace HowToVibeCoder.Floor2
                 _launchTimer += dt;
                 float u = Mathf.Clamp01(_launchTimer / LaunchDuration);
                 Vector3 p = Vector3.Lerp(_launchStart, _launchLand, u);
-                p.y += Mathf.Sin(u * Mathf.PI) * 0.92f;
+                p.y += Mathf.Sin(u * Mathf.PI) * 0.42f;
                 transform.position = p;
                 AnimateLimbs(u * 10f, furious: true);
                 if (u >= 1f)
@@ -200,6 +199,9 @@ namespace HowToVibeCoder.Floor2
                     transform.position = _launchLand;
                     CombatJuiceVFX.Instance?.SpawnWaterSplash(_launchLand + Vector3.up * 0.1f, Vector3.up);
                     StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.82f, 0.95f);
+                    _bubbleIndex = 1;
+                    EmitBark(_bubbleIndex);
+                    _bubbleCooldown = 2.6f;
                 }
                 return;
             }
@@ -293,11 +295,11 @@ namespace HowToVibeCoder.Floor2
         private void EmitBark(int idx)
         {
             var b = BarkLines[idx % BarkLines.Length];
-            var bubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 0.85f,
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 0.62f,
                 LocalizationDB.T(b.ru, b.en, b.zh),
-                2.2f);
-            if (bubble != null) bubble.transform.localScale = Vector3.one * 0.68f;
+                2.2f,
+                0.36f);
         }
 
         public bool CanInteract() => !IsDefeated && enabled && gameObject.activeInHierarchy;
@@ -362,11 +364,11 @@ namespace HowToVibeCoder.Floor2
             StudioAudioSystem.Instance?.PlaySfx("tarot_cash", 0.9f, 1.0f);
 
             GameStateManager.Instance?.AddCash(350, LocalizationDB.T("Клауд-Краб усмирён", "Claude-Crab defeated", "搞定克劳德蟹"));
-            var winBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 0.90f,
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 0.64f,
                 LocalizationDB.T("ПРОД СПАСЁН! +$350", "PROD SAVED! +$350", "线上已保住！+$350"),
-                2.4f);
-            if (winBubble != null) winBubble.transform.localScale = Vector3.one * 0.68f;
+                2.4f,
+                0.36f);
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(
                     "Клауд-Краб ушёл обратно в кэш (+$350)!",

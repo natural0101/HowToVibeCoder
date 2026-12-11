@@ -1851,13 +1851,13 @@ namespace HowToVibeCoder.VFX
         /// + razor-crisp backlit white Cyrillic text like "КУС НЕ ПРОЙДЕН", "ЛИМИТ ТОКЕНОВ", "ДОСТУП ЗАБЛОКИРОВАН").
         /// Billboards cleanly toward the active camera immediately on frame 0 and fades out smoothly.
         /// </summary>
-        public GameObject SpawnHologramBubble(Vector3 worldPos, string text, float duration = 3.2f)
+        public GameObject SpawnHologramBubble(Vector3 worldPos, string text, float duration = 3.2f, float scaleMultiplier = 1f)
         {
             EnsureInitialized();
             var go = new GameObject("HologramSpeechBubble_VFX");
             go.transform.position = worldPos;
             var bubble = go.AddComponent<HologramSpeechBubbleEffect>();
-            bubble.Initialize(_quadMesh, string.IsNullOrWhiteSpace(text) ? LocalizationDB.T("KYC НЕ ПРОЙДЕН", "KYC FAILED", "KYC 验证失败") : text, duration);
+            bubble.Initialize(_quadMesh, string.IsNullOrWhiteSpace(text) ? LocalizationDB.T("KYC НЕ ПРОЙДЕН", "KYC FAILED", "KYC 验证失败") : text, duration, scaleMultiplier);
             return go;
         }
 
@@ -2139,6 +2139,7 @@ namespace HowToVibeCoder.VFX
         private Material _bubbleMat;
         private CanvasGroup _textCanvasGroup;
         private Vector3 _basePos;
+        private Vector3 _baseScale = Vector3.one;
         private float _duration;
         private float _age;
         private static readonly int GlobalAlphaPropId = Shader.PropertyToID("_GlobalAlpha");
@@ -2147,8 +2148,9 @@ namespace HowToVibeCoder.VFX
         private static readonly int TailHeightPropId = Shader.PropertyToID("_TailHeight");
         private static readonly int TailXPropId = Shader.PropertyToID("_TailX");
 
-        public void Initialize(Mesh quadMesh, string text, float duration)
+        public void Initialize(Mesh quadMesh, string text, float duration, float scaleMultiplier = 1f)
         {
+            _baseScale = Vector3.one * Mathf.Clamp(scaleMultiplier, 0.2f, 2f);
             // Anti-overlap: lift slightly if another active speech bubble is nearby
             var existingBubbles = FindObjectsByType<HologramSpeechBubbleEffect>(FindObjectsSortMode.None);
             for (int i = 0; i < existingBubbles.Length; i++)
@@ -2158,12 +2160,13 @@ namespace HowToVibeCoder.VFX
                 Vector3 d = transform.position - other.transform.position;
                 if (new Vector2(d.x, d.z).sqrMagnitude < 6.5f && Mathf.Abs(d.y) < 0.95f)
                 {
-                    transform.position += Vector3.up * 1.12f;
+                    transform.position += Vector3.up * (1.12f * _baseScale.y);
                 }
             }
             _basePos = transform.position;
             _duration = CombatJuiceVFX.FiniteDuration(duration, 0.4f);
             _age = 0f;
+            transform.localScale = _baseScale * 0.72f;
 
             const float width = 2.10f;
             const float height = 0.94f;
@@ -2252,8 +2255,8 @@ namespace HowToVibeCoder.VFX
             float fadeOut = t > 0.78f ? Mathf.Clamp01((1f - t) / 0.22f) : 1f;
             float alpha = Mathf.Min(pop, fadeOut);
 
-            transform.position = _basePos + Vector3.up * (Mathf.Sin(_age * 2.2f) * 0.03f + t * 0.18f);
-            transform.localScale = Vector3.one * scale;
+            transform.position = _basePos + Vector3.up * (Mathf.Sin(_age * 2.2f) * 0.03f * _baseScale.y + t * 0.16f * _baseScale.y);
+            transform.localScale = _baseScale * scale;
             FaceActiveCamera();
 
             if (_bubbleMat != null && _bubbleMat.HasProperty(GlobalAlphaPropId))
