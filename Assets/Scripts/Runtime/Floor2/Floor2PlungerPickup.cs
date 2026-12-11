@@ -504,9 +504,9 @@ namespace HowToVibeCoder.Floor2
 
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(
-                    "Вантуз 90-х в руке! Бей засор на ЛКМ или E. Смена: B / 1–5.",
-                    "90s Plunger equipped! Plunge on LMB or E. Swap: B / 1–5.",
-                    "已装备90年代皮搋子！用左键或 E 疏通马桶。切换：B / 1–5。"),
+                    "Вантуз 90-х в руке! Бей засор на ЛКМ или E. Смена: B / Q / колесо / 1–5.",
+                    "90s Plunger equipped! Plunge on LMB or E. Swap: B / Q / wheel / 1–5.",
+                    "已装备90年代皮搋子！用左键或 E 疏通马桶。切换：B / Q / 滚轮 / 1–5。"),
                 4.0f);
         }
 

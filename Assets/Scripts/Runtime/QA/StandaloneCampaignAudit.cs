@@ -68,6 +68,7 @@ namespace HowToVibeCoder.QA
             public bool plungerToolCombatVerified;
             public bool plungerAlpha6NoConsumableConflictVerified;
             public bool coffee3In1WithPlungerVerified;
+            public bool plungerWheelAndQVerified;
             public bool plungerSavePersistenceVerified;
             public bool plungerOutsideRestroomVerified;
             public bool plungerRegularNpcHitVerified;
@@ -78,6 +79,7 @@ namespace HowToVibeCoder.QA
             public bool postDefeatFlushVerified;
             public bool crabDamageAndHealVerified;
             public bool crabOnboardingDeliveryVerified;
+            public bool claudeCrabAllWeaponsVerified;
             public bool claudeCrabInputSystemVerified;
             public bool claudeCrabSpawned;
             public bool claudeCrabBeltHitVerified;
@@ -92,6 +94,7 @@ namespace HowToVibeCoder.QA
             public bool vacuumAudioPlaying;
             public List<string> verifiedLiveSfx = new List<string>();
             public bool consoleOpenedAndCommandsRun;
+            public bool consoleTildeFloor2WarpVerified;
             public List<string> screenshots = new List<string>();
             public List<string> errors = new List<string>();
         }
@@ -627,10 +630,32 @@ namespace HowToVibeCoder.QA
                 else _report.errors.Add("Live AudioSource did not play " + triggerKey);
             }
 
-            // Isolated console capture -> turn cheats back OFF afterward!
+            // Isolated console capture via real InputSystem Key.Backquote (~) + live Floor 1 -> Floor 2 warp!
             var dc = Require(DeveloperConsoleController.EnsureExists(), "Developer console");
             DeveloperConsoleController.IsConsoleEnabledInSettings = true;
+#if ENABLE_INPUT_SYSTEM
+            var prevConsoleBg = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var consoleKb = Keyboard.current;
+            if (consoleKb != null)
+            {
+                InputSystem.QueueStateEvent(consoleKb, new KeyboardState(Key.Backquote));
+                yield return null;
+                InputSystem.QueueStateEvent(consoleKb, new KeyboardState());
+                yield return null;
+            }
+            else
+            {
+                dc.SetConsoleOpen(true);
+            }
+#else
             dc.SetConsoleOpen(true);
+#endif
+            if (!DeveloperConsoleController.IsOpen)
+            {
+                Fail("Console did not open on Key.Backquote (~)");
+                yield break;
+            }
             dc.ExecuteCommand("sv_cheats 1");
             dc.ExecuteCommand("noclip");
             dc.ExecuteCommand("god");
@@ -656,8 +681,62 @@ namespace HowToVibeCoder.QA
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             dc.ExecuteCommand("noclip");
             dc.ExecuteCommand("god");
+
+            // Test real console warp sequence: floor 1 -> [~] -> sv_cheats 1 -> floor 2
+            dc.ExecuteCommand("floor 1");
+            double warpDeadline1 = Time.realtimeSinceStartupAsDouble + 25.0;
+            while (Time.realtimeSinceStartupAsDouble < warpDeadline1 &&
+                (SceneManager.GetActiveScene().name != "Floor1_Entropic" || GameStateManager.Instance == null || GameStateManager.Instance.CurrentScreen != GameScreen.Playing))
+                yield return null;
+            if (SceneManager.GetActiveScene().name != "Floor1_Entropic")
+            {
+                Fail("Console command 'floor 1' did not load Floor1_Entropic");
+                yield break;
+            }
+            yield return null;
+            yield return null;
+#if ENABLE_INPUT_SYSTEM
+            consoleKb = Keyboard.current;
+            if (consoleKb != null)
+            {
+                InputSystem.QueueStateEvent(consoleKb, new KeyboardState(Key.Backquote));
+                yield return null;
+                InputSystem.QueueStateEvent(consoleKb, new KeyboardState());
+                yield return null;
+            }
+            else
+            {
+                dc.SetConsoleOpen(true);
+            }
+#else
+            dc.SetConsoleOpen(true);
+#endif
+            if (!DeveloperConsoleController.IsOpen)
+            {
+                Fail("Console did not open via Key.Backquote (~) on Floor 1");
+                yield break;
+            }
+            dc.ExecuteCommand("sv_cheats 1");
+            dc.ExecuteCommand("floor 2");
+            double warpDeadline2 = Time.realtimeSinceStartupAsDouble + 25.0;
+            while (Time.realtimeSinceStartupAsDouble < warpDeadline2 &&
+                (SceneManager.GetActiveScene().name != "Floor2_HR" || GameStateManager.Instance == null || GameStateManager.Instance.CurrentFloor != 2 || GameStateManager.Instance.CurrentScreen != GameScreen.Playing))
+                yield return null;
+            if (SceneManager.GetActiveScene().name != "Floor2_HR")
+            {
+                Fail("Console command 'floor 2' did not load Floor2_HR from Floor 1");
+                yield break;
+            }
+            yield return null;
+            yield return null;
+            _report.consoleTildeFloor2WarpVerified = GameStateManager.Instance != null
+                && GameStateManager.Instance.CurrentFloor == 2
+                && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
             dc.ExecuteCommand("sv_cheats 0");
             dc.SetConsoleOpen(false);
+#if ENABLE_INPUT_SYSTEM
+            InputSystem.settings.backgroundBehavior = prevConsoleBg;
+#endif
             yield return WaitSeconds(0.25f);
 
             var kitchen = Require(GameObject.Find("F2_KitchenVisuals"), "Kitchen detail pass").transform;
@@ -685,7 +764,12 @@ namespace HowToVibeCoder.QA
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
             // 6. Ride second lift to Floor 3
-            Require(f2Dir, "Floor 2 director before lift").Verdict = 1;
+            var liveF2Dir = Require(Floor2Director.Instance, "Floor 2 director before lift");
+            liveF2Dir.Briefing();
+            liveF2Dir.CompleteNode(0);
+            liveF2Dir.CompleteNode(1);
+            liveF2Dir.CompleteNode(2);
+            liveF2Dir.Verdict = 1;
             yield return RideLiftToFloor(3);
             if (_finished) yield break;
             RecordFloorVisit(3);
@@ -1613,7 +1697,11 @@ namespace HowToVibeCoder.QA
             var ws = Require(WeaponSystem.Instance, "WeaponSystem for Claude-Crab combat audit");
             var prog = WeaponProgressionState.EnsureInstance();
             var prevMask = gsm.OwnedWeaponsMask;
-            gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.SolderingIron) | (1 << (int)WeaponType.CaptureNet);
+            gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt)
+                | (1 << (int)WeaponType.SolderingIron)
+                | (1 << (int)WeaponType.CaptureNet)
+                | (1 << (int)WeaponType.MicroUzi)
+                | (1 << (int)WeaponType.SawedOff);
             int cashBefore = gsm.Cash;
             int frogsBefore = gsm.PocketFrogCount;
 
@@ -1660,6 +1748,48 @@ namespace HowToVibeCoder.QA
             _report.plungerAlpha6NoConsumableConflictVerified = reequippedViaB && _report.coffee3In1WithPlungerVerified;
             if (!_report.plungerAlpha6NoConsumableConflictVerified)
             { ReleaseInputs(); Fail($"Key [B] / Coffee [6] check failed: reequippedViaB={reequippedViaB} coffeeBefore={coffeeBefore} coffeeAfter={coffeeAfter}"); yield break; }
+
+            // Verify Key.Q toggles Plunger OFF and ON, and MouseScrollY cycles SawedOff (slot 4) -> Plunger (slot 5) -> CaptureNet (slot 0)
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q));
+            yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState());
+            yield return WaitSeconds(0.10f);
+            bool stowedViaQ = !Floor2PlungerPickup.IsPlungerEquipped;
+
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q));
+            yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState());
+            yield return WaitSeconds(0.10f);
+            bool reequippedViaQ = Floor2PlungerPickup.IsPlungerEquipped;
+
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit5));
+            yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState());
+            yield return WaitSeconds(0.10f);
+            bool onSawedOff5 = !Floor2PlungerPickup.IsPlungerEquipped && ws.EquippedWeapon == WeaponType.SawedOff;
+
+            float scrollUnit = InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange
+                ? 120f
+                : 1f;
+            InputSystem.QueueStateEvent(mouse, new MouseState { scroll = new Vector2(0f, scrollUnit) });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return WaitSeconds(0.10f);
+            bool wheelToPlunger = Floor2PlungerPickup.IsPlungerEquipped;
+
+            InputSystem.QueueStateEvent(mouse, new MouseState { scroll = new Vector2(0f, scrollUnit) });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return WaitSeconds(0.10f);
+            bool wheelWrapToNet = !Floor2PlungerPickup.IsPlungerEquipped && ws.EquippedWeapon == WeaponType.CaptureNet;
+
+            _report.plungerWheelAndQVerified = stowedViaQ && reequippedViaQ && onSawedOff5 && wheelToPlunger && wheelWrapToNet;
+            if (!_report.plungerWheelAndQVerified)
+            {
+                ReleaseInputs();
+                Fail($"Plunger [Q]/Wheel failed: stowedViaQ={stowedViaQ}, reequippedViaQ={reequippedViaQ}, onSawedOff5={onSawedOff5}, wheelToPlunger={wheelToPlunger}, wheelWrapToNet={wheelWrapToNet}");
+                yield break;
+            }
 
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Digit2));
             yield return null;
@@ -1790,31 +1920,85 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
 
-            // 5b. Save/load Snapshot roundtrip keeps Plunger ownership and cleared crab state (before flush cooldown & solder-only reset)
-            if (f2DirCheck != null)
+            // 5b. REAL Floor 2 GameSaveSystem.SaveNow() -> scene reload -> GameSaveSystem.LoadNow() roundtrip!
+            int oldF2Scene = SceneManager.GetActiveScene().handle;
+            if (!GameSaveSystem.SaveNow())
             {
-                var snap = f2DirCheck.CaptureState();
-                Floor2PlungerPickup.ResetForNewAttempt();
-                crabToilet.ResetEncounter();
-                f2DirCheck.RestoreState(snap);
-                _report.plungerSavePersistenceVerified = snap.HasPlunger
-                    && snap.CrabDefeated
-                    && Floor2PlungerPickup.PlayerHasPlunger
-                    && crabToilet.IsEncounterCleared
-                    && !crabToilet.IsEncounterOwningToilet()
-                    && flush.CanInteract();
+                ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail("Floor 2 GameSaveSystem.SaveNow() failed");
+                yield break;
             }
+            if (!GameSaveSystem.LoadNow())
+            {
+                ReleaseInputs();
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail("Floor 2 GameSaveSystem.LoadNow() failed");
+                yield break;
+            }
+            double loadF2Deadline = Time.realtimeSinceStartupAsDouble + 30.0;
+            while (Time.realtimeSinceStartupAsDouble < loadF2Deadline &&
+                (SceneManager.GetActiveScene().handle == oldF2Scene
+                    || GameStateManager.Instance == null
+                    || GameStateManager.Instance.CurrentFloor != 2
+                    || GameStateManager.Instance.CurrentScreen != GameScreen.Playing
+                    || Floor2Director.Instance == null
+                    || PlayerFPSController.Instance == null
+                    || WeaponSystem.Instance == null
+                    || !Floor2PlungerPickup.PlayerHasPlunger))
+                yield return null;
+            yield return null;
+            yield return null;
+
+            player = Require(PlayerFPSController.Instance, "Reloaded Floor 2 player");
+            gsm = Require(GameStateManager.Instance, "Reloaded Floor 2 GameStateManager");
+            ws = Require(WeaponSystem.Instance, "Reloaded Floor 2 WeaponSystem");
+            f2DirCheck = Floor2Director.Instance;
+            pickup = Floor2PlungerPickup.Instance;
+            var reloadedBowl1 = GameObject.Find("WC_ToiletBowl_1");
+            crabToilet = reloadedBowl1 != null ? reloadedBowl1.GetComponent<Floor2ClaudeCrabToilet>() : null;
+            flush = reloadedBowl1 != null ? reloadedBowl1.GetComponent<Floor2ToiletFlush>() : null;
+            bowlCollider = reloadedBowl1 != null ? reloadedBowl1.GetComponentInChildren<Collider>() : null;
+            if (flush != null && bowlCollider != null)
+            {
+                bowlAim = bowlCollider.bounds.center;
+                var stallPivotReloaded = GameObject.Find("WC_StallDoorPivot_1");
+                var stallReloaded = stallPivotReloaded != null ? stallPivotReloaded.GetComponentInChildren<Floor2StallDoor>() : null;
+                if (stallReloaded != null && !stallReloaded.IsOpen)
+                {
+                    stallReloaded.Interact(player.gameObject);
+                    yield return WaitSeconds(0.85f);
+                }
+            }
+            _report.plungerSavePersistenceVerified = SceneManager.GetActiveScene().handle != oldF2Scene
+                && Floor2PlungerPickup.PlayerHasPlunger
+                && crabToilet != null
+                && crabToilet.IsEncounterCleared
+                && !crabToilet.IsEncounterOwningToilet()
+                && flush != null
+                && flush.CanInteract();
             if (!_report.plungerSavePersistenceVerified)
             {
                 ReleaseInputs();
 #if ENABLE_INPUT_SYSTEM
                 InputSystem.settings.backgroundBehavior = prevBg;
 #endif
-                Fail("Floor 2 Snapshot Capture/Restore did not persist PlayerHasPlunger and CrabDefeated");
+                Fail($"Real Floor 2 SaveNow/LoadNow failed: hasPlunger={Floor2PlungerPickup.PlayerHasPlunger}, cleared={crabToilet?.IsEncounterCleared}, canFlush={flush?.CanInteract()}");
                 yield break;
             }
+            gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt)
+                | (1 << (int)WeaponType.SolderingIron)
+                | (1 << (int)WeaponType.CaptureNet)
+                | (1 << (int)WeaponType.MicroUzi)
+                | (1 << (int)WeaponType.SawedOff);
+            int frogsAfterLoad = gsm.PocketFrogCount;
+            int frogValAfterLoad = gsm.PocketFrogValue;
 
-            // Verify normal toilet flush is genuinely re-enabled via real InputSystem Key.E after defeating Claude-Crab & restoring snapshot
+            // Verify normal toilet flush is genuinely re-enabled via real InputSystem Key.E after defeating Claude-Crab & reloading save
             AimPlayerAt(player, pumpFeet, bowlAim);
             yield return null;
             yield return null;
@@ -1831,7 +2015,7 @@ namespace HowToVibeCoder.QA
             yield return PressKeyE();
             yield return WaitSeconds(0.25f);
             _report.toiletFlushCount = flush.FlushCount;
-            _report.postDefeatFlushVerified = flush.FlushCount >= 2 && flush.FlushCount > flushBeforePost;
+            _report.postDefeatFlushVerified = flush.FlushCount >= 1 && flush.FlushCount > flushBeforePost;
             if (!_report.postDefeatFlushVerified)
             {
                 ReleaseInputs();
@@ -1913,6 +2097,63 @@ namespace HowToVibeCoder.QA
                 InputSystem.settings.backgroundBehavior = prevBg;
 #endif
                 Fail($"Post-defeat cleanup after solder-only kill failed: remainingBubbles={remainingBubbles2}");
+                yield break;
+            }
+
+            // 6b. Verify Micro-Uzi (slot 4) & Sawed-Off Shotgun (slot 5) both damage ClaudeCrabNPC cleanly via LMB
+            var crabGunTest = ClaudeCrabNPC.SpawnFromBowl(
+                bowlCollider.bounds.center + new Vector3(0.32f, 0.04f, 0f),
+                new Vector3(-8.55f, 0.01f, -12.55f));
+            float waitLand3 = 0f;
+            while (waitLand3 < 1.2f && !crabGunTest.HasLanded)
+            {
+                waitLand3 += Time.deltaTime;
+                yield return null;
+            }
+            ws.UziAmmo = Mathf.Max(ws.UziAmmo, 10);
+            ws.SawedOffAmmo = Mathf.Max(ws.SawedOffAmmo, 2);
+
+            Vector3 uziFeet = crabGunTest.transform.position + Vector3.right * 1.15f;
+            uziFeet.y = 0.05f;
+            uziFeet.x = Mathf.Clamp(uziFeet.x, -9.4f, -6.5f);
+            uziFeet.z = Mathf.Clamp(uziFeet.z, -12.8f, -8.0f);
+            ws.Equip(WeaponType.MicroUzi);
+            yield return WaitSeconds(0.15f);
+            AimPlayerAt(player, uziFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
+            yield return null;
+            int uziHpBefore = crabGunTest.Health;
+            yield return ClickBeltLmb();
+            yield return WaitSeconds(0.22f);
+            bool uziDamaged = crabGunTest.Health < uziHpBefore;
+
+            bool shotgunDamaged = false;
+            if (!crabGunTest.IsDefeated)
+            {
+                Vector3 sgFeet = crabGunTest.transform.position + Vector3.right * 1.15f;
+                sgFeet.y = 0.05f;
+                sgFeet.x = Mathf.Clamp(sgFeet.x, -9.4f, -6.5f);
+                sgFeet.z = Mathf.Clamp(sgFeet.z, -12.8f, -8.0f);
+                ws.Equip(WeaponType.SawedOff);
+                yield return WaitSeconds(0.20f);
+                AimPlayerAt(player, sgFeet, crabGunTest.transform.position + Vector3.up * 0.25f);
+                yield return null;
+                int sgHpBefore = crabGunTest.Health;
+                yield return ClickBeltLmb();
+                yield return WaitSeconds(0.25f);
+                shotgunDamaged = crabGunTest.IsDefeated || crabGunTest.Health < sgHpBefore;
+            }
+            if (crabGunTest != null) Destroy(crabGunTest.gameObject);
+            foreach (var extraBubble in FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None))
+                if (extraBubble != null) Destroy(extraBubble.gameObject);
+            gsm.PocketFrogCount = frogsAfterLoad;
+            gsm.PocketFrogValue = frogValAfterLoad;
+            _report.claudeCrabAllWeaponsVerified = uziDamaged && shotgunDamaged;
+            if (!_report.claudeCrabAllWeaponsVerified)
+            {
+#if ENABLE_INPUT_SYSTEM
+                InputSystem.settings.backgroundBehavior = prevBg;
+#endif
+                Fail($"ClaudeCrab guns test failed: uziDamaged={uziDamaged}, shotgunDamaged={shotgunDamaged}");
                 yield break;
             }
 

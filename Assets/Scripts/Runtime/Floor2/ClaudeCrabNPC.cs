@@ -425,13 +425,13 @@ namespace HowToVibeCoder.Floor2
             if (player != null) player.Health = Mathf.Min(player.MaxHealth, player.Health + 15f);
 
             _activeBubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(
-                transform.position + Vector3.up * 1.18f,
+                transform.position + Vector3.up * 1.32f,
                 LocalizationDB.T("УШЁЛ В БАГ-ТРЕКЕР!", "SENT TO BUG TRACKER!", "已送入漏洞追踪器！"),
                 1.05f,
                 0.34f);
             if (_activeBubble != null && _activeBubble.TryGetComponent<HologramSpeechBubbleEffect>(out var defeatFx))
             {
-                defeatFx.SetFollowTarget(transform, Vector3.up * 1.18f);
+                defeatFx.SetFollowTarget(transform, Vector3.up * 1.32f);
             }
             gsm?.RequestBanner(
                 LocalizationDB.T(

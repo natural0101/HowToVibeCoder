@@ -5496,7 +5496,7 @@ namespace HowToVibeCoder.UI
                 ("F",    LocalizationDB.T("Бросить кадра", "Drop Coder", "放下程序员")),
                 ("G",    LocalizationDB.T("Поставить наживку", "Drop Bait")),
                 ("H",    LocalizationDB.T("Выпить эспрессо", "Drink Espresso")),
-                ("1–5 / Q", LocalizationDB.T("Смена оружия", "Switch Weapon")),
+                ("1–5 / B / Q", LocalizationDB.T("Оружие / Вантуз", "Weapons / Plunger", "武器 / 皮搋子")),
                 ("6–0",  LocalizationDB.T("Расходники", "Consumables", "消耗品")),
                 ("T",    LocalizationDB.T("Указка-пейджер", "Pointer Pager", "激光指示器")),
                 ("J",    LocalizationDB.T("Ритуал «Синхронизация!»", "Ritual \"Sync!\"", "仪式「同步！」")),

@@ -94,6 +94,7 @@ namespace HowToVibeCoder.Player
         private bool _wasCarrying;
         private WeaponType _weaponBeforeCarry = WeaponType.Belt;
         private WeaponType _lastNonBareWeapon = WeaponType.Belt;
+        private bool _lastEquippedWasPlunger;
         private readonly Vector3 _fallbackAnchorRestPos = new Vector3(0.24f, -0.24f, 0.48f);
         private bool _firstShotAfterSwapPending;
         private float _lastFreshnessTouchTime = -10f;
@@ -516,8 +517,13 @@ namespace HowToVibeCoder.Player
 
             if (HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped)
             {
+                _lastEquippedWasPlunger = true;
                 HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(false);
                 holsterFirst = false;
+            }
+            else if (EquippedWeapon != weapon)
+            {
+                _lastEquippedWasPlunger = false;
             }
 
             bool changed = EquippedWeapon != weapon;
@@ -781,8 +787,9 @@ namespace HowToVibeCoder.Player
                 && HowToVibeCoder.Floor2.Floor2PlungerPickup.PlayerHasPlunger)
             {
                 GameInput.ClearScrollWheel();
-                HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(
-                    !HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped);
+                bool nextEquip = !HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped;
+                _lastEquippedWasPlunger = !nextEquip;
+                HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(nextEquip);
                 return;
             }
 
@@ -851,7 +858,14 @@ namespace HowToVibeCoder.Player
         {
             if (HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped)
             {
+                _lastEquippedWasPlunger = true;
                 HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(false);
+                return;
+            }
+            if (_lastEquippedWasPlunger && HowToVibeCoder.Floor2.Floor2PlungerPickup.PlayerHasPlunger)
+            {
+                _lastEquippedWasPlunger = false;
+                HowToVibeCoder.Floor2.Floor2PlungerPickup.SetPlungerEquipped(true);
                 return;
             }
             int ownedNonBare = 0;
