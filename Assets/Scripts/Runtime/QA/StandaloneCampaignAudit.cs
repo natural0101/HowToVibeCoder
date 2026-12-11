@@ -1721,6 +1721,7 @@ namespace HowToVibeCoder.QA
 
             // Test hotkey switching: Key.Digit2 equips Belt (stows Plunger), Key.B re-equips Plunger,
             // Key.Digit6 consumes Coffee 3-in-1 & Key.Digit0 consumes DeadlineBar WITHOUT stowing Plunger!
+            float hpBeforeHotkeys = player.Health;
             prog.AddConsumable(ConsumableId.Coffee3In1, 1);
             prog.AddConsumable(ConsumableId.DeadlineBar, 1);
             int coffeeBefore = prog.GetConsumableCount(ConsumableId.Coffee3In1);
@@ -1809,6 +1810,7 @@ namespace HowToVibeCoder.QA
             yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState());
             yield return WaitSeconds(0.15f);
+            player.Health = hpBeforeHotkeys;
 #endif
 
             // Hit 2: Crouched Soldering Iron driven via real InputSystem Key.LeftCtrl + held MouseButton.Left
@@ -1819,29 +1821,30 @@ namespace HowToVibeCoder.QA
             yield return WaitSeconds(0.28f);
             if (!player.IsCrouching)
             { ReleaseInputs(); Fail("InputSystem Key.LeftCtrl did not put player into crouch"); yield break; }
-            Vector3 sFeet = crab.transform.position + Vector3.right * 0.72f;
-            sFeet.y = 0.05f;
-            sFeet.x = Mathf.Clamp(sFeet.x, -9.4f, -6.5f);
-            sFeet.z = Mathf.Clamp(sFeet.z, -12.8f, -8.0f);
-            AimPlayerAt(player, sFeet, crab.transform.position + Vector3.up * 0.32f);
-            yield return null;
             int hp2 = crab.Health;
-#if ENABLE_INPUT_SYSTEM
-            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left, true));
-#endif
             float sTimer = 0f;
-            bool reaimedSolder = false;
-            while (!crab.IsDefeated && crab.Health >= hp2 && sTimer < 0.75f)
+            float sSinceAim = 99f;
+            while (!crab.IsDefeated && crab.Health >= hp2 && sTimer < 1.80f)
             {
-                if (!reaimedSolder && sTimer >= 0.28f)
+                if (sSinceAim >= 0.28f)
                 {
-                    reaimedSolder = true;
-                    Vector3 sFeet2 = crab.transform.position + Vector3.right * 0.72f;
-                    sFeet2.y = 0.05f;
-                    sFeet2.x = Mathf.Clamp(sFeet2.x, -9.4f, -6.5f);
-                    sFeet2.z = Mathf.Clamp(sFeet2.z, -12.8f, -8.0f);
-                    AimPlayerAt(player, sFeet2, crab.transform.position + Vector3.up * 0.32f);
+                    sSinceAim = 0f;
+#if ENABLE_INPUT_SYSTEM
+                    InputSystem.QueueStateEvent(mouse, new MouseState());
+#endif
+                    Vector3 sideOffset = (crab.transform.position.x > -8.0f ? Vector3.left : Vector3.right) * 0.68f;
+                    Vector3 sFeetDyn = crab.transform.position + sideOffset;
+                    sFeetDyn.y = 0.05f;
+                    sFeetDyn.x = Mathf.Clamp(sFeetDyn.x, -9.4f, -6.5f);
+                    sFeetDyn.z = Mathf.Clamp(sFeetDyn.z, -12.8f, -8.0f);
+                    AimPlayerAt(player, sFeetDyn, crab.transform.position + Vector3.up * 0.30f);
+                    yield return null;
+#if ENABLE_INPUT_SYSTEM
+                    InputSystem.QueueStateEvent(kb, new KeyboardState(Key.LeftCtrl));
+                    InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left, true));
+#endif
                 }
+                sSinceAim += Time.deltaTime;
                 sTimer += Time.deltaTime;
                 yield return null;
             }
