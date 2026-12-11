@@ -260,10 +260,10 @@ namespace HowToVibeCoder.Floor2
             int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
             return gsm != null ? gsm.ComputeActivePayout(scaled, false) : scaled;
         }
-        private static void Banner(string ru, string en)
+        private static void Banner(string ru, string en, string zh = null)
         {
             var gsm = GameStateManager.Instance;
-            if (gsm) gsm.RequestBanner(LocalizationDB.T(ru, en), 4.5f);
+            if (gsm) gsm.RequestBanner(LocalizationDB.T(ru, en, zh), 4.5f);
         }
 
         [Serializable] public sealed class Snapshot
