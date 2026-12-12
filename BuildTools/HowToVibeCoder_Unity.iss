@@ -1,13 +1,14 @@
 ﻿; How to Vibe Coder (Unity Windows x64 Standalone) — Inno Setup 6 Script
-; Run right after WindowsBuildPipeline.BuildWindowsStandalone() exports ..\Builds\Win64\HowToVibeCoder.exe
-; Build command:
-;   "C:\Users\se-20\AppData\Local\Programs\Inno Setup 6\ISCC.exe" "C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\BuildTools\HowToVibeCoder_Unity.iss"
+; Compile via Development/Release/build_installer.py after exporting the Windows player.
 
 #define MyAppName "How to Vibe Coder"
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "EntropicStudio"
 #define MyAppExeName "HowToVibeCoder.exe"
-#define MyBuildSource "..\Builds\Win64"
+#define MyBuildSource "..\Builds\SteamStaging\Current\content"
+#if FileExists(MyBuildSource + "\steam_appid.txt")
+  #error Do not distribute a development Steam AppID
+#endif
 
 [Setup]
 AppId={{7B4E2D91-98C4-4F19-A6E2-1998C0DE0001}
@@ -23,7 +24,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-OutputDir=C:\Users\se-20\OneDrive\Рабочий стол
+OutputDir=..\Builds\Installer
 OutputBaseFilename=HowToVibeCoder_Setup
 SetupIconFile=HowToVibeCoder.ico
 UninstallDisplayIcon={app}\HowToVibeCoder.ico
@@ -48,7 +49,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#MyBuildSource}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#MyBuildSource}\*"; DestDir: "{app}"; Excludes: "{#MyAppExeName},*_BurstDebugInformation_DoNotShip,*_BackUpThisFolder_ButDontShipItWithYourGame,*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#MyBuildSource}\*"; DestDir: "{app}"; Excludes: "{#MyAppExeName},steam_appid.txt,*_BurstDebugInformation_DoNotShip,*_BackUpThisFolder_ButDontShipItWithYourGame,*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "HowToVibeCoder.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
