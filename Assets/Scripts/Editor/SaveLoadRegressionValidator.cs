@@ -288,6 +288,10 @@ namespace HowToVibeCoder.Editor
                 Check(npc.IsSlacking && G.SlackingCount == 1, "The remaining work interval survives reload");
                 G.SetScreen(GameScreen.Pause);
                 await Reload();
+                var savedBreak = JObject.Parse(File.ReadAllText(save))["Coders"]
+                    .Single(n => (int)n["State"] == (int)CoderAIState.SeatedAtDesk);
+                Check((float)savedBreak["BreakSecondsLeft"] >= 16f && (float)savedBreak["BreakSecondsLeft"] <= 24f &&
+                    (float)savedBreak["WorkSecondsLeft"] == 0f, "Break time saved separately from work");
                 npc = Worker();
                 await loop.Frames(2);
                 if (shiny)
@@ -314,6 +318,30 @@ namespace HowToVibeCoder.Editor
                 Check((float)last["WorkSecondsLeft"] >= 32f && (float)last["WorkSecondsLeft"] <= 42f,
                     "The resumed work interval is saved");
             }
+
+            // Give the worker a short remainder, not a fresh 16-24 second break after loading.
+            var worker = Worker();
+            worker.SeatAtWorkstation(worker.transform.position, worker.transform.rotation, .9f, distracted: true);
+            G.SetScreen(GameScreen.Pause);
+            await loop.Frames(3);
+            await Reload();
+            worker = Worker();
+            var paused = JObject.Parse(File.ReadAllText(save))["Coders"]
+                .Single(n => (int)n["State"] == (int)CoderAIState.SeatedAtDesk);
+            Check(worker.IsSlacking && Math.Abs((float)paused["BreakSecondsLeft"] - .9f) < .001f,
+                "Pause freezes a break and Continue preserves its remainder");
+            int awards = 0;
+            void CountAward(int amount, string reason) { if (amount == 15 && !string.IsNullOrEmpty(reason)) awards++; }
+            G.OnCashEarned += CountAward;
+            try
+            {
+                for (int i = 0; i < 80 && worker.IsSlacking; i++) await loop.Frames(1);
+                Check(!worker.IsSlacking && !worker.CanInteract() && G.SlackingCount == 0,
+                    "Worker resumes without player input when the saved break expires");
+                worker.Interact(P.gameObject);
+                Check(awards == 0, "Neither waiting nor a late reminder grants the bonus");
+            }
+            finally { G.OnCashEarned -= CountAward; }
         }
 
         public static async void Run()

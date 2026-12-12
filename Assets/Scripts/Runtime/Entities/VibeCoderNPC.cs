@@ -53,9 +53,11 @@ namespace HowToVibeCoder.Entities
         private string _badgeEn;
         private string _badgeZh;
         private int _burstRemaining;
-        private float _workTimer, _baitResistance;
+        private const float ShortestBreak = 16f, LongestBreak = 24f, LongestWork = 42f;
+        private float _deskPhaseTimer, _baitResistance;
         internal string DeskKey { get; set; }
-        internal float WorkSecondsLeft => State == CoderAIState.SeatedAtDesk && !IsSlacking ? _workTimer : 0f;
+        internal float WorkSecondsLeft => State == CoderAIState.SeatedAtDesk && !IsSlacking ? _deskPhaseTimer : 0f;
+        internal float BreakSecondsLeft => State == CoderAIState.SeatedAtDesk && IsSlacking ? _deskPhaseTimer : 0f;
         private Vector3 _patrolTarget;
         private float _stateTimer;
         private float _throwCooldown;
@@ -1848,15 +1850,29 @@ namespace HowToVibeCoder.Entities
                 room.RequestDeskReminder(NetId);
                 return true;
             }
-            SetDistracted(false);
-            _workTimer = UnityEngine.Random.Range(32f, 42f);
+            BeginWorkInterval();
             game.AddCash(15, LocalizationDB.T("Кодер снова за работой", "Coder back at work", "程序员回到了工作状态"));
             return true;
         }
 
+        private void BeginWorkInterval()
+        {
+            SetDistracted(false);
+            _deskPhaseTimer = UnityEngine.Random.Range(32f, LongestWork);
+        }
+
         private void TickSeated(float dt)
         {
-            if (!IsSlacking && (_workTimer -= dt) <= 0) SetDistracted(true);
+            // Only the host runs this clock. Waiting out a break never pays the reminder bonus.
+            if ((_deskPhaseTimer -= dt) <= 0f)
+            {
+                if (IsSlacking) BeginWorkInterval();
+                else
+                {
+                    _deskPhaseTimer = UnityEngine.Random.Range(ShortestBreak, LongestBreak);
+                    SetDistracted(true);
+                }
+            }
             if (_pelvisPivot == null && VisualRoot != null && GameStateManager.Instance.CurrentFloor != 1)
             {
                 VisualRoot.localPosition = new Vector3(0f, -0.35f + Mathf.Sin(Time.time * 9f) * 0.025f, 0f);
@@ -2739,9 +2755,10 @@ namespace HowToVibeCoder.Entities
             IsThrown = false;
             ClearActiveClassBuffs();
             State = CoderAIState.SeatedAtDesk;
-            // Legacy saves have neither a positive timer nor a distraction flag.
-            _workTimer = distracted ? 0f : remaining > 0f && float.IsFinite(remaining)
-                ? Mathf.Min(remaining, 42f) : UnityEngine.Random.Range(22f, 32f);
+            // Old saves may have a distraction flag but no break duration.
+            _deskPhaseTimer = remaining > 0f && float.IsFinite(remaining)
+                ? Mathf.Min(remaining, distracted ? LongestBreak : LongestWork)
+                : distracted ? UnityEngine.Random.Range(ShortestBreak, LongestBreak) : UnityEngine.Random.Range(22f, 32f);
             SetDistracted(distracted);
             transform.position = seatPos;
             transform.rotation = seatRot;

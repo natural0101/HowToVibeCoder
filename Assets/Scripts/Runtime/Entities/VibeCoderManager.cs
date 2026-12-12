@@ -56,7 +56,7 @@ namespace HowToVibeCoder.Entities
             public Quaternion Rotation;
             public float Health, Ego;
             public string DeskKey;
-            public float WorkSecondsLeft;
+            public float WorkSecondsLeft, BreakSecondsLeft;
             public bool Distracted;
             public bool Shiny, Guru, Enforcer, BossRogue;
         }
@@ -72,7 +72,8 @@ namespace HowToVibeCoder.Entities
                     Position = npc.transform.position, Rotation = npc.transform.rotation,
                     Delivery = InternDroneCompanion.Instance ? InternDroneCompanion.Instance.CaptureDelivery(npc) : default,
                     Health = npc.Health, Ego = npc.Ego, Shiny = npc.IsShiny,
-                    DeskKey = npc.DeskKey, WorkSecondsLeft = npc.WorkSecondsLeft, Distracted = npc.IsSlacking,
+                    DeskKey = npc.DeskKey, Distracted = npc.IsSlacking,
+                    WorkSecondsLeft = npc.WorkSecondsLeft, BreakSecondsLeft = npc.BreakSecondsLeft,
                     Guru = npc.IsGuru, Enforcer = npc.IsEnforcer, BossRogue = npc.name == "RogueCoder" };
             }
             return saved;
@@ -135,8 +136,9 @@ namespace HowToVibeCoder.Entities
                 if (data.State == CoderAIState.SeatedAtDesk)
                 {
                     var desk = InteractableStation.ResolveDesk(data.DeskKey, data.Position);
-                    if (desk) desk.SeatCoder(npc, data.WorkSecondsLeft, data.Distracted);
-                    else npc.SeatAtWorkstation(data.Position, data.Rotation, data.WorkSecondsLeft, data.Distracted);
+                    float remaining = data.Distracted ? data.BreakSecondsLeft : data.WorkSecondsLeft;
+                    if (desk) desk.SeatCoder(npc, remaining, data.Distracted);
+                    else npc.SeatAtWorkstation(data.Position, data.Rotation, remaining, data.Distracted);
                 }
                 // Drone cargo must never take the player's hands, even if it is
                 // restored first or the current co-op session has no solo helper.
