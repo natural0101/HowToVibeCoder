@@ -44,21 +44,22 @@ These are the 24 pre-existing effects in `Assets/Audio/SFX/` not covered above. 
 
 - **R** — [Raylib, 2026-11-18](https://github.com/natural0101/HowToVibeCoder/commit/0d41ec00bc27007dc8318170df238f68f4e16671). WAVs first tracked in `assets/sounds/`; `AudioMusicSystem.cs` maps each filename to its procedural generator. The Unity import retained identical blobs, including the original hitmarker before its replacement.
 - **C** — [Raylib, 2026-11-21](https://github.com/natural0101/HowToVibeCoder/commit/c7c52f24545f7281dc937ce75efa97036dc37383). Same path and byte-for-byte import; `AudioMusicSystem.cs` maps the comic effects to the two branches of `ComposeComicEffect`.
-- **U** — [Unity import, 2026-11-30](https://github.com/natural0101/HowToVibeCoder/commit/c685c4fcbe06d5fc2a8915cb676cac27e46ac52b). The byte-identical copies in the original Unity checkout have creation and last-write timestamps of 2026-11-24 21:44:18 UTC (water footstep) and 21:44:19 UTC (the other seven). Their WAVs contain only PCM format and sample data (44.1 kHz, mono, 16-bit), with no author or tool tag. No earlier master, matching generator or license was found in the repository. The timestamps and Git import identify the batch, not who made or licensed it.
+- **U** — [Unity import, 2026-11-30](https://github.com/natural0101/HowToVibeCoder/commit/c685c4fcbe06d5fc2a8915cb676cac27e46ac52b). This marks the first appearance of the filename only. The eight imported effects of unknown provenance have been replaced in full; none of their audio is used in the F edits.
+- **F** — [Office foley, 2026-12-12](../../Development/AudioSources/OfficeFoley20261212/README.md). Original edits of CC0 recordings by rubberduck and qubodup. See [SHA-256 and exact source layers per cue](../../Development/AudioSources/OfficeFoley20261212/hashes.json).
 - **K** — [Unity foley edit, 2026-12-04](https://github.com/natural0101/HowToVibeCoder/commit/ef2c5f433e5a0a67c3dcfbf4d8b3bafb5d3f5d80). Kenney's [Impact Sounds 1.0](https://kenney.nl/assets/impact-sounds), CC0. The [edit manifest](../../Development/AudioSources/Weapons20261204/foley-edit-manifest.json) records source and destination SHA-256 hashes, cuts and levels. The original OGGs, license and `prepare_foley.py` are alongside it. Both WAVs match their destination hashes.
 
 | WAV | First commit | Current blob | Source of current sound |
 |---|---|---|---|
 | `solder_sizzle.wav` | R | `8fbe2febc4f0` | `SynthesizeSolderSizzle` |
 | `macbook_bait.wav` | R | `bfa8c8f7496b` | `SynthesizeMacbookBait` |
-| `office_ambient_loop.wav` | U | `23ef0e8ffe69` | Imported PCM; generator untraced |
+| `office_ambient_loop.wav` | U | `661eee4d12d2` | F: ventilation, distant traffic and office clicks |
 | `case_tick.wav` | R | `1cded060803e` | `SynthesizeCaseTick` |
-| `coffee_sip.wav` | U | `56828bdc183f` | Imported PCM; generator untraced |
-| `water_splash.wav` | U | `66ea00f63f9e` | Imported PCM; generator untraced |
-| `door_slide.wav` | U | `2a2dc3aa2a0c` | Imported PCM; generator untraced |
+| `coffee_sip.wav` | U | `2b3cd6a53268` | F: ceramic cup, liquid and recorded swallows |
+| `water_splash.wav` | U | `d4028c838563` | F: overlapping water, liquid and bubble transients |
+| `door_slide.wav` | U | `abee6b42e1bf` | F: latch, carriage, air and damped stop |
 | `hitmarker.wav` | R | `26cb431220b3` | K replaced `SynthesizeHitmarker` with `impactWood_light_002.ogg`, trimmed to 75 ms |
-| `reload_clack.wav` | U | `38eeb1b023e7` | Imported PCM; generator untraced |
-| `radio_chirp.wav` | U | `dfa23ba5ed1a` | Imported PCM; generator untraced |
+| `reload_clack.wav` | U | `87a4281b468d` | F: office hardware and steel catch |
+| `radio_chirp.wav` | U | `f381068843ef` | F: switch, filtered air and tuned glass |
 | `anxiety_alarm.wav` | R | `432ef6379573` | `SynthesizeAnxietyAlarm` |
 | `boss_impact.wav` | K | `ef33f17de239` | `impactMetal_heavy_001.ogg`, trimmed and tapered to 356.375 ms |
 | `boss_siren.wav` | R | `67223ecf3ac0` | `SynthesizeBossSiren` |
@@ -67,14 +68,12 @@ These are the 24 pre-existing effects in `Assets/Audio/SFX/` not covered above. 
 | `comic_panel_slam.wav` | C | `e46db0ecedd4` | `ComposeComicEffect(false)` (impact) |
 | `subdued_drop.wav` | R | `25500be7f3f2` | `SynthesizeSubduedDrop` |
 | `tarot_cash.wav` | R | `df36bd69f4b4` | `SynthesizeTarotCash` |
-| `shiny_sparkle.wav` | U | `1984705b5fb7` | Imported PCM; generator untraced |
-| `footstep_water.wav` | U | `8904e71d94c1` | Imported PCM; generator untraced |
+| `shiny_sparkle.wav` | U | `fa1023e17760` | F: repitched bell and glass strikes |
+| `footstep_water.wav` | U | `934dd1ecdc09` | F: wet shoe layered with a heel on tile |
 | `voice_agent.wav` | R | `3eb066d383d2` | `SynthesizeVoiceCadence(RoboticAgent)`, not recorded dialogue |
 | `voice_boss_90s.wav` | R | `9415cc792ac9` | `SynthesizeVoiceCadence(Boss90s)` |
 | `voice_veronika.wav` | R | `062449e9401e` | `SynthesizeVoiceCadence(VeronikaTarot)`, distinct from the spoken VO |
 | `voice_vibecoder.wav` | R | `b59bea791535` | `SynthesizeVoiceCadence(VibeCoder)` |
-
-The eight U-only WAVs also match the copies in the pre-import `HowToVibeCoder_Unity_Source.zip` (`HowToVibeCoder_Unity/Assets/Audio/SFX/`). The same-named Raylib coffee effect is a different WAV, not an identified source for this one.
 
 # Veronika VO: economy retakes
 
