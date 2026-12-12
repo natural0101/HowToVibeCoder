@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import wave
 
 ROOT = Path(__file__).resolve().parents[2]
 AUDIO = ROOT / "Assets/Audio"
@@ -37,6 +38,29 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def check_voice_manifest(folder, entries):
+    errors = []
+    actual = {p.stem for p in folder.glob("*.wav")}
+    for name in sorted(actual ^ entries.keys()):
+        errors.append(f"{folder.name}/{name}: voice file and manifest must have matching IDs")
+    for name in sorted(actual & entries.keys()):
+        path = folder / (name + ".wav")
+        entry = entries[name]
+        try:
+            with wave.open(str(path), "rb") as wav:
+                rate = wav.getframerate()
+                seconds = wav.getnframes() / rate
+                matches = (wav.getnchannels() == 1 and wav.getsampwidth() == 2
+                           and entry.get("bytes") == path.stat().st_size
+                           and entry.get("sr") == rate
+                           and abs(seconds - entry.get("duration")) <= .001)
+        except (wave.Error, EOFError, OSError, TypeError, ZeroDivisionError, AttributeError):
+            matches = False
+        if not matches:
+            errors.append(f"{folder.name}/{name}: check PCM format, bytes, sample rate and duration")
+    return errors
+
+
 def audit():
     errors = []
     effects = tree(EFFECTS, "Assets/Audio/SFX")
@@ -59,6 +83,7 @@ def audit():
     for language, prefix in [("ru", ""), ("en", "en/")]:
         original = json.loads(git("show", f"{LEGACY}:assets/sounds/vo/{prefix}vo_manifest.json"))
         current = read(AUDIO / "VO" / language / "vo_manifest.json")
+        errors.extend(check_voice_manifest(AUDIO / "VO" / language, current))
         changed = {key for key, entry in original.items()
                    if entry["text"] != current.get(key, {}).get("text")}
         if original.keys() != current.keys() or changed != RETAKES:
@@ -83,7 +108,7 @@ def audit():
             errors.append(f"{name}: new, missing or divergent streaming copy")
 
     print(f"Compared with source history: {len(effects)} effects, {len(voices)} voice takes, "
-          f"{len(tracks)} original Unity tracks and the lift radio.")
+          f"{len(tracks)} original Unity tracks and the lift radio, {len(copies)} streaming copies.")
     print("NOT CLEARED by this check: licenses for generated music and voices; six outdated takes.")
     return errors
 
