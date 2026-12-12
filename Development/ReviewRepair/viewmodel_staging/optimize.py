@@ -83,6 +83,11 @@ for name in names:
  if name in ('fps_hands_belt','fps_hands_solder'):
   for m in j['materials']:
    pbr=m['pbrMetallicRoughness']
+   # The solder grip's overlapping atlas bakes nail shadows into the thumb.
+   # Let the player complexion drive these surfaces, keeping the suit atlas intact.
+   if name=='fps_hands_solder' and m['name'] in ('fps_skin','nail'):
+    pbr.pop('baseColorTexture',None)
+    if m['name']=='fps_skin':pbr['baseColorFactor']=[.76,.46,.32,1]
    if m['name'] in ('crimson','lapel','nail'):
     pbr['baseColorFactor']={'crimson':[.258,.0056,.0116,1],'lapel':[.117,.0037,.006,1],'nail':[.77,.49,.40,1]}[m['name']]
    if m['name'] in ('crimson','lapel','ivory','fps_skin'):pbr['roughnessFactor']=.72
