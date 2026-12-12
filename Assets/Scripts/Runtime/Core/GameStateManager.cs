@@ -635,6 +635,8 @@ namespace HowToVibeCoder.Core
         public int ActiveContractIndex = -1;
         public float ActiveContractTimer = 0f;
         public bool HasStartedShift = false;
+        // Belongs to this scene's live shift, not the socket or a serialized checkpoint.
+        internal bool HasHostWorld { get; set; }
         public bool FreeWifiBaitActive = false;
         public float FreeWifiBaitTimer = 0f;
         public Vector3 ActiveBaitPosition = new Vector3(-12.4f, 0f, 7.7f);
@@ -1097,7 +1099,7 @@ namespace HowToVibeCoder.Core
             // The progression singleton lives across scenes. Clear it before a fresh
             // shift spawns actors, never during an elevator ride or Continue.
             WeaponProgressionState.EnsureInstance().InitializeDefaults();
-            if (HasStartedShift || CurrentFloor != 1)
+            if (HasStartedShift || CurrentFloor != 1 || GameSaveSystem.DetachedGuest)
             {
                 _newShiftAfterReload = skipIntroComic;
                 Time.timeScale = 1f;

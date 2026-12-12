@@ -20,6 +20,63 @@ namespace HowToVibeCoder.Floor3
         public event Action OnCompleted;
         // Existing field names remain readable by pre-depth campaign saves.
         private static readonly int[] CoolingOrder = { 1, 2, 0 };
+        // A mask alone cannot distinguish the same valve order after a pressure reset.
+        internal long CircuitRevision { get; private set; }
+
+        [Serializable]
+        public struct TeamTasks
+        {
+            public bool present, briefed, power, feed, cleared;
+            public int fuses, cooling, settlement;
+            public long revision;
+            public float elapsed;
+
+            internal bool Valid => revision >= 0 && float.IsFinite(elapsed) && elapsed >= 0 &&
+                (uint)fuses <= 7 && (cooling is 0 or 2 or 6 or 7) && (!power || fuses == 7) &&
+                (cooling == 0 || power) && (!feed || cooling == 7) && (!cleared || feed) &&
+                (uint)settlement <= 2 && (settlement == 0 || cleared);
+        }
+
+        internal TeamTasks CaptureTeamTasks() => new TeamTasks
+        {
+            present = true, briefed = Briefed, power = PowerOnline, feed = FeedOnline,
+            cleared = Boss && Boss.Defeated, settlement = Verdict,
+            fuses = FuseMask, cooling = CoolingMask, revision = CircuitRevision, elapsed = Elapsed
+        };
+
+        internal void ApplyTeamTasks(TeamTasks tasks)
+        {
+            if (Finished) return;
+            bool updateFuses = FuseMask != tasks.fuses;
+            bool reset = tasks.cooling == 0 && tasks.revision > CircuitRevision;
+            bool changed = updateFuses || PowerOnline != tasks.power || CoolingMask != tasks.cooling || FeedOnline != tasks.feed;
+            bool settled = Verdict != tasks.settlement;
+            bool cleared = tasks.cleared && Boss && !Boss.Defeated;
+            Verdict = tasks.settlement;
+            if (cleared)
+            {
+                Boss.RestoreState(new MinerLeviathanBoss.Snapshot
+                {
+                    Defeated = true, Position = Boss.transform.position, Rotation = Boss.transform.rotation
+                });
+                if (Arena) Arena.RestoreAfterLoad();
+                StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
+            }
+            Briefed = tasks.briefed;
+            PowerOnline = tasks.power;
+            FeedOnline = tasks.feed;
+            FuseMask = tasks.fuses;
+            CoolingMask = tasks.cooling;
+            CircuitRevision = tasks.revision;
+            Elapsed = tasks.elapsed;
+            if (updateFuses) RefreshStations();
+            var game = GameStateManager.Instance;
+            if (!game || game.CurrentScreen != GameScreen.Playing) return;
+            if (cleared || settled) game.RequestBanner(HostSettlementHint, 4f);
+            else if (reset) ShowPressureReset();
+            else if (changed) game.RequestBanner(ObjectiveText, 3f);
+        }
+
         public int NextCoolingValve => CoolingOrder[Mathf.Clamp(Count(CoolingMask), 0, 2)];
         public int FloorIndex => 3;
         public bool FloorFinished => Finished;
@@ -30,13 +87,23 @@ namespace HowToVibeCoder.Floor3
         private const float VentHeat = 75f;
         internal bool ThermalThrottle => BossActive && Boss.Heat >= VentHeat && !Boss.CoreExposed;
         public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 3 закрыт. Лифт готов.", "Floor 3 cleared. Lift ready.")
+            : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostSettlementHint
             : Boss && Boss.Defeated ? (Verdict == 0 ? SettlementObjective : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift."))
             : BossActive ? BossHint
             : !Briefed && FuseMask == 0 && !PowerOnline ? LocalizationDB.T("Найди Кристину у биржевого терминала.", "Find Kristina by the exchange terminal.")
             : ReadyForBoss ? LocalizationDB.T("Питание, данные и охлаждение готовы. Запусти ферму.", "Power, data and cooling are ready. Start the farm.")
             : !PowerOnline || CoolingMask != 7 ? ProgressObjective()
             : LocalizationDB.T("Контуры синхронизированы. Подтверди биржевую линию у Кристины.", "Circuits synchronized. Confirm the exchange feed at Kristina's terminal.", "回路已同步。前往克里斯蒂娜的终端确认行情数据。" );
-        private static string SettlementObjective => LocalizationDB.T(
+        internal string HostSettlementHint => GameSaveSystem.DetachedGuest ? GameSaveSystem.DisconnectedHint : Verdict == 0
+            ? LocalizationDB.T("Расчёт выбирает ведущий. Встречайтесь у северного лифта.",
+                "The host chooses the payout. Meet at the north lift.", "由房主选择结算方式。请在北侧电梯集合。")
+            : Verdict == 1
+                ? LocalizationDB.T("Фиксированная выплата получена. Лифт вызывает ведущий.",
+                    "Fixed payout received. The host calls the lift.", "已收到固定结算款，由房主呼叫电梯。")
+                : LocalizationDB.T("Расчёт по курсу получен. Лифт вызывает ведущий.",
+                    "Market payout received. The host calls the lift.", "已收到市价结算款，由房主呼叫电梯。");
+
+        private string SettlementObjective => GameSaveSystem.HostOwnsCheckpoint ? HostSettlementHint : LocalizationDB.T(
             "Подпиши акт на одной из двух стоек у северного лифта. Выбери фиксированную выплату или расчёт по курсу.",
             "Sign at either desk by the north lift. Choose a fixed payout or the market rate.",
             "在北侧电梯旁的两张柜台中选择一张签署报告。可选择固定金额或按市价结算。");
@@ -325,6 +392,10 @@ namespace HowToVibeCoder.Floor3
         public void Briefing()
         {
             Briefed = true;
+            ShowBriefing();
+        }
+        internal static void ShowBriefing()
+        {
             Banner("Кристина: Верни три GPU-предохранителя и подай питание. Затем открой охлаждение в порядке II, III, I: сначала обратка, потом насос, затем серверы. Подтверди синхронизацию у биржевого терминала. Курс живой — момент расчёта выбираешь сам.",
                 "Kristina: Recover three GPU fuses and restore power. Open cooling in order II, III, I: return line, pump, then servers. Confirm synchronization at the exchange terminal. The token rate is live — you choose when to settle.",
                 "克里斯蒂娜：找回三枚 GPU 保险丝并接通电源。按 II、III、I 的顺序开启冷却：回流、泵、服务器。然后在行情终端确认同步。汇率实时变化，结算时机由你决定。");
@@ -365,10 +436,12 @@ namespace HowToVibeCoder.Floor3
             if (index < 0 || index > 2) return false;
             if (!PowerOnline) { Banner("Сначала восстанови питание сервисной панели.", "Restore power at the service panel first.", "先在检修面板接通电源。"); return false; }
             if (CoolingMask == 7) return true;
+            CircuitRevision++;
             if (index != NextCoolingValve)
             {
                 CoolingMask = 0;
-                Banner("Давление сброшено. Начни заново: II → III → I.", "Pressure released. Start again: II → III → I.", "压力已释放。请重新按 II → III → I 操作。"); return false;
+                ShowPressureReset();
+                return false;
             }
             CoolingMask |= 1 << index;
             if (CoolingMask == 7)
@@ -382,6 +455,8 @@ namespace HowToVibeCoder.Floor3
             }
             return true;
         }
+        private static void ShowPressureReset() =>
+            Banner("Давление сброшено. Начни заново: II → III → I.", "Pressure released. Start again: II → III → I.", "压力已释放。请重新按 II → III → I 操作。");
         public void BeginBoss()
         {
             if (!ReadyForBoss) { Banner("Нужны питание, биржевая линия и три ветки охлаждения.", "Restore power, the exchange feed and all three cooling loops."); return; }
@@ -396,8 +471,16 @@ namespace HowToVibeCoder.Floor3
         internal int SettlementPayout(bool market) =>
             ScaleFloor3Payout(market ? Mathf.RoundToInt(6000 * TokenRate) : 6000);
 
+        private bool WaitForHost()
+        {
+            if (!GameSaveSystem.HostOwnsCheckpoint) return false;
+            GameStateManager.Instance?.RequestBanner(HostSettlementHint, 4f);
+            return true;
+        }
+
         public void Settle(int choice)
         {
+            if (WaitForHost()) return;
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
             if (Verdict != 0) { Banner("Акт уже подписан. Пройди к северному лифту.", "The report is already signed. Head to the north lift."); return; }
             if (choice < 1 || choice > 2) return;
@@ -408,6 +491,7 @@ namespace HowToVibeCoder.Floor3
         }
         public void CompleteFloor()
         {
+            if (WaitForHost()) return;
             if (Verdict == 0) { Banner("Для лифта нужен подписанный расчёт. Победи Левиафана и вернись к расчётным стойкам.", "The lift requires a signed settlement. Defeat the Leviathan and return to the settlement desks."); return; }
             if (Finished) return;
             Finished = true; OnCompleted?.Invoke();
@@ -460,6 +544,11 @@ namespace HowToVibeCoder.Floor3
             if (Boss) Boss.RestoreState(data.Boss);
             RefreshCircuitSignals(snap: true);
             if (Arena) Arena.RestoreAfterLoad();
+            CircuitRevision = 0;
+            RefreshStations();
+        }
+        private void RefreshStations()
+        {
             foreach (var station in FindObjectsByType<Floor3Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (station && station.gameObject.scene == gameObject.scene && (station.isActiveAndEnabled || station.Kind == Floor3StationKind.GpuFuse))

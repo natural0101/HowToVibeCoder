@@ -269,6 +269,7 @@ namespace HowToVibeCoder.UI
         private Button _pauseResumeButton, _pauseSaveButton;
         private Text _pauseSaveBtnLabel;
         private float _pauseSaveFeedbackTimer;
+        private bool _pauseDetachedGuest;
         private Text _coopStatusText;
         private InputField _coopIpInput;
         private Text _pauseTimeCellText;
@@ -684,7 +685,8 @@ namespace HowToVibeCoder.UI
                     UpdateSlotMachine();
                     break;
                 case GameScreen.Pause:
-                    if (_pauseSaveButton && _pauseSaveButton.interactable == GameSaveSystem.HostOwnsCheckpoint)
+                    if (_pauseSaveButton && (_pauseSaveButton.interactable == GameSaveSystem.HostOwnsCheckpoint ||
+                        _pauseDetachedGuest != GameSaveSystem.DetachedGuest))
                         RefreshSaveButton();
                     else if (_pauseSaveFeedbackTimer > 0f)
                     {
@@ -5132,8 +5134,10 @@ namespace HowToVibeCoder.UI
             bool guest = GameSaveSystem.HostOwnsCheckpoint;
             _pauseSaveButton.interactable = !guest;
             _pauseSaveButton.GetComponent<Image>().color = guest ? new Color(.8f, .8f, .8f) : Color.white;
-            _pauseSaveBtnLabel.text = guest
-                ? LocalizationDB.T("СОХРАНЯЕТ ВЕДУЩИЙ", "HOST SAVES THE GAME", "由房主保存游戏")
+            _pauseDetachedGuest = GameSaveSystem.DetachedGuest;
+            _pauseSaveBtnLabel.text = _pauseDetachedGuest
+                ? LocalizationDB.T("НЕТ СВЯЗИ С ВЕДУЩИМ", "HOST DISCONNECTED", "房主已断开连接")
+                : guest ? LocalizationDB.T("СОХРАНЯЕТ ВЕДУЩИЙ", "HOST SAVES THE GAME", "由房主保存游戏")
                 : LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏");
         }
 

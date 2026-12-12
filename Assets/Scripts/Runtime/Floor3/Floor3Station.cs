@@ -1,5 +1,6 @@
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Coop;
 using HowToVibeCoder.Player;
 using UnityEngine;
 
@@ -88,6 +89,8 @@ namespace HowToVibeCoder.Floor3
         }
         public string GetPromptText() => !CanInteract() ? string.Empty : Kind switch
         {
+            Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket or Floor3StationKind.Exit
+                when GameSaveSystem.HostOwnsCheckpoint => Floor3Director.Instance.HostSettlementHint,
             Floor3StationKind.UpgradeTerminal when Floor3Director.Instance.BossActive => LocalizationDB.T("[E] Проверить доступ в арсенал", "[E] Check arsenal access", "[E] 查看军械库权限"),
             Floor3StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
             Floor3StationKind.Briefing => LocalizationDB.T("[E] Кристина: состояние GPU-фермы", "[E] Kristina: GPU farm status"),
@@ -119,10 +122,34 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.Exit => LocalizationDB.T("[E] Лифт в отдел кибербезопасности", "[E] Lift to Cybersecurity"),
             _ => string.Empty
         };
+        internal static bool IsTeamTask(Floor3StationKind kind) => kind is Floor3StationKind.Briefing
+            or Floor3StationKind.GpuFuse or Floor3StationKind.PowerPanel or Floor3StationKind.CryoValve
+            or Floor3StationKind.ExchangeFeed;
+
+        internal bool CanAdvance(Floor3Director director) => Kind switch
+        {
+            Floor3StationKind.Briefing => !director.Briefed,
+            Floor3StationKind.GpuFuse => (director.FuseMask & (1 << Index)) == 0,
+            Floor3StationKind.PowerPanel => director.FuseMask == 7 && !director.PowerOnline,
+            Floor3StationKind.CryoValve => director.PowerOnline && director.CoolingMask != 7 && !director.BossActive,
+            Floor3StationKind.ExchangeFeed => director.PowerOnline && director.CoolingMask == 7 && !director.FeedOnline,
+            _ => false
+        };
+
+        private bool RequestTeamTask(Floor3Director director)
+        {
+            var room = LanCoopSession.Instance;
+            if (!room || room.Role != CoopRole.Guest || !CanAdvance(director)) return false;
+            room.RequestFarmTask(this, director.CircuitRevision);
+            if (Kind == Floor3StationKind.Briefing) Floor3Director.ShowBriefing();
+            return true;
+        }
+
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
             var d = Floor3Director.Instance;
+            if (RequestTeamTask(d)) return;
             switch (Kind)
             {
                 case Floor3StationKind.UpgradeTerminal:
@@ -196,10 +223,12 @@ namespace HowToVibeCoder.Floor3
             return true;
         }
         public bool ApplyDamage(DamageInfo info) =>
-            Kind == Floor3StationKind.CryoValve && CanInteract() && TryVent(Floor3Director.Instance);
+            Kind == Floor3StationKind.CryoValve && CanInteract() &&
+            (RequestTeamTask(Floor3Director.Instance) || TryVent(Floor3Director.Instance));
         public void Electrify(float duration)
         {
-            if (Kind == Floor3StationKind.PowerPanel && CanInteract()) Floor3Director.Instance.RepairPower();
+            if (Kind == Floor3StationKind.PowerPanel && CanInteract() && !RequestTeamTask(Floor3Director.Instance))
+                Floor3Director.Instance.RepairPower();
         }
         public void RefreshConsumedState()
         {

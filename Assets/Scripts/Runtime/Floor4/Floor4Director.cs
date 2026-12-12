@@ -51,6 +51,7 @@ namespace HowToVibeCoder.Floor4
         public Vector3 RespawnPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0, .05f, 20);
         public bool ReadyForBoss => LeaksSealed && IdentityVerified && (LaserMask & 7) == 7;
         public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 4 закрыт. Акт подписан.", "Floor 4 cleared. Report signed.", "第 4 层已通关。报告已签署。")
+            : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostExitHint
             : Boss && Boss.Defeated ? (Verdict == 0 ? VerdictObjective : LocalizationDB.T("Акт подписан. Открой аварийный выход у северного лифта.", "Report signed. Open the emergency exit by the north lift.", "报告已签署。打开北侧电梯旁的紧急出口。"))
             : BossActive ? Boss.Hint
             : !Briefed && !LeaksSealed ? LocalizationDB.T("Найди Викторию у биометрического шлюза.", "Find Viktoria by the biometric checkpoint.")
@@ -124,10 +125,11 @@ namespace HowToVibeCoder.Floor4
         [Serializable]
         public struct TeamTasks
         {
-            public bool present, briefed, leaks, verified;
-            public int logs, keys, lasers, kitsIssued;
+            public bool present, briefed, leaks, verified, cleared;
+            public int logs, keys, lasers, kitsIssued, verdict;
 
-            internal bool Valid => kitsIssued >= 0 && (kitsIssued == 0 || (leaks && verified && lasers == 7)) &&
+            internal bool Valid => kitsIssued >= 0 && (uint)verdict <= 2 && (verdict == 0 || cleared) &&
+                ((!cleared && kitsIssued == 0) || (leaks && verified && lasers == 7)) &&
                 (uint)logs <= 7 && (uint)keys <= 3 && (uint)lasers <= 7 &&
                 (!leaks || logs == 7) && (!verified || keys == 3);
         }
@@ -135,6 +137,7 @@ namespace HowToVibeCoder.Floor4
         internal TeamTasks CaptureTeamTasks() => new TeamTasks
         {
             present = true, briefed = Briefed, leaks = LeaksSealed, verified = IdentityVerified,
+            cleared = Boss && Boss.Defeated, verdict = Verdict,
             logs = AuditMask, keys = KeyMask, lasers = LaserMask, kitsIssued = _kitsIssued
         };
 
@@ -150,13 +153,24 @@ namespace HowToVibeCoder.Floor4
             AuditMask = tasks.logs; KeyMask = tasks.keys; LaserMask = tasks.lasers;
             IdentityVerified = tasks.verified; LeaksSealed = tasks.leaks;
             EvidenceChoice = LeaksSealed ? 2 : 0;
-            if (updateReaders) RefreshStations();
+            bool signed = Verdict != tasks.verdict;
+            bool cleared = tasks.cleared && Boss && !Boss.Defeated;
+            Verdict = tasks.verdict;
+            if (cleared)
+            {
+                Boss.RestoreState(new NDAWardenBoss.Snapshot { Defeated = true });
+                if (Arena) Arena.RestoreAfterLoad();
+                StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
+            }
+            if (updateReaders || signed) RefreshStations();
             // The first snapshot is a baseline, not a purchase. Reconnecting cannot refill supplies.
             bool issued = !firstSnapshot && tasks.kitsIssued > _kitsIssued;
             _kitsIssued = firstSnapshot ? tasks.kitsIssued : Math.Max(tasks.kitsIssued, _kitsIssued);
             if (issued) GiveTacticalKit(GameStateManager.Instance, PlayerFPSController.Instance, WeaponProgressionState.EnsureInstance());
-            if (advanced && GameStateManager.Instance.CurrentScreen == GameScreen.Playing)
-                GameStateManager.Instance.QueueBanner(ObjectiveText, 3f);
+            var game = GameStateManager.Instance;
+            if (!game || game.CurrentScreen != GameScreen.Playing) return;
+            if (cleared || signed) game.RequestBanner(HostExitHint, 4f);
+            else if (advanced) game.QueueBanner(ObjectiveText, 3f);
         }
 
         private SharedFinalReport _hostReport;
@@ -373,8 +387,12 @@ namespace HowToVibeCoder.Floor4
             var game = GameStateManager.Instance;
             if (game) game.RequestBanner(VerdictObjective, 5f);
         }
-        internal static string HostExitHint => LocalizationDB.T("Акт подписывает ведущий. Дождись его у выхода.",
-            "The host signs the report. Wait by the exit.", "由房主签署报告。请在出口等候。");
+        internal static string HostExitHint => GameSaveSystem.DetachedGuest ? GameSaveSystem.DisconnectedHint
+            : Instance && Instance.Verdict != 0
+                ? LocalizationDB.T("Акт подписан. Дождись ведущего у выхода.",
+                    "Report signed. Wait for the host at the exit.", "报告已签署。请在出口等候房主。")
+                : LocalizationDB.T("Акт подписывает ведущий. Дождись его у выхода.",
+                    "The host signs the report. Wait by the exit.", "由房主签署报告。请在出口等候。");
 
         private static bool WaitForHost()
         {

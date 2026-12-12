@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor3;
 using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Player;
 using UnityEngine.SceneManagement;
@@ -251,6 +252,9 @@ namespace HowToVibeCoder.Editor
                     _ => false
                 }), "Nearby guest advances " + kind);
                 Check(Game.Cash == after && after > before, "Repeated packet has no second payout: " + kind);
+                // A real client continuously drains poses and updates, not just at the end of the tour.
+                var update = LatestWorld(peer);
+                Check(update.kind == "world" && update.cash == after, $"Host publishes {kind} balance: {update.cash} vs {after}");
             }
 
             TaskStation(Floor4StationKind.Briefing).Interact(Game.gameObject);
@@ -269,6 +273,159 @@ namespace HowToVibeCoder.Editor
             return LatestWorld(peer);
         }
 
+        private static async Task ExerciseFarm(ReviewPlaySession loop)
+        {
+            const string scene = "Floor3_Fintech";
+            Floor3Station Station(Floor3StationKind kind, int index = 0) =>
+                UnityEngine.Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None)
+                    .Single(s => s.Kind == kind && s.Index == index);
+
+            SceneManager.LoadScene(scene);
+            await loop.Frames(8);
+            Check(Game.CurrentFloor == 3 && Game.CurrentScreen == GameScreen.Playing, "Fintech floor is live");
+            CoopPacketDto hello, prior, partial, ready, defeated, settlement;
+            using (var peer = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
+            {
+                Room.StartHost();
+                var partner = new CoopPacketDto { kind = "hello", floor = 3, playerId = Room.LocalPlayerId + 1,
+                    sequence = 1, displayName = "Guest", pz = 14f };
+                Send(peer, Endpoint, partner);
+                await loop.Frames(6);
+                hello = Receive(peer, "hello", 3, out _);
+                prior = Receive(peer, "world", 3, out _);
+                partner.kind = "pose";
+                var farm = Floor3Director.Instance;
+                long observedRevision = 0;
+                async Task Use(Floor3StationKind kind, int index = 0, long? revision = null)
+                {
+                    var terminal = Station(kind, index);
+                    var center = terminal.GetComponent<BoxCollider>().bounds.center;
+                    var direction = kind is Floor3StationKind.PowerPanel or Floor3StationKind.ExchangeFeed ? -1 : 1;
+                    var feet = terminal.transform.position + Vector3.forward * (direction * 1.65f);
+                    partner.px = feet.x; partner.py = feet.y; partner.pz = feet.z;
+                    partner.sequence++;
+                    Send(peer, Endpoint, partner);
+                    await loop.Frames(11);
+                    var action = new CoopPacketDto { kind = "farm_task", playerId = partner.playerId,
+                        floor = 3, sequence = revision ?? observedRevision, intArg = (int)kind,
+                        px = center.x, py = center.y, pz = center.z };
+                    Send(peer, Endpoint, action);
+                    await loop.Frames(3);
+                    int balance = Game.Cash;
+                    Send(peer, Endpoint, action);
+                    await loop.Frames(4);
+                    Check(Game.Cash == balance, "No repeat payment for " + kind);
+                    var broadcast = LatestWorld(peer);
+                    observedRevision = JsonUtility.FromJson<WorldSnapshotDto>(broadcast.payload).farmTasks.revision;
+                }
+
+                Station(Floor3StationKind.Briefing).Interact(Game.gameObject);
+                int initial = Game.Cash;
+                await Use(Floor3StationKind.GpuFuse);
+                Check(farm.FuseMask == 1 && Game.Cash > initial, "Guest recovers first team fuse");
+                Station(Floor3StationKind.GpuFuse, 1).Interact(Game.gameObject);
+                Station(Floor3StationKind.GpuFuse, 2).Interact(Game.gameObject);
+                await Use(Floor3StationKind.PowerPanel);
+                Check(farm.PowerOnline && farm.FuseMask == 7, "Guest connects power using all three fuses");
+                await Use(Floor3StationKind.CryoValve, 0);
+                Check(observedRevision == 1 && farm.CoolingMask == 0, "Wrong first wheel resets pressure once");
+                await Use(Floor3StationKind.CryoValve, 1);
+                Check(observedRevision == 2 && farm.CoolingMask == 2, "Guest opens return line");
+                await loop.Frames(5);
+                partial = LatestWorld(peer);
+                await Use(Floor3StationKind.CryoValve, 0, 0);
+                Check(observedRevision == 2 && farm.CoolingMask == 2, "An old reset cannot undo a new sequence");
+                Station(Floor3StationKind.CryoValve, 2).Interact(Game.gameObject);
+                Check(farm.CoolingMask == 6, "Host opens the pump");
+                await loop.Frames(5);
+                observedRevision = JsonUtility.FromJson<WorldSnapshotDto>(LatestWorld(peer).payload).farmTasks.revision;
+                await Use(Floor3StationKind.CryoValve, 0);
+                Check(farm.CoolingMask == 7 && !farm.ReadyForBoss, "Guest finishes the loop before trading");
+                await Use(Floor3StationKind.ExchangeFeed);
+                Check(farm.ReadyForBoss, "Team enables the exchange feed");
+                await loop.Frames(5);
+                ready = LatestWorld(peer);
+                farm.Boss.RestoreState(new MinerLeviathanBoss.Snapshot { Defeated = true });
+                await loop.Frames(5);
+                defeated = LatestWorld(peer);
+                Station(Floor3StationKind.SettlementMarket).Interact(Game.gameObject);
+                await loop.Frames(5);
+                settlement = LatestWorld(peer);
+                Check(farm.Verdict == 2 && settlement.cash > defeated.cash, "Host receives the market payout");
+                Room.ShutdownSession();
+            }
+            SceneManager.LoadScene(scene);
+            await loop.Frames(8);
+            using (var host = new UdpClient(Endpoint))
+            {
+                Room.JoinHost("127.0.0.1");
+                Receive(host, "hello", 3, out var guest);
+                Send(host, guest, hello);
+                Send(host, guest, prior);
+                await loop.Frames(5);
+                var farm = Floor3Director.Instance;
+                var fuse = Station(Floor3StationKind.GpuFuse);
+                int cash = Game.Cash;
+                fuse.Interact(Game.gameObject);
+                await loop.Frames(3);
+                Check(Receive(host, "farm_task", 3, out _).intArg == (int)fuse.Kind &&
+                    Game.Cash == cash && farm.FuseMask == 0, "Guest cannot award its own fuse");
+                var corrupt = ready;
+                var data = JsonUtility.FromJson<WorldSnapshotDto>(ready.payload);
+                data.sequence += 100;
+                data.farmTasks.cooling = 5;
+                corrupt.payload = JsonUtility.ToJson(data);
+                Send(host, guest, corrupt);
+                await loop.Frames(3);
+                Check(!farm.PowerOnline && Game.Cash == cash, "Impossible valve order rejected before applying cash");
+                Send(host, guest, partial);
+                await loop.Frames(6);
+                Check(!fuse.gameObject.activeSelf && farm.PowerOnline && farm.CoolingMask == 2 &&
+                    farm.NextCoolingValve == 2, "The same next wheel is shown to the guest");
+                Capture("guest_cooling");
+                Station(Floor3StationKind.CryoValve, 2).Interact(Game.gameObject);
+                await loop.Frames(2);
+                var request = Receive(host, "farm_task", 3, out _);
+                Check(request.sequence == 2 && farm.CoolingMask == 2, "Guest turns a valve against the observed revision");
+                Send(host, guest, ready);
+                Send(host, guest, partial);
+                await loop.Frames(4);
+                Check(farm.ReadyForBoss && Game.Cash == ready.cash &&
+                    Mathf.Abs(farm.Elapsed - JsonUtility.FromJson<WorldSnapshotDto>(ready.payload).farmTasks.elapsed) < 1f,
+                    "Guest shares the live market clock, balance and unlocked farm despite reordering");
+                Capture("guest_farm");
+                Send(host, guest, defeated);
+                await loop.Frames(4);
+                var fixedDesk = Station(Floor3StationKind.SettlementFixed);
+                fixedDesk.Interact(Game.gameObject);
+                Check(farm.Boss.Defeated && farm.Verdict == 0 && !fixedDesk.GetPromptText().Contains("[E]") &&
+                    Game.Cash == defeated.cash, "Guest cannot preempt the settlement after shared victory");
+                Send(host, guest, settlement);
+                await loop.Frames(4);
+                Station(Floor3StationKind.Exit).Interact(Game.gameObject);
+                Check(farm.Verdict == 2 && Game.Cash == settlement.cash && !farm.Finished && !CampaignLiftTransition.IsActive,
+                    "Guest sees the market result and waits for the host at the lift");
+                Capture("guest_settlement");
+                Game.SetScreen(GameScreen.Pause);
+                await loop.Frames(3);
+                string path = SaveLoadRegressionValidator.CheckpointPath;
+                byte[] ReadIfPresent(string file) => File.Exists(file) ? File.ReadAllBytes(file) : null;
+                var before = ReadIfPresent(path);
+                var backup = ReadIfPresent(path + ".bak");
+                Room.ShutdownSession();
+                await loop.Frames(4);
+                Capture("guest_disconnect");
+                var save = GameObject.Find("Btn_PauseSave").GetComponent<Button>();
+                bool wrote = GameSaveSystem.SaveNow();
+                Check(!save.interactable && !wrote && !GameSaveSystem.CanTravelToFloor(4, out _),
+                    $"Disconnected replica cannot overwrite solo progress or depart: enabled={save.interactable}, wrote={wrote}");
+                Check(Enumerable.SequenceEqual(before ?? Array.Empty<byte>(), ReadIfPresent(path) ?? Array.Empty<byte>()) &&
+                    Enumerable.SequenceEqual(backup ?? Array.Empty<byte>(), ReadIfPresent(path + ".bak") ?? Array.Empty<byte>()),
+                    "Disconnect leaves the personal checkpoint and backup untouched");
+                Game.SetScreen(GameScreen.Playing);
+            }
+        }
+
         private static async Task ExerciseFinal(ReviewPlaySession loop)
         {
             const string scene = "Floor4_Security";
@@ -276,7 +433,7 @@ namespace HowToVibeCoder.Editor
             await loop.Frames(8);
             Check(Game.CurrentFloor == 4 && Room && Game.CurrentScreen == GameScreen.Playing, "Security floor is live");
             string save = SaveLoadRegressionValidator.CheckpointPath;
-            CoopPacketDto hello, prior, progress, supplied, final;
+            CoopPacketDto hello, prior, progress, supplied, signed, final;
             int earned, balance, caught;
             float seconds;
             using (var peer = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
@@ -289,6 +446,7 @@ namespace HowToVibeCoder.Editor
                 hello = Receive(peer, "hello", 4, out _);
                 prior = Receive(peer, "world", 4, out _);
                 progress = await ShareTasks(loop, peer, partner);
+                Check(progress.cash == Game.Cash, $"Shared pre-purchase balance: {progress.cash} vs {Game.Cash}");
                 var buyer = PlayerFPSController.Instance;
                 buyer.Health = 45;
                 Check(Floor4Director.Instance.TryBuyTacticalPrepPackage() && buyer.Health == buyer.MaxHealth &&
@@ -304,6 +462,8 @@ namespace HowToVibeCoder.Editor
                 // Encounter fixture only. Signing, saving, the score and transport use the live path.
                 director.Boss.RestoreState(new NDAWardenBoss.Snapshot { Defeated = true });
                 director.SignVerdict(2);
+                await loop.Frames(5);
+                signed = LatestWorld(peer);
                 director.CompleteFloor();
                 await loop.Frames(7);
                 Check(Game.CurrentScreen == GameScreen.Victory && director.Finished, "Host reached the signed ending");
@@ -372,6 +532,11 @@ namespace HowToVibeCoder.Editor
                 Send(host, guest, resend);
                 await loop.Frames(3);
                 Check(recipient.Health == 61, "A fresh world snapshot cannot grant the same supplies twice");
+                Send(host, guest, signed);
+                await loop.Frames(4);
+                Check(Floor4Director.Instance.Boss.Defeated && Floor4Director.Instance.Verdict == 2 &&
+                    !Floor4Director.Instance.Finished && Game.Cash == signed.cash && Game.CurrentScreen == GameScreen.Playing,
+                    "Guest sees the signed act and cleared archive before the host leaves");
                 var exit = UnityEngine.Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None)
                     .First(s => s.Kind == Floor4StationKind.Exit);
                 Check(exit.CanInteract() && !exit.GetPromptText().Contains("[E]"), "Guest exit identifies the host instead of offering a second ending");
@@ -391,7 +556,7 @@ namespace HowToVibeCoder.Editor
                 invalid.payload = JsonUtility.ToJson(bad);
                 Send(host, guest, invalid);
                 await loop.Frames(3);
-                Check(!director.Finished && Game.Cash == supplied.cash, "Malformed report cannot replace cash or consume sequence");
+                Check(!director.Finished && Game.Cash == signed.cash, "Malformed report cannot replace cash or consume sequence");
                 Send(host, guest, final);
                 await loop.Frames(3);
                 Check(Game.CurrentScreen == GameScreen.Pause, "Host ending does not dismiss guest menus");
@@ -445,6 +610,7 @@ namespace HowToVibeCoder.Editor
                     await loop.Enter();
                     await loop.Frames(5);
                     if (!Environment.GetCommandLineArgs().Contains("-lanFinalOnly")) await Exercise(loop);
+                    await ExerciseFarm(loop);
                     await ExerciseFinal(loop);
                 }
                 Check(errors == 0, "No runtime errors during co-op review");

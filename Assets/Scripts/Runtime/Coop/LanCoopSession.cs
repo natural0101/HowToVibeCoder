@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Floor3;
 using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
@@ -294,8 +295,15 @@ namespace HowToVibeCoder.Coop
             if (passed)
             {
                 _cliLanTestDone = true;
-                Debug.Log($"[Lan2ProcTest] LAN_2PROC_{_cliLanTestRole}_OK peers={_remoteAvatars.Count} rxPackets={_cliLanTestRxPackets} snapshots={snapshots} sec={_cliLanTestElapsed:F2} cash={GameStateManager.Instance?.Cash} audio={AudioListener.volume}");
+                string receipt = $"[Lan2ProcTest] LAN_2PROC_{_cliLanTestRole}_OK peers={_remoteAvatars.Count} rxPackets={_cliLanTestRxPackets} snapshots={snapshots} sec={_cliLanTestElapsed:F2} cash={GameStateManager.Instance?.Cash} audio={AudioListener.volume}";
                 ShutdownSession();
+                if (_cliLanTestRole == "CLIENT" && (!GameSaveSystem.DetachedGuest || !GameSaveSystem.HostOwnsCheckpoint))
+                {
+                    Debug.LogError("[Lan2ProcTest] Guest lost checkpoint protection after leaving the room");
+                    Application.Quit(3);
+                    return;
+                }
+                Debug.Log(receipt);
                 Application.Quit(0);
                 return;
             }
@@ -811,22 +819,27 @@ namespace HowToVibeCoder.Coop
             }, true);
         }
 
-        internal void RequestSecurityTask(Floor4Station station)
+        internal void RequestFarmTask(Floor3Station station, long revision) =>
+            RequestStation(station, "farm_task", (int)station.Kind, revision);
+
+        internal void RequestSecurityTask(Floor4Station station) =>
+            RequestStation(station, "security_task", (int)station.Kind, 0);
+
+        private void RequestStation(Component station, string kind, int action, long revision)
         {
-            if (Role != CoopRole.Guest || _hostPlayerId == 0 || !station || !Floor4Station.IsTeamTask(station.Kind)) return;
+            if (Role != CoopRole.Guest || _hostPlayerId == 0 || !station) return;
             if (!station.TryGetComponent<BoxCollider>(out var trigger) || !trigger.enabled) return;
             var target = trigger.bounds.center;
-            SendCustomPacket(new CoopPacketDto { kind = "security_task", intArg = (int)station.Kind,
+            SendCustomPacket(new CoopPacketDto { kind = kind, intArg = action, sequence = revision,
                 px = target.x, py = target.y, pz = target.z }, true);
         }
 
-        private void HandleSecurityTask(CoopPacketDto packet)
+        private void HandleStationRequest(CoopPacketDto packet)
         {
-            var director = Floor4Director.Instance;
             var game = GameStateManager.Instance;
             var player = PlayerFPSController.Instance;
-            if (Role != CoopRole.Host || !game || !player || game.CurrentFloor != 4 ||
-                !director || director.Finished || game.CurrentScreen != GameScreen.Playing ||
+            if (Role != CoopRole.Host || !game || !player || game.CurrentFloor != packet.floor ||
+                game.CurrentScreen != GameScreen.Playing ||
                 !TryGetRemoteAvatar(packet.playerId, out var avatar) || !avatar.isActiveAndEnabled ||
                 avatar.IsDowned || avatar.IsCarriedByTeammate) return;
 
@@ -835,9 +848,22 @@ namespace HowToVibeCoder.Coop
             Vector3 eye = avatar.transform.position + Vector3.up * 1.55f;
             Vector3 target = new Vector3(packet.px, packet.py, packet.pz);
             if (!player.TryInteractionHit(new Ray(eye, target - eye), out var hit)) return;
+            if ((hit.collider.bounds.center - target).sqrMagnitude > .0001f) return;
+            if (packet.kind == "farm_task")
+            {
+                var farm = Floor3Director.Instance;
+                var terminal = hit.collider.GetComponentInParent<Floor3Station>();
+                if (!farm || farm.Finished || !terminal || (int)terminal.Kind != packet.intArg ||
+                    !terminal.CanInteract() || !terminal.CanAdvance(farm)) return;
+                // Two players can turn a wheel at once. Only the first input for the
+                // observed circuit revision counts; a delayed repeat is not a mistake.
+                if (terminal.Kind == Floor3StationKind.CryoValve && packet.sequence != farm.CircuitRevision) return;
+                terminal.Interact(avatar.gameObject);
+                return;
+            }
+            var director = Floor4Director.Instance;
             var station = hit.collider.GetComponentInParent<Floor4Station>();
-            if (!station || (int)station.Kind != packet.intArg ||
-                (hit.collider.bounds.center - target).sqrMagnitude > .0001f ||
+            if (!director || director.Finished || !station || (int)station.Kind != packet.intArg ||
                 !station.CanInteract() || !station.CanAdvance(director)) return;
             station.Interact(avatar.gameObject);
         }
@@ -1028,6 +1054,8 @@ namespace HowToVibeCoder.Coop
                 case "revive":
                 case "full":
                     return pkt.targetPlayerId > 0;
+                case "farm_task":
+                    return pkt.floor == 3 && Floor3Station.IsTeamTask((Floor3StationKind)pkt.intArg);
                 case "security_task":
                     return pkt.floor == 4 && Floor4Station.IsTeamTask((Floor4StationKind)pkt.intArg);
                 case "remind":
@@ -1305,7 +1333,8 @@ namespace HowToVibeCoder.Coop
                              (!_remoteAvatars.ContainsKey(pkt.playerId) && (!presence || _remoteAvatars.Count >= MaxPlayers - 1)))
                         continue;
                     // RemovePeer relays a single bye for both explicit leaves and timeouts.
-                    if (pkt.kind != "bye" && pkt.kind != "remind" && pkt.kind != "security_task") RelayPeerPacket(pkt, ep != null);
+                    if (pkt.kind is not ("bye" or "remind" or "farm_task" or "security_task"))
+                        RelayPeerPacket(pkt, ep != null);
                 }
 
                 if (Role == CoopRole.Guest && pkt.boolArg && presence)
@@ -1365,6 +1394,7 @@ namespace HowToVibeCoder.Coop
                                 var gsm = GameStateManager.Instance;
                                 if (gsm != null)
                                 {
+                                    gsm.HasHostWorld = true;
                                     gsm.Cash = pkt.cash;
                                     gsm.SeatedCodersCount = pkt.seated;
                                 }
@@ -1404,8 +1434,9 @@ namespace HowToVibeCoder.Coop
                         HandleDownedPacket(pkt);
                         break;
                     }
+                    case "farm_task":
                     case "security_task":
-                        HandleSecurityTask(pkt);
+                        HandleStationRequest(pkt);
                         break;
                     case "remind":
                         HandleDeskReminder(pkt);

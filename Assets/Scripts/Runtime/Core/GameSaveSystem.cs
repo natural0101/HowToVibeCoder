@@ -82,8 +82,16 @@ namespace HowToVibeCoder.Core
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Save access failed: {ex.Message}"); return false; }
         }
 
-        // The guest's local world is a replica, not a continuation of their personal campaign.
-        internal static bool HostOwnsCheckpoint =>
+        // Losing the host does not turn the received shift back into the player's own.
+        internal static bool DetachedGuest => GameStateManager.Instance && GameStateManager.Instance.HasHostWorld &&
+            (!LanCoopSession.Instance || LanCoopSession.Instance.Role == CoopRole.Offline);
+
+        internal static string DisconnectedHint => LocalizationDB.T(
+            "Связь с ведущим потеряна. Подключись снова или загрузи личную смену из меню.",
+            "Host disconnected. Rejoin or load your own shift from the menu.",
+            "房主已断开连接。请重新加入或从菜单加载自己的存档。");
+
+        internal static bool HostOwnsCheckpoint => DetachedGuest ||
             (LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest) ||
             (Floor4.Floor4Director.Instance && Floor4.Floor4Director.Instance.HasHostReport);
 
@@ -345,6 +353,7 @@ namespace HowToVibeCoder.Core
                 reason = LocalizationDB.T("Дождись окончания перехода.", "Wait for the current transition to finish.", "请等待当前切换完成。");
             else if (!gsm || scene == null || nextFloor < 2 || nextFloor != gsm.CurrentFloor + 1)
                 reason = LocalizationDB.T("Лифт не обслуживает этот маршрут.", "The lift does not serve this route.");
+            else if (DetachedGuest) reason = DisconnectedHint;
             else if (LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest)
             {
                 if (!LanCoopSession.Instance.FollowingHostTo(nextFloor))
@@ -439,6 +448,7 @@ namespace HowToVibeCoder.Core
             _saveAfterArrival = false;
             bool modern = data.Version >= 2;
             if (!string.IsNullOrEmpty(data.Language)) LocalizationDB.SetLanguage(data.Language);
+            gsm.HasHostWorld = guestArrival;
             gsm.CurrentFloor = Mathf.Max(1, data.CurrentFloor);
             gsm.Cash = Mathf.Max(0, data.Cash);
             // Scene Start grants the tools required by this department (net, then soldering iron).
