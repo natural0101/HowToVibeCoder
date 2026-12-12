@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 namespace HowToVibeCoder.Core
 {
     /// <summary>A temporary, real CAD cabin masks scene replacement behind closed doors.</summary>
-    public sealed class CampaignLiftTransition : MonoBehaviour
+    public sealed partial class CampaignLiftTransition : MonoBehaviour
     {
         private static CampaignLiftTransition _instance;
         public static bool IsActive => _instance;
@@ -104,19 +104,15 @@ namespace HowToVibeCoder.Core
             transform.position = _departureFloor == 1 ? new Vector3(0, 0, -4) : new Vector3(0, 0, -27.5f);
             _departureCenter = transform.position;
             if (_departureFloor > 1) transform.rotation = Quaternion.Euler(0, 180, 0);
-            var interior = Model("elevator_cabin_interior", Vector3.zero).transform;
-            interior.localScale = new Vector3(1, 1.24f, 1);
-            FinishCabinHandrails(interior);
+            // The moving passenger car has its own fit-out inside the existing structural shell.
+            // Leave the full-width waiting areas and their interactable panels on the landings.
             Model("elevator_cabin_upper_shell", Vector3.zero);
             var facade = Model("elevator_lobby_facade", new Vector3(0, 0, -4.5f), 180);
             foreach (var renderer in facade.GetComponentsInChildren<Renderer>())
                 if (renderer.name.EndsWith("_marquee", StringComparison.Ordinal)) renderer.enabled = false;
             _left = Model("elevator_door_leaf", new Vector3(-.603f, 1.264f, -4.605f), 180).transform;
             _right = Model("elevator_door_leaf", new Vector3(.603f, 1.264f, -4.605f), 180).transform;
-            var controls = Model("prop_elevator_cabin_panel", new Vector3(1.52f, 1.38f, -4.166f));
-            // Close the rear end of the through-cabin using the same finished doors.
-            Model("elevator_door_leaf", new Vector3(-.603f, 1.264f, 4.5f));
-            Model("elevator_door_leaf", new Vector3(.603f, 1.264f, 4.5f));
+            var controls = Model("prop_elevator_cabin_panel", new Vector3(ConsoleX, 1.38f, FasciaZ + .015f));
             // Keep the leaf's directional grain and normal map; tint only the recessed returns.
             var steel = FindCadRenderer(_left, "_steel");
             if (steel && steel.sharedMaterial)
@@ -133,18 +129,10 @@ namespace HowToVibeCoder.Core
             _camera.depth = 1000; _camera.targetTexture = null; _camera.clearFlags = CameraClearFlags.SolidColor;
             _camera.backgroundColor = new Color(.06f, .045f, .03f); _camera.fieldOfView = 65;
             _camera.nearClipPlane = .03f; _camera.farClipPlane = 100; _camera.cullingMask = ~0;
-            cameraObject.transform.localPosition = new Vector3(0, 1.65f, -2.05f);
+            cameraObject.transform.localPosition = PassengerEye;
             cameraObject.transform.localRotation = Quaternion.Euler(0, 180, 0);
-            for (int i = 0; i < 3; i++)
-            {
-                var go = new GameObject("CabinWarmLight"); go.transform.SetParent(transform, false);
-                go.transform.localPosition = new Vector3((i - 1) * 1.75f, 2.85f, -2.25f);
-                var light = go.AddComponent<Light>(); light.type = LightType.Point;
-                light.color = i == 1 ? new Color(1, .84f, .6f) : new Color(.64f, .8f, 1);
-                light.intensity = i == 1 ? 1.35f : .85f; light.range = 6; light.shadows = LightShadows.None;
-                light.cullingMask = 1 << CabinLayer;
-            }
             BuildFloorIndicator(facade, controls);
+            FitPassengerCar(facade.transform);
             _motor = gameObject.AddComponent<AudioSource>(); _motor.spatialBlend = 0; _motor.loop = true;
             _effects = gameObject.AddComponent<AudioSource>(); _effects.spatialBlend = 0;
             _motorClip = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetAudio("SFX/lift_motor") : null;
@@ -152,8 +140,7 @@ namespace HowToVibeCoder.Core
             _motor.clip = _motorClip;
             var speaker = new GameObject("CabinRadio");
             speaker.transform.SetParent(transform, false);
-            // The grille is between the arrow and the row of buttons on the CAD panel.
-            speaker.transform.localPosition = new Vector3(1.52f, 1.51f, -4.15f);
+            speaker.transform.localPosition = RadioGrille;
             _radio = speaker.AddComponent<AudioSource>();
             _radio.playOnAwake = false;
             _radio.volume = 0;
@@ -226,7 +213,7 @@ namespace HowToVibeCoder.Core
                 }
             if (!steel || !brass || !dark) throw new InvalidOperationException("Missing CAD lift panel finishes");
             var panel = new GameObject("CabinFloorDisplay"); panel.transform.SetParent(transform, false);
-            panel.transform.localPosition = new Vector3(0, 2.66f, -4.408f);
+            panel.transform.localPosition = new Vector3(0, 2.715f, FasciaZ);
             _indicatorFrame = new Mesh { name = "Lift indicator enclosure", subMeshCount = 2 };
             BuildIndicatorFrame(_indicatorFrame);
             panel.AddComponent<MeshFilter>().sharedMesh = _indicatorFrame;
@@ -249,12 +236,12 @@ namespace HowToVibeCoder.Core
             if (!font) throw new InvalidOperationException("Missing registered 06_JetBrains_Mono font");
             _indicatorFont = TMP_FontAsset.CreateFontAsset(font, 90, 9,
                 UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 512, 512, AtlasPopulationMode.Dynamic, false);
-            if (!_indicatorFont || !_indicatorFont.TryAddCharacters("0123456789\u2191 ", out string missing))
+            if (!_indicatorFont || !_indicatorFont.TryAddCharacters("0123456789\u2191 FM.kg", out string missing))
                 throw new InvalidOperationException("Lift font cannot supply all floor indicator glyphs");
             _indicatorFont.name = "Lift JetBrains Mono";
             _indicatorFont.atlasPopulationMode = AtlasPopulationMode.Static;
-            var label = new GameObject("CabinFloorIndicator"); label.transform.SetParent(transform, false);
-            label.transform.localPosition = new Vector3(0, 2.66f, -4.374f);
+            var label = new GameObject("CabinFloorIndicator"); label.transform.SetParent(panel.transform, false);
+            label.transform.localPosition = Vector3.forward * .034f;
             label.transform.localRotation = Quaternion.Euler(0, 180, 0);
             _indicator = label.AddComponent<TextMeshPro>(); _indicator.font = _indicatorFont;
             _indicator.isOrthographic = false; _indicator.fontSize = 1.4f; _indicator.enableAutoSizing = false;
@@ -343,7 +330,8 @@ namespace HowToVibeCoder.Core
             {
                 if ((renderer.bounds.center - transform.position).sqrMagnitude > 100) continue;
                 for (Transform ancestor = renderer.transform; ancestor; ancestor = ancestor.parent)
-                    if (ancestor.name.StartsWith("elevator_", StringComparison.Ordinal)) { Hide(renderer); break; }
+                    if (ancestor.name.StartsWith("elevator_", StringComparison.Ordinal) ||
+                        ancestor.name == "NorthElevatorCabinPanel") { Hide(renderer); break; }
             }
         }
         private void SetDoors(float open)
@@ -385,7 +373,7 @@ namespace HowToVibeCoder.Core
                 : _departureCenter + Vector3.up * (progress * StoreyHeight);
 
             float inertia = Mathf.Sin(u * Mathf.PI) * (t < ramp ? -1 : 1);
-            _camera.transform.localPosition = new Vector3(0, 1.65f + .024f * inertia + .001f * speed * Mathf.Sin(t * 14), -2.05f);
+            _camera.transform.localPosition = PassengerEye + Vector3.up * (.024f * inertia + .001f * speed * Mathf.Sin(t * 14));
             // Keep look input local to the passenger camera. Ease back to the doorway
             // as the car brakes instead of snapping to the player's restored heading.
             if (t > .3f && t < TravelSeconds - ramp && Cursor.lockState == CursorLockMode.Locked)
@@ -395,7 +383,7 @@ namespace HowToVibeCoder.Core
                 _look.y = Mathf.Clamp(_look.y, -50f, 42f);
             }
             float recenter = Mathf.SmoothStep(0, 1, (TravelSeconds - t) / ramp);
-            _camera.transform.localRotation = Quaternion.Euler(-5f * speed - _look.y * recenter, 180 + _look.x * recenter, 0);
+            _camera.transform.localRotation = Quaternion.Euler(-_look.y * recenter, 180 + _look.x * recenter, 0);
             // Pulse only the up arrow. The destination stays legible at constant brightness.
             if (!_indicator.havePropertiesChanged && _indicator.textInfo.characterCount > 0)
             {
@@ -443,7 +431,7 @@ namespace HowToVibeCoder.Core
                     _camera.cullingMask = 1 << CabinLayer;
                     _motor.volume = 0;
                     if (_motorClip) _motor.Play();
-                    if (_radio.clip) _radio.Play();
+                    if (_radio.clip) { _radio.Play(); _tuner.enabled = true; }
                     _queued = true;
                     if (!GameSaveSystem.QueueTravelToFloor(_nextFloor)) { Abort(false); return; }
                     Time.timeScale = 0;
@@ -457,11 +445,12 @@ namespace HowToVibeCoder.Core
                         _stage = Stage.Leveling;
                         _motor.Stop();
                         _radio.Stop();
+                        _tuner.enabled = false;
                         _camera.cullingMask = ~0;
                         _time = 0;
                         _indicator.text = _nextFloor.ToString("00");
                         _indicator.color = new Color(.62f, 1f, .84f);
-                        _camera.transform.localPosition = new Vector3(0, 1.65f, -2.05f);
+                        _camera.transform.localPosition = PassengerEye;
                     }
                     break;
                 case Stage.Leveling:
@@ -475,7 +464,7 @@ namespace HowToVibeCoder.Core
                     if (_time >= OpenSeconds) { _stage = Stage.Leaving; _time = 0; }
                     break;
                 case Stage.Leaving:
-                    _camera.transform.localPosition = Vector3.Lerp(new Vector3(0, 1.65f, -2.05f), new Vector3(0, 1.65f, -7.2f), EaseTravel(_time / ExitSeconds));
+                    _camera.transform.localPosition = Vector3.Lerp(PassengerEye, new Vector3(0, 1.65f, -7.2f), EaseTravel(_time / ExitSeconds));
                     if (_time >= ExitSeconds) Finish();
                     break;
                 case Stage.Returning:
@@ -487,6 +476,7 @@ namespace HowToVibeCoder.Core
         {
             _motor.Stop();
             _radio.Stop();
+            _tuner.enabled = false;
             if (restoreDeparture && _queued && GameSaveSystem.RestoreTravelDeparture())
             { _stage = Stage.Returning; _time = _wait = 0; _arrived = false; return; }
             FinishAbort();
@@ -534,6 +524,7 @@ namespace HowToVibeCoder.Core
             Cleanup(); _motorClip = null;
             if (_doorReveal) Destroy(_doorReveal);
             if (_indicatorFrame) Destroy(_indicatorFrame);
+            if (_fitOut) Destroy(_fitOut);
             if (_indicatorFont)
             {
                 foreach (var atlas in _indicatorFont.atlasTextures) if (atlas) Destroy(atlas);
