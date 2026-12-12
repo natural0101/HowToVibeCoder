@@ -10,6 +10,7 @@ using HowToVibeCoder.Player;
 using HowToVibeCoder.Soul;
 using HowToVibeCoder.VFX;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Coop
 {
@@ -43,6 +44,7 @@ namespace HowToVibeCoder.Coop
     public struct CoopPacketDto
     {
         public string kind;
+        public int floor;
         public int playerId;
         public int appearance;
         public int weapon;
@@ -202,12 +204,27 @@ namespace HowToVibeCoder.Coop
         private int _cliLanWorldsSent;
         private int _cliLanPosesSent;
         private bool _cliLanTestDone;
+        private int _destination;
+        private int _following;
+        private float _nextRideAttempt;
+        internal int ArrivedFrom { get; private set; }
+        internal bool FollowingHostTo(int floor) => Role == CoopRole.Guest && _following == floor;
 
         private void Awake()
         {
             if (Instance != null && Instance != this)
             {
-                Destroy(gameObject);
+                // The authored component shares GameSystems with every scene service.
+                // A returning room must not destroy the new floor's game state or audio.
+                Destroy(this);
+                return;
+            }
+            if (GetComponent<GameStateManager>())
+            {
+                var room = new GameObject("CoopRoom");
+                SceneManager.MoveGameObjectToScene(room, gameObject.scene);
+                room.AddComponent<LanCoopSession>();
+                Destroy(this);
                 return;
             }
             Instance = this;
@@ -291,9 +308,63 @@ namespace HowToVibeCoder.Coop
             }
         }
 
+        // Keep only the room during an actual lift ride, never during a manual
+        // load, restart or return to the menu. The new scene owns it on arrival.
+        internal void BoardLift(int next)
+        {
+            if (!IsCoopActive || _destination != 0) return;
+            _destination = next;
+            var local = PlayerFPSController.Instance;
+            if (local)
+            {
+                local.ReleaseCarriedPartner(false);
+                local.SetCarriedByRemotePartner(false, Vector3.zero);
+            }
+            if (WeaponSystem.Instance) WeaponSystem.Instance.OnWeaponFired -= HandleLocalWeaponFired;
+            GetComponent<CoopWorldSync>().ResetSessionState();
+            _remotePassengerId = _remoteCarrierId = 0;
+            _localFiredSinceLastSend = false;
+            foreach (var avatar in _remoteAvatars.Values)
+                if (avatar)
+                {
+                    avatar.SetRemoteCarrier(null);
+                    avatar.gameObject.SetActive(false);
+                }
+            SceneManager.sceneLoaded += LandRoom;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        private void LandRoom(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single) return;
+            SceneManager.sceneLoaded -= LandRoom;
+            bool arrived = scene.name == GameSaveSystem.SceneForFloor(_destination);
+            SceneManager.MoveGameObjectToScene(gameObject, scene);
+            ArrivedFrom = arrived ? _destination - 1 : 0;
+            _following = _destination = 0;
+            _incoming = new RoomInbox();
+            if (WeaponSystem.Instance) WeaponSystem.Instance.OnWeaponFired += HandleLocalWeaponFired;
+            if (!arrived) { ShutdownSession(); return; }
+            foreach (int id in _remoteAvatars.Keys) _peerLastSeenTime[id] = Time.unscaledTime;
+            SendHelloPacket();
+        }
+
+        internal void FollowHost(int next)
+        {
+            var g = GameStateManager.Instance;
+            if (!g || !g.HasStartedShift || Role != CoopRole.Guest || g.CurrentFloor + 1 != next ||
+                next < 2 || next > 4 || GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive ||
+                (g.CurrentScreen != GameScreen.Playing && g.CurrentScreen != GameScreen.Victory &&
+                 g.CurrentScreen != GameScreen.EscapeDossier) || Time.unscaledTime < _nextRideAttempt) return;
+            _following = next;
+            _nextRideAttempt = Time.unscaledTime + 2f;
+            if (!CampaignLiftTransition.TryBegin(next)) _following = 0;
+        }
+
         private void OnDestroy()
         {
             if (Instance != this) return;
+            SceneManager.sceneLoaded -= LandRoom;
             if (WeaponSystem.Instance != null)
             {
                 WeaponSystem.Instance.OnWeaponFired -= HandleLocalWeaponFired;
@@ -511,7 +582,8 @@ namespace HowToVibeCoder.Coop
             try
             {
                 // CLI tests join localhost only. Never announce a test room on the user's LAN.
-                if (_cliLanTestRole == "HOST")
+                if (_cliLanTestRole == "HOST" || (GameProfile.ReviewRequested &&
+                    Array.IndexOf(Environment.GetCommandLineArgs(), "-lanReviewLoopback") >= 0))
                 {
                     _gameSocket = new UdpClient(new IPEndPoint(IPAddress.Loopback, GameplayPort));
                     _gameSocket.Client.Blocking = false;
@@ -613,6 +685,8 @@ namespace HowToVibeCoder.Coop
             _joinRetryDelay = 0.5f;
             _localFiredSinceLastSend = false;
             _statusText = default;
+            _following = ArrivedFrom = 0;
+            _nextRideAttempt = 0f;
             Role = CoopRole.Offline;
             GetComponent<CoopWorldSync>()?.ResetSessionState(preserveRosterIds);
             var local = PlayerFPSController.Instance;
@@ -788,6 +862,7 @@ namespace HowToVibeCoder.Coop
             if (Role == CoopRole.Offline) return;
 
             if (pkt.playerId == 0) pkt.playerId = LocalPlayerId;
+            pkt.floor = GameStateManager.Instance ? GameStateManager.Instance.CurrentFloor : 0;
             var steam = SteamCoopTransport.Instance;
             if (pkt.steamId == 0 && steam != null) pkt.steamId = steam.LocalSteamId;
 
@@ -826,6 +901,7 @@ namespace HowToVibeCoder.Coop
             var hello = new CoopPacketDto
             {
                 kind = "hello",
+                floor = GameStateManager.Instance ? GameStateManager.Instance.CurrentFloor : 0,
                 playerId = LocalPlayerId,
                 sequence = ++_outgoingPoseSequence,
                 appearance = GameAppearance.Current.Pack(),
@@ -940,6 +1016,7 @@ namespace HowToVibeCoder.Coop
 
         private void Update()
         {
+            if (_destination != 0 || GameSaveSystem.IsTravelPending) return;
             EnsureSteamSubscriptions();
             if (!PollGameSocket())
             {
@@ -1180,6 +1257,13 @@ namespace HowToVibeCoder.Coop
                 if (!_remoteAvatars.ContainsKey(pkt.playerId) && (!presence || _remoteAvatars.Count >= MaxPlayers - 1)) continue;
                 _peerLastSeenTime[pkt.playerId] = Time.unscaledTime;
                 _cliLanTestRxPackets++;
+                if (pkt.kind != "world" && pkt.kind != "bye" && pkt.floor != 0 &&
+                    GameStateManager.Instance && pkt.floor != GameStateManager.Instance.CurrentFloor)
+                {
+                    if (presence && _remoteAvatars.TryGetValue(pkt.playerId, out var away) && away)
+                        away.gameObject.SetActive(false);
+                    continue;
+                }
 
                 switch (pkt.kind)
                 {
@@ -1197,6 +1281,7 @@ namespace HowToVibeCoder.Coop
                         if (_remoteAvatars.ContainsKey(pkt.playerId) || _remoteAvatars.Count < MaxPlayers - 1)
                         {
                             RemotePartnerAvatar avatar = GetOrCreateRemoteAvatar(pkt.playerId);
+                            if (!avatar.gameObject.activeSelf) avatar.gameObject.SetActive(true);
                             bool wasDowned = avatar.IsDowned;
                             avatar.ApplyNetworkState(pkt);
                             if (!wasDowned && avatar.IsDowned) AnnounceDowned();
@@ -1545,6 +1630,7 @@ namespace HowToVibeCoder.Coop
                 return existing;
 
             var go = new GameObject($"CoopPartner_{playerId}");
+            go.transform.SetParent(transform, true);
             var avatar = go.AddComponent<RemotePartnerAvatar>();
             avatar.Initialize(playerId);
             _remoteAvatars[playerId] = avatar;

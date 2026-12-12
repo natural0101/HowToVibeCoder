@@ -30,6 +30,7 @@ namespace HowToVibeCoder.Coop
     {
         public long sequence;
         public string sceneName;
+        public int arrivedFrom;
         public int cash;
         public int seated;
         public bool hasKeycard;
@@ -156,7 +157,7 @@ namespace HowToVibeCoder.Coop
         private void Update()
         {
             if (_session == null) _session = LanCoopSession.Instance;
-            if (_session == null || !_session.IsCoopActive) return;
+            if (_session == null || !_session.IsCoopActive || GameSaveSystem.IsTravelPending) return;
             SetPager(SatirePointerAndRitual.Instance);
             UpdatePartnerPings();
 
@@ -366,6 +367,7 @@ namespace HowToVibeCoder.Coop
 
             _outgoingSnapshot.sequence++;
             _outgoingSnapshot.sceneName = gameObject.scene.name;
+            _outgoingSnapshot.arrivedFrom = _session.ArrivedFrom;
             _outgoingSnapshot.cash = gsm.Cash;
             _outgoingSnapshot.seated = gsm.SeatedCodersCount;
             _outgoingSnapshot.hasKeycard = gsm.HasElevatorKeycard;
@@ -470,13 +472,22 @@ namespace HowToVibeCoder.Coop
                 return;
             }
             if (snap == null || snap.sequence < 0) return;
-            if (!string.IsNullOrEmpty(snap.sceneName) && snap.sceneName != gameObject.scene.name) return;
             // Legacy hosts send no sequence; accept them until the first sequenced snapshot.
             if (_lastReceivedSequence > 0 && snap.sequence <= _lastReceivedSequence) return;
             if (!IsValidSnapshot(snap)) return;
 
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
+            if (!string.IsNullOrEmpty(snap.sceneName) && snap.sceneName != gameObject.scene.name)
+            {
+                // A signed host departure can only bring an already participating guest
+                // to the immediately following floor. Never load a remote path or save.
+                int next = gsm.CurrentFloor + 1;
+                if (AppliedSnapshots > 0 && snap.sequence > 0 && snap.arrivedFrom == gsm.CurrentFloor &&
+                    snap.sceneName == GameSaveSystem.SceneForFloor(next))
+                    _session.FollowHost(next);
+                return;
+            }
             _lastReceivedSequence = snap.sequence;
             gsm.Cash = snap.cash;
             gsm.SeatedCodersCount = snap.seated;

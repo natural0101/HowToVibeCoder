@@ -70,6 +70,7 @@ namespace HowToVibeCoder.Audio
         private readonly float[] _fadeStartGains = new float[3];
         private readonly float[] _musicTrackGains = { 1f, 1f, 1f };
         private int _activeMusicSource = -1;
+        private float _outsideCabin = 1f;
         private float _crossfadeT = 1f;
         private const float CrossfadeDuration = 1.25f;
         private const float MainMenuMusicGain = 0.25f;
@@ -294,7 +295,9 @@ namespace HowToVibeCoder.Audio
             float targetDuck = voiceActive ? 0.36f : paused ? 0.5f : 1f;
             _musicDuckFactor = Mathf.MoveTowards(_musicDuckFactor, targetDuck, HowToVibeCoder.Core.GameStateManager.UnscaledStep * 3.2f);
 
-            float targetMusicVol = MasterVolume * MusicVolume * _musicDuckFactor;
+            _outsideCabin = Mathf.MoveTowards(_outsideCabin, CampaignLiftTransition.IsActive ? 0f : 1f,
+                GameStateManager.UnscaledStep / .75f);
+            float targetMusicVol = MasterVolume * MusicVolume * _musicDuckFactor * _outsideCabin;
             float fade = Mathf.SmoothStep(0f, 1f, _crossfadeT);
             for (int i = 0; _musicSources != null && i < _musicSources.Length; i++)
             {
@@ -350,7 +353,7 @@ namespace HowToVibeCoder.Audio
                 var source = _ambientSources[i];
                 float target = (playing || travelling) && i == _activeAmbientSource ? 1f : 0f;
                 _ambientGains[i] = Mathf.MoveTowards(_ambientGains[i], target, GameStateManager.UnscaledStep / 1.8f);
-                source.volume = MasterVolume * SfxVolume * 0.22f * _ambientGains[i];
+                source.volume = MasterVolume * SfxVolume * 0.22f * _ambientGains[i] * _outsideCabin;
                 if (target > 0f && source.clip != null && !source.isPlaying) ResumeSource(source);
                 if (target <= 0f && _ambientGains[i] <= 0f && source.isPlaying) source.Pause();
             }
@@ -508,7 +511,7 @@ namespace HowToVibeCoder.Audio
             // Keep the menu trim on its own deck, including while it fades out.
             // Set the initial level before Play so the first audio buffer is quiet.
             _musicTrackGains[nextIndex] = track == MusicTrack.MainMenu ? MainMenuMusicGain : 1f;
-            next.volume = MasterVolume * MusicVolume * _musicDuckFactor * _musicGains[nextIndex] * _musicTrackGains[nextIndex];
+            next.volume = MasterVolume * MusicVolume * _musicDuckFactor * _outsideCabin * _musicGains[nextIndex] * _musicTrackGains[nextIndex];
             if (!next.isPlaying) PlaySource(next);
             _activeMusicSource = nextIndex;
             _currentTrack = track;

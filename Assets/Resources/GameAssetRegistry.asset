@@ -1806,6 +1806,8 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 3bed3cb618e911f419ba3138444f2396, type: 3}
   - Key: Music/music_boss_fight
     Clip: {fileID: 8300000, guid: 42e6804cc01921e4f80360a8686b6713, type: 3}
+  - Key: Music/music_lift_radio
+    Clip: {fileID: 8300000, guid: 5f9a78440b12454abc353644eb32de27, type: 3}
   - Key: Music/music_main_menu
     Clip: {fileID: 8300000, guid: 3f6a898cbaf78364d84eeb86823bf716, type: 3}
   - Key: Music/music_office_90s

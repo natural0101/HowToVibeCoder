@@ -117,7 +117,7 @@ namespace HowToVibeCoder.Editor
                 if (contents == null) throw new BuildFailedException("Incomplete packed asset entry in Windows build report.");
                 foreach (var asset in contents) packedPaths.Add(asset.sourceAssetPath);
             }
-            foreach (var track in new[] { "music_main_menu", "music_office_90s", "music_boss_fight" })
+            foreach (var track in new[] { "music_main_menu", "music_office_90s", "music_boss_fight", "music_lift_radio" })
             {
                 string source = $"Assets/Audio/Music/{track}.wav";
                 if (!packedPaths.Contains(source)) throw new BuildFailedException($"Missing soundtrack in player data: {source}");

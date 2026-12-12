@@ -52,6 +52,8 @@ namespace HowToVibeCoder.QA
             public bool liftMotorValidBeforeTransitions;
             public bool liftMotorStillValidAfterTransitions;
             public List<bool> liftMotorHeardPerRide = new List<bool>();
+            public List<float> liftRadioSeconds = new List<float>();
+            public List<float> liftRideSeconds = new List<float>();
             public bool musicActive;
             public bool ambientActive;
             public string floor2ObjectiveTitle = "";
@@ -99,8 +101,7 @@ namespace HowToVibeCoder.QA
             public List<string> errors = new List<string>();
         }
 
-        // Leave the standalone launcher's 180-second watchdog time to collect the receipt.
-        private const double SuiteDeadlineSeconds = 170.0;
+        private const double SuiteDeadlineSeconds = 160.0 + 3 * CampaignLiftTransition.TravelSeconds;
         private string _folder;
         private readonly Report _report = new Report();
         private readonly StandaloneAuditLog _log = new StandaloneAuditLog();
@@ -1346,9 +1347,42 @@ namespace HowToVibeCoder.QA
 
             var liftClip = GameAssetRegistry.Instance != null ? GameAssetRegistry.Instance.GetAudio("SFX/lift_motor") : null;
             bool heardThisRide = false;
-            double timeout = Time.realtimeSinceStartupAsDouble + 25f;
+            double started = Time.realtimeSinceStartupAsDouble;
+            double timeout = started + CampaignLiftTransition.ReviewTimeout;
+            var cabin = FindFirstObjectByType<CampaignLiftTransition>();
+            var radio = cabin.transform.Find("CabinRadio").GetComponent<AudioSource>();
+            if (!radio || !radio.clip || radio.clip != GameAssetRegistry.Instance.GetMusicAudio("music_lift_radio") ||
+                radio.clip.length < CampaignLiftTransition.TravelSeconds)
+            { Fail("Missing or short lift radio recording"); yield break; }
+            float played = 0, peak = 0;
+            bool midRide = false, fading = false, doors = false;
             while (CampaignLiftTransition.IsActive)
             {
+                if (HowToVibeCoder.Soul.InternDroneCompanion.Instance &&
+                    HowToVibeCoder.Soul.InternDroneCompanion.Instance.IsActiveInSolo && played > 1)
+                { Fail("Follow trolley entered the landing before the passenger exited"); yield break; }
+                if (radio.isPlaying)
+                {
+                    played = Mathf.Max(played, (float)radio.timeSamples / radio.clip.frequency);
+                    peak = Mathf.Max(peak, radio.volume);
+                    if (played > 19 && radio.volume < peak * .6f) fading = true;
+                    if (!midRide && played > 9)
+                    {
+                        midRide = true;
+                        var listeners = Array.FindAll(FindObjectsByType<AudioListener>(FindObjectsSortMode.None),
+                            l => l.isActiveAndEnabled);
+                        if (listeners.Length != 1 || !listeners[0].transform.IsChildOf(cabin.transform) ||
+                            !Array.TrueForAll(FindObjectsByType<AudioSource>(FindObjectsSortMode.None),
+                                s => !s.name.StartsWith("Music_", StringComparison.Ordinal) || !s.isPlaying || s.volume == 0))
+                        { Fail("Cabin listener or music isolation failed"); yield break; }
+                        yield return CaptureFrame($"exe_lift_to_{targetFloor}.png", GameScreen.Playing, LocalizationDB.CurrentLanguage);
+                    }
+                }
+                else if (midRide && !doors && targetFloor == 2 && Time.realtimeSinceStartupAsDouble - started > 21.8)
+                {
+                    doors = true;
+                    yield return CaptureFrame("exe_lift_opening.png", GameScreen.Playing, LocalizationDB.CurrentLanguage);
+                }
                 if (liftClip != null && !heardThisRide)
                 {
                     var sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
@@ -1371,6 +1405,12 @@ namespace HowToVibeCoder.QA
                 yield return null;
             }
             _report.liftMotorHeardPerRide.Add(heardThisRide);
+            float elapsed = (float)(Time.realtimeSinceStartupAsDouble - started);
+            _report.liftRideSeconds.Add(elapsed);
+            _report.liftRadioSeconds.Add(played);
+            if (elapsed < CampaignLiftTransition.RideSeconds - .2f || !midRide || !fading ||
+                played < CampaignLiftTransition.TravelSeconds - .4f || (radio && radio.isPlaying))
+            { Fail($"Incomplete ascent or radio fade on F{targetFloor}: ride {elapsed:F2}s, playback {played:F2}s"); yield break; }
             yield return null;
             if (GameStateManager.Instance == null || GameStateManager.Instance.CurrentFloor != targetFloor)
             {

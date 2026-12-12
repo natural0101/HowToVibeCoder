@@ -205,7 +205,7 @@ namespace HowToVibeCoder.Editor
                     {
                         Station(Floor2StationKind.Exit).Interact(P.gameObject);
                         Check(CampaignLiftTransition.IsActive && CampaignLiftTransition.DestinationFloor == 3, "Floor 2 exit calls the Floor 3 lift");
-                        for (int frame = 0; frame < 240 && CampaignLiftTransition.IsActive; frame++) await loop.Frames(1);
+                        for (int frame = 0; frame < CampaignLiftTransition.ReviewTimeout / Time.captureDeltaTime && CampaignLiftTransition.IsActive; frame++) await loop.Frames(1);
                     }
                     finally { CampaignLiftTransition.OnCompleted -= OnArrival; }
                     Check(arrivedFloor == 3 && !CampaignLiftTransition.IsActive && !D && G.CurrentFloor == 3 && G.CurrentScreen == GameScreen.Playing

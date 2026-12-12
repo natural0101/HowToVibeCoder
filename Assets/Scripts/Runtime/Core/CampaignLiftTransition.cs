@@ -32,13 +32,23 @@ namespace HowToVibeCoder.Core
         private TMP_FontAsset _indicatorFont;
         private Mesh _indicatorFrame;
         private Material _doorReveal;
-        private AudioSource _motor, _effects;
+        private AudioSource _motor, _effects, _radio;
+        private AudioListener _passenger;
+        private Vector3 _departureCenter;
+        private bool _inDestination;
+        private Vector2 _look;
+        private float _sensitivity;
         private AudioClip _motorClip;
         private readonly Dictionary<Behaviour, bool> _behaviours = new();
         private readonly Dictionary<Renderer, bool> _renderers = new();
         private const float DoorTravel = 1.21f;
-        private const float CloseSeconds = .85f, TravelSeconds = 3.55f, LevelSeconds = .45f;
+        public const float TravelSeconds = 20f;
+        private const float CloseSeconds = .85f, LevelSeconds = .45f;
         private const float OpenSeconds = 1f, ExitSeconds = 1.15f;
+        public const float RideSeconds = CloseSeconds + TravelSeconds + LevelSeconds + OpenSeconds + ExitSeconds;
+        public const float ReviewTimeout = RideSeconds + 15f;
+        private const float StoreyHeight = 5f;
+        private const int CabinLayer = 29;
         private static readonly Vector3 ArrivalCenter = new Vector3(0, 0, 27.2f);
 
         public static bool TryBegin(int nextFloor)
@@ -56,6 +66,7 @@ namespace HowToVibeCoder.Core
                 lift._departureScene = SceneManager.GetActiveScene().name;
                 lift._oldTimeScale = Time.timeScale;
                 lift._cursorVisible = Cursor.visible; lift._cursorLock = Cursor.lockState;
+                lift._sensitivity = PlayerLookPreferences.ReadSensitivity();
                 lift.BuildCabin();
                 _instance = lift;
                 DontDestroyOnLoad(root);
@@ -91,6 +102,7 @@ namespace HowToVibeCoder.Core
         {
             // Same geometry, scale and door pockets as Floor1SceneBuilder.BuildLiftPortals.
             transform.position = _departureFloor == 1 ? new Vector3(0, 0, -4) : new Vector3(0, 0, -27.5f);
+            _departureCenter = transform.position;
             if (_departureFloor > 1) transform.rotation = Quaternion.Euler(0, 180, 0);
             var interior = Model("elevator_cabin_interior", Vector3.zero).transform;
             interior.localScale = new Vector3(1, 1.24f, 1);
@@ -126,10 +138,11 @@ namespace HowToVibeCoder.Core
             for (int i = 0; i < 3; i++)
             {
                 var go = new GameObject("CabinWarmLight"); go.transform.SetParent(transform, false);
-                go.transform.localPosition = new Vector3((i - 1) * 1.45f, 2.35f, -2.8f);
+                go.transform.localPosition = new Vector3((i - 1) * 1.75f, 2.85f, -2.25f);
                 var light = go.AddComponent<Light>(); light.type = LightType.Point;
                 light.color = i == 1 ? new Color(1, .84f, .6f) : new Color(.64f, .8f, 1);
-                light.intensity = 4; light.range = 6; light.shadows = LightShadows.None;
+                light.intensity = i == 1 ? 1.35f : .85f; light.range = 6; light.shadows = LightShadows.None;
+                light.cullingMask = 1 << CabinLayer;
             }
             BuildFloorIndicator(facade, controls);
             _motor = gameObject.AddComponent<AudioSource>(); _motor.spatialBlend = 0; _motor.loop = true;
@@ -137,6 +150,19 @@ namespace HowToVibeCoder.Core
             _motorClip = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetAudio("SFX/lift_motor") : null;
             _motor.playOnAwake = false;
             _motor.clip = _motorClip;
+            var speaker = new GameObject("CabinRadio");
+            speaker.transform.SetParent(transform, false);
+            // The grille is between the arrow and the row of buttons on the CAD panel.
+            speaker.transform.localPosition = new Vector3(1.52f, 1.51f, -4.15f);
+            _radio = speaker.AddComponent<AudioSource>();
+            _radio.playOnAwake = false;
+            _radio.volume = 0;
+            _radio.spatialBlend = .58f;
+            _radio.minDistance = 3;
+            _radio.dopplerLevel = 0;
+            _radio.clip = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetMusicAudio("music_lift_radio") : null;
+            // While the car passes through the slab the passenger sees only its interior.
+            foreach (var child in GetComponentsInChildren<Transform>(true)) child.gameObject.layer = CabinLayer;
             SetDoors(1);
         }
 
@@ -298,6 +324,8 @@ namespace HowToVibeCoder.Core
         }
         private void HoldScene()
         {
+            foreach (var listener in FindObjectsByType<AudioListener>(FindObjectsSortMode.None)) Hold(listener);
+            if (!_passenger) _passenger = _camera.gameObject.AddComponent<AudioListener>();
             foreach (var camera in FindObjectsByType<Camera>(FindObjectsSortMode.None)) Hold(camera);
             foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) Hold(canvas);
             var p = PlayerFPSController.Instance; if (p)
@@ -305,6 +333,11 @@ namespace HowToVibeCoder.Core
                 Hold(p); foreach (var renderer in p.GetComponentsInChildren<Renderer>(true)) Hide(renderer);
             }
             Hold(WeaponSystem.Instance);
+            // Fixed copies of the cabin have their own lamps. Leaving those on adds
+            // a second set of moving specular highlights when approaching the landing.
+            foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (light.name == "CabinWarmLight" && (light.transform.position - transform.position).sqrMagnitude < 100)
+                    Hold(light);
             // Remove coincident original cabin surfaces only, retaining the actual hallway view.
             foreach (var renderer in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
@@ -332,15 +365,62 @@ namespace HowToVibeCoder.Core
                 if (scene.name == _departureScene) _arrived = true;
                 HoldScene(); return;
             }
-            transform.SetPositionAndRotation(ArrivalCenter, Quaternion.identity);
+            _inDestination = true;
+            transform.SetPositionAndRotation(ArrivalCenter - Vector3.up * StoreyHeight, Quaternion.identity);
             SetDoors(0); HoldScene(); Time.timeScale = 0;
+        }
+        private void Ascend(float volume)
+        {
+            // Integrate a smooth velocity ramp at each end, with constant speed in between.
+            const float ramp = 2.5f;
+            float t = Mathf.Clamp(_time, 0, TravelSeconds);
+            float edge = Mathf.Min(t, TravelSeconds - t);
+            float u = Mathf.Clamp01(edge / ramp);
+            float speed = Mathf.SmoothStep(0, 1, u);
+            float distance = edge < ramp ? ramp * u * u * u * (1 - .5f * u) : edge - .5f * ramp;
+            float progress = distance / (TravelSeconds - ramp);
+            if (t > TravelSeconds / 2) progress = 1 - progress;
+            transform.position = _inDestination
+                ? ArrivalCenter - Vector3.up * ((1 - progress) * StoreyHeight)
+                : _departureCenter + Vector3.up * (progress * StoreyHeight);
+
+            float inertia = Mathf.Sin(u * Mathf.PI) * (t < ramp ? -1 : 1);
+            _camera.transform.localPosition = new Vector3(0, 1.65f + .024f * inertia + .001f * speed * Mathf.Sin(t * 14), -2.05f);
+            // Keep look input local to the passenger camera. Ease back to the doorway
+            // as the car brakes instead of snapping to the player's restored heading.
+            if (t > .3f && t < TravelSeconds - ramp && Cursor.lockState == CursorLockMode.Locked)
+            {
+                _look += GameInput.MouseDelta * _sensitivity;
+                _look.x = Mathf.Clamp(_look.x, -85f, 85f);
+                _look.y = Mathf.Clamp(_look.y, -50f, 42f);
+            }
+            float recenter = Mathf.SmoothStep(0, 1, (TravelSeconds - t) / ramp);
+            _camera.transform.localRotation = Quaternion.Euler(-5f * speed - _look.y * recenter, 180 + _look.x * recenter, 0);
+            // Pulse only the up arrow. The destination stays legible at constant brightness.
+            if (!_indicator.havePropertiesChanged && _indicator.textInfo.characterCount > 0)
+            {
+                var arrow = _indicator.textInfo.characterInfo[0];
+                if (arrow.character == '↑' && arrow.isVisible)
+                {
+                    var colors = _indicator.textInfo.meshInfo[arrow.materialReferenceIndex].colors32;
+                    byte alpha = (byte)(255 - 140 * speed * Mathf.Pow(Mathf.Sin(t * 1.8f), 2));
+                    for (int i = 0; i < 4; i++) colors[arrow.vertexIndex + i].a = alpha;
+                    _indicator.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
+                }
+            }
+            _motor.volume = volume * .26f * speed;
+            _motor.pitch = .86f + .19f * speed;
+            var audio = StudioAudioSystem.Instance;
+            float fade = Mathf.SmoothStep(0, 1, t / .7f) * Mathf.SmoothStep(0, 1, (TravelSeconds - t) / 2f);
+            _radio.volume = audio ? audio.MasterVolume * audio.MusicVolume * .84f * fade : 0;
         }
         private void Arrived(int floor) { if (floor == _nextFloor) _arrived = true; }
         private void LateUpdate()
         {
             if (_cleaned) return;
             float dt = Mathf.Min(.1f, GameStateManager.UnscaledStep);
-            _time += dt;
+            // Audio continues in real time during scene activation, even with the world paused.
+            _time += _stage == Stage.Moving ? GameStateManager.UnscaledStep : dt;
             if (_discoverAfterSceneStart)
             {
                 HoldScene();
@@ -360,21 +440,24 @@ namespace HowToVibeCoder.Core
                     if (_time < CloseSeconds) break;
                     SetDoors(0); _stage = Stage.Moving; _time = _wait = 0;
                     _indicator.text = "↑  " + _nextFloor.ToString("00");
+                    _camera.cullingMask = 1 << CabinLayer;
                     _motor.volume = 0;
                     if (_motorClip) _motor.Play();
+                    if (_radio.clip) _radio.Play();
                     _queued = true;
                     if (!GameSaveSystem.QueueTravelToFloor(_nextFloor)) { Abort(false); return; }
                     Time.timeScale = 0;
                     break;
                 case Stage.Moving:
                     // Keep the car travelling until the destination checkpoint is actually committed.
-                    float envelope = Mathf.SmoothStep(0, 1, _time / .6f);
-                    _motor.volume = volume * .65f * envelope; _motor.pitch = 1 + .13f * envelope;
-                    _camera.transform.localPosition = new Vector3(Mathf.Sin(_time * 39) * .003f * envelope, 1.65f + Mathf.Sin(_time * 27) * .006f * envelope, -2.05f);
+                    Ascend(volume);
                     if (!_arrived && (GameSaveSystem.TravelFailureReason != null || _wait > 20)) { Abort(true); return; }
                     if (_time >= TravelSeconds && _arrived)
                     {
                         _stage = Stage.Leveling;
+                        _motor.Stop();
+                        _radio.Stop();
+                        _camera.cullingMask = ~0;
                         _time = 0;
                         _indicator.text = _nextFloor.ToString("00");
                         _indicator.color = new Color(.62f, 1f, .84f);
@@ -382,11 +465,7 @@ namespace HowToVibeCoder.Core
                     }
                     break;
                 case Stage.Leveling:
-                    float brake = Mathf.SmoothStep(1, 0, _time / LevelSeconds);
-                    _motor.volume = volume * .65f * brake;
-                    _motor.pitch = 1 + .13f * brake;
                     if (_time < LevelSeconds) break;
-                    _motor.Stop();
                     _stage = Stage.Opening;
                     _time = 0;
                     PlayDoor();
@@ -407,6 +486,7 @@ namespace HowToVibeCoder.Core
         private void Abort(bool restoreDeparture)
         {
             _motor.Stop();
+            _radio.Stop();
             if (restoreDeparture && _queued && GameSaveSystem.RestoreTravelDeparture())
             { _stage = Stage.Returning; _time = _wait = 0; _arrived = false; return; }
             FinishAbort();
@@ -439,10 +519,12 @@ namespace HowToVibeCoder.Core
             if (_cleaned) return; _cleaned = true;
             if (_instance != this) return;
             SceneManager.sceneLoaded -= SceneLoaded; GameSaveSystem.OnTravelArrived -= Arrived;
+            if (_passenger) _passenger.enabled = false;
             foreach (var pair in _behaviours) if (pair.Key) pair.Key.enabled = pair.Value;
             foreach (var pair in _renderers) if (pair.Key) pair.Key.enabled = pair.Value;
             if (_camera) _camera.enabled = false;
             if (_motor) _motor.Stop();
+            if (_radio) _radio.Stop();
             Time.timeScale = _success ? 1 : _oldTimeScale;
             if (!_success) { Cursor.lockState = _cursorLock; Cursor.visible = _cursorVisible; }
             _instance = null;

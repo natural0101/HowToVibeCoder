@@ -5838,17 +5838,13 @@ namespace HowToVibeCoder.UI
                     if (gsm == null) return;
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.08f);
                     var coop = LanCoopSession.Instance;
-                    if (coop != null && coop.Role == CoopRole.Guest)
-                    {
-                        gsm.StartNewShift(true);
-                    }
-                    else if (gsm.HasStartedShift)
+                    if (gsm.HasStartedShift)
                     {
                         gsm.SetScreen(GameScreen.Playing);
                     }
                     else
                     {
-                        gsm.StartNewShift(false);
+                        gsm.StartNewShift(coop != null && coop.Role == CoopRole.Guest);
                     }
                 },
                 iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter, anchor: Vector2.right);

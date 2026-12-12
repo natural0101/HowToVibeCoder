@@ -520,10 +520,10 @@ namespace HowToVibeCoder.Editor
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             var registry = GameAssetRegistryBuilder.RebuildRegistry();
             Require(registry, "rebuilt game asset registry");
-            foreach (var key in new[] { "music_main_menu", "music_office_90s", "music_boss_fight" })
+            foreach (var key in new[] { "music_main_menu", "music_office_90s", "music_boss_fight", "music_lift_radio" })
             {
                 var clip = registry.GetMusicAudio(key);
-                if (clip == null || clip.length < 150f)
+                if (clip == null || clip.length < (key == "music_lift_radio" ? HowToVibeCoder.Core.CampaignLiftTransition.TravelSeconds : 150f))
                     throw new InvalidOperationException($"Studio music track missing or short: {key} ({clip?.length ?? 0f:F1}s)");
                 Debug.Log($"[MusicQC] {key}: {clip.length:F1}s, {clip.channels}ch, {clip.frequency}Hz, loadType={clip.loadType}");
             }

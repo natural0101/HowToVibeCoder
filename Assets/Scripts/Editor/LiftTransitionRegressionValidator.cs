@@ -120,7 +120,8 @@ namespace HowToVibeCoder.Editor
                     !WeaponSystem.Instance.enabled && !GameSaveSystem.LoadNow(),
                     "Destination checkpoint commits behind closed doors without returning input or allowing reload");
                 while (CampaignLiftTransition.IsActive && frames < 600) { Frames(1); frames++; }
-                Check(!CampaignLiftTransition.IsActive && frames >= 125, "Complete physical ride takes at least six seconds and releases transition");
+                Check(!CampaignLiftTransition.IsActive && frames * Time.captureDeltaTime >= CampaignLiftTransition.RideSeconds - .1f,
+                    "Complete physical ride includes full ascent, doors and exit");
                 Check(events.Count == 2 && events[0] == ("committed", next) && events[1] == ("completed", next),
                     $"Floor {next}: exactly one arrival checkpoint precedes exactly one ride completion");
                 Check(SceneManager.GetActiveScene().name == destinationScene && G.CurrentFloor == next &&

@@ -1,0 +1,39 @@
+{
+  "verified_date": "2026-12-12",
+  "composition": "Johann Sebastian Bach (1685–1750), Goldberg Variations BWV 988 (1741), Aria. Public domain.",
+  "recording": "Kimiko Ishizaka (piano), The Open Goldberg Variations, 2012-05-28, track 01",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "performer_page": "https://kimikoishizaka.bandcamp.com/album/j-s-bach-open-goldberg-variations-bwv-988-piano",
+  "performer_statement": "All tracks are provided without copyright (Creative Commons Zero). All uses permitted.",
+  "project_page": "https://opengoldbergvariations.org/",
+  "project_statement": "The Open Goldberg Variations (Johann Sebastian Bach, BWV 988), played by Kimiko Ishizaka, are free to download and share. They are governed by the Creative Commons Zero license, which means that they are a part of the public domain, and every use of them is allowed.",
+  "archive_record": "https://archive.org/details/OpenGoldbergVariations",
+  "archive_metadata": "https://archive.org/metadata/OpenGoldbergVariations",
+  "archive_metadata_extract": {
+    "creator": "Kimiko Ishizaka",
+    "licenseurl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "title": "The Open Goldberg Variations",
+    "date": "2012-05-28",
+    "identifier": "OpenGoldbergVariations"
+  },
+  "original_file": {
+    "name": "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.flac",
+    "artist": "Kimiko Ishizaka",
+    "title": "Aria",
+    "track": "1",
+    "sha1": "d5e35c2d11b70a7f4ab0ba476bea51a52ce05bfe"
+  },
+  "archive_derivative_file": {
+    "name": "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.ogg",
+    "source": "derivative",
+    "original": "Kimiko Ishizaka - J.S. Bach- -Open- Goldberg Variations, BWV 988 (Piano) - 01 Aria.flac",
+    "format": "Ogg Vorbis",
+    "size": "3568881",
+    "sha1": "7fed0e367a65ffd22703fbaac9473677c8bb7fc5"
+  },
+  "download": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2001%20Aria.ogg",
+  "local_source": "Aria.ogg",
+  "input_sha256": "76e02575a0cb999d1938c2d4052a7f1cf4d6809778f326ef9f09d25e4152acd8",
+  "output": "Assets/Audio/Music/music_lift_radio.wav",
+  "output_sha256": "881879452fa3bf94b54d8a9490af6242210be276f00ebb92ab0e8645a2160856"
+}

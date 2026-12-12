@@ -195,6 +195,18 @@ namespace HowToVibeCoder.Soul
 
         private void LateUpdate()
         {
+            // The new floor starts behind closed doors. Its player anchor is not yet a
+            // valid follow target; wait until the passenger is actually in the hall.
+            if (CampaignLiftTransition.IsActive)
+            {
+                IsActiveInSolo = false;
+                if (_wasSoloVisible)
+                {
+                    SetVisualsVisible(false);
+                    _wasSoloVisible = false;
+                }
+                return;
+            }
             var gsm = GameStateManager.Instance;
             var player = PlayerFPSController.Instance;
             var coop = LanCoopSession.Instance;
@@ -232,8 +244,13 @@ namespace HowToVibeCoder.Soul
             KeepCarriedCoderOnTray();
         }
 
-        private static Vector3 ClampOutsideFloor2Restroom(Vector3 target, Vector3 playerPos)
+        private Vector3 FollowPosition(Transform player)
         {
+            var playerPos = player.position;
+            var target = playerPos - player.forward * FollowDistance + player.right * FollowSideOffset;
+            // Keep the trolley clear of the landing doors even when the player backs up.
+            if (GameStateManager.Instance && GameStateManager.Instance.CurrentFloor > 1 && Mathf.Abs(target.x) < 2)
+                target.z = Mathf.Min(target.z, 21.3f);
             if (SceneManager.GetActiveScene().name == "Floor2_HR" &&
                 ((playerPos.x < -3.9f && playerPos.z > -14.2f && playerPos.z < -5.8f) ||
                  (target.x < -3.9f && target.z > -14.2f && target.z < -5.8f)))
@@ -245,8 +262,7 @@ namespace HowToVibeCoder.Soul
 
         private void SnapNearPlayer(Transform playerTf)
         {
-            Vector3 desired = playerTf.position - playerTf.forward * FollowDistance + playerTf.right * FollowSideOffset;
-            desired = ClampOutsideFloor2Restroom(desired, playerTf.position);
+            Vector3 desired = FollowPosition(playerTf);
             desired.y = ResolveGroundY(desired, playerTf.position.y);
             transform.position = desired;
             Vector3 flatForward = new Vector3(playerTf.forward.x, 0f, playerTf.forward.z);
@@ -424,8 +440,7 @@ namespace HowToVibeCoder.Soul
                     break;
 
                 default:
-                    Vector3 desired = player.transform.position - player.transform.forward * FollowDistance + player.transform.right * FollowSideOffset;
-                    desired = ClampOutsideFloor2Restroom(desired, player.transform.position);
+                    Vector3 desired = FollowPosition(player.transform);
                     float distToPlayer = Vector3.Distance(
                         new Vector3(transform.position.x, 0f, transform.position.z),
                         new Vector3(player.transform.position.x, 0f, player.transform.position.z));

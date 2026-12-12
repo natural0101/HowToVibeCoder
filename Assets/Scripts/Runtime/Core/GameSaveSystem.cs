@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using HowToVibeCoder.Audio;
+using HowToVibeCoder.Coop;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Player;
@@ -79,8 +80,11 @@ namespace HowToVibeCoder.Core
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Save access failed: {ex.Message}"); return false; }
         }
 
-        public static bool SaveNow()
+        public static bool SaveNow() => TryCaptureCheckpoint(true, out _);
+
+        private static bool TryCaptureCheckpoint(bool writeToDisk, out SaveData data)
         {
+            data = null;
             var gsm = GameStateManager.Instance;
             if (gsm == null || !gsm.HasStartedShift || IsLoadPending || DeveloperConsoleController.IsFloorChangePending) return false;
             try
@@ -95,7 +99,7 @@ namespace HowToVibeCoder.Core
                     !player || player.gameObject.scene != scene || !weapon || weapon.gameObject.scene != scene ||
                     (gsm.CurrentFloor == 2 && (!floor2 || floor2.gameObject.scene != scene)) ||
                     (gsm.CurrentFloor >= 3 && upperFloor == null)) return false;
-                var data = new SaveData
+                data = new SaveData
                 {
                     Version = CurrentVersion, SceneName = gsm.gameObject.scene.name, CurrentFloor = gsm.CurrentFloor,
                     Cash = gsm.Cash, OwnedWeaponsMask = gsm.OwnedWeaponsMask, UpgradesMask = gsm.OwnedUpgradesMask,
@@ -131,7 +135,7 @@ namespace HowToVibeCoder.Core
                     Coders = VibeCoderManager.CapturePopulation(),
                     Stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).Select(s => s.CaptureState()).ToArray()
                 };
-                WriteCheckpoint(SavePath, data);
+                if (writeToDisk) WriteCheckpoint(SavePath, data);
                 return true;
             }
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Save failed: {ex.Message}"); return false; }
@@ -300,12 +304,14 @@ namespace HowToVibeCoder.Core
             catch (JsonException ex) { throw new InvalidDataException("Invalid checkpoint JSON.", ex); }
         }
 
-        private static void BeginLoad(SaveData data, bool saveAfterArrival)
+        private static bool _inMemoryRide;
+        private static void BeginLoad(SaveData data, bool saveAfterArrival, bool inMemoryRide = false)
         {
             float previousScale = Time.timeScale;
             _loadSource = GameStateManager.Instance;
             _pendingLoad = data;
             _saveAfterArrival = saveAfterArrival;
+            _inMemoryRide = inMemoryRide;
             try
             {
                 Time.timeScale = 1f;
@@ -328,11 +334,16 @@ namespace HowToVibeCoder.Core
                 reason = LocalizationDB.T("Дождись окончания перехода.", "Wait for the current transition to finish.", "请等待当前切换完成。");
             else if (!gsm || scene == null || nextFloor < 2 || nextFloor != gsm.CurrentFloor + 1)
                 reason = LocalizationDB.T("Лифт не обслуживает этот маршрут.", "The lift does not serve this route.");
+            else if (LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest)
+            {
+                if (!LanCoopSession.Instance.FollowingHostTo(nextFloor))
+                    reason = LocalizationDB.T("Дождись ведущего у лифта.", "Wait for the host at the lift.", "在电梯旁等房主。");
+            }
             else if ((gsm.CurrentFloor == 1 && (!gsm.IsFloor2Unlocked || gsm.Verdict == AgentVerdict.Pending)) ||
                 (gsm.CurrentFloor == 2 && (!Floor2Director.Instance || Floor2Director.Instance.Verdict == 0)) ||
                 (gsm.CurrentFloor == 3 && (!HowToVibeCoder.Floor3.Floor3Director.Instance || HowToVibeCoder.Floor3.Floor3Director.Instance.Verdict == 0)))
                 reason = LocalizationDB.T("Сначала заверши отдел и подпиши акт.", "Complete the department and sign its report first.");
-            else if (!Application.CanStreamedLevelBeLoaded(scene))
+            if (reason == null && !Application.CanStreamedLevelBeLoaded(scene))
                 reason = LocalizationDB.FormatT("Этаж {0} отсутствует в этой сборке.", "Floor {0} is not included in this build.", nextFloor);
             return reason == null;
         }
@@ -346,8 +357,12 @@ namespace HowToVibeCoder.Core
             string scene = SceneForFloor(nextFloor);
             try
             {
-                if (!SaveNow()) return TravelFailed(LocalizationDB.T("Не удалось сохранить смену перед поездкой.", "Could not save your shift before departure."));
-                _travelDeparture = ReadCheckpoint(SavePath);
+                // The host chooses when to travel. Keep a guest's rollback in memory;
+                // a packet must never rotate their personal save or backup.
+                bool guest = LanCoopSession.Instance && LanCoopSession.Instance.FollowingHostTo(nextFloor);
+                if (!TryCaptureCheckpoint(!guest, out var departure))
+                    return TravelFailed(LocalizationDB.T("Не удалось сохранить смену перед поездкой.", "Could not save your shift before departure."));
+                _travelDeparture = guest ? departure : ReadCheckpoint(SavePath);
                 var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(_travelDeparture));
                 data.CurrentFloor = nextFloor; data.SceneName = scene;
                 data.Boss = null; data.Threats = null; data.Coders = null; data.Stations = null;
@@ -363,7 +378,8 @@ namespace HowToVibeCoder.Core
                 data.Floor1Frogs = null;
                 data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;
                 data.UseFloorEntrance = true;
-                BeginLoad(data, true);
+                BeginLoad(data, true, guest);
+                LanCoopSession.Instance?.BoardLift(nextFloor);
                 return true;
             }
             catch (Exception ex)
@@ -402,6 +418,8 @@ namespace HowToVibeCoder.Core
                 return false;
             }
             bool commitArrival = _saveAfterArrival;
+            bool guestArrival = _inMemoryRide;
+            _inMemoryRide = false;
             _pendingLoad = null;
             _loadSource = null;
             _saveAfterArrival = false;
@@ -513,7 +531,8 @@ namespace HowToVibeCoder.Core
                 : LocalizationDB.T("Сохранение загружено.", "Save loaded."), 2.2f);
             if (commitArrival)
             {
-                if (SaveNow()) { _travelDeparture = null; OnTravelArrived?.Invoke(gsm.CurrentFloor); }
+                if (guestArrival || SaveNow())
+                { _travelDeparture = null; OnTravelArrived?.Invoke(gsm.CurrentFloor); }
                 else TravelFailed(LocalizationDB.T("Этаж загружен, но сохранение прибытия не записалось. Сохрани смену ещё раз.",
                     "Floor loaded, but the arrival checkpoint could not be written. Save your shift again."));
             }

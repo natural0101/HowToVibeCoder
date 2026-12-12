@@ -116,7 +116,7 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
             float loadWait = 0f;
-            while (CampaignLiftTransition.IsActive && loadWait < 25f)
+            while (CampaignLiftTransition.IsActive && loadWait < CampaignLiftTransition.ReviewTimeout)
             {
                 loadWait += Time.unscaledDeltaTime;
                 yield return null;

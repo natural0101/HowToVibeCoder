@@ -1,3 +1,7 @@
+# Lift radio
+
+- `Music/music_lift_radio.wav` — Johann Sebastian Bach (1685–1750), Goldberg Variations BWV 988, Aria (public domain); piano: [Kimiko Ishizaka, 2012](https://kimikoishizaka.bandcamp.com/album/j-s-bach-open-goldberg-variations-bwv-988-piano), [Open Goldberg](https://opengoldbergvariations.org/) recording under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [22.5-second cabin edit, original audio, rights and digests](../../Development/AudioSources/LiftRadio/README.md).
+
 # Glass Break
 
 Asset: `SFX/glass_break.wav`, original `glass_breaking.wav`, gain reduced to avoid full-scale samples (the source already contains clipped samples).
