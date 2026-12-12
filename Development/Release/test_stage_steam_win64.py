@@ -17,7 +17,10 @@ class StageTest(unittest.TestCase):
         self.src = self.builds / "Win64"
         pe = b"MZ" + bytes(58) + b"\x40\0\0\0PE\0\0\x64\x86"
         for rel in staging.REQUIRED:
-            self.put(rel, pe if rel in staging.NATIVE else b"fixture")
+            if rel.startswith(staging.STREAM_PREFIX):
+                self.put(rel, (staging.STREAMING / rel.removeprefix(staging.STREAM_PREFIX)).read_bytes())
+            else:
+                self.put(rel, pe if rel in staging.NATIVE else b"fixture")
         self.put(f"{staging.DATA}/app.info", b"EntropicStudio\nHow to Vibe Coder\n")
         self.put(f"{staging.DATA}/boot.config", b"wait-for-native-debugger=0\n")
         self.put(staging.ASSEMBLIES, json.dumps({"names": [
@@ -98,6 +101,20 @@ class StageTest(unittest.TestCase):
                 self.put(self.boot, json.dumps({"root": [entry]}).encode())
                 with self.assertRaisesRegex(ValueError, "RuntimeInitializeOnLoads"):
                     staging.stage(self.builds)
+
+    def test_stale_content_cannot_replace_verified_package(self):
+        current = staging.stage(self.builds)
+        receipt = (current / "manifest.sha256").read_bytes()
+        for asset in ("ThirdPartyFonts/Onest-OFL.txt", "ThirdPartyNotices/Steamworks.NET-2025.165.0-MIT.txt",
+                      "Config/Localization_RU_EN.json", "Audio/SFX/lift_motor.wav"):
+            with self.subTest(asset=asset):
+                rel = staging.STREAM_PREFIX + asset
+                self.put(rel, b"old version")
+                with self.assertRaisesRegex(ValueError, "изменённый ресурс"):
+                    staging.stage(self.builds)
+                self.assertEqual((current / "manifest.sha256").read_bytes(), receipt)
+                self.assertEqual(list(current.parent.iterdir()), [current])
+                self.put(rel, (staging.STREAMING / asset).read_bytes())
 
     def test_require_all_notices(self):
         assets = Path(__file__).resolve().parents[2] / "Assets" / "StreamingAssets"

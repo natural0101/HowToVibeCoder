@@ -61,8 +61,49 @@ def check_voice_manifest(folder, entries):
     return errors
 
 
+def check_registry(text, clips):
+    """Match logical names to the imported clips, not just files on disk."""
+    block = re.search(r"^  AudioEntries:\n(.*?)^  BundledVoLanguages:", text, re.M | re.S)
+    if not block or text.count("\n  AudioEntries:") != 1:
+        return ["GameAssetRegistry: expected one serialized audio table"]
+    rows = block[1].splitlines()
+    if len(rows) % 2:
+        return ["GameAssetRegistry: incomplete audio record"]
+    errors = []
+    seen = set()
+    for key, clip in zip(rows[::2], rows[1::2]):
+        name = key.removeprefix("  - Key: ")
+        link = re.fullmatch(r"    Clip: \{fileID: 8300000, guid: ([a-f0-9]{32}), type: 3\}", clip)
+        if name == key or name in seen or name not in clips or not link or link[1] != clips[name]:
+            errors.append(f"{name}: unexpected, duplicate or misdirected audio reference")
+        seen.add(name)
+    for name in sorted(clips.keys() - seen):
+        errors.append(f"{name}: clip missing in GameAssetRegistry")
+    return errors
+
+
+def imported_clips(folder):
+    clips = {}
+    owners = {}
+    for path in sorted(folder.rglob("*.wav")):
+        meta = path.with_suffix(".wav.meta")
+        guids = re.findall(r"^guid: ([a-f0-9]{32})$", meta.read_text(encoding="utf-8-sig"), re.M)
+        if len(guids) != 1:
+            raise ValueError(f"{meta}: expected exactly one import GUID")
+        guid = guids[0]
+        if guid in owners:
+            raise ValueError(f"{meta}: duplicate import GUID with {owners[guid]}")
+        owners[guid] = path
+        clips[path.relative_to(folder).with_suffix("").as_posix()] = guid
+    return clips
+
+
 def audit():
     errors = []
+    registry = ROOT / "Assets/Resources/GameAssetRegistry.asset"
+    clips = imported_clips(AUDIO)
+    errors.extend(check_registry(registry.read_text(encoding="utf-8-sig"), clips))
+    print(f"Checked {len(clips)} Unity audio keys against WAV import identifiers.")
     effects = tree(EFFECTS, "Assets/Audio/SFX")
     tracks = tree(UNITY_IMPORT, "Assets/Audio/Music")
     voices = tree(LEGACY, "assets/sounds/vo")

@@ -10,6 +10,8 @@ from pathlib import Path
 
 DATA = "HowToVibeCoder_Data"
 MONO = "MonoBleedingEdge"
+STREAMING = Path(__file__).resolve().parents[2] / "Assets/StreamingAssets"
+STREAM_PREFIX = f"{DATA}/StreamingAssets/"
 ASSEMBLIES = f"{DATA}/ScriptingAssemblies.json"
 STEAM_PLUGIN = f"{DATA}/Plugins/x86_64/steam_api64.dll"
 NATIVE = {
@@ -223,6 +225,11 @@ def prepare(source, pending, before, written, directories):
     for rel, expected in hashes.items():
         if file_hash(pending / "content" / rel) != expected:
             raise ValueError(f"Ошибка проверки копии: {rel}")
+    # Unity copies these verbatim. Check the incoming build, never compare a
+    # previous verified package to newer project files when replacing it.
+    for rel, expected in hashes.items():
+        if rel.startswith(STREAM_PREFIX) and file_hash(STREAMING / rel.removeprefix(STREAM_PREFIX)) != expected:
+            raise ValueError(f"В сборке устаревший или изменённый ресурс: {rel}")
     if inventory(source, source=True) != before:
         raise ValueError("Исходный билд изменился во время подготовки")
     manifest = manifest_bytes(hashes)
