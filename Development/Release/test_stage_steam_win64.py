@@ -1,0 +1,143 @@
+"""Small synthetic tree, never the developer's Win64 directory."""
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import stage_steam_win64 as staging
+
+
+class StageTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent)
+        self.addCleanup(temp.cleanup)
+        self.builds = Path(temp.name)
+        self.src = self.builds / "Win64"
+        pe = b"MZ" + bytes(58) + b"\x40\0\0\0PE\0\0\x64\x86"
+        for rel in staging.REQUIRED:
+            self.put(rel, pe if rel in staging.NATIVE else b"fixture")
+        self.put(f"{staging.DATA}/app.info", b"EntropicStudio\nHow to Vibe Coder\n")
+        self.put(f"{staging.DATA}/boot.config", b"wait-for-native-debugger=0\n")
+        self.put(staging.ASSEMBLIES, json.dumps({"names": [
+            "Assembly-CSharp.dll", "Steamworks.NET.dll", "UnityEngine.CoreModule.dll", "TestFixture.dll"
+        ]}).encode())
+        self.put(f"{staging.DATA}/Managed/TestFixture.dll", b"fixture")
+
+    def put(self, rel, data):
+        file = self.src / rel
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(data)
+
+    def test_only_runtime_files_with_external_hashes(self):
+        for rel in ("steam_appid.txt", f"{staging.DATA}/STEAM_APPID.TXT",
+                    "How to Vibe Coder_BurstDebugInformation_DoNotShip/data/symbols.txt",
+                    "Player.log", "stale.tmp", f"{staging.DATA}/Managed/test.pdb"):
+            self.put(rel, b"exclude")
+        job = staging.stage(self.builds)
+        content = job / "content"
+        self.assertEqual((self.src / "steam_appid.txt").read_bytes(), b"exclude")
+        files = {f.relative_to(content).as_posix() for f in content.rglob("*") if f.is_file()}
+        self.assertEqual(files, staging.REQUIRED | {f"{staging.DATA}/Managed/TestFixture.dll"})
+        expected = [hashlib.sha256((self.src / rel).read_bytes()).hexdigest() + "  " + rel for rel in sorted(files)]
+        self.assertEqual((job / "manifest.sha256").read_text().splitlines(), expected)
+        self.assertTrue(all((self.src / r).read_bytes() == (content / r).read_bytes() for r in files))
+
+    def test_reject_unknown(self):
+        self.put(f"{staging.DATA}/StreamingAssets/Config/privatesave.json", b"unsafe")
+        with self.assertRaisesRegex(ValueError, "лишние"):
+            staging.stage(self.builds)
+
+    def test_reject_debug(self):
+        self.put(f"{staging.DATA}/boot.config", b"wait-for-native-debugger=1")
+        with self.assertRaisesRegex(ValueError, "boot.config"):
+            staging.stage(self.builds)
+
+    def test_require_all_notices(self):
+        assets = Path(__file__).resolve().parents[2] / "Assets" / "StreamingAssets"
+        notices = {f"{staging.DATA}/StreamingAssets/{folder}/{file.name}"
+                   for folder in ("ThirdPartyFonts", "ThirdPartyNotices")
+                   for file in (assets / folder).glob("*.txt")}
+        self.assertEqual(len(notices), 13)
+        self.assertTrue(notices.issubset(staging.REQUIRED))
+
+    def test_reject_missing_assembly(self):
+        self.put(staging.ASSEMBLIES, (self.src / staging.ASSEMBLIES).read_bytes().replace(b"TestFixture", b"Missing"))
+        with self.assertRaisesRegex(ValueError, "Missing.dll"):
+            staging.stage(self.builds)
+
+    def test_corrupted_copy_never_publishes_content(self):
+        with patch.object(staging.hashlib, "file_digest", return_value=hashlib.sha256(b"corrupted")):
+            with self.assertRaisesRegex(ValueError, "проверки копии"):
+                staging.stage(self.builds)
+        self.assertEqual(list((self.builds / "SteamStaging").iterdir()), [])
+
+    def test_only_one_current(self):
+        current = staging.stage(self.builds)
+        self.assertEqual(current.name, "Current")
+        self.put(f"{staging.DATA}/level1", b"upgraded")
+        self.assertEqual(staging.stage(self.builds), current)
+        self.assertEqual((current / "content" / staging.DATA / "level1").read_bytes(), b"upgraded")
+        self.assertEqual(list(current.parent.iterdir()), [current])
+
+    def test_foreign_content_blocks_replacement(self):
+        current = staging.stage(self.builds)
+        foreign = current / "content" / "notes.txt"
+        foreign.write_text("keep")
+        with self.assertRaises(ValueError):
+            staging.stage(self.builds)
+        self.assertEqual(foreign.read_text(), "keep")
+        self.assertEqual(list(current.parent.iterdir()), [current])
+
+    def test_modified_file_blocks_replacement(self):
+        current = staging.stage(self.builds)
+        changed = current / "content" / staging.DATA / "level0"
+        changed.write_text("changed")
+        with self.assertRaises(ValueError):
+            staging.stage(self.builds)
+        self.assertEqual(changed.read_text(), "changed")
+
+    def test_unmarked_output_is_not_ours(self):
+        current = staging.stage(self.builds)
+        marker = current / ".htvc-staging"
+        marker.write_text("someone else's output")
+        with self.assertRaises(ValueError):
+            staging.stage(self.builds)
+        self.assertEqual(marker.read_text(), "someone else's output")
+
+    def test_preexisting_workdir_is_not_ours(self):
+        existing = self.builds / "SteamStaging" / ".pending"
+        existing.mkdir(parents=True)
+        (existing / "keep").write_text("reserved")
+        with self.assertRaises(FileExistsError):
+            staging.stage(self.builds)
+        self.assertEqual((existing / "keep").read_text(), "reserved")
+
+    def test_hardlink_blocks_replacement(self):
+        current = staging.stage(self.builds)
+        link = self.builds / "outside"
+        link.hardlink_to(current / "content" / staging.DATA / "level0")
+        with self.assertRaises(ValueError):
+            staging.stage(self.builds)
+        self.assertEqual(link.read_bytes(), b"fixture")
+
+    def test_rollback_on_rename_error(self):
+        current = staging.stage(self.builds)
+        original = Path.rename
+        self.put(f"{staging.DATA}/level1", b"upgraded")
+
+        def fail_install(path, other):
+            if path.name == ".pending":
+                raise OSError("install failed")
+            return original(path, other)
+
+        with patch.object(Path, "rename", fail_install):
+            with self.assertRaisesRegex(OSError, "install failed"):
+                staging.stage(self.builds)
+        self.assertEqual((current / "content" / staging.DATA / "level1").read_bytes(), b"fixture")
+        self.assertEqual(list(current.parent.iterdir()), [current])
+
+
+if __name__ == "__main__":
+    unittest.main()
