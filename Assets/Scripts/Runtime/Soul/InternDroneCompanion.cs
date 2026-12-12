@@ -43,6 +43,58 @@ namespace HowToVibeCoder.Soul
         public bool IsHaulingCoder => _carriedCoder != null &&
             (State == InternDroneState.HaulingToDesk || State == InternDroneState.HaulingToVeronika);
 
+        [Serializable]
+        public struct SavedDelivery
+        {
+            public InternDroneState State;
+            public Vector3 Position;
+            public float Yaw;
+            public string DeskKey;
+
+            public bool IsHauling => State is InternDroneState.HaulingToDesk or InternDroneState.HaulingToVeronika;
+        }
+
+        internal SavedDelivery CaptureDelivery(VibeCoderNPC npc)
+        {
+            bool collecting = State == InternDroneState.MovingToCoder && _targetCoder == npc && npc.State == CoderAIState.Subdued;
+            if (!collecting && !(IsHaulingCoder && _carriedCoder == npc && npc.State == CoderAIState.Carried))
+                return default;
+
+            return new SavedDelivery {
+                State = State, Position = transform.position, Yaw = transform.eulerAngles.y,
+                DeskKey = _targetDesk ? _targetDesk.SaveKey : null
+            };
+        }
+
+        internal bool TryRestoreDelivery(VibeCoderNPC npc, SavedDelivery delivery)
+        {
+            var coop = LanCoopSession.Instance;
+            if (!isActiveAndEnabled || !npc || _carriedCoder || _targetCoder ||
+                GameStateManager.Instance.CurrentFloor != 1 || (coop && coop.ConnectedPlayerCount > 1) ||
+                (!delivery.IsHauling && delivery.State != InternDroneState.MovingToCoder) ||
+                !float.IsFinite(delivery.Position.sqrMagnitude) || !float.IsFinite(delivery.Yaw))
+                return false;
+
+            transform.SetPositionAndRotation(delivery.Position, Quaternion.Euler(0f, delivery.Yaw, 0f));
+            ResetMotion();
+            State = delivery.State;
+            if (delivery.IsHauling) AttachCargo(npc);
+            else _targetCoder = npc;
+
+            // Normal routing checks whether the saved destination is still free on the first tick.
+            _targetDesk = null;
+            if (State != InternDroneState.HaulingToVeronika && !string.IsNullOrEmpty(delivery.DeskKey))
+            {
+                foreach (var desk in FindObjectsByType<InteractableStation>(FindObjectsSortMode.None))
+                {
+                    if (desk.Kind != StationKind.GalleyWorkstation || desk.SaveKey != delivery.DeskKey) continue;
+                    _targetDesk = desk;
+                    break;
+                }
+            }
+            return true;
+        }
+
         public string CurrentStatusLabel
         {
             get
@@ -228,7 +280,7 @@ namespace HowToVibeCoder.Soul
 
             if (!_wasSoloVisible)
             {
-                SnapNearPlayer(player.transform);
+                if (State == InternDroneState.FollowPlayer) SnapNearPlayer(player.transform);
                 SetVisualsVisible(true);
                 _wasSoloVisible = true;
             }
@@ -267,6 +319,11 @@ namespace HowToVibeCoder.Soul
             transform.position = desired;
             Vector3 flatForward = new Vector3(playerTf.forward.x, 0f, playerTf.forward.z);
             if (IsValidLookDirection(flatForward)) transform.rotation = Quaternion.LookRotation(flatForward);
+            ResetMotion();
+        }
+
+        private void ResetMotion()
+        {
             _followVelocity = Vector3.zero;
             _lastPosition = transform.position;
             _lastYaw = transform.eulerAngles.y;
@@ -465,7 +522,7 @@ namespace HowToVibeCoder.Soul
             }
         }
 
-        private void PickUpCoder(VibeCoderNPC coder, GameStateManager gsm)
+        private void AttachCargo(VibeCoderNPC coder)
         {
             _carriedCoder = coder;
             _targetCoder = null;
@@ -476,7 +533,11 @@ namespace HowToVibeCoder.Soul
             {
                 if (cols[i] != null) cols[i].enabled = false;
             }
+        }
 
+        private void PickUpCoder(VibeCoderNPC coder, GameStateManager gsm)
+        {
+            AttachCargo(coder);
             _targetDesk = FindNearestFreeDesk(transform.position);
             if (_targetDesk != null)
             {
@@ -517,8 +578,7 @@ namespace HowToVibeCoder.Soul
                 if (cols[i] != null) cols[i].enabled = true;
             }
 
-            desk.IsOccupied = true;
-            coder.SeatAtWorkstation(desk.transform.position + desk.transform.forward * 1.05f, desk.transform.rotation * Quaternion.Euler(0f, 180f, 0f));
+            desk.SeatCoder(coder);
             gsm.SeatedCodersCount++;
             gsm.OnCoderHandled(coder.Species, false);
             gsm.AddCash(75, LocalizationDB.FormatT(

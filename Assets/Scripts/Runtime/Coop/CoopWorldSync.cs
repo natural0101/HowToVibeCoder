@@ -17,6 +17,7 @@ namespace HowToVibeCoder.Coop
         public int netId;
         public int speciesIdx;
         public bool isShiny;
+        public bool distracted;
         public bool isGuru;
         public bool isEnforcer;
         public float px, py, pz;
@@ -430,6 +431,7 @@ namespace HowToVibeCoder.Coop
                     netId = npc.NetId,
                     speciesIdx = npc.SpeciesIndex,
                     isShiny = npc.IsShiny,
+                    distracted = npc.IsSlacking,
                     isGuru = npc.IsGuru,
                     isEnforcer = npc.IsEnforcer,
                     px = p.x,
@@ -518,6 +520,7 @@ namespace HowToVibeCoder.Coop
                 if (coder.netId <= 0 || !_seenNetIds.Add(coder.netId) ||
                     coder.speciesIdx < 0 || coder.speciesIdx >= GameStateManager.VibeCoderSpecies.Length ||
                     coder.state < (int)CoderAIState.Patrolling || coder.state > (int)CoderAIState.SeatedAtDesk ||
+                    (coder.distracted && coder.state != (int)CoderAIState.SeatedAtDesk) ||
                     !IsValidHealth(coder.hp) || !IsValidPosition(coder.px, coder.py, coder.pz) ||
                     !LanCoopSession.IsValidYaw(coder.yaw))
                     return false;
@@ -635,7 +638,7 @@ namespace HowToVibeCoder.Coop
                 }
 
                 npc.ApplyNetworkSnapshot(position, c.yaw,
-                    (CoderAIState)c.state, c.hp, c.isShiny);
+                    (CoderAIState)c.state, c.hp, c.isShiny, c.distracted);
             }
 
             for (int i = 0; i < existing.Length; i++)
@@ -655,8 +658,10 @@ namespace HowToVibeCoder.Coop
                 }
             }
             _coderLookup.Clear();
+            gsm.SlackingCount = 0;
             foreach (var coder in coders)
             {
+                if (coder.distracted) gsm.SlackingCount++;
                 ReserveId(coder.netId);
                 _coderLookup.Add(coder.netId, _rosterCandidates[coder.netId]);
             }

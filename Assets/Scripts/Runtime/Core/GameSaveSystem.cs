@@ -467,7 +467,6 @@ namespace HowToVibeCoder.Core
             gsm.RestoreContracts(data.Contracts);
             gsm.HasStartedShift = true;
             if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.RestoreState(data.Threats);
-            if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders, data.Floor1Arrivals);
             var stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
             if (data.Stations != null)
                 foreach (var station in stations)
@@ -475,7 +474,9 @@ namespace HowToVibeCoder.Core
                     var saved = Array.Find(data.Stations, entry => entry != null && entry.Key == station.SaveKey);
                     if (saved != null) station.RestoreState(saved);
                 }
-            else RestoreLegacySeats(stations, gsm.SeatedCodersCount);
+            // Resolve workers and intern routes against restored desks, not their initial scene poses.
+            if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders, data.Floor1Arrivals);
+            if (data.Stations == null) RestoreLegacySeats(stations, gsm.SeatedCodersCount);
             if (ElevatorBossController.Instance) ElevatorBossController.Instance.RestoreState(data.Boss);
             if (Floor2Director.Instance) Floor2Director.Instance.RestoreState(data.Floor2);
             HowToVibeCoder.Floor2.Floor2PlungerPickup.RestoreSavedState(
@@ -544,13 +545,13 @@ namespace HowToVibeCoder.Core
 
         private static void RestoreLegacySeats(InteractableStation[] stations, int count)
         {
-            foreach (var station in stations.Where(s => s.Kind == StationKind.GalleyWorkstation).OrderBy(s => s.SaveKey).Take(count))
+            var desks = stations.Where(s => s.Kind == StationKind.GalleyWorkstation).ToArray();
+            int missing = Mathf.Max(0, count - desks.Count(s => s.IsOccupied));
+            foreach (var station in desks.Where(s => !s.IsOccupied).OrderBy(s => s.SaveKey).Take(missing))
             {
-                station.IsOccupied = true;
                 var npc = new GameObject("VibeCoder_RestoredDesk").AddComponent<VibeCoderNPC>();
                 npc.Initialize(0, station.transform.position);
-                npc.SeatAtWorkstation(station.transform.position + station.transform.forward * 1.05f,
-                    station.transform.rotation * Quaternion.Euler(0, 180f, 0));
+                station.SeatCoder(npc);
             }
         }
 

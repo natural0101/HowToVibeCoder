@@ -50,10 +50,14 @@ namespace HowToVibeCoder.Entities
         public sealed class SavedCoder
         {
             public int SpeciesIndex;
+            public InternDroneCompanion.SavedDelivery Delivery;
             public CoderAIState State;
             public Vector3 Position;
             public Quaternion Rotation;
             public float Health, Ego;
+            public string DeskKey;
+            public float WorkSecondsLeft;
+            public bool Distracted;
             public bool Shiny, Guru, Enforcer, BossRogue;
         }
 
@@ -66,7 +70,9 @@ namespace HowToVibeCoder.Entities
                 var npc = npcs[i];
                 saved[i] = new SavedCoder { SpeciesIndex = npc.SpeciesIndex, State = npc.State,
                     Position = npc.transform.position, Rotation = npc.transform.rotation,
+                    Delivery = InternDroneCompanion.Instance ? InternDroneCompanion.Instance.CaptureDelivery(npc) : default,
                     Health = npc.Health, Ego = npc.Ego, Shiny = npc.IsShiny,
+                    DeskKey = npc.DeskKey, WorkSecondsLeft = npc.WorkSecondsLeft, Distracted = npc.IsSlacking,
                     Guru = npc.IsGuru, Enforcer = npc.IsEnforcer, BossRogue = npc.name == "RogueCoder" };
             }
             return saved;
@@ -105,6 +111,7 @@ namespace HowToVibeCoder.Entities
             _active.Clear();
             var gsm = GameStateManager.Instance;
             gsm.CarriedCoder = null;
+            gsm.SlackingCount = 0;
             // Older saves only stored the population. Preserve the old fallback
             // without granting an extra instant arrival on every Continue.
             _nextSpeciesCursor = arrivals.Recorded ? Mathf.Clamp(arrivals.NextSpecies, 0, int.MaxValue / 2) : saved?.Length ?? 0;
@@ -126,7 +133,18 @@ namespace HowToVibeCoder.Entities
                 npc.Health = Mathf.Clamp(data.Health, 1f, npc.MaxHealth);
                 npc.Ego = Mathf.Clamp(data.Ego, 0f, 100f);
                 if (data.State == CoderAIState.SeatedAtDesk)
-                    npc.SeatAtWorkstation(data.Position, data.Rotation);
+                {
+                    var desk = InteractableStation.ResolveDesk(data.DeskKey, data.Position);
+                    if (desk) desk.SeatCoder(npc, data.WorkSecondsLeft, data.Distracted);
+                    else npc.SeatAtWorkstation(data.Position, data.Rotation, data.WorkSecondsLeft, data.Distracted);
+                }
+                // Drone cargo must never take the player's hands, even if it is
+                // restored first or the current co-op session has no solo helper.
+                else if (data.State == CoderAIState.Carried && data.Delivery.IsHauling)
+                {
+                    if (!InternDroneCompanion.Instance || !InternDroneCompanion.Instance.TryRestoreDelivery(npc, data.Delivery))
+                        npc.DropFromCarry(new Vector3(data.Position.x, .01f, data.Position.z));
+                }
                 else if (data.State == CoderAIState.Carried && gsm.CarriedCoder == null)
                 {
                     npc.State = CoderAIState.Carried;
@@ -139,6 +157,9 @@ namespace HowToVibeCoder.Entities
                     // A mid-throw save has no flight velocity; land upright and catchable on reload.
                     // The same applies to extra carried actors when only one can return to the player's hands.
                     npc.DropFromCarry(new Vector3(data.Position.x, .01f, data.Position.z));
+                    if (data.State == CoderAIState.Subdued && data.Delivery.State == InternDroneState.MovingToCoder &&
+                        InternDroneCompanion.Instance)
+                        InternDroneCompanion.Instance.TryRestoreDelivery(npc, data.Delivery);
                 }
                 else npc.State = data.State;
                 if (!data.Guru && !data.Enforcer && !data.BossRogue && npc.State != CoderAIState.SeatedAtDesk) _active.Add(npc);

@@ -810,6 +810,31 @@ namespace HowToVibeCoder.Coop
             }, true);
         }
 
+        internal void RequestDeskReminder(int netId)
+        {
+            if (Role != CoopRole.Guest || _hostPlayerId == 0 || netId <= 0) return;
+            SendCustomPacket(new CoopPacketDto { kind = "remind", playerId = LocalPlayerId, intArg = netId }, true);
+        }
+
+        private void HandleDeskReminder(CoopPacketDto packet)
+        {
+            var game = GameStateManager.Instance;
+            var player = PlayerFPSController.Instance;
+            if (Role != CoopRole.Host || !game || !player || game.CurrentScreen != GameScreen.Playing ||
+                packet.floor != game.CurrentFloor || !TryGetRemoteAvatar(packet.playerId, out var avatar) ||
+                !avatar.isActiveAndEnabled || avatar.IsDowned || avatar.IsCarriedByTeammate) return;
+
+            var coder = CoopWorldSync.Instance?.FindCoderByNetId(packet.intArg);
+            if (!coder || !coder.IsSlacking) return;
+            // Trust the host's roster and the peer's last pose, never an action-supplied position.
+            var eye = avatar.transform.position + Vector3.up * 1.55f;
+            var toDesk = coder.transform.position + Vector3.up * 1.25f - eye;
+            if (Physics.Raycast(eye, toDesk, out var hit, player.InteractDistance,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                hit.collider.GetComponentInParent<VibeCoderNPC>() == coder)
+                coder.ResumeDeskWork();
+        }
+
         public void BroadcastCoderThrow(int coderNetId, Vector3 origin, Vector3 velocity)
         {
             var sync = CoopWorldSync.Instance;
@@ -971,6 +996,7 @@ namespace HowToVibeCoder.Coop
                 case "revive":
                 case "full":
                     return pkt.targetPlayerId > 0;
+                case "remind":
                 case "throw":
                     return pkt.intArg > 0;
                 case "downed":
@@ -1245,7 +1271,7 @@ namespace HowToVibeCoder.Coop
                              (!_remoteAvatars.ContainsKey(pkt.playerId) && (!presence || _remoteAvatars.Count >= MaxPlayers - 1)))
                         continue;
                     // RemovePeer relays a single bye for both explicit leaves and timeouts.
-                    if (pkt.kind != "bye") RelayPeerPacket(pkt, ep != null);
+                    if (pkt.kind != "bye" && pkt.kind != "remind") RelayPeerPacket(pkt, ep != null);
                 }
 
                 if (Role == CoopRole.Guest && pkt.boolArg && presence)
@@ -1344,6 +1370,9 @@ namespace HowToVibeCoder.Coop
                         HandleDownedPacket(pkt);
                         break;
                     }
+                    case "remind":
+                        HandleDeskReminder(pkt);
+                        break;
                     case "throw":
                     {
                         HandleCoderThrowPacket(pkt);

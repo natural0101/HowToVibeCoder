@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -96,11 +97,30 @@ namespace HowToVibeCoder.Editor
                 Check(Room.Role == CoopRole.Host, "Host opens the local room");
                 var partner = new CoopPacketDto { kind = "hello", floor = 1, playerId = hostId + 1,
                     sequence = 1, displayName = "Guest", px = -3f, pz = 6f };
+                var worker = VibeCoderManager.Instance.SpawnNextCoder();
+                worker.SeatAtWorkstation(new Vector3(-3f, 0, 8f), Quaternion.identity, distracted: true);
+                partner.px = 5f;
                 Send(peer, Endpoint, partner);
                 await loop.Frames(6);
                 hello = Receive(peer, "hello", 1, out _);
                 first = Receive(peer, "world", 1, out _);
                 Check(hello.boolArg && first.playerId == hostId && Room.ConnectedPlayerCount == 2, "Host sends a real F1 snapshot");
+
+                var message = new CoopPacketDto { kind = "remind", playerId = partner.playerId,
+                    floor = 1, intArg = worker.NetId };
+                int cash = Game.Cash;
+                Send(peer, Endpoint, message);
+                await loop.Frames(4);
+                Check(worker.IsSlacking && Game.Cash == cash, "Distant peer cannot claim a desk reward");
+                partner.px = -3f;
+                partner.kind = "pose";
+                partner.sequence++;
+                Send(peer, Endpoint, partner);
+                await loop.Frames(12);
+                Send(peer, Endpoint, message);
+                Send(peer, Endpoint, message);
+                await loop.Frames(4);
+                Check(!worker.IsSlacking && Game.Cash == cash + 15, "Nearby peer earns the shared reward exactly once");
 
                 // Fixture: only the signed departure is supplied. The entire lift runs normally.
                 Game.BossDefeated = Game.IsFloor2Unlocked = true;
@@ -133,6 +153,15 @@ namespace HowToVibeCoder.Editor
                 Send(host, guest, first);
                 await loop.Frames(5);
                 Check(Room.Role == CoopRole.Guest && !GameSaveSystem.CanTravelToFloor(2, out _), "Guest cannot start a separate ride");
+                var replica = UnityEngine.Object.FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None)
+                    .Single(n => n.State == CoderAIState.SeatedAtDesk);
+                int initialCash = Game.Cash;
+                Check(replica.IsSlacking && replica.CanInteract(), "Guest sees the host's distracted worker");
+                replica.Interact(Game.gameObject);
+                await loop.Frames(2);
+                var reminder = Receive(host, "remind", 1, out _);
+                Check(reminder.intArg == replica.NetId && replica.IsSlacking && Game.Cash == initialCash,
+                    "Guest requests a reminder but cannot issue cash locally");
                 var invalid = second;
                 var stale = JsonUtility.FromJson<WorldSnapshotDto>(second.payload);
                 stale.arrivedFrom = 0;

@@ -201,6 +201,121 @@ namespace HowToVibeCoder.Editor
             G.SetScreen(GameScreen.Playing);
         }
 
+        private static async Task CheckInternDelivery()
+        {
+            // Keep the player's coder in hand throughout the intern's separate pickup and delivery.
+            var drone = HowToVibeCoder.Soul.InternDroneCompanion.Instance;
+            var cargo = VibeCoderManager.Instance.SpawnNextCoder();
+            Check(drone && cargo, "Solo intern and a separate delivery target are present");
+            int handSpecies = ((VibeCoderNPC)G.CarriedCoder).SpeciesIndex, cargoSpecies = cargo.SpeciesIndex;
+            int beforeSeats = G.SeatedCodersCount, beforeSales = G.TotalCodersSoldToHr;
+            bool HandIntact() => G.CarriedCoder is VibeCoderNPC hand && hand.State == CoderAIState.Carried &&
+                hand.SpeciesIndex == handSpecies;
+            var command = drone.GetType().GetMethod("HandleCommandKey",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            void CommandIntern() => command.Invoke(drone, new object[] { P, G });
+            P.RestoreSavedPose(new Vector3(-3f, .05f, 4f), 0, 0, 100, 100);
+            cargo.DropFromCarry(new Vector3(-3f, .01f, 6f));
+            var start = new Vector3(6f, .05f, 6f);
+            drone.transform.position = start;
+            CommandIntern();
+            G.SetScreen(GameScreen.Pause); await Reload();
+            drone = HowToVibeCoder.Soul.InternDroneCompanion.Instance;
+            Check(drone.State == HowToVibeCoder.Soul.InternDroneState.MovingToCoder &&
+                Vector3.Distance(drone.transform.position, start) < 1.5f && HandIntact(),
+                "Intern resumes the pickup from the saved position without snapping back to the player");
+            for (int i = 0; i < 80 && !drone.IsHaulingCoder; i++) await loop.Frames(1);
+            Check(drone.IsHaulingCoder && drone.State == HowToVibeCoder.Soul.InternDroneState.HaulingToDesk,
+                "Resumed pickup reaches its target and selects an open desk");
+            var route = VibeCoderManager.CapturePopulation().Single(n => n.Delivery.IsHauling).Delivery;
+            G.SetScreen(GameScreen.Pause); await Reload();
+            drone = HowToVibeCoder.Soul.InternDroneCompanion.Instance;
+            var loads = VibeCoderManager.CapturePopulation().Where(n => n.State == CoderAIState.Carried).ToArray();
+            Check(HandIntact() && drone.IsHaulingCoder && loads.Length == 2 && !string.IsNullOrEmpty(route.DeskKey) &&
+                loads.Count(n => n.SpeciesIndex == cargoSpecies && n.Delivery.State == route.State &&
+                    n.Delivery.DeskKey == route.DeskKey) == 1 && G.SeatedCodersCount == beforeSeats,
+                "Player and intern retained distinct cargo; the same desk is targeted without early credit");
+            CommandIntern();
+            G.SetScreen(GameScreen.Pause); await Reload();
+            drone = HowToVibeCoder.Soul.InternDroneCompanion.Instance;
+            Check(drone.IsHaulingCoder && drone.State == HowToVibeCoder.Soul.InternDroneState.HaulingToVeronika &&
+                HandIntact() && G.TotalCodersSoldToHr == beforeSales,
+                "Continue preserves the HR diversion without a premature sale");
+            for (int i = 0; i < 160 && drone.IsHaulingCoder; i++) await loop.Frames(1);
+            await loop.Frames(2);
+            Check(!drone.IsHaulingCoder && HandIntact() && G.TotalCodersSoldToHr == beforeSales + 1 &&
+                G.SeatedCodersCount == beforeSeats, "Only the intern's cargo was delivered to HR");
+            G.SetScreen(GameScreen.Pause); await Reload();
+            Check(HandIntact() && G.TotalCodersSoldToHr == beforeSales + 1 &&
+                VibeCoderManager.CapturePopulation().Count(n => n.State == CoderAIState.Carried) == 1 &&
+                !HowToVibeCoder.Soul.InternDroneCompanion.Instance.IsHaulingCoder,
+                "Completed intern delivery does not replay or duplicate the cargo on Continue");
+        }
+
+        private static async Task CheckDeskReminder(string save)
+        {
+            VibeCoderNPC Worker() => Object.FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None)
+                .Single(n => n.State == CoderAIState.SeatedAtDesk);
+            foreach (bool shiny in new[] { false, true })
+            {
+                var npc = Worker();
+                npc.SeatAtWorkstation(npc.transform.position, npc.transform.rotation, .9f);
+                G.SetScreen(GameScreen.Pause);
+                Check(GameSaveSystem.SaveNow(), "Saved a worker just before a distraction");
+                var file = JObject.Parse(File.ReadAllText(save));
+                var desk = file["Coders"].Single(n => (int)n["State"] == (int)CoderAIState.SeatedAtDesk);
+                Check(Math.Abs((float)desk["WorkSecondsLeft"] - .9f) < .001f, "Exact work timer captured");
+                desk["Shiny"] = shiny;
+                var station = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
+                    .Single(d => d.Kind == StationKind.GalleyWorkstation && d.IsOccupied);
+                string key = station.SaveKey;
+                Check((string)desk["DeskKey"] == key, "Workstation identity saved with its employee");
+                if (!shiny)
+                {
+                    // Reproduce a pre-chair save on the back of the partition.
+                    ((JObject)desk).Remove("DeskKey");
+                    var legacy = station.transform.position + station.transform.forward * 1.05f;
+                    desk["Position"] = new JObject { ["x"] = legacy.x, ["y"] = legacy.y, ["z"] = legacy.z };
+                }
+                File.WriteAllText(save, file.ToString());
+                await LoadCheckpointAsync(() => loop.Frames(1));
+                npc = Worker();
+                station = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).Single(d => d.SaveKey == key);
+                Check(Vector3.Distance(npc.transform.position, station.SeatPosition) < .01f &&
+                    Vector3.Dot(npc.transform.forward, station.transform.forward) > .99f,
+                    "Worker faces the correct monitor from the chair, legacy=" + !shiny);
+                for (int i = 0; i < 80 && !npc.IsSlacking; i++) await loop.Frames(1);
+                Check(npc.IsSlacking && G.SlackingCount == 1, "The remaining work interval survives reload");
+                G.SetScreen(GameScreen.Pause);
+                await Reload();
+                npc = Worker();
+                await loop.Frames(2);
+                if (shiny)
+                {
+                    Check(!npc.transform.Find("ShinyAuraRing").gameObject.activeSelf &&
+                        !npc.transform.Find("ShinySparkleParticles").gameObject.activeSelf &&
+                        !npc.GetComponentsInChildren<LineRenderer>().Any(l => l.name.StartsWith("Shiny")),
+                        "Seated rarity markers keep the keyboard and face clear");
+                }
+                Check(npc.IsShiny == shiny && npc.CanInteract() && G.SlackingCount == 1,
+                    "A distracted worker stays distracted after Continue, shiny=" + shiny);
+                int cash = G.Cash;
+                npc.Interact(P.gameObject);
+                npc.Interact(P.gameObject);
+                Check(G.Cash == cash + 15 && !npc.CanInteract() && !npc.IsSlacking && G.SlackingCount == 0,
+                    "One reminder consumes the distraction and pays exactly once");
+                Check(npc.transform.Find("Status").gameObject.activeSelf == shiny, "Reminder restores original badge visibility");
+                G.SetScreen(GameScreen.Pause);
+                await Reload();
+                Check(!Worker().IsSlacking && !Worker().CanInteract() && G.SlackingCount == 0,
+                    "A completed reminder cannot be claimed again on Continue");
+                var last = JObject.Parse(File.ReadAllText(save))["Coders"]
+                    .Single(n => (int)n["State"] == (int)CoderAIState.SeatedAtDesk);
+                Check((float)last["WorkSecondsLeft"] >= 32f && (float)last["WorkSecondsLeft"] <= 42f,
+                    "The resumed work interval is saved");
+            }
+        }
+
         public static async void Run()
         {
             BatchPlayModeLoop.SilenceAudio();
@@ -254,6 +369,16 @@ namespace HowToVibeCoder.Editor
                     var station = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
                         .Where(s => s.Kind == StationKind.GalleyWorkstation)
                         .OrderBy(s => s.SaveKey, StringComparer.Ordinal).First();
+                    var desks = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
+                        .Where(d => d.Kind == StationKind.GalleyWorkstation).ToArray();
+                    Check(desks.Length == 4 && desks.All(d => d.transform.Find(InteractableStation.WorkSeat) &&
+                        d.transform.InverseTransformPoint(d.SeatPosition).z < -.6f &&
+                        Vector3.Distance(d.SeatPosition, d.transform.Find("f1_keyboard_75").position) < 1f),
+                        "All four chairs are on the keyboard side within reach");
+                    var chairs = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)
+                        .Where(m => m.name == "f1_ergo_chair").ToArray();
+                    Check(desks.All(d => chairs.Count(m => Vector3.Distance(m.bounds.center,
+                        d.SeatPosition + Vector3.up * .59f) < .6f) == 1), "Each desk has exactly one chair");
                     string stationKey = station.SaveKey;
                     var first = VibeCoderManager.Instance.SpawnNextCoder();
                     first.State = CoderAIState.Subdued; first.Interact(P.gameObject);
@@ -266,6 +391,7 @@ namespace HowToVibeCoder.Editor
                     station = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).First(s => s.SaveKey == stationKey);
                     Check(station.IsOccupied && !station.CanInteract(), "Occupied desk cannot grant another seating bonus");
                     Check(G.CarriedCoder is VibeCoderNPC carried && carried.State == CoderAIState.Carried, "Coder in hands survived scene reload");
+                    await CheckInternDelivery();
                     G.CarriedCoder = null;
                     foreach (var npc in Object.FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None).Where(n => n.State == CoderAIState.Carried))
                         npc.DropFromCarry(new Vector3(-15, 0, 7));
@@ -273,6 +399,7 @@ namespace HowToVibeCoder.Editor
                     W.RestoreWeaponAfterCarry();
                     await loop.Frames(2);
 
+                    await CheckDeskReminder(save);
                     G.OwnedWeaponsMask |= (1 << (int)WeaponType.SolderingIron) | (1 << (int)WeaponType.MicroUzi);
                     G.HasElevatorKeycard = true;
                     W.Equip(WeaponType.MicroUzi); W.UziAmmo = 17;

@@ -21414,6 +21414,7 @@ Transform:
   - {fileID: 1419640322}
   - {fileID: 988057747}
   - {fileID: 837592590}
+  - {fileID: 1443597403}
   m_Father: {fileID: 562697788}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &43876413
@@ -169248,6 +169249,7 @@ Transform:
   - {fileID: 132347370}
   - {fileID: 1202792668}
   - {fileID: 2145508486}
+  - {fileID: 854149731}
   m_Father: {fileID: 562697788}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &347126462
@@ -223334,6 +223336,7 @@ Transform:
   - {fileID: 1336674281}
   - {fileID: 37794014}
   - {fileID: 662177932}
+  - {fileID: 1442969448}
   m_Father: {fileID: 562697788}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &452613434
@@ -276137,16 +276140,12 @@ Transform:
   - {fileID: 902880449}
   - {fileID: 360348593}
   - {fileID: 1801588659}
-  - {fileID: 1443597403}
   - {fileID: 1117274205}
   - {fileID: 1192391815}
-  - {fileID: 1442969448}
   - {fileID: 2080613137}
   - {fileID: 788963673}
-  - {fileID: 854149731}
   - {fileID: 1955244157}
   - {fileID: 1790941830}
-  - {fileID: 1994313032}
   - {fileID: 417092323}
   - {fileID: 1227245979}
   - {fileID: 331103950}
@@ -423884,7 +423883,7 @@ GameObject:
   - component: {fileID: 854149733}
   - component: {fileID: 854149732}
   m_Layer: 0
-  m_Name: f1_ergo_chair
+  m_Name: WorkSeat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -423898,13 +423897,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 854149730}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.9953962, z: -0, w: -0.09584573}
-  m_LocalPosition: {x: -14.5, y: 0.021, z: 13.09}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -0.74}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 103987831}
-  m_Father: {fileID: 562697788}
+  m_Father: {fileID: 347126461}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &854149732
 MonoBehaviour:
@@ -726613,7 +726612,7 @@ GameObject:
   - component: {fileID: 1442969450}
   - component: {fileID: 1442969449}
   m_Layer: 0
-  m_Name: f1_ergo_chair
+  m_Name: WorkSeat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -726627,13 +726626,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1442969447}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.99691737, z: -0, w: 0.07845909}
-  m_LocalPosition: {x: -20.7, y: 0.021, z: 6.59}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -0.74}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1668340999}
-  m_Father: {fileID: 562697788}
+  m_Father: {fileID: 452613433}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1442969449
 MonoBehaviour:
@@ -726974,7 +726973,7 @@ GameObject:
   - component: {fileID: 1443597405}
   - component: {fileID: 1443597404}
   m_Layer: 0
-  m_Name: f1_ergo_chair
+  m_Name: WorkSeat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -726988,13 +726987,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1443597402}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.9953962, z: -0, w: -0.09584573}
-  m_LocalPosition: {x: -14.5, y: 0.021, z: 6.59}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -0.74}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1365947252}
-  m_Father: {fileID: 562697788}
+  m_Father: {fileID: 43876412}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1443597404
 MonoBehaviour:
@@ -1013626,7 +1013625,7 @@ GameObject:
   - component: {fileID: 1994313034}
   - component: {fileID: 1994313033}
   m_Layer: 0
-  m_Name: f1_ergo_chair
+  m_Name: WorkSeat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1013640,13 +1013639,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1994313031}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.99691737, z: -0, w: 0.07845909}
-  m_LocalPosition: {x: -20.7, y: 0.021, z: 13.09}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -0.74}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 432067996}
-  m_Father: {fileID: 562697788}
+  m_Father: {fileID: 2069674946}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1994313033
 MonoBehaviour:
@@ -1053702,6 +1053701,7 @@ Transform:
   - {fileID: 2133859562}
   - {fileID: 1918448106}
   - {fileID: 732545204}
+  - {fileID: 1994313032}
   m_Father: {fileID: 562697788}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2069674947

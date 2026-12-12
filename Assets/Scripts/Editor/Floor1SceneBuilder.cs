@@ -1405,6 +1405,17 @@ namespace HowToVibeCoder.Editor
             screen.transform.localScale=Vector3.one;
         }
 
+        private static void FitWorkSeat(Transform desk)
+        {
+            var chair = Floor1AAAUpgradeIngestor.TryInstantiateNormalized("f1_ergo_chair.glb", desk, 1.18f);
+            if (!chair) throw new InvalidOperationException("Missing ergonomic chair for " + desk.name);
+            chair.name = InteractableStation.WorkSeat;
+            chair.transform.localPosition = Vector3.back * InteractableStation.SeatDepth;
+            var bounds = chair.AddComponent<BoxCollider>();
+            bounds.center = Vector3.up * .59f;
+            bounds.size = new Vector3(.696f, 1.18f, .683f);
+        }
+
         private static void SpawnStationLandmark(Transform parent, string name, string glbBase, Vector3 pos, float yaw, Vector3 size, Material fallbackMat, StationKind? stationKind)
         {
             bool isAtomicGalley = glbBase == "prop_workstation_full" && Floor1AAAUpgradeIngestor.HasAaaAsset("f1_desk_empty.glb");
@@ -1432,6 +1443,8 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
+            if (stationKind == StationKind.GalleyWorkstation)
+                FitWorkSeat(go.transform);
             if (stationKind == StationKind.ServerRack)
                 InstallLoreScreen(go.transform, "noc_server_telemetry", new Vector3(0, 1.51f, -.47f), 0, .64f, .32f);
             if (stationKind.HasValue)

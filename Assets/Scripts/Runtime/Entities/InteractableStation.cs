@@ -184,6 +184,38 @@ namespace HowToVibeCoder.Entities
             public Quaternion Rotation;
         }
 
+        // Playable desks have their own fixed chair. +Z points from the keyboard to the screens.
+        public const string WorkSeat = "WorkSeat";
+        public const float SeatDepth = .74f;
+        public Vector3 SeatPosition => transform.Find(WorkSeat) is Transform seat
+            ? seat.position : transform.TransformPoint(Vector3.back * SeatDepth);
+
+        internal void SeatCoder(VibeCoderNPC coder, float remaining = 0f, bool distracted = false)
+        {
+            IsOccupied = true;
+            coder.SeatAtWorkstation(SeatPosition, transform.rotation, remaining, distracted);
+            coder.DeskKey = SaveKey;
+        }
+
+        internal static InteractableStation ResolveDesk(string key, Vector3 position)
+        {
+            foreach (var station in Stations)
+            {
+                if (!station || station.Kind != StationKind.GalleyWorkstation) continue;
+                if (!string.IsNullOrEmpty(key))
+                {
+                    if (station.SaveKey == key) return station;
+                    continue;
+                }
+                // Earlier versions stored only the world position, on the wrong side of the screens.
+                var t = station.transform;
+                var legacy = t.position + t.forward * 1.05f;
+                if ((legacy - position).sqrMagnitude < .01f ||
+                    (station.SeatPosition - position).sqrMagnitude < .01f) return station;
+            }
+            return null;
+        }
+
         public string SaveKey
         {
             get
@@ -372,9 +404,8 @@ namespace HowToVibeCoder.Entities
                     var coder = gsm.CarriedCoder as VibeCoderNPC;
                     if (coder)
                     {
-                        IsOccupied = true;
                         gsm.CarriedCoder = null;
-                        coder.SeatAtWorkstation(transform.position + transform.forward * 1.05f, transform.rotation * Quaternion.Euler(0,180,0));
+                        SeatCoder(coder);
                         gsm.SeatedCodersCount++;
                         gsm.OnCoderHandled(coder.Species, false);
                         gsm.AddCash(75, LocalizationDB.FormatT("Кадр в Опенспейсе (+10% к выплатам, всего +{0}%)", "Coder seated in Open-Space (+10% payouts, total +{0}%)", gsm.SeatedCodersCount * 10));

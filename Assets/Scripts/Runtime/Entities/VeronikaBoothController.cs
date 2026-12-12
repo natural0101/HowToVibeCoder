@@ -287,30 +287,11 @@ namespace HowToVibeCoder.Entities
         private void ReachKeyboard(Transform hand, Transform fingertip, float keyColumn, float keystroke)
         {
             if (hand == null || fingertip == null || hand.parent == null || hand.parent.parent == null) return;
-            Transform elbow = hand.parent;
-            Transform shoulder = elbow.parent;
+            Transform shoulder = hand.parent.parent;
             float side = Mathf.Sign(Vector3.Dot(shoulder.position - _receptionBody.position, transform.right));
             Vector3 key = _keyboard.position + transform.right * (side * 0.085f + keyColumn * 0.018f)
                 - transform.forward * 0.055f + transform.up * (0.05f - 0.012f * keystroke);
-            Vector3 wrist = key - (transform.forward - transform.up).normalized * Vector3.Distance(hand.position, fingertip.position);
-            Vector3 reach = wrist - shoulder.position;
-            float upper = Vector3.Distance(shoulder.position, elbow.position);
-            float lower = Vector3.Distance(elbow.position, hand.position);
-            if (upper < 0.01f || lower < 0.01f || reach.sqrMagnitude < 0.0001f) return;
-
-            // Keep a soft elbow when the far keys fall outside the arm span.
-            float length = Mathf.Clamp(reach.magnitude, Mathf.Abs(upper - lower) + 0.001f, upper + lower - 0.008f);
-            Vector3 axis = reach.normalized;
-            float along = (upper * upper - lower * lower + length * length) / (2f * length);
-            Vector3 bend = Vector3.ProjectOnPlane(-transform.up + transform.right * (side * 0.32f), axis).normalized;
-            Vector3 toElbow = axis * along + bend * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
-            Quaternion shoulderTurn = Quaternion.FromToRotation(elbow.position - shoulder.position, toElbow);
-            shoulder.rotation = Quaternion.Slerp(Quaternion.identity, shoulderTurn, _typingWeight) * shoulder.rotation;
-            Vector3 reachableWrist = shoulder.position + axis * length;
-            Quaternion elbowTurn = Quaternion.FromToRotation(hand.position - elbow.position, reachableWrist - elbow.position);
-            elbow.rotation = Quaternion.Slerp(Quaternion.identity, elbowTurn, _typingWeight) * elbow.rotation;
-            Quaternion handTurn = Quaternion.FromToRotation(fingertip.position - hand.position, key - hand.position);
-            hand.rotation = Quaternion.Slerp(Quaternion.identity, handTurn, _typingWeight) * hand.rotation;
+            DeskReach.Place(hand, fingertip, key, transform.forward, transform.right, side, _typingWeight);
         }
 
         public bool CanInteract()

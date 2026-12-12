@@ -22,9 +22,7 @@ namespace HowToVibeCoder.Editor
             string folder = "Environment")
         {
             GameObject go = null;
-            if (model == "prop_office_chair")
-                go = Floor1AAAUpgradeIngestor.TryInstantiateNormalized("f1_ergo_chair.glb", parent, 1.18f);
-            else if (model == "reception_counter_aaa")
+            if (model == "reception_counter_aaa")
             {
                 go = Floor1AAAUpgradeIngestor.TryInstantiateNormalized("f1_reception_desk.glb", parent, 1.12f);
                 if (go != null) go.transform.localScale = new Vector3(1.18f, 1.0f, 1.05f);
@@ -195,7 +193,6 @@ namespace HowToVibeCoder.Editor
             for (int i = 0; i < layout.galleyDesks.Length; i++)
             {
                 Vector3 desk = ToV3(layout.galleyDesks[i].deskPosition);
-                PlaceModel(parent, "prop_office_chair", desk + new Vector3(0, .021f, 1.09f), 180 + (i % 2 == 0 ? 11 : -9));
                 BuildBankerLamp(parent, desk + new Vector3(.745f, .75f, .035f));
             }
             foreach(var p in new[]{new Vector3(-4.54f,2.35f,-4.25f),new Vector3(-14.80f,2.30f,19.84f)})

@@ -21,6 +21,8 @@ namespace HowToVibeCoder.EnvironmentFX
                   n == "f1_keyboard_75" || n == "f1_mouse" || n == "f1_ergo_chair" ||
                   n.EndsWith("_trashbin") || n.EndsWith("_officechair") ||
                   n == "f1_prop_safety_cone" || n == "f1_prop_aframe_repair")) return;
+            // This chair is the permanent seat anchor of a playable workstation.
+            if (n == "f1_ergo_chair" && t.GetComponentInParent<InteractableStation>() is { Kind: StationKind.GalleyWorkstation }) return;
             if (t.GetComponentInParent<DestructibleOfficeProp>() || t.GetComponentInChildren<DestructibleOfficeProp>()) return;
             var meshes = t.GetComponentsInChildren<MeshFilter>();
             if (meshes.Length == 0) return;

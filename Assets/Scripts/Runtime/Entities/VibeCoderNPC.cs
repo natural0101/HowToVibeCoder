@@ -54,6 +54,8 @@ namespace HowToVibeCoder.Entities
         private string _badgeZh;
         private int _burstRemaining;
         private float _workTimer, _baitResistance;
+        internal string DeskKey { get; set; }
+        internal float WorkSecondsLeft => State == CoderAIState.SeatedAtDesk && !IsSlacking ? _workTimer : 0f;
         private Vector3 _patrolTarget;
         private float _stateTimer;
         private float _throwCooldown;
@@ -194,6 +196,7 @@ namespace HowToVibeCoder.Entities
         private float _fallbackBob;
         private bool _deskBonesCached;
         private Transform _deskLeftHand, _deskRightHand, _deskLeftFoot, _deskRightFoot;
+        private Transform _deskLeftTip, _deskRightTip, _leftPinky, _rightPinky, _keyboard, _mouse;
         private bool _wasSeated;
         private DeskScreenReflection _wideReflection, _portraitReflection;
 
@@ -637,17 +640,22 @@ namespace HowToVibeCoder.Entities
             float shinyWave = Mathf.Sin(Time.time * 3.8f + SpeciesIndex);
             float shinyPulse = IsShiny ? (0.85f + 0.35f * shinyWave) : 0f;
 
+            // The moving recruit needs a beacon. At a desk the orbit cuts through
+            // the face and both screens; the badge and gold finish identify the worker.
+            bool seated = State == CoderAIState.SeatedAtDesk;
+            bool beacon = !seated && State != CoderAIState.Carried;
+            if (_shinySparkles && _shinySparkles.gameObject.activeSelf != !seated)
+                _shinySparkles.gameObject.SetActive(!seated);
             if (_shinyLight != null)
             {
-                float stateScale = State == CoderAIState.Carried ? 0.35f : (State == CoderAIState.SeatedAtDesk ? 0.72f : 1.0f);
+                float stateScale = State == CoderAIState.Carried ? 0.35f : (seated ? 0.12f : 1.0f);
                 _shinyLight.intensity = (3.2f + 0.65f * shinyWave) * stateScale;
             }
 
             if (_shinyAuraRing != null)
             {
-                bool showRing = State != CoderAIState.Carried;
-                if (_shinyAuraRing.activeSelf != showRing) _shinyAuraRing.SetActive(showRing);
-                if (showRing)
+                if (_shinyAuraRing.activeSelf != beacon) _shinyAuraRing.SetActive(beacon);
+                if (beacon)
                 {
                     float ringPulse = 0.96f + 0.08f * shinyWave;
                     _shinyAuraRing.transform.localScale = new Vector3(ringPulse, 1f, ringPulse);
@@ -657,9 +665,8 @@ namespace HowToVibeCoder.Entities
 
             if (_shinyBeaconHalo != null)
             {
-                bool showHalo = State != CoderAIState.Carried;
-                if (_shinyBeaconHalo.activeSelf != showHalo) _shinyBeaconHalo.SetActive(showHalo);
-                if (showHalo)
+                if (_shinyBeaconHalo.activeSelf != beacon) _shinyBeaconHalo.SetActive(beacon);
+                if (beacon)
                 {
                     _shinyBeaconHalo.transform.Rotate(Vector3.up, -110f * Time.deltaTime, Space.Self);
                     _shinyBeaconHalo.transform.localPosition = new Vector3(0f, 1.32f + 0.10f * shinyWave, 0f);
@@ -722,7 +729,11 @@ namespace HowToVibeCoder.Entities
             if (seated != _wasSeated)
             {
                 _wasSeated = seated;
-                if (seated) BindDeskReflection(_hasNetworkSnapshot ? _netTargetPos : transform.position);
+                if (seated)
+                {
+                    BindDeskReflection(_hasNetworkSnapshot ? _netTargetPos : transform.position);
+                    if (IsShiny && !IsSlacking) ShowDeskRarity();
+                }
                 else ClearDeskReflection();
             }
             if (seated && _pelvisPivot == null && VisualRoot != null &&
@@ -789,9 +800,11 @@ namespace HowToVibeCoder.Entities
             {
                 if (station.Kind != StationKind.GalleyWorkstation || station.gameObject.scene != gameObject.scene) continue;
                 Transform desk = station.transform;
-                Vector3 expectedSeat = desk.position + desk.forward * 1.05f;
+                Vector3 expectedSeat = station.SeatPosition;
                 if ((seat - expectedSeat).sqrMagnitude > .45f * .45f) continue;
 
+                _keyboard = desk.Find("f1_keyboard_75");
+                _mouse = desk.Find("f1_mouse");
                 _wideReflection = DeskScreenReflection.Attach(desk.Find("f1_monitor_38"), false);
                 _portraitReflection = DeskScreenReflection.Attach(desk.Find("f1_monitor_27_vert"), true);
                 return;
@@ -804,6 +817,7 @@ namespace HowToVibeCoder.Entities
             if (_wideReflection) _wideReflection.Remove();
             if (_portraitReflection) _portraitReflection.Remove();
             _wideReflection = _portraitReflection = null;
+            _keyboard = _mouse = null;
         }
 
         private void ApplyDeskPose()
@@ -822,6 +836,10 @@ namespace HowToVibeCoder.Entities
                 _deskRightHand = FindPart(VisualRoot, "hand_r");
                 _deskLeftFoot = FindPart(VisualRoot, "foot_l");
                 _deskRightFoot = FindPart(VisualRoot, "foot_r");
+                _deskLeftTip = FindPart(_deskLeftHand, "index_04_leaf_l");
+                _deskRightTip = FindPart(_deskRightHand, "index_04_leaf_r");
+                _leftPinky = FindPart(_deskLeftHand, "pinky_01_l");
+                _rightPinky = FindPart(_deskRightHand, "pinky_01_r");
                 _deskBonesCached = true;
             }
             Vector3 forward = transform.forward;
@@ -834,6 +852,21 @@ namespace HowToVibeCoder.Entities
             Vector3 rightReach = IsSlacking ? Vector3.up + forward * 0.35f
                 : forward + mouse + down * (0.21f + 0.09f * rightTap);
             AimDeskLimb(_deskRightHand, elbow, rightReach);
+            if (!_keyboard || !_keyboard.parent || !_keyboard.gameObject.activeInHierarchy) return;
+            TypeAtDesk(_deskLeftHand, _deskLeftTip, -1f, leftTap, 0f);
+            if (!IsSlacking) TypeAtDesk(_deskRightHand, _deskRightTip, 1f, rightTap, review);
+        }
+
+        private void TypeAtDesk(Transform hand, Transform tip, float side, float tap, float review)
+        {
+            if (!hand || !tip || !hand.parent || !hand.parent.parent) return;
+            var right = transform.right;
+            var forward = transform.forward;
+            var key = _keyboard.position + right * (.069f * side + .019f * Mathf.Sin(Time.time * 2.4f))
+                + Vector3.up * (.058f - tap * .013f);
+            if (_mouse && _mouse.parent == _keyboard.parent && _mouse.gameObject.activeInHierarchy)
+                key = Vector3.Lerp(key, _mouse.position + Vector3.up * .049f, review);
+            DeskReach.Place(hand, tip, key, forward, right, side, 1f, .35f, side < 0f ? _leftPinky : _rightPinky);
         }
 
         private static void AimDeskLimb(Transform tip, Vector3 upperDirection, Vector3 lowerDirection)
@@ -1778,14 +1811,52 @@ namespace HowToVibeCoder.Entities
             }
         }
 
+        private void ShowDeskRarity()
+        {
+            UpdateBadgeContent("777 РЕДКИЙ", "777 SHINY", new Color(1f, .92f, .28f), "777 稀有");
+            _badge.characterSize = .011f;
+            _badge.transform.localPosition = Vector3.up * 1.85f;
+        }
+
+        private void SetDistracted(bool distracted)
+        {
+            if (IsSlacking == distracted) return;
+            IsSlacking = distracted;
+            var game = GameStateManager.Instance;
+            if (game) game.SlackingCount = Mathf.Max(0, game.SlackingCount + (distracted ? 1 : -1));
+            if (distracted)
+            {
+                UpdateBadgeContent("Читает ленту", "Scrolling", new Color(1f, .65f, .08f), "在刷动态");
+                _badge.characterSize = .011f;
+                _badge.transform.localPosition = Vector3.up * 1.85f;
+            }
+            else if (IsShiny)
+            {
+                ShowDeskRarity();
+            }
+            else if (_badge) _badge.gameObject.SetActive(false);
+        }
+
+        // The host consumes the distraction exactly once, regardless of which player noticed it.
+        internal bool ResumeDeskWork()
+        {
+            var game = GameStateManager.Instance;
+            if (!game || State != CoderAIState.SeatedAtDesk || !IsSlacking) return false;
+            var room = LanCoopSession.Instance;
+            if (room && room.Role == CoopRole.Guest)
+            {
+                room.RequestDeskReminder(NetId);
+                return true;
+            }
+            SetDistracted(false);
+            _workTimer = UnityEngine.Random.Range(32f, 42f);
+            game.AddCash(15, LocalizationDB.T("Кодер снова за работой", "Coder back at work", "程序员回到了工作状态"));
+            return true;
+        }
+
         private void TickSeated(float dt)
         {
-            if (!IsSlacking && (_workTimer -= dt) <= 0)
-            {
-                IsSlacking = true;
-                GameStateManager.Instance.SlackingCount++;
-                UpdateBadgeContent("ЗАЛИПАЕТ В ТВИТТЕРЕ!", "DOOMSCROLLING TWITTER!", new Color(1f, .65f, .08f));
-            }
+            if (!IsSlacking && (_workTimer -= dt) <= 0) SetDistracted(true);
             if (_pelvisPivot == null && VisualRoot != null && GameStateManager.Instance.CurrentFloor != 1)
             {
                 VisualRoot.localPosition = new Vector3(0f, -0.35f + Mathf.Sin(Time.time * 9f) * 0.025f, 0f);
@@ -2077,18 +2148,7 @@ namespace HowToVibeCoder.Entities
             bool thermalContact = info.Kind == DamageKind.SolderingIron;
             if (IsSlacking && (info.Kind == DamageKind.Belt || info.Kind == DamageKind.SolderingIron))
             {
-                IsSlacking = false;
-                _workTimer = UnityEngine.Random.Range(22f,32f) + 10;
-                if (IsShiny)
-                {
-                    UpdateBadgeContent("РЕДКИЙ", "SHINY", new Color(1f, 0.84f, 0.26f), "稀有");
-                }
-                else if (_badge != null)
-                {
-                    _badge.gameObject.SetActive(false);
-                }
-                gsm.SlackingCount--;
-                gsm.AddCash(15, LocalizationDB.T("Кадр снова пишет код", "Coder is back to shipping code"));
+                if (!ResumeDeskWork()) return false;
                 if (!thermalContact) StudioAudioSystem.Instance?.PlaySfx("galley_whack", .9f);
                 return true;
             }
@@ -2358,7 +2418,7 @@ namespace HowToVibeCoder.Entities
         /// <summary>
         /// Public API contract: smoothly updates NPC state when running on a Co-op Guest.
         /// </summary>
-        public void ApplyNetworkSnapshot(Vector3 pos, float yaw, CoderAIState state, float hp, bool isShiny)
+        public void ApplyNetworkSnapshot(Vector3 pos, float yaw, CoderAIState state, float hp, bool isShiny, bool distracted = false)
         {
             if (_wasSeated && state == CoderAIState.SeatedAtDesk && (_netTargetPos - pos).sqrMagnitude > .45f * .45f)
                 ClearDeskReflection();
@@ -2396,6 +2456,7 @@ namespace HowToVibeCoder.Entities
                 }
             }
 
+            SetDistracted(state == CoderAIState.SeatedAtDesk && distracted);
             // Snap immediately on first snapshot if far away (initial spawn sync)
             if (Vector3.SqrMagnitude(transform.position - pos) > 36f)
             {
@@ -2617,18 +2678,26 @@ namespace HowToVibeCoder.Entities
         public bool CanInteract()
         {
             var gsm = GameStateManager.Instance;
-            return State == CoderAIState.Subdued && gsm != null && gsm.CarriedCoder == null;
+            return gsm != null && gsm.CarriedCoder == null &&
+                (State == CoderAIState.Subdued || (State == CoderAIState.SeatedAtDesk && IsSlacking));
         }
 
         public string GetPromptText()
         {
+            if (State == CoderAIState.SeatedAtDesk)
+                return LocalizationDB.T("[E] Напомнить о задаче", "[E] Give a task reminder", "[E] 提醒工作任务");
             return LocalizationDB.FormatT("[E] Оформить NDA и взять ({0})", "[E] Sign NDA & Carry ({0})", LocalizationDB.Tr(Species.NameRu));
         }
 
         public void Interact(GameObject interactor)
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null || gsm.CarriedCoder != null || State != CoderAIState.Subdued) return;
+            if (!CanInteract()) return;
+            if (State == CoderAIState.SeatedAtDesk)
+            {
+                ResumeDeskWork();
+                return;
+            }
 
             IsThrown = false;
             ClearActiveClassBuffs();
@@ -2664,13 +2733,16 @@ namespace HowToVibeCoder.Entities
             _stunArc = null;
         }
 
-        public void SeatAtWorkstation(Vector3 seatPos, Quaternion seatRot)
+        public void SeatAtWorkstation(Vector3 seatPos, Quaternion seatRot, float remaining = 0f, bool distracted = false)
         {
             if (_wasSeated) ClearDeskReflection();
             IsThrown = false;
             ClearActiveClassBuffs();
             State = CoderAIState.SeatedAtDesk;
-            _workTimer = UnityEngine.Random.Range(22f,32f);
+            // Legacy saves have neither a positive timer nor a distraction flag.
+            _workTimer = distracted ? 0f : remaining > 0f && float.IsFinite(remaining)
+                ? Mathf.Min(remaining, 42f) : UnityEngine.Random.Range(22f, 32f);
+            SetDistracted(distracted);
             transform.position = seatPos;
             transform.rotation = seatRot;
             if (VisualRoot != null)
