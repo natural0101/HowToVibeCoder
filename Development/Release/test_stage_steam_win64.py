@@ -22,8 +22,13 @@ class StageTest(unittest.TestCase):
         self.put(f"{staging.DATA}/boot.config", b"wait-for-native-debugger=0\n")
         self.put(staging.ASSEMBLIES, json.dumps({"names": [
             "Assembly-CSharp.dll", "Steamworks.NET.dll", "UnityEngine.CoreModule.dll", "TestFixture.dll"
-        ]}).encode())
+        ], "types": [16, 16, 2, 16]}).encode())
         self.put(f"{staging.DATA}/Managed/TestFixture.dll", b"fixture")
+        self.boot = f"{staging.DATA}/RuntimeInitializeOnLoads.json"
+        self.put(self.boot, json.dumps({"root": [
+            {"assemblyName": "Assembly-CSharp", "nameSpace": "HowToVibeCoder.Core",
+             "className": "CampaignProgress", "methodName": "Reset", "loadTypes": 4}
+        ]}).encode())
 
     def put(self, rel, data):
         file = self.src / rel
@@ -53,6 +58,46 @@ class StageTest(unittest.TestCase):
         self.put(f"{staging.DATA}/boot.config", b"wait-for-native-debugger=1")
         with self.assertRaisesRegex(ValueError, "boot.config"):
             staging.stage(self.builds)
+
+    def test_reject_review_components_even_if_listed_by_unity(self):
+        manifest = json.loads((self.src / staging.ASSEMBLIES).read_bytes())
+        for name in ("Unity.Pipeline.dll", "Unity.Pipeline.Attributes.dll", "Microsoft.CodeAnalysis.CSharp.dll",
+                     "Unity.Pipeline.IlInterpreter.dll", "UnityPipeline.Microsoft.CodeAnalysis.dll",
+                     "IlInterpreterAnalyzer.dll", "UnityEngine.TestRunner.dll", "nunit.framework.dll"):
+            with self.subTest(name=name):
+                self.put(staging.ASSEMBLIES, json.dumps({"names": manifest["names"] + [name],
+                         "types": manifest["types"] + [16]}).encode())
+                rel = f"{staging.DATA}/Managed/{name}"
+                self.put(rel, b"fixture")
+                try:
+                    with self.assertRaisesRegex(ValueError, "DLL"):
+                        staging.stage(self.builds)
+                finally:
+                    (self.src / rel).unlink()
+
+    def test_reject_misaligned_types_and_duplicate_names(self):
+        path = self.src / staging.ASSEMBLIES
+        data = json.loads(path.read_bytes())
+        self.put(staging.ASSEMBLIES, json.dumps({**data, "types": [16]}).encode())
+        with self.assertRaisesRegex(ValueError, "ScriptingAssemblies"):
+            staging.stage(self.builds)
+        data["types"].append(16)
+        data["names"].append("TestFixture.dll")
+        self.put(staging.ASSEMBLIES, json.dumps(data).encode())
+        with self.assertRaisesRegex(ValueError, "ScriptingAssemblies"):
+            staging.stage(self.builds)
+
+    def test_reject_diagnostic_copy_and_missing_startup_assembly(self):
+        for assembly, namespace, cls in [("Absent", "HowToVibeCoder.UI", "Startup"),
+                                         ("TestFixture", "LocalQA", "Desk"),
+                                         ("Assembly-CSharp", "HowToVibeCoder.QA", "FullCampaignInputDriver"),
+                                         ("Assembly-CSharp", "HowToVibeCoder.UI", "")]:
+            with self.subTest(namespace=namespace, cls=cls):
+                entry = {"assemblyName": assembly, "nameSpace": namespace,
+                         "className": cls, "methodName": "Boot", "loadTypes": 1}
+                self.put(self.boot, json.dumps({"root": [entry]}).encode())
+                with self.assertRaisesRegex(ValueError, "RuntimeInitializeOnLoads"):
+                    staging.stage(self.builds)
 
     def test_require_all_notices(self):
         assets = Path(__file__).resolve().parents[2] / "Assets" / "StreamingAssets"

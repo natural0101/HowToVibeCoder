@@ -105,11 +105,36 @@ def validate(root, files):
     if not isinstance(names, list) or not all(isinstance(s, str) and re.fullmatch(r"[\w.+-]+\.dll", s)
                                              for s in names):
         raise ValueError(f"Некорректный {ASSEMBLIES}")
+    # An instrumented build can list its own diagnostic DLLs. A matching file
+    # inventory by itself does not make that build suitable for installation.
+    kinds = manifest.get("types")
+    if (not isinstance(kinds, list) or len(kinds) != len(names)
+            or not all(type(k) is int for k in kinds)
+            or len(set(name.casefold() for name in names)) != len(names)):
+        raise ValueError(f"Несогласованные записи в {ASSEMBLIES}")
+    for name in names:
+        key = name.casefold()
+        if (key.startswith(("unity.pipeline.", "unitypipeline.", "microsoft.codeanalysis.", "unityeditor."))
+                or key in {"ilinterpreteranalyzer.dll", "unityengine.testrunner.dll", "nunit.framework.dll"}):
+            raise ValueError(f"Служебная DLL в поставке: {name}")
     if not {"Assembly-CSharp.dll", "Steamworks.NET.dll", "UnityEngine.CoreModule.dll"}.issubset(names):
         raise ValueError("В списке Unity нет основных сборок")
     expected = REQUIRED | {f"{DATA}/Managed/{name}" for name in names}
     if files.keys() != expected:
         raise ValueError(f"Нет файлов: {sorted(expected - files.keys())}; лишние: {sorted(files.keys() - expected)}")
+    startup = root / DATA / "RuntimeInitializeOnLoads.json"
+    initialization = json.loads(startup.read_text(encoding="utf-8-sig"))
+    entries = initialization.get("root") if isinstance(initialization, dict) else None
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(f"Нет точек запуска в {startup.name}")
+    for entry in entries:
+        if (not isinstance(entry, dict)
+                or not all(isinstance(entry.get(k), str) and entry[k].strip()
+                           for k in ("assemblyName", "className", "methodName"))
+                or f"{entry['assemblyName']}.dll" not in names
+                or str(entry.get("nameSpace")).split(".")[0] == "LocalQA"
+                or entry.get("className") == "FullCampaignInputDriver"):
+            raise ValueError(f"Неизвестный или диагностический модуль в {startup.name}: {entry}")
     if (root / DATA / "app.info").read_text(encoding="utf-8-sig").splitlines() != [
             "EntropicStudio", "How to Vibe Coder"]:
         raise ValueError("Не тот продукт в app.info")
