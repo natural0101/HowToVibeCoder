@@ -46,6 +46,7 @@ namespace HowToVibeCoder.QA
             public bool saveLoadRoundtripVerified;
             public List<int> floorsVisited = new List<int>();
             public bool northLiftDoorsOpen;
+            public int victoryCoderCount;
             public List<string> floorSignsLanguagesVerified = new List<string>();
             public string auditModeNote = "Scene loads, lift rides and Floor 2 Claude-Crab pickup/pumps/crouch/Belt+SolderingIron combat run via Unity InputSystem queued Key.E, Key.LeftCtrl and MouseButton.Left events; other floor nodes/bosses are fast-forwarded and UI screens open directly. AudioListener stays muted at 0.0 per silent-PC policy.";
             public int liftTransitionsTested;
@@ -470,6 +471,17 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("exe_floor1_north_lift_open.png", GameScreen.Playing);
             if (_finished) yield break;
 
+            // Fixture: provide a subdued recruit, then use the real pickup and desk paths.
+            // Active desks should not travel, but the employee must remain on the final receipt.
+            var worker = new GameObject("AuditDeskWorker").AddComponent<VibeCoderNPC>();
+            worker.Initialize(0, Vector3.zero);
+            worker.State = CoderAIState.Subdued;
+            worker.Interact(PlayerFPSController.Instance.gameObject);
+            var desk = Require(GameObject.Find("GalleyDesk_0"), "Open-space desk").GetComponent<InteractableStation>();
+            Require(desk, "Open-space station").Interact(PlayerFPSController.Instance.gameObject);
+            if (!desk.IsOccupied || gsm.SeatedCodersCount != 1 || gsm.CodersCaughtThisShift != 1)
+            { Fail("Expected one desk placement before leaving the first floor"); yield break; }
+
             // 4. Ride real CampaignLiftTransition to Floor 2 and verify lift motor audio plays
             yield return RideLiftToFloor(2);
             if (_finished) yield break;
@@ -631,7 +643,7 @@ namespace HowToVibeCoder.QA
                 else _report.errors.Add("Live AudioSource did not play " + triggerKey);
             }
 
-            // Isolated console capture via real InputSystem Key.Backquote (~) + live Floor 1 -> Floor 2 warp!
+            // Inspect the console on F2, but defer the destructive scene warps until after the final receipt.
             var dc = Require(DeveloperConsoleController.EnsureExists(), "Developer console");
             DeveloperConsoleController.IsConsoleEnabledInSettings = true;
 #if ENABLE_INPUT_SYSTEM
@@ -683,56 +695,6 @@ namespace HowToVibeCoder.QA
             dc.ExecuteCommand("noclip");
             dc.ExecuteCommand("god");
 
-            // Test real console warp sequence: floor 1 -> [~] -> sv_cheats 1 -> floor 2
-            dc.ExecuteCommand("floor 1");
-            double warpDeadline1 = Time.realtimeSinceStartupAsDouble + 25.0;
-            while (Time.realtimeSinceStartupAsDouble < warpDeadline1 &&
-                (SceneManager.GetActiveScene().name != "Floor1_Entropic" || GameStateManager.Instance == null || GameStateManager.Instance.CurrentScreen != GameScreen.Playing))
-                yield return null;
-            if (SceneManager.GetActiveScene().name != "Floor1_Entropic")
-            {
-                Fail("Console command 'floor 1' did not load Floor1_Entropic");
-                yield break;
-            }
-            yield return null;
-            yield return null;
-#if ENABLE_INPUT_SYSTEM
-            consoleKb = Keyboard.current;
-            if (consoleKb != null)
-            {
-                InputSystem.QueueStateEvent(consoleKb, new KeyboardState(Key.Backquote));
-                yield return null;
-                InputSystem.QueueStateEvent(consoleKb, new KeyboardState());
-                yield return null;
-            }
-            else
-            {
-                dc.SetConsoleOpen(true);
-            }
-#else
-            dc.SetConsoleOpen(true);
-#endif
-            if (!DeveloperConsoleController.IsOpen)
-            {
-                Fail("Console did not open via Key.Backquote (~) on Floor 1");
-                yield break;
-            }
-            dc.ExecuteCommand("sv_cheats 1");
-            dc.ExecuteCommand("floor 2");
-            double warpDeadline2 = Time.realtimeSinceStartupAsDouble + 25.0;
-            while (Time.realtimeSinceStartupAsDouble < warpDeadline2 &&
-                (SceneManager.GetActiveScene().name != "Floor2_HR" || GameStateManager.Instance == null || GameStateManager.Instance.CurrentFloor != 2 || GameStateManager.Instance.CurrentScreen != GameScreen.Playing))
-                yield return null;
-            if (SceneManager.GetActiveScene().name != "Floor2_HR")
-            {
-                Fail("Console command 'floor 2' did not load Floor2_HR from Floor 1");
-                yield break;
-            }
-            yield return null;
-            yield return null;
-            _report.consoleTildeFloor2WarpVerified = GameStateManager.Instance != null
-                && GameStateManager.Instance.CurrentFloor == 2
-                && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
             dc.ExecuteCommand("sv_cheats 0");
             dc.SetConsoleOpen(false);
 #if ENABLE_INPUT_SYSTEM
@@ -766,10 +728,8 @@ namespace HowToVibeCoder.QA
 
             // 6. Ride second lift to Floor 3
             var liveF2Dir = Require(Floor2Director.Instance, "Floor 2 director before lift");
-            liveF2Dir.Briefing();
-            liveF2Dir.CompleteNode(0);
-            liveF2Dir.CompleteNode(1);
-            liveF2Dir.CompleteNode(2);
+            if (GameStateManager.Instance.CodersCaughtThisShift != 1)
+            { Fail("The real F2 save/load lost the first-floor employee"); yield break; }
             liveF2Dir.Verdict = 1;
             yield return RideLiftToFloor(3);
             if (_finished) yield break;
@@ -831,10 +791,82 @@ namespace HowToVibeCoder.QA
             gsm = Require(GameStateManager.Instance, "Victory state manager");
             gsm.SetScreen(GameScreen.Victory);
             yield return WaitSeconds(0.4f);
+            var countLabel = Array.Find(GameUIManager.Instance.GetComponentsInChildren<Text>(), text =>
+                text.name == "Value" && text.transform.parent && text.transform.parent.parent &&
+                text.transform.parent.parent.name == "RowCoders");
+            if (!countLabel || countLabel.text != "1")
+            { Fail("Final receipt lost or duplicated the first-floor employee"); yield break; }
+            _report.victoryCoderCount = gsm.CodersCaughtThisShift;
             yield return CaptureScreenAcrossLocales("exe_victory", GameScreen.Victory, 0.4f);
             if (_finished) yield break;
             gsm.SetScreen(GameScreen.Playing);
             yield return null;
+
+            // Console jumps intentionally start fresh scenes. Do not silently substitute
+            // that empty run for the tested campaign at the F2/F3 boundary.
+            dc = Require(DeveloperConsoleController.EnsureExists(), "Developer console after campaign");
+#if ENABLE_INPUT_SYSTEM
+            prevConsoleBg = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#endif
+            dc.SetConsoleOpen(true);
+            dc.ExecuteCommand("sv_cheats 1");
+            // Test real console warp sequence: floor 1 -> [~] -> sv_cheats 1 -> floor 2
+            dc.ExecuteCommand("floor 1");
+            double warpDeadline1 = Time.realtimeSinceStartupAsDouble + 25.0;
+            while (Time.realtimeSinceStartupAsDouble < warpDeadline1 &&
+                (SceneManager.GetActiveScene().name != "Floor1_Entropic" || GameStateManager.Instance == null || GameStateManager.Instance.CurrentScreen != GameScreen.Playing))
+                yield return null;
+            if (SceneManager.GetActiveScene().name != "Floor1_Entropic")
+            {
+                Fail("Console command 'floor 1' did not load Floor1_Entropic");
+                yield break;
+            }
+            yield return null;
+            yield return null;
+#if ENABLE_INPUT_SYSTEM
+            consoleKb = Keyboard.current;
+            if (consoleKb != null)
+            {
+                InputSystem.QueueStateEvent(consoleKb, new KeyboardState(Key.Backquote));
+                yield return null;
+                InputSystem.QueueStateEvent(consoleKb, new KeyboardState());
+                yield return null;
+            }
+            else
+            {
+                dc.SetConsoleOpen(true);
+            }
+#else
+            dc.SetConsoleOpen(true);
+#endif
+            if (!DeveloperConsoleController.IsOpen)
+            {
+                Fail("Console did not open via Key.Backquote (~) on Floor 1");
+                yield break;
+            }
+            dc.ExecuteCommand("sv_cheats 1");
+            dc.ExecuteCommand("floor 2");
+            double warpDeadline2 = Time.realtimeSinceStartupAsDouble + 25.0;
+            while (Time.realtimeSinceStartupAsDouble < warpDeadline2 &&
+                (SceneManager.GetActiveScene().name != "Floor2_HR" || GameStateManager.Instance == null || GameStateManager.Instance.CurrentFloor != 2 || GameStateManager.Instance.CurrentScreen != GameScreen.Playing))
+                yield return null;
+            if (SceneManager.GetActiveScene().name != "Floor2_HR")
+            {
+                Fail("Console command 'floor 2' did not load Floor2_HR from Floor 1");
+                yield break;
+            }
+            yield return null;
+            yield return null;
+            _report.consoleTildeFloor2WarpVerified = GameStateManager.Instance != null
+                && GameStateManager.Instance.CurrentFloor == 2
+                && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
+            dc.ExecuteCommand("sv_cheats 0");
+            dc.SetConsoleOpen(false);
+#if ENABLE_INPUT_SYSTEM
+            InputSystem.settings.backgroundBehavior = prevConsoleBg;
+#endif
+            yield return WaitSeconds(0.25f);
 
             _report.liftMotorStillValidAfterTransitions =
                 GameAssetRegistry.Instance != null && GameAssetRegistry.Instance.GetAudio("SFX/lift_motor") != null;
@@ -1415,6 +1447,13 @@ namespace HowToVibeCoder.QA
             if (GameStateManager.Instance == null || GameStateManager.Instance.CurrentFloor != targetFloor)
             {
                 Fail("Expected floor " + targetFloor + " after lift transition");
+                yield break;
+            }
+            var arrival = GameStateManager.Instance;
+            if (arrival.CodersCaughtThisShift != 1 || arrival.TotalCodersSoldToHr != 0 ||
+                arrival.SeatedCodersCount != 0 || !Mathf.Approximately(arrival.CashMultiplier, 1f))
+            {
+                Fail("Desk history, HR count or floor bonus carried incorrectly to F" + targetFloor);
             }
         }
 

@@ -623,6 +623,9 @@ namespace HowToVibeCoder.Core
         [Header("Counters & Active Systems")]
         public int TotalCodersSoldToHr = 0;
         public int SeatedCodersCount = 0;
+        // Only this floor's desks produce income. Earlier placements still belong on the shift receipt.
+        internal int PriorDeskPlacements { get; set; }
+        public int CodersCaughtThisShift => AddClamped(TotalCodersSoldToHr, AddClamped(PriorDeskPlacements, SeatedCodersCount));
         public int ShinyCodersCaught = 0;
         public int LastCashGainAmount = 0;
         public float LastCashGainTime = -99f;

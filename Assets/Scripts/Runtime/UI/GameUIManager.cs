@@ -6558,7 +6558,7 @@ namespace HowToVibeCoder.UI
 
             if (_victoryTimeValue != null) _victoryTimeValue.text = $"{mins:00}:{secs:00}";
             if (_victoryCashValue != null) _victoryCashValue.text = $"${gsm.TotalEarned}";
-            if (_victoryCodersValue != null) _victoryCodersValue.text = (gsm.TotalCodersSoldToHr + gsm.SeatedCodersCount).ToString();
+            if (_victoryCodersValue != null) _victoryCodersValue.text = gsm.CodersCaughtThisShift.ToString();
             if (_victoryShinyValue != null) _victoryShinyValue.text = gsm.ShinyCodersCaught.ToString();
 
             int floor = Mathf.Max(1, gsm.CurrentFloor);

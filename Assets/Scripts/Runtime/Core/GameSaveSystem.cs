@@ -44,6 +44,7 @@ namespace HowToVibeCoder.Core
             public int[] WeaponSkinMasks, EquippedWeaponSkins;
             public bool HasElevatorKeycard, HasGuruAccessChip, ElevatorRepaired, MetVeronika, IsFloor2Unlocked;
             public bool BossDefeated, BossEscapedPursuit;
+            public int PriorDeskPlacements;
             public int Verdict, TotalCodersSoldToHr, SeatedCodersCount, PocketFrogCount, PocketFrogValue, SlotCoupons;
             public int PocketRareFrogs;
             public int CoffeeCharges, BaitStock, Onboarding, ShinyCodersCaught, StoryBeatsMask;
@@ -108,6 +109,7 @@ namespace HowToVibeCoder.Core
                     HasElevatorKeycard = gsm.HasElevatorKeycard, HasGuruAccessChip = gsm.HasGuruAccessChip, ElevatorRepaired = gsm.ElevatorRepaired,
                     MetVeronika = gsm.MetVeronika, IsFloor2Unlocked = gsm.IsFloor2Unlocked,
                     BossDefeated = gsm.BossDefeated, BossEscapedPursuit = gsm.BossEscapedPursuit, Verdict = (int)gsm.Verdict,
+                    PriorDeskPlacements = gsm.PriorDeskPlacements,
                     TotalCodersSoldToHr = gsm.TotalCodersSoldToHr, SeatedCodersCount = gsm.SeatedCodersCount,
                     PocketFrogCount = gsm.PocketFrogCount, PocketFrogValue = gsm.PocketFrogValue,
                     PocketRareFrogs = gsm.PocketRareFrogs, SlotCoupons = gsm.SlotCoupons,
@@ -376,6 +378,9 @@ namespace HowToVibeCoder.Core
                     MicroGrantCooldown = _travelDeparture.Contracts?.MicroGrantCooldown ?? 0f
                 };
                 data.Floor2 = null; data.UpperFloorProgress = null;
+                // Archive only in the arrival copy: a failed trip must not count these seats twice.
+                data.PriorDeskPlacements = (int)Math.Min(int.MaxValue,
+                    (long)data.PriorDeskPlacements + data.SeatedCodersCount);
                 data.ElevatorRepaired = false; data.SeatedCodersCount = 0;
                 data.FreeWifiBaitActive = false; data.FreeWifiBaitTimer = 0f;
                 data.Floor1Frogs = null; data.Floor1Arrivals = default;
@@ -445,6 +450,7 @@ namespace HowToVibeCoder.Core
             gsm.BossEscapedPursuit = data.BossEscapedPursuit;
             gsm.Verdict = (AgentVerdict)Mathf.Clamp(data.Verdict, 0, 2);
             gsm.TotalCodersSoldToHr = Mathf.Max(0, data.TotalCodersSoldToHr);
+            gsm.PriorDeskPlacements = Mathf.Max(0, data.PriorDeskPlacements);
             gsm.SeatedCodersCount = Mathf.Max(0, data.SeatedCodersCount);
             gsm.PocketFrogCount = Mathf.Max(0, data.PocketFrogCount);
             gsm.PocketFrogValue = Mathf.Max(0, data.PocketFrogValue);
