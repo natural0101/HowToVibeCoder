@@ -2389,6 +2389,31 @@ namespace HowToVibeCoder.Editor
             return false;
         }
 
+        // Preserve the probe selection on imported prefab instances across save/reopen.
+        private static void UseBakedProbes(MeshRenderer renderer)
+        {
+            renderer.receiveGI = ReceiveGI.LightProbes;
+            renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
+            renderer.lightmapIndex = -1;
+            if (PrefabUtility.IsPartOfPrefabInstance(renderer))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+        }
+
+        internal static void RefreshWaitingSeats(GameObject props)
+        {
+            var fitout = props.transform.Find("DepartmentFunctionalFitout");
+            if (!fitout) throw new InvalidOperationException("Missing HR corridor furniture.");
+            int count = 0;
+            foreach (var seat in fitout.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (seat.name != "f2_lounge_sofa") continue;
+                // The upholstery uses tiled UV0. It has no second set for a lightmap.
+                UseBakedProbes(seat);
+                count++;
+            }
+            if (count != 4) throw new InvalidOperationException($"Expected four HR waiting sofas, found {count}.");
+        }
+
         private static void ConfigureStaticGI(IEnumerable<MeshRenderer> renderers = null)
         {
             int lightmappedCount = 0;
@@ -2474,7 +2499,7 @@ namespace HowToVibeCoder.Editor
                 }
                 else
                 {
-                    mr.receiveGI = ReceiveGI.LightProbes;
+                    UseBakedProbes(mr);
                     probeLitCount++;
                 }
             }

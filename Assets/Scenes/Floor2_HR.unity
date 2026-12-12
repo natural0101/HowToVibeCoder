@@ -217430,6 +217430,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 668301633}
     m_Modifications:
+    - target: {fileID: -4824095718434829337, guid: 640a2faa93dc9824e8fa1fecebe9e8f9, type: 3}
+      propertyPath: m_ReceiveGI
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 5316134145259845401, guid: 640a2faa93dc9824e8fa1fecebe9e8f9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 3.43
@@ -247610,6 +247614,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 668301633}
     m_Modifications:
+    - target: {fileID: -4824095718434829337, guid: 640a2faa93dc9824e8fa1fecebe9e8f9, type: 3}
+      propertyPath: m_ReceiveGI
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 5316134145259845401, guid: 640a2faa93dc9824e8fa1fecebe9e8f9, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.43
@@ -273479,6 +273487,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 668301633}
     m_Modifications:
+    - target: {fileID: -4824095718434829337, guid: 640a2faa93dc9824e8fa1fecebe9e8f9, type: 3}
+      propertyPath: m_ReceiveGI
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 5316134145259845401, guid: 640a2faa93dc9824e8fa1fecebe9e8f9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 3.43
@@ -363237,6 +363249,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 668301633}
     m_Modifications:
+    - target: {fileID: -4824095718434829337, guid: 640a2faa93dc9824e8fa1fecebe9e8f9, type: 3}
+      propertyPath: m_ReceiveGI
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 5316134145259845401, guid: 640a2faa93dc9824e8fa1fecebe9e8f9, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.43

@@ -146,6 +146,7 @@ namespace HowToVibeCoder.Editor
             var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(Floor2SceneBuilder.ScenePath);
             var parent = scene.GetRootGameObjects().Single(go => go.name == RootName);
             LightReception(parent.transform);
+            Floor2StanleyBakeOverhaul.RefreshWaitingSeats(scene.GetRootGameObjects().Single(go => go.name == "Floor2_HR_Props"));
             OfficeGrounding.Bake(scene, 2);
             if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene))
                 throw new IOException("Unable to save reception lighting");
