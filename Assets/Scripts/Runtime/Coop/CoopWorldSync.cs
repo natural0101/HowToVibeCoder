@@ -67,6 +67,7 @@ namespace HowToVibeCoder.Coop
         private LanCoopSession _session;
         private float _sendTimer;
         private long _lastReceivedSequence;
+        internal int AppliedSnapshots { get; private set; }
         private long _outgoingPingSequence;
         private SatirePointerAndRitual _pager;
         private Material _pingMaterial;
@@ -135,6 +136,7 @@ namespace HowToVibeCoder.Coop
         {
             ClearPartnerPings();
             _lastReceivedSequence = 0;
+            AppliedSnapshots = 0;
             _sendTimer = 0f;
             _hasBossTarget = false;
             // A new owner adopts the old identities; a new room has no such history.
@@ -486,6 +488,7 @@ namespace HowToVibeCoder.Coop
             ApplyCoolerBitmask(snap.spilledCoolersMask);
             ApplyBossSnapshot(snap);
             ApplyCodersSnapshot(snap.coders, gsm);
+            AppliedSnapshots++;
         }
 
         private bool IsValidSnapshot(WorldSnapshotDto snap)

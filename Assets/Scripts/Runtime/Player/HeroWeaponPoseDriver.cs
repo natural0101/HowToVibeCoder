@@ -89,13 +89,16 @@ namespace HowToVibeCoder.Player
             Profile profile;
             try { profile = JsonUtility.FromJson<Profile>(json); }
             catch (Exception ex) { error = "Invalid shotgun profile: " + ex.Message; return false; }
-            if (profile == null || (profile.version != 1 && profile.version != 2) || profile.model != "Hero90s_Unity" ||
+            // Version 3 is the fully skinned blazer rig. The old three rigid buttons
+            // are part of the jacket mesh now; all 49 joints still have to match.
+            if (profile == null || profile.version < 1 || profile.version > 3 || profile.model != "Hero90s_Unity" ||
                 profile.bones == null || profile.bones.Length != 49 ||
-                profile.modules == null || profile.modules.Length != 33 ||
+                profile.modules == null || profile.modules.Length != (profile.version == 3 ? 13 : 33) ||
+                (profile.version == 3 && profile.rigidAttachments?.Length > 0) ||
                 !Finite(profile.mountPosition) || !Unit(profile.mountRotation) || !Finite(profile.mountScale) ||
                 (profile.mountScale - Vector3.one).sqrMagnitude > 1e-10f)
             {
-                error = "Shotgun profile does not match the neutral 49-bone/33-module contract.";
+                error = "Pose profile does not match the neutral hero rig.";
                 return false;
             }
 
@@ -154,6 +157,8 @@ namespace HowToVibeCoder.Player
 
             var skins = root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             if (skins.Length == 0) { error = "The neutral hero has no skinned renderers."; return false; }
+            if (profile.version == 3 && socket.parent != hand)
+            { error = "The current hero socket must be a direct child of the hand."; return false; }
             foreach (var skin in skins)
             {
                 if (skin.sharedMesh == null || skin.bones == null || skin.bones.Length == 0 ||
@@ -174,8 +179,19 @@ namespace HowToVibeCoder.Player
         {
             if (weapon == null) return;
             weapon.SetParent(_socket, false);
-            weapon.localPosition = _profile.mountPosition;
-            weapon.localRotation = _profile.mountRotation;
+            // The new GLB has no exported socket. Its calibrated transform is relative
+            // to the hand, independent of the runtime socket used by other animations.
+            if (_profile.version == 3)
+            {
+                var inverse = Quaternion.Inverse(_socket.localRotation);
+                weapon.localPosition = inverse * (_profile.mountPosition - _socket.localPosition);
+                weapon.localRotation = inverse * _profile.mountRotation;
+            }
+            else
+            {
+                weapon.localPosition = _profile.mountPosition;
+                weapon.localRotation = _profile.mountRotation;
+            }
             weapon.localScale = _profile.mountScale;
         }
 

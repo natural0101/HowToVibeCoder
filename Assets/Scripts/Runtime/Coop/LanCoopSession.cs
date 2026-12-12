@@ -199,7 +199,8 @@ namespace HowToVibeCoder.Coop
         private string _cliLanTestRole;
         private float _cliLanTestElapsed;
         private int _cliLanTestRxPackets;
-        private int _cliLanTestSnapshots;
+        private int _cliLanWorldsSent;
+        private int _cliLanPosesSent;
         private bool _cliLanTestDone;
 
         private void Awake()
@@ -248,7 +249,6 @@ namespace HowToVibeCoder.Coop
             if (string.IsNullOrEmpty(_cliLanTestRole)) return;
 
             AudioListener.volume = 0f;
-            OnWorldSnapshotJson += _ => _cliLanTestSnapshots++;
             GameStateManager.Instance?.StartNewShift(false);
             if (_cliLanTestRole == "HOST")
             {
@@ -267,14 +267,16 @@ namespace HowToVibeCoder.Coop
             if (string.IsNullOrEmpty(_cliLanTestRole) || _cliLanTestDone) return;
             _cliLanTestElapsed += dt;
 
-            bool passed = _cliLanTestRole == "HOST"
-                ? (_remoteAvatars.Count >= 1 && _cliLanTestRxPackets >= 2 && _cliLanTestElapsed >= 1.5f)
-                : (_remoteAvatars.Count >= 1 && _cliLanTestRxPackets >= 2 && _cliLanTestSnapshots >= 1);
+            // A long first frame can exceed 1.5 s before the first world update.
+            // Verify real traffic in both directions, not time since process startup.
+            int snapshots = _cliLanTestRole == "HOST" ? _cliLanWorldsSent : GetComponent<CoopWorldSync>().AppliedSnapshots;
+            bool passed = _remoteAvatars.Count >= 1 && _cliLanTestRxPackets >= 2 && snapshots >= 2 &&
+                (_cliLanTestRole != "HOST" || _cliLanPosesSent >= 1);
 
             if (passed)
             {
                 _cliLanTestDone = true;
-                Debug.Log($"[Lan2ProcTest] LAN_2PROC_{_cliLanTestRole}_OK peers={_remoteAvatars.Count} rxPackets={_cliLanTestRxPackets} snapshots={_cliLanTestSnapshots} sec={_cliLanTestElapsed:F2}");
+                Debug.Log($"[Lan2ProcTest] LAN_2PROC_{_cliLanTestRole}_OK peers={_remoteAvatars.Count} rxPackets={_cliLanTestRxPackets} snapshots={snapshots} sec={_cliLanTestElapsed:F2} cash={GameStateManager.Instance?.Cash} audio={AudioListener.volume}");
                 ShutdownSession();
                 Application.Quit(0);
                 return;
@@ -283,7 +285,7 @@ namespace HowToVibeCoder.Coop
             if (_cliLanTestElapsed >= 18f)
             {
                 _cliLanTestDone = true;
-                Debug.LogError($"[Lan2ProcTest] LAN_2PROC_{_cliLanTestRole}_TIMEOUT peers={_remoteAvatars.Count} rxPackets={_cliLanTestRxPackets} snapshots={_cliLanTestSnapshots}");
+                Debug.LogError($"[Lan2ProcTest] LAN_2PROC_{_cliLanTestRole}_TIMEOUT peers={_remoteAvatars.Count} rxPackets={_cliLanTestRxPackets} snapshots={snapshots}");
                 ShutdownSession();
                 Application.Quit(2);
             }
@@ -508,6 +510,13 @@ namespace HowToVibeCoder.Coop
         {
             try
             {
+                // CLI tests join localhost only. Never announce a test room on the user's LAN.
+                if (_cliLanTestRole == "HOST")
+                {
+                    _gameSocket = new UdpClient(new IPEndPoint(IPAddress.Loopback, GameplayPort));
+                    _gameSocket.Client.Blocking = false;
+                    return true;
+                }
                 _gameSocket = new UdpClient(GameplayPort);
                 _gameSocket.Client.Blocking = false;
                 _gameSocket.EnableBroadcast = true;
@@ -801,7 +810,11 @@ namespace HowToVibeCoder.Coop
                 {
                     foreach (var kv in _guestEndpoints)
                     {
-                        SendRawUdp(kv.Value, bytes);
+                        if (SendRawUdp(kv.Value, bytes) && _cliLanTestRole == "HOST")
+                        {
+                            if (pkt.kind == "world") _cliLanWorldsSent++;
+                            if (pkt.kind == "pose") _cliLanPosesSent++;
+                        }
                     }
                 }
             }
@@ -1512,16 +1525,17 @@ namespace HowToVibeCoder.Coop
             }
         }
 
-        private void SendRawUdp(IPEndPoint target, byte[] bytes)
+        private bool SendRawUdp(IPEndPoint target, byte[] bytes)
         {
-            if (_gameSocket == null || target == null || bytes == null || bytes.Length == 0 || bytes.Length > MaxJsonPacketBytes) return;
+            if (_gameSocket == null || target == null || bytes == null || bytes.Length == 0 || bytes.Length > MaxJsonPacketBytes) return false;
             try
             {
-                _gameSocket.Send(bytes, bytes.Length, target);
+                return _gameSocket.Send(bytes, bytes.Length, target) == bytes.Length;
             }
             catch
             {
                 // Ignore transient UDP drops
+                return false;
             }
         }
 
