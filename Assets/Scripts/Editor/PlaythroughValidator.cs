@@ -719,7 +719,7 @@ namespace HowToVibeCoder.Editor
             {
                 if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
                 W.Equip(WeaponType.CaptureNet);
-                for(int i=0;i<3 && G.PocketFrogCount<3;i++)
+                for(int i=0;i<3 && G.PocketFrogCount<3 && BugFrogManager.Instance.UncaughtOnFloor>0;i++)
                 {
                     bool caught=false;
                     foreach(var frog in All<BugFrogNPC>().Where(f=>f.CanInteract()).OrderBy(f=>(f.transform.position-P.transform.position).sqrMagnitude))
@@ -730,6 +730,15 @@ namespace HowToVibeCoder.Editor
                     if(!caught) Frames(40);
                 }
                 if(G.PocketFrogCount>0) Use(terminal);
+                else
+                {
+                    // The initial ten catches are finite and worth only $10.
+                    // Continue earning through the repeatable HR loop.
+                    if(!G.FreeWifiBaitActive) Use(Station(StationKind.MacBookBaitDesk));
+                    Capture(Recruit(false));
+                    Use(VeronikaBoothController.Instance);
+                    CloseSlot();
+                }
             }
             Verify(G.Cash >= loadoutCost, "Earned loadout and pass: $" + loadoutCost);
             Buy(2);Buy(3);if(!G.HasElevatorKeycard) Buy(GameStateManager.WeaponCatalog.Length);

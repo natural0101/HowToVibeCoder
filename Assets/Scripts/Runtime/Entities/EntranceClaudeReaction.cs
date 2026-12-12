@@ -182,7 +182,10 @@ namespace HowToVibeCoder.Entities
 
             float step = GameStateManager.UnscaledStep; // Same clock as the HUD banner.
             _playingElapsed += step;
-            if (_autoTriggered && _groundHallLineTriggered) return;
+            // These are directions to reception, not ambient remarks. A player
+            // can first see the barricade on the way back, including after load.
+            // Keep the kiosk clock and deliberate [E] inspections independent.
+            if (gsm.MetVeronika || (_autoTriggered && _groundHallLineTriggered)) return;
 
             // 1. Ground-floor wrecked hall opener (Y < -2.0m): notice broken elevator and head up tech stairs
             if (!_groundHallLineTriggered && _playingElapsed >= 0.7f && _playingElapsed >= _nextAutoLineAt && player.transform.position.y < -2.0f)
