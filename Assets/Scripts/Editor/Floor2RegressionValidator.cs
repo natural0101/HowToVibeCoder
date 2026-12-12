@@ -170,10 +170,21 @@ namespace HowToVibeCoder.Editor
                     await CheckOfficeLife();
                     Station(Floor2StationKind.Briefing).Interact(P.gameObject); Check(D.Briefed && G.BaitStock >= 2, "Alice briefing supplies renewable-loop bait");
                     for (int frame = 0; frame < 360 && G.PocketFrogCount < 3; frame++)
-                    { foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) frog.Interact(P.gameObject); await loop.Frames(1); }
+                    { foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) if (G.PocketFrogCount < 3) frog.Interact(P.gameObject); await loop.Frames(1); }
                     Check(G.PocketFrogCount >= 3, "Live renewable bug-frogs are catchable");
                     Station(Floor2StationKind.Intake).Interact(P.gameObject); Check(D.FrogsDelivered == 3 && (D.CompletedNodes & 1) != 0, "Onboarding consumes three captured bug-frogs");
-                    int cash = G.Cash; D.SubmitFrogs(); Check(G.Cash == cash, "Onboarding cannot pay twice");
+                    int cash = G.Cash;
+                    Check(!D.SubmitFrogs() && G.Cash == cash, "Onboarding cannot pay twice");
+                    var prompt = Object.FindFirstObjectByType<VibeCodePromptSystem>();
+                    if (!prompt) prompt = new GameObject("MiniFrogProbe").AddComponent<VibeCodePromptSystem>();
+                    prompt.TriggerHallucination(VibeHallucinationKind.MiniFrogSwarm);
+                    var minis = Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)
+                        .Where(f => f.name.StartsWith("F2_HotfixMiniFrog_")).ToArray();
+                    Check(minis.Length == 4, "Prompt created four mini-frogs");
+                    foreach (var mini in minis) mini.Interact(P.gameObject);
+                    Check(G.PocketFrogCount == 4 && G.PocketFrogPayout == 4 && D.SubmitFrogs() &&
+                        G.Cash == cash + 4 && G.PocketFrogCount == 0 && !D.SubmitFrogs() && G.Cash == cash + 4,
+                        "After 3/3 four mini-frogs pay exactly four dollars once");
                     Check(!D.SubmitArchive() && !D.SubmitInterview(), "Archive and interview require their own employee evidence");
                     var coach = Employee(Floor2EmployeeRole.OfficeManager);
                     var breakTime = coach.CaptureState();

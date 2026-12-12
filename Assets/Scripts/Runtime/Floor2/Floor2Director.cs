@@ -166,27 +166,17 @@ namespace HowToVibeCoder.Floor2
                 return false;
             }
 
-            // Pay the actual pocket value after onboarding. Before 3/3, a rare
-            // frog still counts towards the quota AND keeps its cash reward.
-            int rare = gsm.PocketRareFrogs;
-            int rareValue = rare * GameStateManager.RareFrogValue;
-            int ordinary = gsm.PocketFrogCount - rare;
-            int ordinaryValue = gsm.PocketFrogValue - rareValue;
-            int needed = cleared ? 0 : Mathf.Max(0, 3 - FrogsDelivered);
-            int used = cleared ? ordinary : Mathf.Min(ordinary, Mathf.Max(0, needed - rare));
-            int take = Mathf.Min(needed, used + rare);
-            int usedValue = used == ordinary ? ordinaryValue : (int)((long)ordinaryValue * used / ordinary);
-            gsm.PocketFrogCount = ordinary - used;
-            gsm.PocketFrogValue = ordinaryValue - usedValue;
-            gsm.PocketRareFrogs = 0;
-            int payout = rareValue + (cleared ? usedValue : 0);
-            if (payout > 0)
-            {
-                bool rareOnly = rare > 0 && (!cleared || ordinary == 0);
-                gsm.AddCash(ScaleFloor2Payout(payout), rareOnly
+            // Accept the onboarding quota first, leaving extras for the next hand-in.
+            // A department completion bonus is a separate transaction, not a frog multiplier.
+            int needed = Mathf.Max(0, 3 - FrogsDelivered);
+            int take = cleared ? gsm.PocketFrogCount : Mathf.Min(needed, gsm.PocketFrogCount);
+            int rare = Mathf.Min(take, gsm.PocketRareFrogs);
+            gsm.PocketRareFrogs -= rare;
+            gsm.PocketFrogCount -= take;
+            if (take > 0)
+                gsm.AddCash(take * EconomyProgressionConfig.FrogUnitValue, rare == take
                     ? LocalizationDB.T("Редкий жабыч (онбординг)", "Rare bug-frog (onboarding)", "稀有漏洞蛙（入职）")
                     : LocalizationDB.T("Сдача жабычей", "Bug-frogs turned in", "提交漏洞蛙"));
-            }
             if (cleared) return true;
             FrogsDelivered += take;
             if (FrogsDelivered >= 3) CompleteNode(0);

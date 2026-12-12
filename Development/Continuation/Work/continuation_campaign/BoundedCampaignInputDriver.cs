@@ -852,7 +852,7 @@ public sealed class FullCampaignInputDriver : MonoBehaviour
         while (!G.HasWeapon(WeaponType.CaptureNet))
         {
             yield return CatchBatch(3); yield return Use(S1(StationKind.BugTerminal));
-            if (G.Cash >= G.GetEffectivePrice(GameStateManager.WeaponCatalog[0])) yield return BuyWeapon(0);
+            if (G.Cash >= G.GetEffectivePrice(GameStateManager.WeaponCatalog[0]) || G.Onboarding >= OnboardingStep.BuyNet) yield return BuyWeapon(0);
         }
         // Purchasing unlocks the gate, but its physical leaves need their ordinary .8-second animation.
         // Observe their actual state before caching collision cells; never force open or disable colliders.
@@ -905,7 +905,7 @@ public sealed class FullCampaignInputDriver : MonoBehaviour
     IEnumerator ObjectivesFloor2()
     {
         if(!D2.Briefed) yield return Use(S2("Briefing"));
-        if((D2.CompletedNodes&1)==0) { yield return CatchBatch(Mathf.Max(0,3-D2.FrogsDelivered-G.PocketFrogCount)); yield return Use(S2("Intake")); }
+        if((D2.CompletedNodes&1)==0) { yield return CatchBatch(Mathf.Max(0,3-D2.FrogsDelivered)); yield return Use(S2("Intake")); }
         foreach (var role in new[] { Floor2EmployeeRole.OfficeManager, Floor2EmployeeRole.FoosballChampion, Floor2EmployeeRole.PajamaSenior, Floor2EmployeeRole.CameraOffRemote })
         {
             var employee = All<Floor2Employee>().First(e => e.Role == role);

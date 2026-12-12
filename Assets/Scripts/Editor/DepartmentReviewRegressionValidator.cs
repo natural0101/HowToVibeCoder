@@ -121,9 +121,10 @@ namespace HowToVibeCoder.Editor
             Feedback(() => S2(Floor2StationKind.VerdictContain).Interact(P.gameObject), "Premature Max verdict");
             Feedback(() => S2(Floor2StationKind.Exit).Interact(P.gameObject), "Premature Floor 2 exit");
             Check(!D2.Finished && D2.Verdict == 0 && !CampaignLiftTransition.IsActive, "Unsigned Floor 2 cannot leave");
-            G.PocketFrogCount = 1; G.PocketFrogValue = 2;
+            G.PocketFrogCount = 1;
+            int beforeFrog = G.Cash;
             Feedback(() => S2(Floor2StationKind.Intake).Interact(P.gameObject), "Partial onboarding delivery");
-            Check(D2.FrogsDelivered == 1 && (D2.CompletedNodes & 1) == 0 && G.PocketFrogCount == 0 && G.PocketFrogValue == 0,
+            Check(G.Cash == beforeFrog + 1 && D2.FrogsDelivered == 1 && (D2.CompletedNodes & 1) == 0 && G.PocketFrogCount == 0 && G.PocketFrogValue == 0,
                 "Onboarding credits only the delivered frog and consumes its inventory value");
             D2.Briefed = true;
             _ = D2.Objective; long before = GC.GetAllocatedBytesForCurrentThread();
@@ -163,9 +164,9 @@ namespace HowToVibeCoder.Editor
             Feedback(() => S3(Floor3StationKind.SettlementFixed).Interact(P.gameObject), "Premature settlement");
             Feedback(() => S3(Floor3StationKind.Exit).Interact(P.gameObject), "Premature Floor 3 exit");
             Check(!D3.Finished && D3.Verdict == 0 && !CampaignLiftTransition.IsActive, "Unsigned Floor 3 cannot leave");
-            G.PocketFrogCount = 1; G.PocketFrogValue = 2;
+            G.PocketFrogCount = 1;
             Feedback(() => S3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject), "Exchange before power and cooling");
-            Check(!D3.FeedOnline && G.PocketFrogCount == 1 && G.PocketFrogValue == 2, "Unpowered exchange rejects synchronization without consuming frogs");
+            Check(!D3.FeedOnline && G.PocketFrogCount == 1 && G.PocketFrogValue == 1, "Unpowered exchange rejects synchronization without consuming frogs");
             Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), true, "F3 precombat station"); Frames(25);
             D3.FeedOnline = D3.PowerOnline = true; D3.CoolingMask = 7;
             var hatch = b.ShaftHatch;
@@ -204,9 +205,9 @@ namespace HowToVibeCoder.Editor
             Feedback(() => S4(Floor4StationKind.VerdictSeal).Interact(P.gameObject), "Premature archive verdict");
             Feedback(() => S4(Floor4StationKind.Exit).Interact(P.gameObject), "Premature final exit");
             Check(!D4.Finished && D4.Verdict == 0 && G.CurrentScreen == GameScreen.Playing, "Unsigned final exit cannot end campaign");
-            G.PocketFrogCount = 1; G.PocketFrogValue = 2;
+            G.PocketFrogCount = 1;
             Feedback(() => S4(Floor4StationKind.LeakIntake).Interact(P.gameObject), "Archive conclusion without evidence");
-            Check(!D4.LeaksSealed && D4.EvidenceChoice == 0 && G.PocketFrogCount == 1 && G.PocketFrogValue == 2,
+            Check(!D4.LeaksSealed && D4.EvidenceChoice == 0 && G.PocketFrogCount == 1 && G.PocketFrogValue == 1,
                 "Incomplete audit cannot seal the leak or consume frogs");
             Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), true, "F4 precombat station"); Frames(25);
             D4.LeaksSealed = D4.IdentityVerified = true; D4.LaserMask = 7;

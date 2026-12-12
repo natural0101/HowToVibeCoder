@@ -200,10 +200,19 @@ namespace HowToVibeCoder.Editor
             Check(frogs.RemainingFloorFrogs == 0 && frogs.UncaughtOnFloor == 1 && terminal.GetPromptText().Contains("1"),
                 "Last live frog is still available after restoring the issued quota");
             var last = Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Single();
-            int amount = last.DollarValue;
+            const int amount = 1;
+            Check(last.DollarValue == amount, "One dollar per frog");
             last.Interact(P.gameObject);
             Check(frogs.UncaughtOnFloor == 0 && G.PocketFrogCount == 1 && terminal.GetPromptText().Contains("$" + amount),
                 "Final catch immediately changes the prompt to the actual deposit");
+            Check(GameSaveSystem.SaveNow(), "Saved final catch before deposit");
+            var legacyPocket = JObject.Parse(File.ReadAllText(save));
+            legacyPocket["PocketFrogValue"] = 40;
+            File.WriteAllText(save, legacyPocket.ToString());
+            await LoadCheckpointAsync(() => loop.Frames(1));
+            terminal = Tracker();
+            Check(G.PocketFrogCount == 1 && G.PocketFrogValue == 1 && G.PocketFrogPayout == 1 &&
+                terminal.GetPromptText().Contains("$1"), "Legacy $40 pocket is repriced, not the cash balance");
             int balance = G.Cash;
             terminal.Interact(P.gameObject);
             Check(G.Cash == balance + amount && G.PocketFrogCount == 0, "Final deposit pays once");
@@ -217,6 +226,28 @@ namespace HowToVibeCoder.Editor
             Check(BugFrogManager.Instance.UncaughtOnFloor == 0 && G.Cash == balance + amount &&
                 terminal.GetPromptText().IndexOf('$') < 0 && banner == G.GetCurrentObjectiveText() && !string.IsNullOrEmpty(banner),
                 "Exhausted tracker survives reload and offers the next objective without paying twice");
+
+            G.MetVeronika = true;
+            foreach (BugFrogTier tier in Enum.GetValues(typeof(BugFrogTier)))
+            {
+                var frog = new GameObject("PriceProbe").AddComponent<BugFrogNPC>();
+                frog.Initialize(tier, P.transform.position + P.transform.forward);
+                Check(frog.DollarValue == 1 && frog.GetPromptText().Contains("$1"), "Unit quote for " + tier);
+                Object.Destroy(frog.gameObject);
+                G.AddPocketFrog();
+            }
+            int batchSize = Enum.GetValues(typeof(BugFrogTier)).Length;
+            int beforeBatch = G.Cash;
+            Check(G.DepositPocketFrogs() == batchSize && G.Cash == beforeBatch + batchSize &&
+                G.DepositPocketFrogs() == 0, "One dollar each without a batch bonus");
+            await loop.Frames(6);
+            Check(G.Cash == beforeBatch + batchSize, "No automatic grant overwrites the tracker receipt");
+            int beforeShop = G.Cash;
+            G.SetScreen(GameScreen.Shop);
+            Check(G.Cash == beforeShop + EconomyProgressionConfig.MicroGrantFloor1Amount &&
+                G.TryBuyWeapon(0) && G.Cash == beforeShop + EconomyProgressionConfig.MicroGrantFloor1Amount - 15,
+                "The grant at HR separately covers the first net");
+            G.SetScreen(GameScreen.Playing);
         }
 
         private static async Task CheckBaitArrivals(string save)

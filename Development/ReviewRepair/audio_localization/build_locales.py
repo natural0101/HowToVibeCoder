@@ -1,44 +1,34 @@
 from pathlib import Path
-import json,re,copy
+import json,re
+from frog_economy import reconcile_frogs
 base=Path(__file__).parent
 root=Path(r'C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity')
 def read(name):return json.loads((base/name).read_text(encoding='utf-8-sig'))
 def save(name,value):(base/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 en=read('backup/Localization_RU_EN.json');zh=read('backup/Localization_ZH.json')
 et=en['ruToEn'];zt=zh['ruToZh']
-pairs=read('all_pairs.json');et.update(pairs)
+pairs=read('all_pairs.json')
+# The source snapshot predates the canonical city name.
+for table in (pairs, et, zt):
+    table.pop('МОСКВА-СИТИ, 2026', None)
+pairs['ТЕХНО-СИТИ, 2026']='TECHNO-CITY, 2026'
+zt['ТЕХНО-СИТИ, 2026']='科技城，2026'
+et.update(pairs)
 zt.update(read('inline_zh.json'))
 missing=read('missing_zh.json')
-for line in (base/'zh_additions.txt').read_text(encoding='utf-8').splitlines():
-    n,value=line.split('\t',1)
-    value=value.replace(r'\n','\n').replace('薇罗妮卡','维罗妮卡').replace('爱丽丝','阿丽莎').replace('熵增大厦','熵能大厦')
-    zt[missing[int(n)]['ru']]=value
+if (base/'zh_additions.txt').is_file():
+    for line in (base/'zh_additions.txt').read_text(encoding='utf-8').splitlines():
+        n,value=line.split('\t',1)
+        value=value.replace(r'\n','\n').replace('薇罗妮卡','维罗妮卡').replace('爱丽丝','阿丽莎').replace('熵增大厦','熵能大厦')
+        zt[missing[int(n)]['ru']]=value
+else:
+    # Plain text additions were not archived; recover only their listed keys.
+    staged=read('Localization_ZH.json')['ruToZh']
+    for entry in missing:
+        ru=entry['ru']
+        zt[ru]=staged[ru]
 game=read('backup/Floor1_GameplayData.json')
-fixes={
- 'Ловится голыми руками [E]. Сдай в Баг-трекер за $1.':('Ловится голыми руками [E]. Сдай в Баг-трекер за $15.','Catch by hand [E]. Deposit at the Bug Tracker for $15.','徒手捕捉 [E]，交到故障追踪器可获得 $15。'),
- 'Выскальзывает из голых рук — нужен Сачок за $3 в Арсенале [U].':('Выскальзывает из голых рук — нужен Сачок за $15 в Арсенале [U].','Too slippery for bare hands. Buy a $15 net at the arsenal [U].','徒手抓不住。在军械库 [U] 花 $15 购买捕网。'),
- 'Редкий гость у серверных стоек — сдай за $8. Нужен Сачок ($3).':('Редкий гость у серверных стоек — сдай за $65. Нужен Сачок ($15).','Rare rack visitor worth $65. Requires the $15 net.','服务器机柜旁的稀客，价值 $65。需要捕网（$15）。'),
- 'Легендарная отладочная жаба с позолоченной платой из старого сейфа «ЭНТРОПИК». Терминал платит $8 без вопросов.':('Легендарная отладочная жаба с позолоченной платой из старого сейфа «ЭНТРОПИК». Терминал платит $65 без вопросов.',"A legendary debugging frog with a gold board from ENTROPIC's old safe. The terminal pays $65, no questions asked.",'从熵能旧保险柜里溜出来的传奇调试蛙，配有镀金电路板。终端二话不说就付 $65。')}
-changes=[]
-def fix_game(node,path=''):
-    if isinstance(node,dict):
-        for key,value in list(node.items()):
-            if key in ['hintRu','bioRu'] and value in fixes:
-                ru,eng,chi=fixes[value]
-                enkey=key[:-2]+'En'
-                changes.append({'path':path+'/'+key,'before':value,'after':ru})
-                node[key]=ru;node[enkey]=eng
-                et[ru]=eng;zt[ru]=chi
-                # Legacy keys may remain in older data; never display obsolete prices.
-                if value in et:et[value]=eng
-                if value in zt:zt[value]=chi
-            else:fix_game(value,path+'/'+key)
-    elif isinstance(node,list):
-        for i,value in enumerate(node):fix_game(value,path+'/'+str(i))
-fix_game(game)
-legacy='Редкий гость у серверных стоек — сдай за $8. Нужен Сачок ($15).'
-et[legacy]=fixes['Редкий гость у серверных стоек — сдай за $8. Нужен Сачок ($3).'][1]
-zt[legacy]=fixes['Редкий гость у серверных стоек — сдай за $8. Нужен Сачок ($3).'][2]
+changes = reconcile_frogs(game, et, zt)
 oldtitle='HOW TO VIBE CODER - ЭТАЖ 1: ЭНТРОПИК TOWER (1994 -> 2026)'
 newtitle='HOW TO VIBE CODER — ЭТАЖ 1: БАШНЯ «ЭНТРОПИК» (1994 → 2026)'
 et[newtitle]='HOW TO VIBE CODER — FLOOR 1: ENTROPIC TOWER (1994 → 2026)'

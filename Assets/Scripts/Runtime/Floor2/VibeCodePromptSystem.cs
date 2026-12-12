@@ -26,7 +26,7 @@ namespace HowToVibeCoder.Floor2
     /// and pick 1 of 3 short prompts ("Почини" / "Удали баг" / "Оптимизируй").
     /// Triggers 5 hilarious 3D hallucinations directly on existing Floor 2 geometry ($0 budget):
     /// 1. GiantDoor — scales nearest door portal 2.6x with floating "FIXED_DOOR_v99" badge.
-    /// 2. MiniFrogSwarm — spawns 4 mini BugFrogNPCs (2x cash) tagged "hotfix_final_v3".
+    /// 2. MiniFrogSwarm — spawns 4 mini BugFrogNPCs ($1 each) tagged "hotfix_final_v3".
     /// 3. BerserkCoffeeMachine — rattles coffee machine & shoots 6 hot latte cups at nearby targets.
     /// 4. RenameBossNaN — renames Max to "NaN / undefined" & shaves 15% HP with floating 404 tag.
     /// 5. AntiGravityFurniture — floats nearby chairs/sofas for 7s ("гравитация признана legacy").
@@ -519,18 +519,17 @@ namespace HowToVibeCoder.Floor2
                 var go = new GameObject($"F2_HotfixMiniFrog_{i}");
                 var frog = go.AddComponent<BugFrogNPC>();
                 frog.Initialize(BugFrogTier.Syntax2Dollar, center + offset);
-                frog.DollarValue = Mathf.Max(4, EconomyProgressionConfig.GetFrogValue(BugFrogTier.Syntax2Dollar) * 2);
                 frog.RequiresNet = false;
                 go.transform.localScale = Vector3.one * 0.65f;
                 StartScan(ref _resultScans[i], go.transform);
             }
 
-            SpawnFloatingTag(center + Vector3.up * 1.15f, "hotfix_final_v3 (x2 $)", new Color(0.35f, 0.95f, 0.55f));
+            SpawnFloatingTag(center + Vector3.up * 1.15f, "hotfix_final_v3", new Color(0.35f, 0.95f, 0.55f));
             StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.7f, 1.35f);
 
             string msg = LocalizationDB.T(
-                "ИИ: вместо одного бага — четыре мини-жабыча. Награда за поимку удвоена.",
-                "AI: one bug became four mini-frogs. Double bounty per catch.", "AI：一个错误变成了四只迷你故障蛙。每只赏金翻倍。");
+                "ИИ: вместо одного бага — четыре мини-жабыча. За каждого — $1.",
+                "AI: one bug became four mini-frogs. $1 each.", "AI：一个错误变成了四只迷你故障蛙。每只 1 美元。");
             GameStateManager.Instance?.RequestBanner(msg, 5.2f);
             return msg;
         }

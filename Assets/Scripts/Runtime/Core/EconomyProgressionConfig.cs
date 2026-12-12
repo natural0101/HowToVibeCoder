@@ -98,8 +98,8 @@ namespace HowToVibeCoder.Core
         public const int GuruDefeatCashBonus = 250;
         public const int SecurityGuardBounty = 20;
         public const int SecurityGuardBountyCapPerFloor = 160;
-        public const int FrogBatchBonusThreshold = 3;
-        public const int FrogBatchBonus = 15;
+        // Appearance and capture difficulty vary. Every accepted frog is worth one dollar.
+        public const int FrogUnitValue = 1;
 
         // 1P / 2P / 3P scaling tables
         private static readonly float[] SpawnScaleTable = { 1.00f, 1.55f, 2.10f };
@@ -167,17 +167,6 @@ namespace HowToVibeCoder.Core
         {
             int idx = Mathf.Clamp((playerCount > 0 ? playerCount : GetPlayerCount()) - 1, 0, 2);
             return ActiveCodersTable[idx];
-        }
-
-        public static int GetFrogValue(BugFrogTier tier)
-        {
-            return tier switch
-            {
-                BugFrogTier.Syntax2Dollar => 25,
-                BugFrogTier.Crash4Dollar => 40,
-                BugFrogTier.Hotfix8Dollar => 65,
-                _ => 15
-            };
         }
 
         public static int GetWeaponUpgradeCost(int level) =>

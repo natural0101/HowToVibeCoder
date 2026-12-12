@@ -24,6 +24,8 @@ namespace HowToVibeCoder.EnvironmentFX
         private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
+        private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+        private Material _fragmentFinish;
         private Texture2D _veinProfile;
         private Material _crackGlass;
         private Material _faceGlass;
@@ -126,7 +128,7 @@ namespace HowToVibeCoder.EnvironmentFX
                 }
                 int stage = _health > MaxHealth * 0.45f ? 1 : 2;
                 ShowCracks(hitPt, hitDir, glass, stage);
-                EmitGlints(hitPt, -hitDir, glass, false);
+                CombatJuiceVFX.Instance?.SpawnGlassChipBurst(hitPt, -hitDir);
                 return true;
             }
 
@@ -192,14 +194,15 @@ namespace HowToVibeCoder.EnvironmentFX
             if (!pane || !glass) return;
             if (!_crackGlass)
             {
-                _crackGlass = new Material(glass) { name = "Glass cut faces" };
-                if (_crackGlass.HasProperty(BaseMap))
-                {
-                    _crackGlass.SetTexture(BaseMap, VeinProfile());
-                    _crackGlass.SetTextureScale(BaseMap, Vector2.one);
-                    _crackGlass.SetTextureOffset(BaseMap, Vector2.zero);
-                }
-                if (_crackGlass.HasProperty(Smoothness)) _crackGlass.SetFloat(Smoothness, .92f);
+                // A lit ribbon goes black when viewed from the shaded side. The two
+                // lips approximate internal reflection and absorption, not diffuse paint.
+                _crackGlass = new Material(RuntimeModelLoader.UrpUnlitShader) { name = "Glass cut faces", renderQueue = 3020 };
+                _crackGlass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                _crackGlass.SetFloat("_Surface", 1f);
+                _crackGlass.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                _crackGlass.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                _crackGlass.SetFloat("_ZWrite", 0f);
+                _crackGlass.SetTexture(BaseMap, VeinProfile());
                 // A zero-thickness fracture ribbon is visible from either side of the partition.
                 if (_crackGlass.HasProperty("_Cull")) _crackGlass.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
             }
@@ -277,34 +280,35 @@ namespace HowToVibeCoder.EnvironmentFX
                 block.SetColor(BaseColor, buried ? new Color(.28f, .66f, .57f, .54f) : Color.white);
                 line.SetPropertyBlock(block);
                 line.startWidth = width;
-                line.endWidth = width * .18f;
+                line.endWidth = width * .27f;
                 line.SetPosition(0, intoRibbon * OnPane(start, depth));
                 line.SetPosition(1, intoRibbon * OnPane(bend, depth));
                 line.SetPosition(2, intoRibbon * OnPane(end, depth));
             }
 
-            int rays = stage == 1 ? 4 : 6;
+            int rays = stage == 1 ? 5 : 8;
             float phase = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
             Vector2 previousKink = Vector2.zero;
             for (int i = 0; i < rays; i++)
             {
-                float angle = phase + i * (2f * Mathf.PI / rays) + .13f * Mathf.Sin(i * 3f);
+                float angle = phase + i * (2f * Mathf.PI / rays) + .19f * Mathf.Sin(i * 4.77f);
                 Vector2 along = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                 Vector2 across = new Vector2(-along.y, along.x);
-                float reach = (stage == 1 ? .24f : .52f) * (.8f + .2f * Mathf.Cos(i * 3f));
-                Vector2 kink = (along * .52f + across * .08f) * reach;
-                Stroke(Vector2.zero, kink, along * reach, stage == 1 ? .012f : .017f);
+                float reach = (stage == 1 ? .24f : .52f) * (.75f + .25f * Mathf.Cos(i * 2.4f));
+                Vector2 kink = (along * (.45f + .13f * Mathf.Cos(i * 3.3f)) +
+                    across * (.075f * Mathf.Cos(i * 4.2f))) * reach;
+                Stroke(Vector2.zero, kink, along * reach, stage == 1 ? .018f : .022f);
                 if (i % 2 == 0)
                 {
                     // A second split inside the laminate sits at its apparent optical depth.
                     // Head-on the lips coincide; a moving observer separates them by parallax.
                     float apparentDepth = Mathf.Min(size[thin] * .72f, .035f) / GlassIndex;
-                    Stroke(kink * .28f, kink, along * reach * .93f, .009f, apparentDepth);
+                    Stroke(kink * .28f, kink, along * reach * .93f, .010f, apparentDepth);
                 }
                 if (stage == 2 && i % 2 == 0)
-                    Stroke(kink, kink + across * reach * .14f, kink + (along + across) * reach * .26f, .006f);
+                    Stroke(kink, kink + across * reach * .14f, kink + (along + across) * reach * .26f, .010f);
                 if (stage == 2 && i % 2 == 1)
-                    Stroke(previousKink, (previousKink + kink) * .55f, kink, .005f);
+                    Stroke(previousKink, (previousKink + kink) * .55f, kink, .009f);
                 previousKink = kink;
             }
         }
@@ -313,6 +317,7 @@ namespace HowToVibeCoder.EnvironmentFX
         {
             if (broken) return;
             hitWorldPoint = PaneHitPoint(hitWorldPoint);
+            var pane = PaneCollider();
             broken = true;
             if (_cracks)
             {
@@ -322,11 +327,11 @@ namespace HowToVibeCoder.EnvironmentFX
             }
             Vector3 dir = impactDirection.sqrMagnitude > 0.0001f ? impactDirection.normalized : transform.forward;
 
-            Material glassMat = null;
+            Material glassMat = _faceGlass;
             if (Intact != null)
             {
                 var intactRend = Intact.GetComponentInChildren<Renderer>(true);
-                if (intactRend != null) glassMat = intactRend.sharedMaterial;
+                if (!glassMat && intactRend != null) glassMat = intactRend.sharedMaterial;
                 Intact.SetActive(false);
                 // MeetingGlass can keep its solid pane collider on the panel root.
                 if (TryGetComponent<BoxCollider>(out var rootPane) && !rootPane.isTrigger)
@@ -345,6 +350,13 @@ namespace HowToVibeCoder.EnvironmentFX
                 }
             }
 
+            if (Application.isPlaying && glassMat && glassMat.HasProperty(Emission))
+            {
+                _fragmentFinish = new Material(glassMat) { name = "Broken glass, polished cut" };
+                _fragmentFinish.EnableKeyword("_EMISSION");
+                _fragmentFinish.SetFloat(Smoothness, .90f);
+                Destroy(_fragmentFinish, ShardHoldTime + ShardShrinkTime + .1f);
+            }
             int dynamicShardCount = 0;
             if (Fracture != null)
             {
@@ -360,35 +372,12 @@ namespace HowToVibeCoder.EnvironmentFX
                     dynamicShardCount++;
                     var shard = mesh.transform;
                     shard.SetParent(null, true);
-                    var hull = shard.gameObject.AddComponent<MeshCollider>();
-                    hull.sharedMesh = mesh.sharedMesh;
-                    hull.convex = true;
-                    var body = shard.gameObject.AddComponent<Rigidbody>();
-                    body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-                    Vector3 size = Vector3.Scale(mesh.sharedMesh.bounds.size, shard.lossyScale);
-                    // Irregular slivers rotate faster than a broad, heavy piece of the pane.
-                    body.mass = Mathf.Clamp(Mathf.Abs(size.x * size.y * size.z) * 1250f, .025f, 3f);
-                    float spin = Mathf.Lerp(4.5f, 1.3f, Mathf.InverseLerp(.08f, .85f, size.magnitude));
-                    body.maxAngularVelocity = 16f;
-                    Vector3 offset = shard.TransformPoint(mesh.sharedMesh.bounds.center) - hitWorldPoint;
-                    var outward = offset.normalized;
-                    if (outward.sqrMagnitude < 0.001f) outward = dir;
-                    // The impact punches through locally; the far edge falls close to the frame.
-                    float shardImpulse = impulse * Mathf.Lerp(1f, 0.23f, Mathf.InverseLerp(0.12f, 1.6f, offset.magnitude));
-                    Vector3 scatter = outward * 0.75f + dir * 1.15f + Vector3.up * UnityEngine.Random.Range(0.18f, 0.55f);
-                    body.AddForce(scatter * shardImpulse, ForceMode.VelocityChange);
-                    Vector3 tumble = Vector3.Cross(outward, dir) + UnityEngine.Random.onUnitSphere * .45f;
-                    body.angularVelocity = Vector3.ClampMagnitude(tumble * (shardImpulse * spin), body.maxAngularVelocity);
-                    if (Application.isPlaying)
-                        RetireShard(body);
+                    LaunchShard(shard, mesh.sharedMesh, hitWorldPoint, dir, impulse);
                 }
             }
 
-            // Fill sparse or missing authored fractures without duplicating their pieces.
-            if (dynamicShardCount < 6 && Application.isPlaying)
-            {
-                SpawnProceduralGlassShards(hitWorldPoint, dir, impulse, glassMat, 14 - dynamicShardCount);
-            }
+            if (dynamicShardCount == 0 && pane && glassMat && Application.isPlaying)
+                FracturePane(pane, hitWorldPoint, dir, impulse, glassMat);
 
             var audio = HowToVibeCoder.Audio.StudioAudioSystem.Instance;
             if (audio != null)
@@ -398,7 +387,6 @@ namespace HowToVibeCoder.EnvironmentFX
             }
 
             CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hitWorldPoint, -dir, dir);
-            EmitGlints(hitWorldPoint, dir, glassMat, true);
         }
 
         private void PlaceInPanelScene(GameObject effect)
@@ -408,66 +396,93 @@ namespace HowToVibeCoder.EnvironmentFX
                 SceneManager.MoveGameObjectToScene(effect, scene);
         }
 
-        private void EmitGlints(Vector3 point, Vector3 direction, Material glassMat, bool shattered)
+        private void LaunchShard(Transform shard, Mesh shape, Vector3 hitWorldPoint, Vector3 dir,
+            float impulse, float falloffRadius = 1.6f)
         {
-            var burst = new GameObject("Glass glints").AddComponent<ParticleSystem>();
-            PlaceInPanelScene(burst.gameObject);
-            burst.transform.SetPositionAndRotation(point, Quaternion.FromToRotation(Vector3.forward, direction));
-            burst.Stop();
-            var main = burst.main;
-            main.loop = false;
-            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
-            main.maxParticles = shattered ? 24 : 6;
-            main.duration = 0.1f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.72f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.016f, 0.048f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, shattered ? 5.4f : 2.1f);
-            main.gravityModifier = 1.15f;
-            main.stopAction = ParticleSystemStopAction.Destroy;
-            var emission = burst.emission;
-            emission.enabled = false;
-            var shape = burst.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = shattered ? 48f : 28f;
-            shape.radius = shattered ? 0.10f : 0.015f;
-            if (glassMat != null)
-            {
-                burst.GetComponent<ParticleSystemRenderer>().sharedMaterial = glassMat;
-            }
-            burst.Play();
-            burst.Emit(shattered ? 24 : 6);
-            if (Application.isPlaying) Destroy(burst.gameObject, 1f);
+            var hull = shard.gameObject.AddComponent<MeshCollider>();
+            hull.sharedMesh = shape;
+            hull.convex = true;
+            var body = shard.gameObject.AddComponent<Rigidbody>();
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            Vector3 size = Vector3.Scale(shape.bounds.size, shard.lossyScale);
+            // Irregular slivers rotate faster than a broad, heavy piece of the pane.
+            body.mass = Mathf.Clamp(Mathf.Abs(size.x * size.y * size.z) * 1250f, .025f, 3f);
+            float spin = Mathf.Lerp(4.5f, 1.3f, Mathf.InverseLerp(.08f, .85f, size.magnitude));
+            body.maxAngularVelocity = 16f;
+            Vector3 offset = shard.TransformPoint(shape.bounds.center) - hitWorldPoint;
+            var outward = offset.normalized;
+            if (outward.sqrMagnitude < 0.001f) outward = dir;
+            // The impact punches through locally; the far edge falls close to the frame.
+            float shardImpulse = impulse * Mathf.Lerp(1f, 0.23f, Mathf.InverseLerp(0.12f, falloffRadius, offset.magnitude));
+            Vector3 scatter = outward * 0.75f + dir * 1.15f + Vector3.up * UnityEngine.Random.Range(0.18f, 0.55f);
+            body.AddForce(scatter * shardImpulse, ForceMode.VelocityChange);
+            Vector3 tumble = Vector3.Cross(outward, dir) + UnityEngine.Random.onUnitSphere * .45f;
+            body.angularVelocity = Vector3.ClampMagnitude(tumble * (shardImpulse * spin), body.maxAngularVelocity);
+            if (Application.isPlaying)
+                RetireShard(body);
         }
 
-        private void SpawnProceduralGlassShards(Vector3 hitWorldPoint, Vector3 dir, float impulse, Material glassMat, int count)
+        // Two bands of fragments fitted to the actual aperture. Shared endpoints on
+        // the fracture ring make neighbouring pieces mate, even for an off-centre hit.
+        private void FracturePane(BoxCollider pane, Vector3 hit, Vector3 dir, float impulse, Material glass)
         {
-            for (int i = 0; i < count; i++)
+            Transform frame = pane.transform;
+            Vector3 scale = frame.lossyScale;
+            Vector3 size = Vector3.Scale(pane.size, new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+            int thin = size.x < size.y ? 0 : 1;
+            if (size.z < size[thin]) thin = 2;
+            Vector3 normal = Vector3.zero, up = Vector3.zero;
+            normal[thin] = 1f;
+            up[(thin + 2) % 3] = 1f;
+            Quaternion basis = frame.rotation * Quaternion.LookRotation(normal, up);
+            Vector3 origin = frame.TransformPoint(pane.center);
+            var half = new Vector2(size[(thin + 1) % 3], size[(thin + 2) % 3]) * .5f;
+            if (Mathf.Min(half.x, half.y) < .05f) return;
+            Vector2 focus = Quaternion.Inverse(basis) * (hit - origin);
+            // Bound the physical impact patch on oversized non-CAD dividers.
+            Vector2 patch = Vector2.Min(half, Vector2.one * .86f);
+            var allowance = half - patch;
+            if (allowance.sqrMagnitude > .0001f)
             {
-                var shardGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                PlaceInPanelScene(shardGo);
-                shardGo.name = $"GlassShard_{i}";
-                Vector3 jitter = Vector3.ProjectOnPlane(UnityEngine.Random.insideUnitSphere, dir) * 0.32f;
-                shardGo.transform.position = hitWorldPoint + jitter;
-                shardGo.transform.rotation = UnityEngine.Random.rotation;
-                shardGo.transform.localScale = new Vector3(
-                    UnityEngine.Random.Range(0.06f, 0.16f),
-                    UnityEngine.Random.Range(0.05f, 0.14f),
-                    0.012f);
+                var shift = new Vector2(Mathf.Clamp(focus.x, -allowance.x, allowance.x),
+                    Mathf.Clamp(focus.y, -allowance.y, allowance.y));
+                origin += basis * (Vector3)shift;
+                focus -= shift;
+                half = patch;
+            }
+            // Keep a minimum viable interior angle/area at frames and corner contacts.
+            focus.x = Mathf.Clamp(focus.x, -half.x * .78f, half.x * .78f);
+            focus.y = Mathf.Clamp(focus.y, -half.y * .78f, half.y * .78f);
+            float thickness = Mathf.Clamp(size[thin], .008f, .036f);
+            var rim = new[] { -half, new Vector2(half.x * .24f, -half.y),
+                new Vector2(half.x, -half.y), new Vector2(half.x, -half.y * .17f),
+                half, new Vector2(-half.x * .29f, half.y),
+                new Vector2(-half.x, half.y), new Vector2(-half.x, half.y * .12f) };
+            var ring = new Vector2[rim.Length];
+            for (int i = 0; i < rim.Length; i++)
+                ring[i] = Vector2.Lerp(focus, rim[i], .39f + .12f * Mathf.Cos(i * 2.44f));
+            var finishes = new[] { glass, glass };
+            // A blow at the foot of a narrow post must not propel its cap as
+            // hard as the fragments nearest the strike on a full-height window.
+            float falloff = Mathf.Clamp(Mathf.Min(half.x, half.y) * 2f, .24f, 1.6f);
+            for (int i = 0; i < rim.Length; i++)
+            {
+                int next = (i + 1) % rim.Length;
+                Cut(i * 2, new[] { focus, ring[i], ring[next] });
+                Cut(i * 2 + 1, new[] { ring[i], rim[i], rim[next], ring[next] });
+            }
 
-                var rend = shardGo.GetComponent<Renderer>();
-                if (rend != null && glassMat != null) rend.sharedMaterial = glassMat;
-
-                var body = shardGo.AddComponent<Rigidbody>();
-                Vector3 sliver = shardGo.transform.localScale;
-                body.mass = sliver.x * sliver.y * sliver.z * 1250f;
-                body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-                Vector3 vel = (dir * UnityEngine.Random.Range(0.8f, 1.4f) + jitter.normalized * 0.65f + Vector3.up * UnityEngine.Random.Range(0.2f, 0.7f)) * (impulse * 0.85f);
-                body.AddForce(vel, ForceMode.VelocityChange);
-                body.maxAngularVelocity = 18f;
-                body.angularVelocity = UnityEngine.Random.onUnitSphere * Mathf.Lerp(17f, 7f, Mathf.InverseLerp(.06f, .16f, sliver.x));
-
-                RetireShard(body);
+            void Cut(int index, Vector2[] outline)
+            {
+                var shard = new GameObject($"GlassShard_{index}");
+                PlaceInPanelScene(shard);
+                var shape = shard.AddComponent<GlassFragment>().Cut(outline, thickness, out Vector2 centre);
+                shard.transform.SetPositionAndRotation(origin + basis * (Vector3)centre, basis);
+                shard.AddComponent<MeshFilter>().sharedMesh = shape;
+                var renderer = shard.AddComponent<MeshRenderer>();
+                renderer.sharedMaterials = finishes;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                LaunchShard(shard.transform, shape, hit, dir, impulse, falloff);
             }
         }
 
@@ -491,9 +506,40 @@ namespace HowToVibeCoder.EnvironmentFX
                 StartCoroutine(ShrinkShard(body.transform));
         }
 
-        private static IEnumerator ShrinkShard(Transform shard)
+        private IEnumerator ShrinkShard(Transform shard)
         {
-            yield return new WaitForSeconds(ShardHoldTime);
+            float start = Time.time;
+            if (_fragmentFinish && shard.TryGetComponent<MeshRenderer>(out var renderer))
+            {
+                var block = new MaterialPropertyBlock();
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++) slots[i] = _fragmentFinish;
+                renderer.sharedMaterials = slots;
+                if (slots.Length > 1)
+                {
+                    block.SetColor(BaseColor, new Color(.23f, .59f, .56f, .80f));
+                    block.SetColor(Emission, new Color(.16f, .31f, .31f));
+                    renderer.SetPropertyBlock(block, 1);
+                }
+
+                // Both the CAD wedges and the procedural cuts have their broad
+                // faces along +/-Z. A ceiling reflection rolls across the glass
+                // as it tumbles; at grazing angles the cut picks up its edge tint.
+                var camera = Camera.main;
+                while (shard && renderer && camera && Time.time - start < 1.15f)
+                {
+                    Vector3 ray = (renderer.bounds.center - camera.transform.position).normalized;
+                    Vector3 normal = shard.forward;
+                    float edge = 1f - Mathf.Abs(Vector3.Dot(ray, normal));
+                    float ceiling = Mathf.Max(0f, Vector3.Reflect(ray, normal).y);
+                    float highlight = .025f + .12f * edge * edge + .48f * Mathf.Pow(ceiling, 7f);
+                    block.SetColor(BaseColor, new Color(.46f, .68f, .69f, .24f + .33f * edge * edge));
+                    block.SetColor(Emission, new Color(.75f, .97f, 1f) * highlight);
+                    renderer.SetPropertyBlock(block, 0);
+                    yield return null;
+                }
+            }
+            yield return new WaitForSeconds(Mathf.Max(0f, ShardHoldTime - (Time.time - start)));
             if (!shard) yield break;
             var size = shard.localScale;
             for (float t = 0; t < ShardShrinkTime; t += Time.deltaTime)

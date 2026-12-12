@@ -259,9 +259,10 @@ namespace HowToVibeCoder.Core
             data.WeaponProgressionJson = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.WeaponProgressionJson)])?.ToString(Formatting.None);
             // Older checkpoints have only the total. Recover a crab reward only
             // when the cleared encounter and the value rule out an ordinary batch.
+            const int legacyCrabValue = 120, legacyMaxOrdinaryValue = 65;
             if (snapshot[nameof(SaveData.PocketRareFrogs)] == null && data.Floor2?.CrabDefeated == true &&
-                data.PocketFrogCount > 0 && data.PocketFrogValue >= GameStateManager.RareFrogValue &&
-                data.PocketFrogValue > (long)data.PocketFrogCount * EconomyProgressionConfig.GetFrogValue(BugFrogTier.Hotfix8Dollar))
+                data.PocketFrogCount > 0 && data.PocketFrogValue >= legacyCrabValue &&
+                data.PocketFrogValue > (long)data.PocketFrogCount * legacyMaxOrdinaryValue)
                 data.PocketRareFrogs = 1;
             var pose = snapshot[nameof(SaveData.PlayerPos)] as JObject;
             data.UseFloorEntrance = !IsCoordinate(pose?["x"]) || !IsCoordinate(pose?["y"]) || !IsCoordinate(pose?["z"]);
@@ -469,9 +470,8 @@ namespace HowToVibeCoder.Core
             gsm.PriorDeskPlacements = Mathf.Max(0, data.PriorDeskPlacements);
             gsm.SeatedCodersCount = Mathf.Max(0, data.SeatedCodersCount);
             gsm.PocketFrogCount = Mathf.Max(0, data.PocketFrogCount);
-            gsm.PocketFrogValue = Mathf.Max(0, data.PocketFrogValue);
-            gsm.PocketRareFrogs = Mathf.Clamp(data.PocketRareFrogs, 0,
-                Mathf.Min(gsm.PocketFrogCount, gsm.PocketFrogValue / GameStateManager.RareFrogValue));
+            // The old dollar total is metadata for legacy rarity recovery only.
+            gsm.PocketRareFrogs = Mathf.Clamp(data.PocketRareFrogs, 0, gsm.PocketFrogCount);
             gsm.CoffeeCharges = Mathf.Clamp(data.CoffeeCharges, 0, gsm.MaxCoffeeCharges);
             gsm.BaitStock = Mathf.Max(0, data.BaitStock);
             gsm.TechDebt = Mathf.Clamp(data.TechDebt, 0f, 100f);

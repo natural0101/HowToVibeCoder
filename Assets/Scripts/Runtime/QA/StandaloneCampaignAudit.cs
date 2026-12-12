@@ -1642,7 +1642,6 @@ namespace HowToVibeCoder.QA
 #endif
 
             int prevFrogs = gsm.PocketFrogCount;
-            int prevFrogVal = gsm.PocketFrogValue;
             int prevRare = gsm.PocketRareFrogs;
 
             // 1. Real raycast + InputSystem Key.E pickup (equips permanent 1P 3D Plunger tool)
@@ -2034,7 +2033,6 @@ namespace HowToVibeCoder.QA
                 int prevNodes = f2DirCheck.CompletedNodes;
                 int prevDirCash = gsm.Cash;
                 int prevFrogCountSnap = gsm.PocketFrogCount;
-                int prevFrogValSnap = gsm.PocketFrogValue;
                 int rareSnap = gsm.PocketRareFrogs;
 
                 var intakeCol = intakeStation.GetComponent<Collider>() ?? intakeStation.GetComponentInChildren<Collider>();
@@ -2059,12 +2057,11 @@ namespace HowToVibeCoder.QA
                     && (prevNodes & 1) != 0
                     && gsm.PocketFrogCount == frogsBefore
                     && rareSnap == 1 && gsm.PocketRareFrogs == 0
-                    && gsm.Cash > prevDirCash;
+                    && gsm.Cash == prevDirCash + 1;
                 f2DirCheck.FrogsDelivered = prevDelivered;
                 f2DirCheck.CompletedNodes = prevNodes;
                 gsm.Cash = prevDirCash;
                 gsm.PocketFrogCount = prevFrogCountSnap;
-                gsm.PocketFrogValue = prevFrogValSnap;
                 gsm.PocketRareFrogs = rareSnap;
             }
             if (!_report.crabOnboardingDeliveryVerified)
@@ -2163,7 +2160,7 @@ namespace HowToVibeCoder.QA
             int frogsAfterLoad = gsm.PocketFrogCount;
             int frogValAfterLoad = gsm.PocketFrogValue;
             int rareAfterLoad = gsm.PocketRareFrogs;
-            if (rareAfterLoad != 1 || frogValAfterLoad < GameStateManager.RareFrogValue)
+            if (rareAfterLoad != 1 || frogsAfterLoad < 1 || frogValAfterLoad != frogsAfterLoad)
             {
                 ReleaseInputs();
                 Fail("Crab reward lost its rarity on Floor 2 reload");
@@ -2337,7 +2334,6 @@ namespace HowToVibeCoder.QA
             foreach (var extraBubble in FindObjectsByType<HowToVibeCoder.VFX.HologramSpeechBubbleEffect>(FindObjectsSortMode.None))
                 if (extraBubble != null) Destroy(extraBubble.gameObject);
             gsm.PocketFrogCount = frogsAfterLoad;
-            gsm.PocketFrogValue = frogValAfterLoad;
             gsm.PocketRareFrogs = rareAfterLoad;
             _report.claudeCrabAllWeaponsVerified = uziDamaged && shotgunDamaged && netDamaged;
             if (!_report.claudeCrabAllWeaponsVerified)
@@ -2427,7 +2423,6 @@ namespace HowToVibeCoder.QA
             // Restore inventory, pocket frog count and encounter state cleanly before subsequent audit frames
             gsm.OwnedWeaponsMask = prevMask;
             gsm.PocketFrogCount = prevFrogs;
-            gsm.PocketFrogValue = prevFrogVal;
             gsm.PocketRareFrogs = prevRare;
             ws.Equip(WeaponType.Belt);
             player.RestoreSavedPose(player.transform.position, player.CurrentYaw, 0f, 100f, 100f);

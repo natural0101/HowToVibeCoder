@@ -23,7 +23,7 @@ namespace HowToVibeCoder.Entities
     public sealed class BugFrogNPC : MonoBehaviour, IInteractable, IDamageable
     {
         public BugFrogTier Tier = BugFrogTier.Hopper1Dollar;
-        public int DollarValue = 1;
+        public int DollarValue => EconomyProgressionConfig.FrogUnitValue;
         public bool RequiresNet = false;
 
         private Transform _visualRoot;
@@ -43,7 +43,8 @@ namespace HowToVibeCoder.Entities
         internal Vector3 SaveLanding => _airborne ? _hopEnd : transform.position;
         private Vector3 _spawnAnchor;
         private bool _departmentWander;
-        private readonly List<Material> _ownedMaterials = new();
+        private List<Material> _ownedMaterials = new();
+        private Color _shellTint;
         private readonly List<(Material material, int emission, Color rest, Color glint)> _windupAccents = new();
         private float _idlePhase;
         private float _windupGlint;
@@ -56,7 +57,6 @@ namespace HowToVibeCoder.Entities
             _departmentWander = GameStateManager.Instance && GameStateManager.Instance.CurrentFloor > 1;
             transform.position = new Vector3(spawnPos.x, 0.01f, spawnPos.z);
 
-            DollarValue = EconomyProgressionConfig.GetFrogValue(tier);
             Color32 tint;
             switch (tier)
             {
@@ -78,6 +78,7 @@ namespace HowToVibeCoder.Entities
                     break;
             }
 
+            _shellTint = tint;
             BuildVisual(tint);
             _hopCooldown = UnityEngine.Random.Range(0.4f, 1.3f);
             _idlePhase = _hopCooldown * 5f;
@@ -137,7 +138,8 @@ namespace HowToVibeCoder.Entities
                     var source = mats[i];
                     if (!source) continue;
                     string mn = source.name.ToLowerInvariant();
-                    if (mn.Contains("pupil") || mn.Contains("led")) continue;
+                    if (mn.Contains("pupil") || mn.Contains("led") ||
+                        (goldGlow && (mn.Contains("metal") || mn.Contains("pcb")))) continue;
                     var m = mats[i] = new Material(source);
                     _ownedMaterials.Add(m);
                     bool eye = mn.Contains("eye");
@@ -156,13 +158,18 @@ namespace HowToVibeCoder.Entities
                         }
                         continue;
                     }
-                    if (m.HasProperty("baseColorFactor")) m.SetVector("baseColorFactor", blended);
-                    if (m.HasProperty("diffuseFactor")) m.SetVector("diffuseFactor", blended);
-                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", blended);
-                    if (m.HasProperty("_Color")) m.SetColor("_Color", blended);
+                    // Keep the ivory belly, winding key and dark fittings legible.
+                    // A strong uniform emissive made the rare frog a flat yellow silhouette.
+                    bool belly = mn.Contains("belly");
+                    Color paint = !goldGlow ? blended : belly
+                        ? new Color(1f, .88f, .54f) : new Color(1f, .63f, .09f);
+                    if (m.HasProperty("baseColorFactor")) m.SetVector("baseColorFactor", paint);
+                    if (m.HasProperty("diffuseFactor")) m.SetVector("diffuseFactor", paint);
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", paint);
+                    if (m.HasProperty("_Color")) m.SetColor("_Color", paint);
                     if (goldGlow)
                     {
-                        var goldEm = new Color(1.1f, 0.82f, 0.15f);
+                        var goldEm = belly ? new Color(.055f, .034f, .009f) : new Color(.17f, .079f, .006f);
                         if (m.HasProperty("emissiveFactor"))
                         {
                             m.EnableKeyword("_EMISSIVE");
@@ -181,6 +188,7 @@ namespace HowToVibeCoder.Entities
 
         private void OnDestroy()
         {
+            if (_ownedMaterials == null) return; // The detached catch visual now owns these.
             foreach (var material in _ownedMaterials)
             {
                 if (!material) continue;
@@ -313,7 +321,7 @@ namespace HowToVibeCoder.Entities
 
         public string GetPromptText()
         {
-            int value = EconomyProgressionConfig.GetFrogValue(Tier);
+            int value = DollarValue;
             string label = Tier switch
             {
                 BugFrogTier.Syntax2Dollar => LocalizationDB.FormatT("Кэш-жабыч (${0})", "Cache-Frog (${0})", value),
@@ -353,9 +361,12 @@ namespace HowToVibeCoder.Entities
         {
             if (_caught) return;
             _caught = true;
-            GameStateManager.Instance?.AddPocketFrog(DollarValue);
+            GameStateManager.Instance?.AddPocketFrog();
             StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.35f);
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 0.2f, Vector3.up, 10, new Color(0.45f, 1f, 0.45f));
+            // End interaction/ownership immediately, even during the last hop. Only the
+            // collider-free painted toy finishes the motion; never clone the live NPC.
+            if (_visualRoot && FrogCatchFlight.TryLaunch(_visualRoot, _shellTint, _ownedMaterials))
+                _ownedMaterials = null;
             Destroy(gameObject);
         }
     }

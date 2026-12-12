@@ -42,6 +42,12 @@ namespace HowToVibeCoder.Player
         private readonly Dictionary<WeaponType, GameObject> _viewmodels = new Dictionary<WeaponType, GameObject>();
         private readonly HashSet<Material> _viewmodelMaterials = new HashSet<Material>();
         private readonly Dictionary<WeaponType, bool> _slotUsesGlbHands = new Dictionary<WeaponType, bool>();
+        private static readonly Vector3 NetPalm = new Vector3(.18f, -.15f, .62f);
+        private static readonly Vector3 NetHandle = new Vector3(.015f, -.01641f, .00543f);
+        // Unpitch the imported shaft, then roll the hoop around the palm's Z axis.
+        private static readonly Quaternion NetToGrip =
+            Quaternion.AngleAxis(-22f, Vector3.forward) * Quaternion.AngleAxis(44f, Vector3.right);
+        private Transform _netHands, _netBody, _netFreeHand;
         private Transform _solderTipAnchor;
         private SolderContactVFX _solderSmoke;
         private Component _solderContactTarget;
@@ -294,32 +300,27 @@ namespace HowToVibeCoder.Player
                     if (part.name == "Left") part.gameObject.SetActive(false);
             }
 
-            if (weaponObj != null)
+            if (weaponObj != null && (!hasGlbHands || type != WeaponType.CaptureNet))
             {
                 // Calibrate weapon local transform to sit accurately inside the fps_hands_* grip (baked GLB palm space, Unity +X right)
                 ApplyCalibratedWeaponTransform(weaponObj.transform, type, hasGlbHands);
             }
 
-            if (hasGlbHands && (type == WeaponType.MicroUzi || type == WeaponType.CaptureNet))
+            if (hasGlbHands && type == WeaponType.CaptureNet)
             {
-                bool uzi = type == WeaponType.MicroUzi;
-                Vector3 grip = uzi ? new Vector3(.180f, -.177f, .659f) : new Vector3(.157f, -.15f, .59f);
-                slot.transform.localRotation = Quaternion.Euler(-5f, uzi ? -27f : -24f, -6f);
-                slot.transform.localPosition = grip - slot.transform.localRotation * grip + Vector3.up * .025f;
+                _netHands = handsObj.transform;
+                _netBody = weaponObj ? weaponObj.transform : null;
+                _netFreeHand = handsObj.transform.Find("Left");
+                PoseCaptureNet(0f, 0f);
             }
-
-            // Keep the low-ready silhouette clear of the centered inventory at both supported aspect ratios.
-            if (hasGlbHands)
+            else if (hasGlbHands && type == WeaponType.MicroUzi)
             {
-                if (type == WeaponType.MicroUzi) slot.transform.localPosition += Vector3.right * .10f;
-                else if (type == WeaponType.SawedOff) slot.transform.localPosition += Vector3.right * .19f;
-                else if (type == WeaponType.CaptureNet)
-                {
-                    slot.transform.localPosition += Vector3.right * .035f;
-                    var freeHand = handsObj.transform.Find("Left");
-                    if (freeHand) freeHand.localPosition += Vector3.left * .10f;
-                }
+                var grip = new Vector3(.180f, -.177f, .659f);
+                slot.transform.localRotation = Quaternion.Euler(-5f, -27f, -6f);
+                slot.transform.localPosition = grip - slot.transform.localRotation * grip + new Vector3(.10f, .025f, 0f);
             }
+            else if (hasGlbHands && type == WeaponType.SawedOff)
+                slot.transform.localPosition += Vector3.right * .19f;
 
             if (type == WeaponType.Belt && hasGlbHands)
             {
@@ -415,12 +416,6 @@ namespace HowToVibeCoder.Player
                     handle = new Vector3(0f, 0f, -0.006f);
                     angles = new Vector3(-15f, -24f, 0f);
                     scale = 1.18f;
-                    break;
-                case WeaponType.CaptureNet:
-                    palm = new Vector3(0.157f, -0.15f, 0.59f);
-                    handle = new Vector3(0.015f, -0.017f, 0.006f);
-                    angles = new Vector3(8f, -12f, 0f);
-                    scale = 1f;
                     break;
                 case WeaponType.MicroUzi:
                     palm = new Vector3(0.180f, -0.177f, 0.659f);
@@ -619,6 +614,7 @@ namespace HowToVibeCoder.Player
             if (gsm == null || !_viewmodels.TryGetValue(EquippedWeapon, out var root) || root == null) return;
             int skinId = gsm.EquippedWeaponSkins[(int)EquippedWeapon];
             var belt = EquippedWeapon == WeaponType.Belt ? root.transform.Find("weapon_belt_90s") : null;
+            var net = EquippedWeapon == WeaponType.CaptureNet ? root.transform.Find("weapon_net_90s") : null;
 
             var prog = WeaponProgressionState.Instance;
             int weaponLevel = prog != null && EquippedWeapon != WeaponType.BareHands ? prog.GetWeaponLevel(EquippedWeapon) : 1;
@@ -636,7 +632,7 @@ namespace HowToVibeCoder.Player
             float emissionIntensity = stageDef != null ? stageDef.EmissionIntensity : 0f;
             float metallicHint = stageDef != null ? stageDef.MetallicHint : 0.25f;
 
-            foreach (var r in (belt ? belt : root.transform).GetComponentsInChildren<Renderer>(true))
+            foreach (var r in (belt ? belt : net ? net : root.transform).GetComponentsInChildren<Renderer>(true))
             {
                 if (r.gameObject.name == "VisualTierAccent") continue;
                 var materials = r.sharedMaterials;
@@ -684,7 +680,9 @@ namespace HowToVibeCoder.Player
 
         private void ApplyVisualTierAccentObject(WeaponType weapon, Transform slotRoot, WeaponVisualTier tier, WeaponVisualStageDef stageDef)
         {
-            if (weapon == WeaponType.BareHands || slotRoot == null) return;
+            // The net already has a tier-tinted ferrule; a generic accent here
+            // would sit inside the palm and poke through the knuckles.
+            if (weapon == WeaponType.BareHands || weapon == WeaponType.CaptureNet || slotRoot == null) return;
             if (_visualTierAccents.TryGetValue(weapon, out var existing))
             {
                 DestroyRuntimeMaterial(existing.material);
@@ -1092,15 +1090,13 @@ namespace HowToVibeCoder.Player
                         HitPoint = hitPoint,
                         HitDirection = forward,
                         Instigator = gameObject
-                    }, hitNormal, out bool sparked);
+                    }, hitNormal, out bool feedbackHandled);
                     if (applied)
                     {
                         RegisterHitFeedback(false);
                         Player?.AddCameraShake(0.11f);
                         Player?.AddFovKick(1.1f);
-                        if (bestDmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel)
-                            CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hitPoint, hitNormal, forward);
-                        else if (!sparked)
+                        if (!feedbackHandled)
                             CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hitPoint, hitNormal);
                     }
                 }
@@ -1218,13 +1214,13 @@ namespace HowToVibeCoder.Player
                     HitPoint = endPoint,
                     HitDirection = forward,
                     Instigator = gameObject
-                }, normal, out bool sparked);
+                }, normal, out bool feedbackHandled);
 
                 if (applied)
                 {
                     anyApplied = true;
                     RegisterHitFeedback(true);
-                    if (!sparked)
+                    if (!feedbackHandled)
                         CombatJuiceVFX.Instance?.SpawnImpactSparks(endPoint, normal, 18, new Color(0.45f, 0.92f, 1f), spawnScorch: false);
 
                     // Instant snare + cable rewind pull on subdued coders
@@ -1587,7 +1583,6 @@ namespace HowToVibeCoder.Player
             {
                 end = hit.point;
                 var dmg = hit.collider.GetComponentInParent<IDamageable>();
-                bool isGlass = dmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel;
                 // Damage receivers own their reaction; wall bursts masked flinches and left decals in mid-air.
                 if (dmg == null) SurfaceImpact(hit, 10);
                 CheckProjectileSynergyHit(hit, WeaponType.MicroUzi);
@@ -1605,7 +1600,6 @@ namespace HowToVibeCoder.Player
                     }, hit.normal, out _);
                     if (applied)
                     {
-                        if (isGlass) CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hit.point, hit.normal, spread);
                         RegisterHitFeedback(false);
                         TouchCombatFreshness(gsm, DamageKind.Bullet);
                     }
@@ -1678,7 +1672,6 @@ namespace HowToVibeCoder.Player
                 {
                     end = hit.point;
                     var dmg = hit.collider.GetComponentInParent<IDamageable>();
-                    bool isGlass = dmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel;
                     if (dmg == null) SurfaceImpact(hit, 7);
                     if (p == 0) CheckProjectileSynergyHit(hit, WeaponType.SawedOff);
                     if (dmg != null)
@@ -1696,14 +1689,10 @@ namespace HowToVibeCoder.Player
                             HitPoint = hit.point,
                             HitDirection = dir,
                             Instigator = gameObject
-                        }, hit.normal, out bool sparked))
+                        }, hit.normal, out bool feedbackHandled))
                         {
                             anyHit = true;
-                            if (isGlass)
-                            {
-                                CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hit.point, hit.normal, dir);
-                            }
-                            else if (ricochetBadge && armored && !sparked)
+                            if (ricochetBadge && armored && !feedbackHandled)
                             {
                                 CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 8, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
                             }
@@ -1732,10 +1721,10 @@ namespace HowToVibeCoder.Player
                                     HitPoint = bounceHit.point,
                                     HitDirection = bounceDir,
                                     Instigator = gameObject
-                                }, bounceHit.normal, out bool sparked))
+                                }, bounceHit.normal, out bool feedbackHandled))
                                 {
                                     anyHit = true;
-                                    if (!sparked)
+                                    if (!feedbackHandled)
                                         CombatJuiceVFX.Instance?.SpawnImpactSparks(bounceHit.point, bounceHit.normal, 9, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
                                 }
                             }
@@ -1821,10 +1810,10 @@ namespace HowToVibeCoder.Player
                         var info = baseDamage;
                         info.HitPoint = directHit.point;
                         info.HitDirection = forward;
-                        if (ApplyContactDamage(directDmg, info, directHit.normal, out bool sparked, rolledCrit))
+                        if (ApplyContactDamage(directDmg, info, directHit.normal, out bool feedbackHandled, rolledCrit))
                         {
                             anyApplied = true;
-                            if (!sparked) SpawnMeleeHitFeedbackVfx(directDmg, baseDamage.Kind, info.HitPoint, directHit.normal, forward);
+                            if (!feedbackHandled) SpawnMeleeHitFeedbackVfx(baseDamage.Kind, info.HitPoint, directHit.normal);
                             if (knockbackToFreeChair && directDmg is VibeCoderNPC directCoder && directCoder.State == CoderAIState.Subdued && !directCoder.IsEnforcer && !directCoder.IsGuru)
                             {
                                 TryLaunchCoderToFreeChair(directCoder);
@@ -1874,10 +1863,10 @@ namespace HowToVibeCoder.Player
                     }
                 }
 
-                if (ApplyContactDamage(dmg, info, -dir, out bool sparked, rolledCrit))
+                if (ApplyContactDamage(dmg, info, -dir, out bool feedbackHandled, rolledCrit))
                 {
                     anyApplied = true;
-                    if (!sparked) SpawnMeleeHitFeedbackVfx(dmg, baseDamage.Kind, info.HitPoint, -dir, forward);
+                    if (!feedbackHandled) SpawnMeleeHitFeedbackVfx(baseDamage.Kind, info.HitPoint, -dir);
 
                     if (knockbackToFreeChair && dmg is VibeCoderNPC coder && coder.State == CoderAIState.Subdued && !coder.IsEnforcer && !coder.IsGuru)
                     {
@@ -1893,13 +1882,8 @@ namespace HowToVibeCoder.Player
             return anyApplied;
         }
 
-        private static void SpawnMeleeHitFeedbackVfx(IDamageable target, DamageKind kind, Vector3 hitPoint, Vector3 normal, Vector3 impactDir)
+        private static void SpawnMeleeHitFeedbackVfx(DamageKind kind, Vector3 hitPoint, Vector3 normal)
         {
-            if (target is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel)
-            {
-                CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hitPoint, normal, impactDir);
-                return;
-            }
             if (kind == DamageKind.Belt)
             {
                 // Leather belt: soft dust puff ONLY — never scorch decals or orange fire sparks!
@@ -1948,10 +1932,12 @@ namespace HowToVibeCoder.Player
             return rolledCrit ? ContactSpark.Weakpoint : ContactSpark.None;
         }
 
-        private bool ApplyContactDamage(IDamageable target, DamageInfo info, Vector3 normal, out bool sparked, bool rolledCrit = false)
+        private bool ApplyContactDamage(IDamageable target, DamageInfo info, Vector3 normal, out bool feedbackHandled, bool rolledCrit = false)
         {
-            sparked = false;
-            if (!CombatJuiceVFX.Instance) return target.ApplyDamage(info);
+            // The receiver alone knows whether this contact is a crack, a shatter or a catch.
+            // Suppress additive fallbacks even if the actor chose not to emit particles.
+            feedbackHandled = target is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel || target is BugFrogNPC;
+            if (feedbackHandled || !CombatJuiceVFX.Instance) return target.ApplyDamage(info);
             ContactSpark kind = ClassifyContact(target, rolledCrit);
             var previous = _pendingImpact;
             _pendingImpact = (kind, info.HitPoint, normal, info.HitDirection);
@@ -1961,7 +1947,7 @@ namespace HowToVibeCoder.Player
                 // A shield can emit a clang while rejecting damage; an inactive target does neither.
                 // Actors without their own burst get the cue only after accepting the hit.
                 if (applied && kind != ContactSpark.ReceiverShield) TryPresentReceiverImpact(info.HitPoint);
-                sparked = kind != ContactSpark.None && _pendingImpact.spark == ContactSpark.None;
+                feedbackHandled = kind != ContactSpark.None && _pendingImpact.spark == ContactSpark.None;
                 return applied;
             }
             finally { _pendingImpact = previous; }
@@ -2275,6 +2261,32 @@ namespace HowToVibeCoder.Player
             if (crit) Player?.TriggerHitstop(0.038f);
         }
 
+        // FirstPersonGripPose owns the slot stance. Move both grips inside
+        // that slot, not the slot itself: its Update runs after this animation.
+        private void PoseCaptureNet(float cast, float settle)
+        {
+            var palm = new Vector3(.27f, -.079f, .569f)
+                + new Vector3(-.11f, .075f, .072f) * cast
+                + new Vector3(.006f, -.012f, -.008f) * settle;
+            var orientation = Quaternion.Euler(-30f + 4f * cast + 2f * settle, -16f - 21f * cast, 29f - 20f * cast);
+            var position = palm - orientation * NetPalm;
+            _netHands.SetLocalPositionAndRotation(position, orientation);
+            if (_netBody)
+            {
+                var shaft = orientation * NetToGrip;
+                _netBody.SetLocalPositionAndRotation(palm - shaft * NetHandle, shaft);
+            }
+            if (!_netFreeHand) return;
+
+            // Counterbalance the scoop at the wrist. Both arms still receive
+            // the common gait, mouse lag, draw and wall-clearance transforms.
+            var wrist = new Vector3(-.283f, -.133f, .521f) + new Vector3(-.014f, -.031f, -.012f) * cast;
+            var freeRotation = Quaternion.Euler(-3f + 7f * cast, 25f - 7f * cast, -17f + 7f * cast);
+            var toHands = Quaternion.Inverse(orientation);
+            var freePosition = wrist - freeRotation * new Vector3(-.18f, -.16f, .52f);
+            _netFreeHand.SetLocalPositionAndRotation(toHands * (freePosition - position), toHands * freeRotation);
+        }
+
         private Vector3 ViewmodelRestPosition(WeaponType weapon)
         {
             return _slotUsesGlbHands.TryGetValue(weapon, out bool glb) && glb
@@ -2444,10 +2456,17 @@ namespace HowToVibeCoder.Player
             switch (EquippedWeapon)
             {
                 case WeaponType.CaptureNet:
-                    // Cast out and across, rather than recoiling into the shoulder like a gun.
-                    float sweep = Mathf.Sin(_swingAnimT * Mathf.PI);
-                    offset = new Vector3(-.055f * sweep, .025f * sweep, .075f * _swingAnimT);
-                    turn = new Vector3(-7f * _swingAnimT, -12f * sweep, 10f * sweep);
+                    if (_netHands)
+                    {
+                        // Fast reach, slower return. Both ends are at rest, including
+                        // the first frame; never teleport the elbow on button-down.
+                        const float reach = .32f;
+                        float cast = release < reach
+                            ? Mathf.SmoothStep(0f, 1f, release / reach)
+                            : Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(reach, 1f, release));
+                        float settle = Mathf.Sin(Mathf.PI * Mathf.InverseLerp(.66f, 1f, release));
+                        PoseCaptureNet(cast, settle);
+                    }
                     break;
                 case WeaponType.MicroUzi:
                     offset = new Vector3(0f, .009f, -.042f) * kick;

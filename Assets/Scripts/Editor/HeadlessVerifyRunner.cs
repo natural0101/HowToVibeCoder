@@ -3582,7 +3582,7 @@ namespace HowToVibeCoder.Editor
             }
             if (gsm.PocketFrogCount != 3 || gsm.PocketFrogValue != caughtValue)
                 throw new InvalidOperationException($"[Floor1LogicQA] Expected 3 frogs worth {caughtValue}, got {gsm.PocketFrogCount} worth {gsm.PocketFrogValue}.");
-            int expectedPayout = caughtValue + (3 >= EconomyProgressionConfig.FrogBatchBonusThreshold ? EconomyProgressionConfig.FrogBatchBonus : 0);
+            const int expectedPayout = 3;
             int cashBeforeDeposit = gsm.Cash;
             int paid = gsm.DepositPocketFrogs();
             bool beatFrogCatch = (gsm.StoryBeatsMask & (1 << 0)) != 0;

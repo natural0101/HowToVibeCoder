@@ -1,5 +1,6 @@
 from pathlib import Path
-import json,re,hashlib,copy
+import json,re
+from frog_economy import OBSOLETE, RUNTIME, TEXT
 base=Path(__file__).parent
 root=Path(r'C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity')
 def load(p):return json.loads(p.read_text(encoding='utf-8-sig'))
@@ -8,6 +9,14 @@ pairs=load(base/'all_pairs.json');inline=load(base/'inline_zh.json')
 errors=[];findings=[]
 pattern=re.compile(r'(?<!\{)\{\d+(?:,-?\d+)?(?::[^}]+)?\}(?!\})')
 def slots(value):return sorted(pattern.findall(value))
+# all_pairs is a historical snapshot; verify current strings instead of retired literals.
+pairs['ТЕХНО-СИТИ, 2026']='TECHNO-CITY, 2026'
+for key in OBSOLETE | {'МОСКВА-СИТИ, 2026'}:
+    pairs.pop(key, None)
+    if key in e or key in z:errors.append({'type':'obsolete_key','ru':key})
+for key,eng,chi in RUNTIME + list(TEXT.values()):
+    pairs[key]=eng
+    if e.get(key)!=eng or z.get(key)!=chi:errors.append({'type':'frog_translation','ru':key})
 for ru,en in pairs.items():
     value=inline.get(ru) or z.get(ru)
     if not value:errors.append({'type':'missing_runtime_zh','ru':ru})
@@ -22,6 +31,12 @@ for ru,value in z.items():
     if re.search('[A-Za-z]{3,}',without_slots) and not re.search('[\u3400-\u9fff]',without_slots):
         findings.append({'type':'latin_only_review','ru':ru,'zh':value})
 game=load(base/'Floor1_GameplayData.json');old=load(base/'backup/Floor1_GameplayData.json')
+# Only frog prices and the capture net description changed in this revision.
+for row in old['vibeCoderSpecies']:
+    if row.get('isFrog'):
+        row['salePrice']=row['bonusPayout']=1
+net=next(row for row in old['weapons'] if row['id']=='CaptureNet')
+net['detailRu'],net['detailEn'],_=TEXT[('CaptureNet','detail')]
 def compare(a,b,path=''):
     if isinstance(a,dict):
         if a.keys()!=b.keys():errors.append({'type':'schema_change','path':path})

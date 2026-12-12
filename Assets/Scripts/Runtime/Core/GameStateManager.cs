@@ -311,7 +311,7 @@ namespace HowToVibeCoder.Core
 
         public static readonly GearDef[] WeaponCatalog =
         {
-            new GearDef("Сачок-ловушка", "Урон 12. Ловит жирных жабычей ($15–$65) и стажёров", 15),
+            new GearDef("Сачок-ловушка", "Урон 12. Ловит редких жабычей и стажёров", 15),
             new GearDef("Ремень 90-х", "Урон 24. Ломает выдержку вайб-кодеров под NDA", 0),
             new GearDef("Паяльник 90-х", "Урон 42. Пробивает броню и чинит щиток Северного лифта", 90, true),
             new GearDef("Микро-Узи 90-х", "Урон 18/выстр. Плавит щиты босса и рейды СБ", 280),
@@ -600,8 +600,7 @@ namespace HowToVibeCoder.Core
         public int MaxCoffeeCharges = 3;
         public int BaitStock = 1;
         public int PocketFrogCount = 0;
-        public int PocketFrogValue = 0;
-        internal const int RareFrogValue = 120;
+        public int PocketFrogValue => PocketFrogCount * EconomyProgressionConfig.FrogUnitValue;
         internal int PocketRareFrogs;
         public bool HasGuruAccessChip = false;
         public bool HasElevatorKeycard = false;
@@ -826,20 +825,8 @@ namespace HowToVibeCoder.Core
 
             // Anti-softlock HR Micro-Grant ($150 on Floor 1, $350 on Floors 2-4) when Cash < $50
             _microGrantCooldown = Mathf.Max(0f, _microGrantCooldown - dt);
-            bool eligibleForGrant = (CurrentFloor > 1 || (MetVeronika && Onboarding >= OnboardingStep.BuyNet))
-                && Cash < EconomyProgressionConfig.MicroGrantThresholdCash
-                && PocketFrogCount == 0
-                && CarriedCoder == null
-                && _microGrantCooldown <= 0f;
-            if (eligibleForGrant)
-            {
-                _microGrantCooldown = EconomyProgressionConfig.MicroGrantCooldownSeconds;
-                MicroGrantsIssued++;
-                int grant = CurrentFloor <= 1
-                    ? EconomyProgressionConfig.MicroGrantFloor1Amount
-                    : EconomyProgressionConfig.MicroGrantUpperFloorAmount;
-                ChangeCash(grant, LocalizationDB.T("Аварийный микро-грант HR", "HR Emergency Micro-Grant", "人事部应急小额补贴"), earned: false);
-            }
+            // On F1 emergency funds belong to the shop, never to the tracker receipt.
+            if (CurrentFloor > 1) TryIssueMicroGrant();
 
             if (FreeWifiBaitActive)
             {
@@ -1068,6 +1055,24 @@ namespace HowToVibeCoder.Core
         public int ScreenChangedFrame { get; private set; } = -1;
         private bool _inPauseMenu;
 
+        private void TryIssueMicroGrant()
+        {
+            bool eligibleForGrant = (CurrentFloor > 1 || (MetVeronika && Onboarding >= OnboardingStep.BuyNet))
+                && Cash < EconomyProgressionConfig.MicroGrantThresholdCash
+                && PocketFrogCount == 0
+                && CarriedCoder == null
+                && _microGrantCooldown <= 0f;
+            if (eligibleForGrant)
+            {
+                _microGrantCooldown = EconomyProgressionConfig.MicroGrantCooldownSeconds;
+                MicroGrantsIssued++;
+                int grant = CurrentFloor <= 1
+                    ? EconomyProgressionConfig.MicroGrantFloor1Amount
+                    : EconomyProgressionConfig.MicroGrantUpperFloorAmount;
+                ChangeCash(grant, LocalizationDB.T("Аварийный микро-грант HR", "HR Emergency Micro-Grant", "人事部应急小额补贴"), earned: false);
+            }
+        }
+
         public void SetScreen(GameScreen next, bool force = false)
         {
             // Legacy saves could unlock the lift before the player signed a verdict.
@@ -1077,6 +1082,7 @@ namespace HowToVibeCoder.Core
             if (!force && CurrentScreen == next) return;
             if (CurrentScreen != next) PreviousScreen = CurrentScreen;
             CurrentScreen = next;
+            if (next == GameScreen.Shop && CurrentFloor == 1) TryIssueMicroGrant();
             ScreenChangedFrame = Time.frameCount;
 
             bool lockCursor = next == GameScreen.Playing && !DeveloperConsoleController.IsOpen;
@@ -1241,13 +1247,12 @@ namespace HowToVibeCoder.Core
         internal void AddRareFrog()
         {
             PocketRareFrogs = AddClamped(PocketRareFrogs, 1);
-            AddPocketFrog(RareFrogValue);
+            AddPocketFrog();
         }
 
-        public void AddPocketFrog(int dollarValue)
+        public void AddPocketFrog()
         {
             PocketFrogCount = AddClamped(PocketFrogCount, 1);
-            PocketFrogValue = AddClamped(PocketFrogValue, Mathf.Max(1, dollarValue));
             if (Onboarding == OnboardingStep.CatchFrogs) AdvanceOnboarding(OnboardingStep.DepositFrogs);
             if (CurrentFloor <= 1)
             {
@@ -1259,8 +1264,7 @@ namespace HowToVibeCoder.Core
             OnEconomyChanged?.Invoke();
         }
 
-        public int PocketFrogPayout => AddClamped(PocketFrogValue,
-            PocketFrogCount >= EconomyProgressionConfig.FrogBatchBonusThreshold ? EconomyProgressionConfig.FrogBatchBonus : 0);
+        public int PocketFrogPayout => PocketFrogValue;
 
         public int DepositPocketFrogs()
         {
@@ -1269,7 +1273,6 @@ namespace HowToVibeCoder.Core
             int payout = PocketFrogPayout;
             int count = PocketFrogCount;
             PocketFrogCount = 0;
-            PocketFrogValue = 0;
             PocketRareFrogs = 0;
             AddCash(payout, LocalizationDB.FormatT("Сдано жабычей: {0}", "Bug-frogs deposited: {0}", count));
             TryTriggerStoryBeat(1 << 1, LocalizationDB.T(
@@ -1394,8 +1397,10 @@ namespace HowToVibeCoder.Core
                 if (Cash >= GetEffectivePrice(WeaponCatalog[0]))
                     return LocalizationDB.T("Купи сачок у Вероники за $15 [E]. Откроется западное крыло.",
                         "Buy the $15 net from Veronika [E] to open the west wing.", "找维罗妮卡花 $15 买捕网 [E]，打开西翼。");
-                if (Onboarding < OnboardingStep.BuyNet &&
-                    (!BugFrogManager.Instance || BugFrogManager.Instance.UncaughtOnFloor > 0))
+                if (Onboarding >= OnboardingStep.BuyNet && _microGrantCooldown <= 0f)
+                    return LocalizationDB.T("Открой магазин у Вероники [E]. Гранта HR хватит на сачок.",
+                        "Open Veronika’s shop [E]. The HR grant covers a net.", "打开维罗妮卡的商店 [E]。人事补贴足够买捕网。");
+                if (!BugFrogManager.Instance || BugFrogManager.Instance.UncaughtOnFloor > 0)
                     return LocalizationDB.T("Поймай жабыча у ресепшена [E]. Сачок пока не нужен.",
                         "Catch a bug-frog near reception [E]. No net needed yet.", "在前台附近抓一只漏洞蛙 [E]，暂时不需要网。");
             }

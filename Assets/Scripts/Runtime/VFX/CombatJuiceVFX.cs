@@ -84,6 +84,7 @@ namespace HowToVibeCoder.VFX
         private bool _initialized;
         private ParticleSystem _steamWisps;
         private ParticleSystem _hitSparks;
+        private ParticleSystem _catchGlints;
         private const int MaxSparkContactsPerFrame = 8;
         private readonly List<Vector3> _weakpointContacts = new List<Vector3>(MaxSparkContactsPerFrame);
         private readonly List<Vector3> _armorContacts = new List<Vector3>(MaxSparkContactsPerFrame);
@@ -162,6 +163,7 @@ namespace HowToVibeCoder.VFX
         {
             if (_steamWisps != null) SafeDestroy(_steamWisps.gameObject);
             if (_hitSparks != null) SafeDestroy(_hitSparks.gameObject);
+            if (_catchGlints != null) SafeDestroy(_catchGlints.gameObject);
             SafeDestroy(_blackbodyExplosionMat);
             SafeDestroy(_darkSmokePlumeMat);
             SafeDestroy(_realisticFireMat);
@@ -260,13 +262,7 @@ namespace HowToVibeCoder.VFX
             // Cache reusable meshes once (zero runtime primitive churn)
             _debrisMesh = GetBuiltinPrimitiveMesh(PrimitiveType.Cube);
             _quadMesh = GetBuiltinPrimitiveMesh(PrimitiveType.Quad);
-            _glassSliverMesh = new Mesh
-            {
-                name = "GlassSliver",
-                vertices = new[] { new Vector3(-0.5f, -0.22f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(0.18f, 0.5f, 0f) },
-                triangles = new[] { 0, 1, 2 }
-            };
-            _glassSliverMesh.RecalculateNormals();
+            _glassSliverMesh = GlassFragment.CreateChip();
             _fragmentShrink = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
 
             // 1. Smoke-Dominant Blackbody Explosion Shader (VFX_BlackbodyExplosion.shader — uses Round 2 shader defaults!)
@@ -393,7 +389,8 @@ namespace HowToVibeCoder.VFX
             _puddleMat.renderQueue = 3000;
 
             // 13. Shared Translucent Crystalline Glass Shard Material
-            _glassShardMat = CreateAlphaParticleMat(new Color(0.86f, 0.96f, 1.0f, 0.78f), Texture2D.whiteTexture, 3060);
+            _glassShardMat = CreateAlphaParticleMat(new Color(0.92f, 0.98f, 1f, 0.82f), Texture2D.whiteTexture, 3060);
+            _glassShardMat.SetFloat("_Cull", (float)CullMode.Back);
         }
 
         private static Mesh GetBuiltinPrimitiveMesh(PrimitiveType type)
@@ -1613,6 +1610,40 @@ namespace HowToVibeCoder.VFX
             return _hitSparks;
         }
 
+        // A few motes shaken off the wind-up key, not an impact shower. One world
+        // emitter survives rapid and simultaneous catches without allocating a trail.
+        internal void EmitCatchGlints(Vector3 key, Color shell)
+        {
+            if (!_catchGlints)
+            {
+                _catchGlints = CreateParticleChild(transform, "Clockwork catch", _tintedGlowMat);
+                var main = _catchGlints.main;
+                main.maxParticles = 24;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+                main.gravityModifier = .32f;
+                var emission = _catchGlints.emission;
+                emission.enabled = false;
+                var size = _catchGlints.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, _fragmentShrink);
+                _catchGlints.Play(false);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float phase = i * 2.4f;
+                var mote = new ParticleSystem.EmitParams
+                {
+                    position = key,
+                    velocity = new Vector3(Mathf.Cos(phase) * .87f, .32f + i * .11f, Mathf.Sin(phase) * .87f),
+                    startSize = i == 0 ? .086f : .042f + .008f * (i % 3),
+                    startLifetime = .16f + .022f * i,
+                    startColor = i % 2 == 0 ? new Color(1f, .74f, .31f) : Color.Lerp(shell, Color.white, .27f)
+                };
+                _catchGlints.Emit(mote, 1);
+            }
+        }
+
         private void SpawnInteractionGlints(Vector3 position, Color tint, int count)
         {
             var ps = CreateParticleChild(transform, "InteractionGlints", _tintedGlowMat);
@@ -1734,84 +1765,91 @@ namespace HowToVibeCoder.VFX
             ParticleBurstLifetime.Play(root);
         }
 
-        /// <summary>
-        /// Juicy crystalline glass shatter burst: large tumbling glass glints + translucent micro-mist.
-        /// </summary>
+        internal void SpawnGlassChipBurst(Vector3 point, Vector3 outward)
+        {
+            SpawnGlassFragments(point, outward, false);
+        }
+
         public void SpawnGlassShatterBurst(Vector3 hitPos, Vector3 hitNormal, Vector3 impactDir)
         {
+            Vector3 direction = impactDir.sqrMagnitude > .0001f ? impactDir :
+                hitNormal.sqrMagnitude > .0001f ? hitNormal : Vector3.forward;
+            SpawnGlassFragments(hitPos, direction, true);
+        }
+
+        // Real, lit wedges on the panel carry the reflection. The finer debris
+        // catches the light on its polished facets, not the unbroken pane's tint.
+        private void SpawnGlassFragments(Vector3 hitPos, Vector3 direction, bool shattered)
+        {
             EnsureInitialized();
-            Vector3 dir = impactDir.sqrMagnitude > 0.0001f ? impactDir.normalized : (hitNormal.sqrMagnitude > 0.0001f ? hitNormal.normalized : Vector3.forward);
-
-            var root = new GameObject("GlassShatterBurst_VFX");
-            root.transform.position = hitPos;
-            root.transform.rotation = Quaternion.LookRotation(dir);
-
-            // 1. Tumbling crystalline glass shards (large visible glints with bounce)
-            var shards = CreateParticleChild(root.transform, "GlassShards", _glassShardMat ?? _smokeWispMat);
-            var sRend = shards.GetComponent<ParticleSystemRenderer>();
-            sRend.renderMode = ParticleSystemRenderMode.Mesh;
-            sRend.mesh = _glassSliverMesh;
-
+            Vector3 dir = direction.normalized;
+            var root = new GameObject(shattered ? "GlassShatterBurst_VFX" : "GlassChip_VFX");
+            root.transform.SetPositionAndRotation(hitPos + dir * .012f, Quaternion.FromToRotation(Vector3.forward, dir));
+            var shards = CreateParticleChild(root.transform, "GlassShards", _glassShardMat);
+            var renderer = shards.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.mesh = _glassSliverMesh;
+            renderer.alignment = ParticleSystemRenderSpace.World;
             var sm = shards.main;
-            sm.duration = 1.1f;
+            sm.duration = .08f;
             sm.loop = false;
-            sm.startLifetime = new ParticleSystem.MinMaxCurve(0.65f, 1.35f);
-            sm.startSpeed = new ParticleSystem.MinMaxCurve(3.4f, 8.8f);
             sm.startSize3D = true;
-            sm.startSizeX = new ParticleSystem.MinMaxCurve(0.045f, 0.135f);
-            sm.startSizeY = new ParticleSystem.MinMaxCurve(0.035f, 0.115f);
-            sm.startSizeZ = new ParticleSystem.MinMaxCurve(0.04f, 0.10f);
             sm.startRotation3D = true;
             sm.startRotationX = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             sm.startRotationY = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             sm.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            sm.gravityModifier = 1.65f;
-            sm.startColor = new ParticleSystem.MinMaxGradient(
-                new Color(0.92f, 0.98f, 1.0f, 0.92f),
-                new Color(0.66f, 0.88f, 0.98f, 0.78f));
+            sm.gravityModifier = 1f;
 
-            var se = shards.emission;
-            se.rateOverTime = 0f;
-            se.SetBursts(new[] { new ParticleSystem.Burst(0f, 34) });
-
-            var ss = shards.shape;
-            ss.enabled = true;
-            ss.shapeType = ParticleSystemShapeType.Cone;
-            ss.angle = 52f;
-            ss.radius = 0.24f;
-
-            var sRot = shards.rotationOverLifetime;
-            sRot.enabled = true;
-            sRot.separateAxes = true;
-            sRot.x = new ParticleSystem.MinMaxCurve(-12f, 12f);
-            sRot.y = new ParticleSystem.MinMaxCurve(-12f, 12f);
-            sRot.z = new ParticleSystem.MinMaxCurve(-12f, 12f);
-            ApplyVelocityTaper(shards, 0.65f);
-            ConfigureFloorBounceCollision(shards, bounce: 0.36f, dampen: 0.35f);
+            var rotation = shards.rotationOverLifetime;
+            rotation.enabled = true;
+            rotation.separateAxes = true;
+            rotation.x = new ParticleSystem.MinMaxCurve(-15f, 15f);
+            rotation.y = new ParticleSystem.MinMaxCurve(-14f, 14f);
+            rotation.z = new ParticleSystem.MinMaxCurve(-9f, 9f);
+            ApplyVelocityTaper(shards, .29f);
+            ConfigureFloorBounceCollision(shards, bounce: .33f, dampen: .42f);
             var shardSize = shards.sizeOverLifetime;
             shardSize.enabled = true;
             shardSize.size = new ParticleSystem.MinMaxCurve(1f, _fragmentShrink);
+            sm.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(.52f, .8f, .86f, .72f), new Color(1f, 1f, 1f, 1f));
+            sm.maxParticles = shattered ? 26 : 6;
+            sm.startLifetime = shattered ? new ParticleSystem.MinMaxCurve(.48f, .94f)
+                : new ParticleSystem.MinMaxCurve(.18f, .38f);
+            sm.startSpeed = shattered ? new ParticleSystem.MinMaxCurve(2.2f, 6.4f)
+                : new ParticleSystem.MinMaxCurve(.6f, 1.65f);
+            float scale = shattered ? 1f : .52f;
+            sm.startSizeX = new ParticleSystem.MinMaxCurve(.018f * scale, .076f * scale);
+            sm.startSizeY = new ParticleSystem.MinMaxCurve(.032f * scale, .098f * scale);
+            sm.startSizeZ = new ParticleSystem.MinMaxCurve(.042f * scale, .086f * scale);
+            SetTwoPulseBurst(shards, sm.maxParticles, shattered ? 7 : 2, .045f);
+            var ss = shards.shape;
+            ss.enabled = true;
+            ss.shapeType = ParticleSystemShapeType.Cone;
+            ss.angle = shattered ? 65f : 38f;
+            ss.radius = shattered ? .115f : .018f;
 
-            // 2. Fine sparkling glass dust cloud
-            var dust = CreateParticleChild(root.transform, "GlassMist", _smokeWispMat);
-            var dm = dust.main;
-            dm.duration = 0.65f;
-            dm.loop = false;
-            dm.startLifetime = new ParticleSystem.MinMaxCurve(0.32f, 0.65f);
-            dm.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.8f);
-            dm.startSize = new ParticleSystem.MinMaxCurve(0.24f, 0.48f);
-            dm.gravityModifier = 0.15f;
-            dm.startColor = new Color(0.88f, 0.96f, 1.0f, 0.36f);
-            var de = dust.emission;
-            de.rateOverTime = 0f;
-            de.SetBursts(new[] { new ParticleSystem.Burst(0f, 6) });
-            var ds = dust.shape;
-            ds.enabled = true;
-            ds.shapeType = ParticleSystemShapeType.Sphere;
-            ds.radius = 0.22f;
-            ApplyVelocityTaper(dust, 2.1f);
-            if (_hasSmokeWispAtlas) ConfigureGrid4x4Flipbook(dust, cycles: 1f, randomStartOffset: true);
-
+            if (shattered)
+            {
+                var dust = CreateParticleChild(root.transform, "GlassMist", _smokeWispMat);
+                var dm = dust.main;
+                dm.duration = .08f;
+                dm.loop = false;
+                dm.maxParticles = 4;
+                dm.startLifetime = new ParticleSystem.MinMaxCurve(.19f, .38f);
+                dm.startSpeed = new ParticleSystem.MinMaxCurve(.6f, 1.8f);
+                dm.startSize = new ParticleSystem.MinMaxCurve(.12f, .31f);
+                dm.startColor = new Color(.87f, .95f, .98f, .21f);
+                var de = dust.emission;
+                de.rateOverTime = 0f;
+                de.SetBursts(new[] { new ParticleSystem.Burst(0f, 4) });
+                var ds = dust.shape;
+                ds.enabled = true;
+                ds.shapeType = ParticleSystemShapeType.Sphere;
+                ds.radius = .094f;
+                ApplyVelocityTaper(dust, 2.1f);
+                if (_hasSmokeWispAtlas) ConfigureGrid4x4Flipbook(dust, cycles: 1f, randomStartOffset: true);
+            }
             ParticleBurstLifetime.Play(root);
         }
 

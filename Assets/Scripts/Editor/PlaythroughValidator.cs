@@ -684,9 +684,13 @@ namespace HowToVibeCoder.Editor
             }
             Verify(G.PocketFrogCount==3,"Three live frogs caught by E");
             var terminal=Station(StationKind.BugTerminal);
+            int beforeFrogs = G.Cash;
             Use(terminal); int frogs=G.Cash;
-            Verify(frogs>=15 && G.PocketFrogCount==0,"Tracker payout including first net order: $"+frogs);
-            Buy(0);Verify(G.HasWeapon(WeaponType.CaptureNet) && G.Cash==frogs-15,"Net debited exactly $15");
+            Verify(frogs==beforeFrogs+3 && G.PocketFrogCount==0,"Exactly $3 for three frogs");
+            int grants = G.MicroGrantsIssued;
+            Buy(0);
+            Verify(G.MicroGrantsIssued == grants + 1 && G.HasWeapon(WeaponType.CaptureNet) &&
+                G.Cash==frogs+EconomyProgressionConfig.MicroGrantFloor1Amount-15,"Separate HR grant and $15 net debit");
             Use(terminal);Pass();
 
             Begin(3);

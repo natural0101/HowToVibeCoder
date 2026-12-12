@@ -1512,7 +1512,7 @@ namespace HowToVibeCoder.UI
             // One quiet glass-like dock; standard sliced UI sprites, no scene blur or extra render pass.
             var hotbarBottom = new Vector2(.5f, 0f);
             var hotbarCenter = Vector2.one * .5f;
-            var hotbarDock = CreateBox(root.transform, "WeaponDock", new Vector2(0f, 18f), new Vector2(476f, 80f),
+            var hotbarDock = CreateBox(root.transform, "WeaponDock", new Vector2(0f, 18f), new Vector2(364f, 66f),
                 hotbarBottom, hotbarBottom, hotbarBottom, HotbarDockVisuals.DockColor);
             HotbarDockVisuals.Style(hotbarDock.GetComponent<UnityEngine.UI.Image>());
             var dockEdge = CreateBox(hotbarDock.transform, "DockEdge", Vector2.zero, Vector2.zero,
@@ -1521,7 +1521,7 @@ namespace HowToVibeCoder.UI
 
             for (int i = 0; i < 5; i++)
             {
-                var slot = CreateBox(hotbarDock.transform, "WeaponSlot" + i, new Vector2((i - 2) * 92f, 0f), new Vector2(84f, 68f),
+                var slot = CreateBox(hotbarDock.transform, "WeaponSlot" + i, new Vector2((i - 2) * 70f, 0f), new Vector2(64f, 54f),
                     hotbarCenter, hotbarCenter, hotbarCenter, HotbarDockVisuals.IdleSlotColor);
                 _slotBgImages[i] = slot.GetComponent<UnityEngine.UI.Image>();
                 HotbarDockVisuals.Style(_slotBgImages[i]);
@@ -1539,14 +1539,14 @@ namespace HowToVibeCoder.UI
                 iconImg.color = Color.white;
                 iconImg.raycastTarget = false;
                 iconImg.rectTransform.anchorMin = iconImg.rectTransform.anchorMax = iconImg.rectTransform.pivot = hotbarCenter;
-                iconImg.rectTransform.anchoredPosition = new Vector2(14f, -2f);
-                iconImg.rectTransform.sizeDelta = new Vector2(48f, 48f);
+                iconImg.rectTransform.anchoredPosition = new Vector2(7f, -1f);
+                iconImg.rectTransform.sizeDelta = new Vector2(44f, 44f);
                 _slotIcons[i] = iconImg;
 
-                var number = CreateIndieText(slot.transform, "Number", (i + 1).ToString(), 16, HotbarDockVisuals.NumberColor,
-                    Vector2.zero, new Vector2(20f, 24f), TextAnchor.MiddleCenter, overrideFont: LocalizationDB.GetMonoFont());
-                _slotNumberLabels[i] = number;
-                HotbarDockVisuals.BindNumberBadge(_slotFrames[i], number);
+                // A corner index, not a second button. Keep the 720p glyph legible without covering the icon.
+                _slotNumberLabels[i] = CreateIndieText(slot.transform, "Number", (i + 1).ToString(), 16, HotbarDockVisuals.NumberColor,
+                    new Vector2(7f, -6f), new Vector2(14f, 20f), TextAnchor.MiddleCenter,
+                    overrideFont: LocalizationDB.GetMonoFont(), fitToCell: false);
 
                 var priceLbl = CreateText(slot.transform, "PriceTag", HotbarSlotPrices[i] > 0 ? $"${HotbarSlotPrices[i]}" : string.Empty,
                     15, IndieAmber, new Vector2(-5f, 4f), new Vector2(58f, 22f), TextAnchor.LowerRight, true, anchorBottomRight: true);
