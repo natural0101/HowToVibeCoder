@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.VFX;
 using UnityEngine;
@@ -27,6 +28,10 @@ namespace HowToVibeCoder.Floor2
         private Vector3 _lastSeenPlayer;
         private float _attentionRemaining;
         private bool _acknowledgedVisitor;
+        private const float AlertSeconds = 5f;
+        private float _alertRemaining;
+        private BugFrogNPC _noticedFrog;
+        private float _frogLook, _frogScan, _frogCooldown;
         private Vector3? _counterOrigin;
         private Quaternion _visualRest;
         private Vector3 _recoilAxis;
@@ -49,7 +54,7 @@ namespace HowToVibeCoder.Floor2
         public bool CameraHidden => Role == Floor2EmployeeRole.CameraOffRemote && _revealed <= 0f && !Subdued && !Resolved;
         private void Start()
         {
-            ResetOfficeRoutine();
+            if (_routine == null) ResetOfficeRoutine();
             if (VisualRoot && VisualRoot != transform)
             {
                 _visualRest = VisualRoot.localRotation;
@@ -83,6 +88,7 @@ namespace HowToVibeCoder.Floor2
             var gsm = GameStateManager.Instance;
             if (!Floor2OfficeRoutine.CanAct(gsm && gsm.CurrentScreen == GameScreen.Playing, Resolved, Subdued, false)) return;
             float dt = Time.deltaTime;
+            _alertRemaining = Mathf.Max(0f, _alertRemaining - dt);
             _signing = Mathf.Max(0f, _signing - dt);
             _revealed = Mathf.Max(0, _revealed - dt); _stun = Mathf.Max(0, _stun - dt); _hintTime -= dt;
             if (_stun > 0f)
@@ -113,7 +119,10 @@ namespace HowToVibeCoder.Floor2
             bool visible = distance <= Floor2OfficeRoutine.VisitorNoticeDistance &&
                 ClearSight(player.transform.position + Vector3.up, player.transform);
             CheckPassingSprinter(player, delta, distance, visible);
-            if (!Floor2OfficeRoutine.CanEngage(distance, visible))
+            var gear = WeaponSystem.Instance;
+            bool quiet = !player.IsSprinting && !Floor2PlungerPickup.IsPlungerEquipped && gear &&
+                (gear.EquippedWeapon == WeaponType.CaptureNet || gear.EquippedWeapon == WeaponType.BareHands);
+            if (!Floor2OfficeRoutine.CanEngage(distance, visible, quiet, _alertRemaining > 0f))
             {
                 _windup = 0f; _attack = Mathf.Max(_attack, 1f);
                 // A settled employee looks up once per approach, then resumes the same task.
@@ -133,6 +142,8 @@ namespace HowToVibeCoder.Floor2
                 }
                 TickOfficeRoutine(dt); return;
             }
+            _alertRemaining = AlertSeconds;
+            _frogLook = 0f;
             OfficeActivity = "Encounter"; _route = null; _repathWait = 0f;
             _acknowledgedVisitor = true;
             _lastSeenPlayer = player.transform.position;
@@ -185,14 +196,14 @@ namespace HowToVibeCoder.Floor2
             _recoilAngle = 13f;
         }
 
-        private void FacePoint(Vector3 target, float turnRate, float dt, bool faceWorkSurface = false)
+        private void FacePoint(Vector3 target, float turnRate, float dt)
         {
             Vector3 direction = target - transform.position;
             direction.y = 0f;
             if (direction.sqrMagnitude <= .01f) return;
             Quaternion facing = Quaternion.LookRotation(direction);
             // The authored models have a yaw offset from their navigation roots.
-            if (faceWorkSurface && VisualRoot && VisualRoot != transform)
+            if (VisualRoot && VisualRoot != transform)
                 facing *= Quaternion.Euler(0f, -_visualRest.eulerAngles.y, 0f);
             transform.rotation = Quaternion.Slerp(transform.rotation, facing, turnRate * dt);
         }
@@ -219,12 +230,17 @@ namespace HowToVibeCoder.Floor2
         }
         private static OfficePoint Point(Vector3 p) => new OfficePoint(p.x, p.z);
         private Vector3 World(OfficePoint p) => new Vector3(p.X, transform.position.y, p.Z);
-        private void ResetOfficeRoutine()
+        private void ResetOfficeRoutine(int stop = 0, float remaining = 0f)
         {
-            _routine = Floor2OfficeRoutine.ForRole((int)Role); _officeStop = 0;
+            _routine = Floor2OfficeRoutine.ForRole((int)Role);
+            _officeStop = (uint)stop < (uint)_routine.Stops.Length ? stop : 0;
             _acknowledgedVisitor = false;
-            _officeWait = _routine.Stops[0].Seconds; _route = null; _routeStep = 0; _repathWait = 0;
-            OfficeActivity = _routine.Stops[0].Activity;
+            _noticedFrog = null;
+            _frogScan = _frogLook = _frogCooldown = 0f;
+            var task = _routine.Stops[_officeStop];
+            _officeWait = remaining > 0f && remaining <= task.Seconds ? remaining : task.Seconds;
+            _route = null; _routeStep = 0; _repathWait = 0;
+            OfficeActivity = task.Activity;
         }
         private void TickOfficeRoutine(float dt)
         {
@@ -233,12 +249,52 @@ namespace HowToVibeCoder.Floor2
             if (!stop.IsOccupiedBy(Point(transform.position)))
             { FollowOfficeRoute(World(stop.Position), .8f, dt, false); return; }
             _route = null;
+            if (stop.Gesture != OfficeGesture.Coffee && WatchFrog(dt)) return;
             _gesture = stop.Gesture;
-            FacePoint(World(stop.LookAt), 2.5f, dt, stop.Gesture != OfficeGesture.None);
+            FacePoint(World(stop.LookAt), 2.5f, dt);
             if (_routine.Stops.Length < 2) return; // A settled designer does not pace just to animate the room.
             _officeWait -= dt;
             if (_officeWait <= 0f) { _officeStop = (_officeStop + 1) % _routine.Stops.Length; _officeWait = _routine.Stops[_officeStop].Seconds; }
         }
+        // Notice a nearby live frog once, without leaving the desk or claiming
+        // the player's catch. Ignore blocked sight lines and never turn through walls.
+        private bool WatchFrog(float dt)
+        {
+            if (_alertRemaining > 0f || _routine.AttentionSeconds <= 0f) return false;
+            _frogCooldown -= dt;
+            if (_frogLook <= 0f && _frogCooldown > 0f) return false;
+            _frogScan -= dt;
+            if (_frogScan <= 0f)
+            {
+                _frogScan = .65f;
+                var frogs = Floor2Director.Instance?.OfficeFrogs;
+                BugFrogNPC closest = null;
+                float best = 7f * 7f;
+                for (int i = 0; frogs != null && i < frogs.Count; i++)
+                {
+                    var frog = frogs[i];
+                    if (!frog || !frog.CanInteract()) continue;
+                    float d = (frog.transform.position - transform.position).sqrMagnitude;
+                    if (d >= best || !ClearSight(frog.transform.position + Vector3.up * .2f, frog.transform)) continue;
+                    closest = frog;
+                    best = d;
+                }
+                if (_frogCooldown > 0f && closest != _noticedFrog) { _frogLook = 0f; return false; }
+                if (_noticedFrog != closest)
+                {
+                    _noticedFrog = closest;
+                    _frogLook = closest ? 2.4f : 0f;
+                    if (closest) _frogCooldown = 14f;
+                }
+            }
+            if (_frogLook <= 0f || !_noticedFrog || !_noticedFrog.CanInteract()) return false;
+            _frogLook -= dt;
+            OfficeActivity = "Watching bug-frog";
+            _gesture = OfficeGesture.WatchingFrog;
+            FacePoint(_noticedFrog.transform.position, 4f, dt);
+            return true;
+        }
+
         private bool ClearFoot(OfficePoint p)
         {
             Vector3 foot = World(p); const float radius = .36f;
@@ -281,7 +337,7 @@ namespace HowToVibeCoder.Floor2
             var next = _route[_routeStep];
             if (!ClearEdge(from, next)) { _route = null; _repathWait = 1.5f; OfficeActivity = "Waiting for clear route"; return; }
             var direction = World(next) - transform.position; direction.y = 0;
-            if (direction.sqrMagnitude > .001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), dt * 4f);
+            FacePoint(World(next), 4f, dt);
             float distance = direction.magnitude;
             float step = Floor2OfficeRoute.StepDistance(from, next, speed, dt);
             if (distance > .001f && step > 0f)
@@ -358,6 +414,7 @@ namespace HowToVibeCoder.Floor2
                 if (_hintTime <= 0) { _hintTime = 4f; GameStateManager.Instance?.RequestBanner(LocalizationDB.T("Камера выключена. Наведи кольцевую лампу!", "Camera is off. Aim a ring light!")); }
                 return false;
             }
+            _alertRemaining = AlertSeconds;
             if (info.Kind == DamageKind.SolderingIron || info.Kind == DamageKind.Electric) _armor = false;
             float armor = Role == Floor2EmployeeRole.PajamaSenior && _armor ? .4f : 1f;
             Health = Mathf.Max(1f, Health - info.Amount * armor);
@@ -400,7 +457,14 @@ namespace HowToVibeCoder.Floor2
             _gestureTime += Time.deltaTime;
             float blend = Mathf.SmoothStep(0f, 1f, _gestureTime * 3f);
             Vector3 forward = VisualRoot.forward, right = VisualRoot.right;
-            if (sipping)
+            if (_gesture == OfficeGesture.WatchingFrog && _head && _noticedFrog)
+            {
+                var delta = _noticedFrog.transform.position - _head.position;
+                float down = Mathf.Atan2(-delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
+                float tilt = Mathf.Clamp(down, 0f, 27f) * blend * Mathf.SmoothStep(0f, 1f, _frogLook * 3f);
+                _head.rotation = Quaternion.AngleAxis(tilt, right) * _head.rotation;
+            }
+            else if (sipping)
             {
                 // Lift from the waist, linger at the lip, lower, then rest between sips.
                 float t = Mathf.Repeat(_gestureTime, 5.2f);
@@ -482,9 +546,12 @@ namespace HowToVibeCoder.Floor2
             public Quaternion Rotation;
             public float Health, Ego, Revealed, Signing, LureTime;
             public bool Resolved, Subdued, Armor;
+            public int OfficeStop;
+            public float OfficeWait, AlertRemaining;
         }
         public Snapshot CaptureState() => new Snapshot { Role = Role, Position = transform.position, Rotation = transform.rotation,
             Health = Health, Ego = Ego, Revealed = _revealed, Signing = CanSign ? _signing : 0f,
+            OfficeStop = _officeStop, OfficeWait = _officeWait, AlertRemaining = _alertRemaining,
             Lure = _lure, LureTime = _lureTime, Resolved = Resolved, Subdued = Subdued, Armor = _armor };
         public void RestoreState(Snapshot saved)
         {
@@ -498,7 +565,8 @@ namespace HowToVibeCoder.Floor2
             _stun = _signing = Resolved || Subdued || CameraHidden || Role == Floor2EmployeeRole.CatTeamLead
                 ? 0f : Mathf.Clamp(saved.Signing, 0f, 12f);
             _counterOrigin = null;
-            ResetOfficeRoutine();
+            _alertRemaining = float.IsFinite(saved.AlertRemaining) ? Mathf.Clamp(saved.AlertRemaining, 0f, AlertSeconds) : 0f;
+            ResetOfficeRoutine(saved.OfficeStop, saved.OfficeWait);
         }
     }
 

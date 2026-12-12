@@ -17,7 +17,7 @@ namespace HowToVibeCoder.Floor2
         public bool Contains(OfficePoint p)=>p.X>=MinX && p.X<=MaxX && p.Z>=MinZ && p.Z<=MaxZ;
         public OfficeArea Include(OfficePoint p)=>new OfficeArea(Math.Min(MinX,p.X-.5f),Math.Max(MaxX,p.X+.5f),Math.Min(MinZ,p.Z-.5f),Math.Max(MaxZ,p.Z+.5f));
     }
-    internal enum OfficeGesture { None, Typing, Coffee }
+    internal enum OfficeGesture { None, Typing, Coffee, WatchingFrog }
 
     internal readonly struct OfficeStop
     {
@@ -58,7 +58,10 @@ namespace HowToVibeCoder.Floor2
                 new OfficeStop("Laptop work",13,-6,13,-6.8f,44, OfficeGesture.Typing),new OfficeStop("Interview check-in",13,-4.5f,13,-3,24))
         };
         public static bool CanAct(bool playing,bool resolved,bool subdued,bool stunned)=>playing&&!resolved&&!subdued&&!stunned;
-        public static bool CanEngage(float distance,bool clearSight)=>distance<13f && clearSight;
+        // A calm collector may watch the staff from the aisle. Moving closer,
+        // sprinting or disturbing an employee restores normal encounter rules.
+        public static bool CanEngage(float distance, bool clearSight, bool quietVisitor, bool alert) =>
+            clearSight && distance < (quietVisitor && !alert ? 4f : 13f);
         public static bool CanRelease(bool clearSight,bool clearAimedShot)=>clearSight && clearAimedShot;
     }
     internal static class Floor2OfficeRoute

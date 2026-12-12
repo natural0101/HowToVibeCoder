@@ -37,6 +37,58 @@ namespace HowToVibeCoder.Editor
             Check(GameSaveSystem.SaveNow(), "Atomic save succeeds"); int previous = G.GetInstanceID();
             Check(GameSaveSystem.LoadNow(), "Save accepted for load"); await loop.Frames(6); Check(G.GetInstanceID() != previous, "Load recreates Floor 2 scene");
         }
+        private static async Task CheckOfficeLife()
+        {
+            var coach = Employee(Floor2EmployeeRole.OfficeManager);
+            var prior = coach.CaptureState();
+            var idle = coach.CaptureState();
+            idle.Position = new Vector3(-14f, 0f, 11.3f);
+            idle.OfficeStop = 0;
+            idle.OfficeWait = 20f;
+            idle.AlertRemaining = 0f;
+            var entrance = P.transform.position;
+            var previous = WeaponSystem.Instance.EquippedWeapon;
+            P.RestoreSavedPose(new Vector3(-10f, .05f, 6.65f), -40, 0, 100, 100);
+            WeaponSystem.Instance.Equip(WeaponType.CaptureNet);
+            coach.RestoreState(idle);
+            // A frog hops in a random direction before the visitor greeting ends.
+            // Isolate the sight-line check from that separate movement behaviour.
+            var frog = Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)
+                .OrderBy(f => (f.transform.position - idle.Position).sqrMagnitude).First();
+            var previousPosition = frog.transform.position;
+            frog.enabled = false;
+            frog.transform.position = new Vector3(-9.53f, .01f, 10.68f);
+            Physics.SyncTransforms();
+            bool noticed = false, returned = false;
+            bool greetedFacingVisitor = false;
+            for (int i = 0; i < 220 && !returned; i++)
+            {
+                await loop.Frames(1);
+                if (coach.OfficeActivity == "Watching visitor" && coach.VisualRoot)
+                {
+                    Vector3 towardVisitor = P.transform.position - coach.transform.position;
+                    towardVisitor.y = 0f;
+                    greetedFacingVisitor |= Vector3.Dot(coach.VisualRoot.forward, towardVisitor.normalized) > .95f;
+                }
+                if (coach.OfficeActivity == "Watching bug-frog") noticed = true;
+                if (noticed && coach.OfficeActivity == "Intake paperwork") returned = true;
+                if (coach.OfficeActivity == "Encounter") break;
+            }
+            frog.transform.position = previousPosition;
+            frog.enabled = true;
+            Check(greetedFacingVisitor, "The model faces the visitor, not just its navigation root");
+            Check(noticed && returned && coach.CaptureState().AlertRemaining == 0f,
+                "Quiet collector can watch the coach notice a live frog and resume paperwork: " + coach.OfficeActivity + " noticed=" + noticed + " position=" + coach.transform.position);
+            WeaponSystem.Instance.Equip(WeaponType.Belt);
+            await loop.Frames(3);
+            Check(coach.OfficeActivity == "Encounter", "Visible disturbance interrupts the same desk routine");
+            WeaponSystem.Instance.Equip(WeaponType.CaptureNet);
+            await loop.Frames(2);
+            Check(coach.OfficeActivity == "Encounter", "Switching back to the net does not cancel an encounter");
+            P.RestoreSavedPose(entrance, 180f, 0, 100, 100);
+            WeaponSystem.Instance.Equip(previous);
+            coach.RestoreState(prior);
+        }
         private static void CheckRestroomFixtures()
         {
             const string zonePath = "/Floor2_ArchitecturalOverhaul/Zone_02_RestroomWC";
@@ -115,6 +167,7 @@ namespace HowToVibeCoder.Editor
                     Check(P.transform.position.y > -.5f && P.transform.position.z > 15, "Floor 2 begins at the department entrance");
                     Check(!D.BeginBoss() && !D.ChooseVerdict(1) && !D.CompleteFloor(), "Incomplete floor blocks boss, verdict and finish");
                     Check(!GameSaveSystem.CanTravelToFloor(3, out _), "Unsigned Floor 2 cannot travel");
+                    await CheckOfficeLife();
                     Station(Floor2StationKind.Briefing).Interact(P.gameObject); Check(D.Briefed && G.BaitStock >= 2, "Alice briefing supplies renewable-loop bait");
                     for (int frame = 0; frame < 360 && G.PocketFrogCount < 3; frame++)
                     { foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) frog.Interact(P.gameObject); await loop.Frames(1); }
@@ -123,6 +176,10 @@ namespace HowToVibeCoder.Editor
                     int cash = G.Cash; D.SubmitFrogs(); Check(G.Cash == cash, "Onboarding cannot pay twice");
                     Check(!D.SubmitArchive() && !D.SubmitInterview(), "Archive and interview require their own employee evidence");
                     var coach = Employee(Floor2EmployeeRole.OfficeManager);
+                    var breakTime = coach.CaptureState();
+                    breakTime.OfficeStop = 1;
+                    breakTime.OfficeWait = 8f;
+                    coach.RestoreState(breakTime);
                     var firstHint = D.MissingRecordHint();
                     float fullHealth = coach.Health;
                     coach.ApplyCounter(Floor2Counter.Light, coach.transform.position);
@@ -131,6 +188,9 @@ namespace HowToVibeCoder.Editor
                     Check(coach.CanSign && coach.CanInteract() && !coach.Subdued, "Fish opens the coach's signing window");
                     G.SetScreen(GameScreen.Pause); await Reload();
                     coach = Employee(Floor2EmployeeRole.OfficeManager);
+                    var resumedBreak = coach.CaptureState();
+                    Check(resumedBreak.OfficeStop == 1 && Mathf.Abs(resumedBreak.OfficeWait - 8f) < .1f,
+                        "Loading resumes the interrupted coffee break rather than resetting to work");
                     Check(coach.CanSign && coach.CaptureState().Signing <= 12f, "Saving preserves the remaining signature window");
                     coach.Interact(P.gameObject);
                     int signedCash = G.Cash;

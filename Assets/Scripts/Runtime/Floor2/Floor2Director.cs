@@ -24,6 +24,7 @@ namespace HowToVibeCoder.Floor2
         private float _frogSpawnTimer;
         private int _frogSpawnIndex;
         private readonly List<BugFrogNPC> _frogs = new();
+        internal IReadOnlyList<BugFrogNPC> OfficeFrogs => _frogs;
         private static readonly Vector3[] FrogNests =
         {
             new Vector3(-10f, 0f, 9f), new Vector3(-15f, 0f, -1f), new Vector3(11f, 0f, -4f)

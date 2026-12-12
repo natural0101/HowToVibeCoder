@@ -52,6 +52,7 @@ namespace HowToVibeCoder.Editor
                 // Existing counter / storage colliders remain, as do all original stations, documents and terminal.
                 Model("f2_taxelle_reception_counter",new Vector3(-12,0,10),180,root.transform);
                 BuildDeskProps(root.transform);
+                LightReception(root.transform);
                 Model("f2_taxelle_felt_arch",new Vector3(-7.3f,.025f,4.13f),0,root.transform);
                 Model("f2_taxelle_document_cabinet",new Vector3(-13,0,4.48f),0,root.transform);
                 Model("f2_taxelle_document_cabinet",new Vector3(-10.4f,0,4.48f),0,root.transform);
@@ -78,6 +79,50 @@ namespace HowToVibeCoder.Editor
                 return chair ? "Taxelle reception staged in loaded scene; all quest stations and Alisa preserved; scene NOT saved." : "Architecture-only preview staged; chair anchors EMPTY pending authored model; scene NOT saved.";
             }
             catch { Undo.RevertAllDownToGroup(undo); throw; }
+        }
+
+        internal static void LightReception(Transform parent)
+        {
+            // The reception replaced a dark corner outside the baked kitchen,
+            // corridor and lounge lights. Keep the wash local to the desk and aisle.
+            void Pool(string id, Vector3 pos, Vector3 target, Color color, float power, float radius, float cone)
+            {
+                var socket = parent.Find(id);
+                if (!socket) { socket = new GameObject(id).transform; socket.SetParent(parent, false); }
+                socket.position = pos;
+                socket.rotation = Quaternion.LookRotation(target - pos);
+                if (!socket.TryGetComponent<Light>(out var light)) light = socket.gameObject.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.shadows = LightShadows.None;
+                light.color = color;
+                light.range = radius;
+                light.intensity = power;
+                light.spotAngle = cone;
+                light.innerSpotAngle = cone * .48f;
+            }
+            Pool("Reception_Counter", new Vector3(-12.4f, 4.1f, 8.6f), new Vector3(-12.7f, 1f, 11.6f),
+                new Color(1f, .94f, .86f), 25f, 7.6f, 106f);
+            Pool("Reception_Aisle", new Vector3(-9.4f, 4.1f, 11.2f), new Vector3(-10f, 0f, 8.4f),
+                new Color(.93f, .97f, 1f), 16f, 7f, 116f);
+            Pool("Reception_Records", new Vector3(-16.5f, 4.1f, 9.5f), new Vector3(-16f, 1.1f, 12.5f),
+                new Color(1f, .94f, .86f), 14f, 7.2f, 118f);
+            Pool("Reception_Waiting", new Vector3(-8.85f, 1.65f, 4.65f), new Vector3(-7.3f, .48f, 5.2f),
+                new Color(1f, .84f, .64f), 4f, 3.6f, 128f);
+        }
+
+        // The fitout exists already in the authored scene. Update its fixtures
+        // without rebuilding the bake, the layout or the quest stations.
+        public static void RefreshReceptionLights()
+        {
+            if (!Application.isBatchMode || Application.isPlaying)
+                throw new InvalidOperationException("Run the reception refresh in a clean batch session.");
+            AudioListener.volume = 0f;
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(Floor2SceneBuilder.ScenePath);
+            var parent = scene.GetRootGameObjects().Single(go => go.name == RootName);
+            LightReception(parent.transform);
+            if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene))
+                throw new IOException("Unable to save reception lighting");
+            Debug.Log("[Reception] Saved local lighting");
         }
 
         // The visitor signs at the front; Alisa's phone and call log sit on the right return.
