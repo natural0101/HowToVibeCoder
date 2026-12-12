@@ -51,6 +51,7 @@ namespace HowToVibeCoder.Core
             public float ShiftTimer, TechDebt, SecurityLevel, ProdStability;
             public Vector3 PlayerPos;
             public float PlayerYaw, PlayerPitch, PlayerHp, PlayerStamina;
+            public float PagerCooldown, Co2Cooldown;
             public int EquippedWeapon, UziAmmo, ShotgunAmmo;
             public float SolderingHeat;
             public string Language, LastTarotVerdict;
@@ -132,6 +133,7 @@ namespace HowToVibeCoder.Core
                     ShiftTimer = gsm.ShiftTimer, TechDebt = gsm.TechDebt, SecurityLevel = gsm.SecurityLevel, ProdStability = gsm.ProdStability,
                     PlayerPos = player.transform.position, PlayerYaw = player.CurrentYaw, PlayerPitch = player.CurrentPitch,
                     PlayerHp = player.Health, PlayerStamina = player.Stamina,
+                    PagerCooldown = player.PagerCooldownRemaining, Co2Cooldown = player.Co2CooldownRemaining,
                     EquippedWeapon = (int)weapon.SavedEquippedWeapon, UziAmmo = weapon.UziAmmo,
                     ShotgunAmmo = weapon.SawedOffAmmo, SolderingHeat = weapon.SolderingHeat,
                     Language = LocalizationDB.CurrentLanguage, LastTarotVerdict = gsm.LastTarotVerdict,
@@ -401,6 +403,7 @@ namespace HowToVibeCoder.Core
                 data.FreeWifiBaitActive = false; data.FreeWifiBaitTimer = 0f;
                 data.Floor1Frogs = null; data.Floor1Arrivals = default;
                 data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;
+                data.PagerCooldown = data.Co2Cooldown = 0f;
                 data.UseFloorEntrance = true;
                 BeginLoad(data, true, guest);
                 LanCoopSession.Instance?.BoardLift(nextFloor);
@@ -533,6 +536,8 @@ namespace HowToVibeCoder.Core
                     !atEntrance && Finite(data.PlayerPitch) ? data.PlayerPitch : 0f,
                     Finite(data.PlayerHp) && data.PlayerHp > 0f ? data.PlayerHp : player.MaxHealth,
                     modern && Finite(data.PlayerStamina) ? data.PlayerStamina : player.MaxStamina);
+                player.RestoreEquipmentCooldowns(gsm.HasUpgrade(Sidegrade.Pager) ? data.PagerCooldown : 0f,
+                    gsm.HasUpgrade(Sidegrade.PortableCo2) ? data.Co2Cooldown : 0f);
             }
             var weapon = WeaponSystem.Instance;
             if (weapon)

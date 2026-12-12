@@ -84,7 +84,17 @@ namespace HowToVibeCoder.Player
             }
         }
 
+        private const float Co2CooldownSeconds = 12f;
         public float PagerCooldownRemaining => _pagerCooldown;
+        public float Co2CooldownRemaining => _co2Cooldown;
+
+        public void RestoreEquipmentCooldowns(float pager, float co2)
+        {
+            // The longest legal pager duration is twice the base with passive modifiers.
+            _pagerCooldown = float.IsFinite(pager) ? Mathf.Clamp(pager, 0f, EconomyProgressionConfig.PagerCooldownSeconds * 2f) : 0f;
+            _co2Cooldown = float.IsFinite(co2) ? Mathf.Clamp(co2, 0f, Co2CooldownSeconds) : 0f;
+        }
+
         public float ReviveHoldProgress => Mathf.Clamp01(_reviveHoldTimer / EconomyProgressionConfig.CoopReviveHoldSeconds);
 
         private Vector3 _externalImpulseVel;
@@ -1023,7 +1033,7 @@ namespace HowToVibeCoder.Player
             // [C] Portable CO2 Cryo-Blast (requires Sidegrade.PortableCo2 — Q belongs 100% to weapon quick-toggle!)
             if (GameInput.GetKeyDown(KeyCode.C) && gsm.HasUpgrade(Sidegrade.PortableCo2) && _co2Cooldown <= 0f)
             {
-                _co2Cooldown = 12f;
+                _co2Cooldown = Co2CooldownSeconds;
                 gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 25f);
                 gsm.SecurityLevel = Mathf.Max(0f, gsm.SecurityLevel - 8f);
                 if (WeaponSystem.Instance != null) WeaponSystem.Instance.SolderingHeat = 0f;

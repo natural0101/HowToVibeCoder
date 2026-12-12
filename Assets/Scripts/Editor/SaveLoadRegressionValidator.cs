@@ -524,9 +524,14 @@ namespace HowToVibeCoder.Editor
                     B.ApplyDamage(new DamageInfo { Amount = 600f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     B.ApplyDamage(new DamageInfo { Amount = 4500f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     float hp = B.Hp, shield = B.ShieldHp;
+                    G.OwnedUpgradesMask |= (1 << (int)Sidegrade.Pager) | (1 << (int)Sidegrade.PortableCo2);
+                    P.RestoreEquipmentCooldowns(84.5f, 9.5f);
                     Check(W.EquippedWeapon == WeaponType.MicroUzi && W.UziAmmo == 17,
                         $"Pre-save weapon is MicroUzi with 17 rounds (actual {W.EquippedWeapon}/{W.UziAmmo})");
                     G.SetScreen(GameScreen.Pause); await Reload();
+                    Check(P.PagerCooldownRemaining > 83.5f && P.PagerCooldownRemaining <= 84.5f &&
+                        P.Co2CooldownRemaining > 8.5f && P.Co2CooldownRemaining <= 9.5f,
+                        "Loading during combat preserves both active equipment cooldowns");
                     Check(B.IsInCombat && B.Phase == 2 && Mathf.Abs(B.Hp - hp) < .1f && Mathf.Abs(B.ShieldHp - shield) < .1f,
                         "Boss phase, health and shield survived load");
                     Check(G.ElevatorRepaired && !B.DestructibleArenaWall.activeSelf, "Repaired arena is open after load");
@@ -546,6 +551,8 @@ namespace HowToVibeCoder.Editor
                     G.ApplyBossVerdict(AgentVerdict.Contained);
                     Check(G.Cash == finalCash, "Verdict reward remains idempotent");
                     G.StartNewShift(true); await loop.Frames(5);
+                    Check(P.PagerCooldownRemaining == 0f && P.Co2CooldownRemaining == 0f,
+                        "Fresh shifts do not inherit equipment cooldowns");
                     Check(G.Cash == 0 && !G.HasWeapon(WeaponType.CaptureNet) && G.CompletedMask == 0 && G.SeatedCodersCount == 0,
                         "New game resets money, inventory, contracts and desks");
                     Check(!G.BossDefeated && !G.ElevatorRepaired && B.State == ElevatorBossState.Inactive && P.transform.position.y < -3f,
