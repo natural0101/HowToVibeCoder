@@ -10,8 +10,10 @@ namespace HowToVibeCoder.UI
     public static class GameVideoSettings
     {
         private static UniversalRenderPipelineAsset _runtimePipeline;
+#if UNITY_EDITOR
         private static RenderPipelineAsset _previousQualityPipeline;
         private static int _previousAntiAliasing;
+#endif
         private static int _appliedQuality;
         private static readonly (float scale, int msaa, float shadowDistance, int cascades, int mainAtlas, int additionalAtlas)[] Presets =
         {
@@ -218,13 +220,18 @@ namespace HowToVibeCoder.UI
             {
                 var source = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
                 if (source == null) return;
+#if UNITY_EDITOR
                 _previousQualityPipeline = QualitySettings.renderPipeline;
                 _previousAntiAliasing = QualitySettings.antiAliasing;
+#endif
                 _runtimePipeline = Object.Instantiate(source);
                 _runtimePipeline.name = source.name + " (Player Settings)";
                 _runtimePipeline.hideFlags = HideFlags.DontSave;
-                Application.quitting += ReleaseQualityPipeline;
 #if UNITY_EDITOR
+                // Play mode returns to the editor, so restore its pipeline and MSAA.
+                // A standalone session owns the copy until Unity tears down rendering.
+                // Never swap the pipeline or reconfigure the backbuffer while quitting.
+                Application.quitting += ReleaseQualityPipeline;
                 UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += ReleaseQualityBeforeReload;
 #endif
             }
@@ -261,14 +268,11 @@ namespace HowToVibeCoder.UI
             UnityEditor.SessionState.EraseInt(ReloadQualityKey);
             if (Application.isPlaying && level >= 0 && level < Presets.Length) ApplyQuality(level);
         }
-#endif
 
         private static void ReleaseQualityPipeline()
         {
             Application.quitting -= ReleaseQualityPipeline;
-#if UNITY_EDITOR
             UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= ReleaseQualityBeforeReload;
-#endif
             if (_runtimePipeline != null)
             {
                 if (QualitySettings.renderPipeline == _runtimePipeline)
@@ -277,15 +281,12 @@ namespace HowToVibeCoder.UI
                     if (QualitySettings.antiAliasing != _previousAntiAliasing)
                         QualitySettings.antiAliasing = _previousAntiAliasing;
                 }
-#if UNITY_EDITOR
                 Object.DestroyImmediate(_runtimePipeline);
-#else
-                Object.Destroy(_runtimePipeline);
-#endif
             }
             _runtimePipeline = null;
             _previousQualityPipeline = null;
             FrameBudgetController.ReleaseQualityBudget();
         }
+#endif
     }
 }

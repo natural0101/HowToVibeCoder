@@ -27,6 +27,7 @@ namespace HowToVibeCoder.QA
             public string status = "RUNNING", error = "";
             public string coverage = "Real Button.onClick callbacks and center GraphicRaycaster checks; no native pointer/keyboard input. Playing/Pause/Lobby entry is an explicit fixture. Detail views are framed separately from native-layout rows.";
             public float audioListenerVolume;
+            public bool graphicsStableOnQuit;
             public List<Row> rows = new List<Row>();
             public List<Row> detailViews = new List<Row>();
         }
@@ -423,17 +424,50 @@ namespace HowToVibeCoder.QA
                     $"frame={Time.frameCount}, elapsed={Time.realtimeSinceStartupAsDouble - startTime:F1}s: {error.Trim()}";
                 Debug.LogError("[MenuReview] FAIL " + report.error);
             }
+            if (pass && requestQuit)
+            {
+                // Register last, after startup subscribers. A receipt cannot prove
+                // native process termination; the launcher checks the exit code too.
+                report.status = "AWAITING_QUIT";
+                if (!WriteReceipt()) { Application.Quit(12); return; }
+                var pipeline = QualitySettings.renderPipeline;
+                int msaa = QualitySettings.antiAliasing;
+                Application.quitting += VerifyShutdown;
+                Application.Quit(0);
+                return;
+
+                void VerifyShutdown()
+                {
+                    Application.quitting -= VerifyShutdown;
+                    report.graphicsStableOnQuit = pipeline && QualitySettings.renderPipeline == pipeline &&
+                        QualitySettings.antiAliasing == msaa;
+                    if (report.graphicsStableOnQuit) report.status = "CALLBACK_CAPTURE_PASS";
+                    else
+                    {
+                        report.error = "Graphics pipeline or anti-aliasing changed during shutdown";
+                        report.status = "FAIL";
+                        Debug.LogError("[MenuReview] " + report.error);
+                    }
+                    WriteReceipt();
+                }
+            }
+            WriteReceipt();
+            if (requestQuit) Application.Quit(12);
+        }
+
+        private bool WriteReceipt()
+        {
             try
             {
                 File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
-                if (pass) Debug.Log("[MenuReview] " + report.status);
+                if (report.status == "CALLBACK_CAPTURE_PASS") Debug.Log("[MenuReview] " + report.status);
+                return true;
             }
             catch (Exception ex)
             {
-                pass = false;
                 Debug.LogError("[MenuReview] Could not write final receipt: " + ex);
+                return false;
             }
-            if (requestQuit) Application.Quit(pass ? 0 : 12);
         }
 
         private void OnApplicationQuit()
