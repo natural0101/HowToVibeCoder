@@ -21,7 +21,7 @@ namespace HowToVibeCoder.Entities
         public IReadOnlyList<VibeCoderNPC> ActiveCoders => _active;
         private readonly List<VibeCoderNPC> _active = new List<VibeCoderNPC>();
         private float _spawnTimer = 2f;
-        private float _baitTooCloseHintTimer;
+        private bool _distanceHintShown;
         private int _nextSpeciesCursor;
         private bool _baitWaveStarted;
         private float _lastBaitRemaining;
@@ -43,7 +43,7 @@ namespace HowToVibeCoder.Entities
             return offset.x * offset.x + offset.z * offset.z < SafeBaitDistance * SafeBaitDistance;
         }
 
-        private const float BaitTooCloseHintInterval = 4.0f;
+        private const float ArrivalInterval = 6.5f;
         private const float StrictShinyChance = 0.10f;
 
         [Serializable]
@@ -72,7 +72,30 @@ namespace HowToVibeCoder.Entities
             return saved;
         }
 
-        public void RestorePopulation(SavedCoder[] saved)
+        [Serializable]
+        internal struct ArrivalState
+        {
+            public bool Recorded, WaveStarted, DistanceHintShown;
+            public int NextSpecies;
+            public float Remaining;
+        }
+
+        // Sold coders are no longer in the scene. The remaining actors cannot
+        // tell us which door/species comes next or how far along the wave is.
+        internal ArrivalState CaptureArrivals()
+        {
+            var game = GameStateManager.Instance;
+            bool sameBait = game && game.FreeWifiBaitActive && !IsNewBait(game);
+            return new ArrivalState {
+                Recorded = true, NextSpecies = _nextSpeciesCursor, Remaining = Mathf.Max(0, _spawnTimer),
+                WaveStarted = sameBait && _baitWaveStarted, DistanceHintShown = sameBait && _distanceHintShown
+            };
+        }
+
+        private bool IsNewBait(GameStateManager game) =>
+            game.FreeWifiBaitTimer > _lastBaitRemaining || game.ActiveBaitPosition != _lastBaitPosition;
+
+        internal void RestorePopulation(SavedCoder[] saved, ArrivalState arrivals)
         {
             foreach (var npc in UnityEngine.Object.FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None))
             {
@@ -82,13 +105,16 @@ namespace HowToVibeCoder.Entities
             _active.Clear();
             var gsm = GameStateManager.Instance;
             gsm.CarriedCoder = null;
-            _nextSpeciesCursor = 0;
-            // Loading an active lure resumes its cadence rather than granting another free arrival.
-            _baitWaveStarted = gsm.FreeWifiBaitActive;
+            // Older saves only stored the population. Preserve the old fallback
+            // without granting an extra instant arrival on every Continue.
+            _nextSpeciesCursor = arrivals.Recorded ? Mathf.Clamp(arrivals.NextSpecies, 0, int.MaxValue / 2) : saved?.Length ?? 0;
+            _baitWaveStarted = gsm.FreeWifiBaitActive && (!arrivals.Recorded || arrivals.WaveStarted);
             _lastBaitRemaining = gsm.FreeWifiBaitTimer;
             _lastBaitPosition = gsm.ActiveBaitPosition;
-            _spawnTimer = 6.5f / EconomyProgressionConfig.GetSpawnScale();
-            _baitTooCloseHintTimer = 0f;
+            _spawnTimer = arrivals.Recorded && float.IsFinite(arrivals.Remaining)
+                ? Mathf.Clamp(arrivals.Remaining, 0, ArrivalInterval)
+                : ArrivalInterval / EconomyProgressionConfig.GetSpawnScale();
+            _distanceHintShown = gsm.FreeWifiBaitActive && arrivals.DistanceHintShown;
             if (saved == null) return;
             foreach (var data in saved)
             {
@@ -119,7 +145,6 @@ namespace HowToVibeCoder.Entities
                 if (data.BossRogue && ElevatorBossController.Instance) ElevatorBossController.Instance.RegisterRestoredRogue(npc);
                 FloorThreatDirector.Instance?.RegisterRestoredActor(npc);
             }
-            _nextSpeciesCursor = saved.Length;
         }
 
         private static readonly Vector3[] SpawnDoors =
@@ -295,13 +320,16 @@ namespace HowToVibeCoder.Entities
             {
                 _baitWaveStarted = false;
                 _lastBaitRemaining = 0f;
-                _baitTooCloseHintTimer = 0f;
+                _distanceHintShown = false;
                 return;
             }
 
             // Both the desk and portable lure renew the countdown without going inactive.
-            if (gsm.FreeWifiBaitTimer > _lastBaitRemaining || gsm.ActiveBaitPosition != _lastBaitPosition)
+            if (IsNewBait(gsm))
+            {
                 _baitWaveStarted = false;
+                _distanceHintShown = false;
+            }
             _lastBaitRemaining = gsm.FreeWifiBaitTimer;
             _lastBaitPosition = gsm.ActiveBaitPosition;
 
@@ -310,10 +338,11 @@ namespace HowToVibeCoder.Entities
             if (!player) return;
             if (TooCloseToBait(player.transform.position, gsm.ActiveBaitPosition))
             {
-                _baitTooCloseHintTimer -= Time.deltaTime;
-                if (_baitTooCloseHintTimer <= 0f)
+                // The HUD keeps the instruction visible. Never cover a payout,
+                // carry prompt or fight with repeated reminders to back off.
+                if (!_distanceHintShown && _active.Count == 0 && !gsm.CarriedCoder)
                 {
-                    _baitTooCloseHintTimer = BaitTooCloseHintInterval;
+                    _distanceHintShown = true;
                     gsm.RequestBanner(
                         LocalizationDB.T(
                             "Чтобы вышли новые кодеры, отойди от приманки на 7,5 м.",
@@ -324,11 +353,9 @@ namespace HowToVibeCoder.Entities
                 return;
             }
 
-            _baitTooCloseHintTimer = 0f;
-
             int players = EconomyProgressionConfig.GetPlayerCount();
             MaxActiveCoders = EconomyProgressionConfig.GetMaxActiveCoders(players);
-            float spawnInterval = 6.5f / EconomyProgressionConfig.GetSpawnScale(players);
+            float spawnInterval = ArrivalInterval / EconomyProgressionConfig.GetSpawnScale(players);
 
             // An empty floor gets one immediate arrival per bait, not one after every capture.
             if (!_baitWaveStarted && _active.Count == 0) _spawnTimer = 0f;

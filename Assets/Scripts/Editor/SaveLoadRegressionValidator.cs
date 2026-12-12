@@ -164,6 +164,43 @@ namespace HowToVibeCoder.Editor
                 primary.Cash == victoryCash, "The repaired primary independently resumes the same verdict and reward");
         }
 
+        private static async Task CheckBaitArrivals(string save)
+        {
+            // Save while the floor is empty, both before and after the
+            // first arrival. A population count cannot distinguish them.
+            G.FreeWifiBaitActive = true;
+            G.FreeWifiBaitTimer = 30f;
+            G.ActiveBaitPosition = new Vector3(-3f, .05f, 6f);
+            P.RestoreSavedPose(G.ActiveBaitPosition, 0, 0, 100, 100);
+            await loop.Frames(2);
+            G.SetScreen(GameScreen.Pause); await Reload();
+            var pending = JObject.Parse(File.ReadAllText(save))["Floor1Arrivals"];
+            Check((bool)pending["DistanceHintShown"] && !(bool)pending["WaveStarted"],
+                "Nearby player saw the distance reminder before the first arrival");
+            P.RestoreSavedPose(PlayerFPSController.LobbyRespawn, 0, 0, 100, 100);
+            await loop.Frames(3);
+            var wave = VibeCoderManager.Instance;
+            Check(wave.ActiveCoders.Count == 1, "First bait arrival is immediate after stepping away");
+            Object.Destroy(wave.ActiveCoders[0].gameObject);
+            await loop.Frames(2);
+            G.SetScreen(GameScreen.Pause); await Reload();
+            await loop.Frames(3);
+            Check(VibeCoderManager.Instance.ActiveCoders.Count == 0,
+                "Reloading an emptied lure does not grant another immediate arrival");
+            var beforeArrival = JObject.Parse(File.ReadAllText(save))["Floor1Arrivals"];
+            Check((bool)beforeArrival["WaveStarted"] && (int)beforeArrival["NextSpecies"] == 1 &&
+                (float)beforeArrival["Remaining"] > 0, "Empty lure retained queue and cooldown");
+            G.SetScreen(GameScreen.Pause);
+            Check(GameSaveSystem.SaveNow(), "Resumed lure saved again");
+            var afterArrival = JObject.Parse(File.ReadAllText(save))["Floor1Arrivals"];
+            Check((int)afterArrival["NextSpecies"] == 1 &&
+                (float)afterArrival["Remaining"] <= (float)beforeArrival["Remaining"],
+                "Continue never restarts the arrival clock or rewinds the species queue");
+            G.FreeWifiBaitActive = false;
+            G.FreeWifiBaitTimer = 0;
+            G.SetScreen(GameScreen.Playing);
+        }
+
         public static async void Run()
         {
             BatchPlayModeLoop.SilenceAudio();
@@ -213,6 +250,7 @@ namespace HowToVibeCoder.Editor
                     Check(G.CompletedMask == (1 << 2) && G.CompletedContracts == 1 && !G.AcceptContract(2),
                         "Completed contract stayed complete and cannot pay out again after load");
 
+                    await CheckBaitArrivals(save);
                     var station = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
                         .Where(s => s.Kind == StationKind.GalleyWorkstation)
                         .OrderBy(s => s.SaveKey, StringComparer.Ordinal).First();

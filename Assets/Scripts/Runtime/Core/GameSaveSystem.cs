@@ -63,6 +63,7 @@ namespace HowToVibeCoder.Core
             public ElevatorBossController.SavedEncounter Boss;
             public FloorThreatDirector.SavedThreats Threats;
             public VibeCoderManager.SavedCoder[] Coders;
+            public VibeCoderManager.ArrivalState Floor1Arrivals;
             public InteractableStation.SavedStation[] Stations;
             public Floor2Director.Snapshot Floor2;
             public string UpperFloorProgress;
@@ -132,6 +133,8 @@ namespace HowToVibeCoder.Core
                     StylePoints = gsm.StylePoints,
                     MicroGrantsIssued = gsm.MicroGrantsIssued,
                     HasFloor2Plunger = HowToVibeCoder.Floor2.Floor2PlungerPickup.PlayerHasPlunger,
+                    Floor1Arrivals = gsm.CurrentFloor == 1 && VibeCoderManager.Instance
+                        ? VibeCoderManager.Instance.CaptureArrivals() : default,
                     Coders = VibeCoderManager.CapturePopulation(),
                     Stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).Select(s => s.CaptureState()).ToArray()
                 };
@@ -375,7 +378,7 @@ namespace HowToVibeCoder.Core
                 data.Floor2 = null; data.UpperFloorProgress = null;
                 data.ElevatorRepaired = false; data.SeatedCodersCount = 0;
                 data.FreeWifiBaitActive = false; data.FreeWifiBaitTimer = 0f;
-                data.Floor1Frogs = null;
+                data.Floor1Frogs = null; data.Floor1Arrivals = default;
                 data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;
                 data.UseFloorEntrance = true;
                 BeginLoad(data, true, guest);
@@ -464,7 +467,7 @@ namespace HowToVibeCoder.Core
             gsm.RestoreContracts(data.Contracts);
             gsm.HasStartedShift = true;
             if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.RestoreState(data.Threats);
-            if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders);
+            if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders, data.Floor1Arrivals);
             var stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
             if (data.Stations != null)
                 foreach (var station in stations)
