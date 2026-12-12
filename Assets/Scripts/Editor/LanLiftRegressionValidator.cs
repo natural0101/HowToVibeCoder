@@ -9,6 +9,10 @@ using System.Threading.Tasks;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor4;
+using HowToVibeCoder.Player;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -188,6 +192,118 @@ namespace HowToVibeCoder.Editor
             }
         }
 
+        private static void Capture(string name)
+        {
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("VIBE_QA_CAPTURE_DIR"))) return;
+            var camera = PlayerFPSController.Instance.PlayerCamera.transform;
+            PlaythroughValidator.CaptureFrame(name, camera.position, camera.position + camera.forward, true);
+        }
+
+        private static async Task ExerciseFinal(ReviewPlaySession loop)
+        {
+            const string scene = "Floor4_Security";
+            SceneManager.LoadScene(scene);
+            await loop.Frames(8);
+            Check(Game.CurrentFloor == 4 && Room && Game.CurrentScreen == GameScreen.Playing, "Security floor is live");
+            string save = SaveLoadRegressionValidator.CheckpointPath;
+            CoopPacketDto hello, prior, final = default;
+            int earned, balance, caught;
+            float seconds;
+            using (var peer = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
+            {
+                Room.StartHost();
+                var partner = new CoopPacketDto { kind = "hello", floor = 4, playerId = Room.LocalPlayerId + 1,
+                    sequence = 1, displayName = "Guest", pz = 14f };
+                Send(peer, Endpoint, partner);
+                await loop.Frames(6);
+                hello = Receive(peer, "hello", 4, out _);
+                prior = Receive(peer, "world", 4, out _);
+                Check(hello.boolArg && GameSaveSystem.SaveNow(), "Host can checkpoint before signing");
+                Game.TotalCodersSoldToHr = 5;
+                Game.ShinyCodersCaught = 2;
+                Game.ShiftTimer = 421.5f;
+                Game.AddCash(620);
+                var director = Floor4Director.Instance;
+                // Encounter fixture only. Signing, saving, the score and transport use the live path.
+                director.Boss.RestoreState(new NDAWardenBoss.Snapshot { Defeated = true });
+                director.SignVerdict(2);
+                director.CompleteFloor();
+                await loop.Frames(7);
+                Check(Game.CurrentScreen == GameScreen.Victory && director.Finished, "Host reached the signed ending");
+                Capture("host_final");
+                earned = Game.TotalEarned; balance = Game.Cash; seconds = Game.ShiftTimer; caught = Game.CodersCaughtThisShift;
+                while (peer.Available > 0)
+                {
+                    IPEndPoint source = null;
+                    var packet = JsonUtility.FromJson<CoopPacketDto>(Encoding.UTF8.GetString(peer.Receive(ref source)));
+                    if (packet.kind == "world") final = packet;
+                }
+                Check(!string.IsNullOrEmpty(final.payload) &&
+                    JsonUtility.FromJson<WorldSnapshotDto>(final.payload).finalReport.verdict == 2,
+                    "Host repeats its signed ending in world updates");
+                Room.ShutdownSession();
+            }
+            byte[] primary = File.ReadAllBytes(save), backup = File.ReadAllBytes(save + ".bak");
+            SceneManager.LoadScene(scene);
+            await loop.Frames(8);
+            using (var host = new UdpClient(Endpoint))
+            {
+                Room.JoinHost("127.0.0.1");
+                Receive(host, "hello", 4, out var guest);
+                Send(host, guest, hello);
+                Send(host, guest, prior);
+                await loop.Frames(5);
+                Check(Room.Role == CoopRole.Guest && !Floor4Director.Instance.Finished, "Ordinary host packet keeps guest playing");
+                var exit = UnityEngine.Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None)
+                    .First(s => s.Kind == Floor4StationKind.Exit);
+                Check(exit.CanInteract() && !exit.GetPromptText().Contains("[E]"), "Guest exit identifies the host instead of offering a second ending");
+                exit.Interact(Game.gameObject);
+                Game.SetScreen(GameScreen.Pause);
+                await loop.Frames(3);
+                Capture("guest_pause");
+                var saveButton = GameObject.Find("Btn_PauseSave").GetComponent<Button>();
+                Check(!GameSaveSystem.SaveNow(), "Guest pause cannot rotate a personal checkpoint");
+                Check(!saveButton.interactable, "Pause explains that the host saves the shift");
+                int completions = 0;
+                var director = Floor4Director.Instance;
+                director.OnCompleted += () => completions++;
+                var invalid = final;
+                var bad = JsonUtility.FromJson<WorldSnapshotDto>(final.payload);
+                bad.sequence += 100; bad.finalReport.verdict = -1; bad.cash = 0;
+                invalid.payload = JsonUtility.ToJson(bad);
+                Send(host, guest, invalid);
+                await loop.Frames(3);
+                Check(!director.Finished && Game.Cash == prior.cash, "Malformed report cannot replace cash or consume sequence");
+                Send(host, guest, final);
+                await loop.Frames(3);
+                Check(Game.CurrentScreen == GameScreen.Pause, "Host ending does not dismiss guest menus");
+                Game.SetScreen(GameScreen.Playing);
+                await loop.Frames(5);
+                Check(Game.CurrentScreen == GameScreen.Victory && director.Finished && director.Verdict == 2 &&
+                    director.Boss.Defeated, "Guest sees the signed ending without replaying the boss");
+                Capture("guest_final");
+                Check(Game.TotalEarned == earned && Game.Cash == balance && Game.CodersCaughtThisShift == caught &&
+                    Game.TotalCodersSoldToHr == 5 && Game.ShinyCodersCaught == 2 && Mathf.Abs(Game.ShiftTimer - seconds) < .01f,
+                    "Both receipts agree on time, cash, score inputs and catches");
+                Send(host, guest, prior);
+                Send(host, guest, final);
+                var repeated = JsonUtility.FromJson<WorldSnapshotDto>(final.payload);
+                repeated.sequence++;
+                final.payload = JsonUtility.ToJson(repeated);
+                Send(host, guest, final);
+                await loop.Frames(4);
+                Check(completions == 1 && Game.Cash == balance && Game.CurrentScreen == GameScreen.Victory,
+                    "Out-of-order and repeated snapshots never repay or reopen the result");
+                Check(primary.SequenceEqual(File.ReadAllBytes(save)) && backup.SequenceEqual(File.ReadAllBytes(save + ".bak")),
+                    "Guest ending preserves both personal checkpoint files");
+                Room.ShutdownSession();
+                Check(!GameSaveSystem.SaveNow(), "Closing the room cannot turn a shared ending into a personal checkpoint");
+                Game.StartNewShift(true);
+                await loop.Frames(8);
+                Check(Game.CurrentFloor == 1 && GameSaveSystem.SaveNow(), "Next solo shift has its own working save button");
+            }
+        }
+
         public static async void Run()
         {
             int code = 1;
@@ -210,9 +326,10 @@ namespace HowToVibeCoder.Editor
                     EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
                     await loop.Enter();
                     await loop.Frames(5);
-                    await Exercise(loop);
+                    if (!Environment.GetCommandLineArgs().Contains("-lanFinalOnly")) await Exercise(loop);
+                    await ExerciseFinal(loop);
                 }
-                Check(errors == 0, "No runtime errors during either ride");
+                Check(errors == 0, "No runtime errors during co-op review");
                 Debug.Log($"[LanLiftRegression] PASS: {checks} checks");
                 code = 0;
             }

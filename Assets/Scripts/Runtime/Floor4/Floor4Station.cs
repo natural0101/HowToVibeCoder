@@ -127,6 +127,8 @@ namespace HowToVibeCoder.Floor4
         }
         public string GetPromptText() => !CanInteract() ? string.Empty : Kind switch
         {
+            Floor4StationKind.VerdictSeal or Floor4StationKind.VerdictPublish or Floor4StationKind.Exit
+                when GameSaveSystem.HostOwnsCheckpoint => Floor4Director.HostExitHint,
             Floor4StationKind.DutyPhone => LocalizationDB.T("[E] Вызвать дежурного СБ", "[E] Call the SEC duty desk", "[E] 呼叫安保值班台"),
             Floor4StationKind.LaserNode when (Floor4Director.Instance.LaserMask & (1 << Index)) != 0 =>
                 LocalizationDB.T("[E] Проверить отключённый лазерный узел", "[E] Check isolated laser node", "[E] 检查已断电的激光节点"),
@@ -197,7 +199,8 @@ namespace HowToVibeCoder.Floor4
                 case Floor4StationKind.VerdictSeal: d.SignVerdict(1); RefreshConsumedState(); break;
                 case Floor4StationKind.VerdictPublish: d.SignVerdict(2); RefreshConsumedState(); break;
                 case Floor4StationKind.Exit:
-                    if (ExitPresentation && ExitPresentation.isActiveAndEnabled) ExitPresentation.RequestExit(d);
+                    if (!GameSaveSystem.HostOwnsCheckpoint && ExitPresentation && ExitPresentation.isActiveAndEnabled)
+                        ExitPresentation.RequestExit(d);
                     else d.CompleteFloor();
                     break;
             }

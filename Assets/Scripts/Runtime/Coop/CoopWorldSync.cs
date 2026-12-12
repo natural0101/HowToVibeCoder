@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Soul;
 using UnityEngine;
@@ -26,12 +27,24 @@ namespace HowToVibeCoder.Coop
         public float hp;
     }
 
+    // A zero verdict means no ending, including packets from older builds.
+    [Serializable]
+    public struct SharedFinalReport
+    {
+        public int verdict, earned, sold, priorDesks, shiny;
+        public float seconds;
+
+        internal bool IsValid => verdict is 1 or 2 && earned >= 0 && sold >= 0 && priorDesks >= 0 && shiny >= 0 &&
+            float.IsFinite(seconds) && seconds >= 0f && seconds < int.MaxValue;
+    }
+
     [Serializable]
     public sealed class WorldSnapshotDto
     {
         public long sequence;
         public string sceneName;
         public int arrivedFrom;
+        public SharedFinalReport finalReport;
         public int cash;
         public int seated;
         public bool hasKeycard;
@@ -359,7 +372,13 @@ namespace HowToVibeCoder.Coop
                 _firstUnusedId++;
         }
 
-        private void BroadcastWorldSnapshot()
+        internal void PublishEnding()
+        {
+            if (_session && _session.Role == CoopRole.Host && _session.ConnectedPlayerCount > 1)
+                BroadcastWorldSnapshot(reliable: true);
+        }
+
+        private void BroadcastWorldSnapshot(bool reliable = false)
         {
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
@@ -369,6 +388,14 @@ namespace HowToVibeCoder.Coop
             _outgoingSnapshot.sequence++;
             _outgoingSnapshot.sceneName = gameObject.scene.name;
             _outgoingSnapshot.arrivedFrom = _session.ArrivedFrom;
+            var security = Floor4Director.Instance;
+            _outgoingSnapshot.finalReport = gsm.CurrentFloor == 4 && gsm.CurrentScreen == GameScreen.Victory &&
+                security && security.Finished && security.Boss && security.Boss.Defeated
+                ? new SharedFinalReport
+                {
+                    verdict = security.Verdict, earned = gsm.TotalEarned, sold = gsm.TotalCodersSoldToHr,
+                    priorDesks = gsm.PriorDeskPlacements, shiny = gsm.ShinyCodersCaught, seconds = gsm.ShiftTimer
+                } : default;
             _outgoingSnapshot.cash = gsm.Cash;
             _outgoingSnapshot.seated = gsm.SeatedCodersCount;
             _outgoingSnapshot.hasKeycard = gsm.HasElevatorKeycard;
@@ -456,7 +483,7 @@ namespace HowToVibeCoder.Coop
                 bossHp = _outgoingSnapshot.bossHp,
                 bossShield = _outgoingSnapshot.bossShield,
                 payload = payload
-            }, false);
+            }, reliable);
         }
 
         private void HandleWorldSnapshotJson(string json)
@@ -490,6 +517,11 @@ namespace HowToVibeCoder.Coop
                     _session.FollowHost(next);
                 return;
             }
+            // The ending is terminal for this scene. Later periodic packets must not replay it.
+            var security = Floor4Director.Instance;
+            if (security && (security.Finished || security.HasHostReport)) return;
+            if (snap.finalReport.verdict != 0 && (!security || gsm.CurrentFloor != 4 ||
+                !gsm.HasStartedShift || gsm.CurrentScreen == GameScreen.MainMenu || GameSaveSystem.IsLoadPending)) return;
             _lastReceivedSequence = snap.sequence;
             gsm.Cash = snap.cash;
             gsm.SeatedCodersCount = snap.seated;
@@ -501,11 +533,14 @@ namespace HowToVibeCoder.Coop
             ApplyCoolerBitmask(snap.spilledCoolersMask);
             ApplyBossSnapshot(snap);
             ApplyCodersSnapshot(snap.coders, gsm);
+            if (snap.finalReport.verdict != 0) security.ReceiveEnding(snap.finalReport, snap.cash);
             AppliedSnapshots++;
         }
 
         private bool IsValidSnapshot(WorldSnapshotDto snap)
         {
+            if (snap.finalReport.verdict != 0 && (snap.sceneName != GameSaveSystem.SceneForFloor(4) ||
+                snap.sequence <= 0 || !snap.finalReport.IsValid || snap.seated != 0)) return false;
             if (snap.coders == null || snap.coders.Count > MaxSnapshotCoders || snap.cash < 0 || snap.seated < 0 ||
                 snap.spilledCoolersMask < 0 || snap.bossPhase < 1 || snap.bossPhase > 3 ||
                 snap.bossState < (int)ElevatorBossState.Inactive || snap.bossState > (int)ElevatorBossState.EscapedPursuit ||

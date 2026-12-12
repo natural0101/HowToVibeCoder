@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Coop;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
@@ -67,7 +68,7 @@ namespace HowToVibeCoder.Floor4
                     : LocalizationDB.T("Лазеры {0}/3. Отключи узел перед архивом NDA.", "Lasers {0}/3. Disable the node at the NDA archive.", "激光节点 {0}/3。关闭 NDA 档案室前的节点。");
             return FormatObjective(template, DisabledLaserCount);
         }
-        private static string VerdictObjective => LocalizationDB.T("Подпиши акт на одной из двух стоек у аварийного выхода: опечатай архив NDA или передай его на аудит.",
+        private static string VerdictObjective => GameSaveSystem.HostOwnsCheckpoint ? HostExitHint : LocalizationDB.T("Подпиши акт на одной из двух стоек у аварийного выхода: опечатай архив NDA или передай его на аудит.",
             "Sign the report at either desk by the emergency exit: seal the NDA archive or release it for audit.",
             "到紧急出口旁的两张桌子中选择一张签署报告：封存 NDA 档案或将其移交审计。");
         private string FormatObjective(string template, int first, int second = -1)
@@ -119,10 +120,35 @@ namespace HowToVibeCoder.Floor4
             g.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.CaptureNet) | (1 << (int)WeaponType.SolderingIron);
             if (g.CurrentScreen == GameScreen.MainMenu) g.SetScreen(GameScreen.Playing);
         }
+        private SharedFinalReport _hostReport;
+        internal bool HasHostReport => _hostReport.verdict != 0;
+        private int _endingBalance;
+
+        internal void ReceiveEnding(SharedFinalReport report, int balance)
+        {
+            if (Finished || HasHostReport) return;
+            _hostReport = report;
+            _endingBalance = balance;
+        }
+
+        private void ShowSharedEnding(GameStateManager game)
+        {
+            Verdict = _hostReport.verdict;
+            Finished = true;
+            if (Boss && !Boss.Defeated) Boss.RestoreState(new NDAWardenBoss.Snapshot { Defeated = true });
+            if (Arena) Arena.RestoreAfterLoad();
+            if (ExitPresentation) ExitPresentation.ResetAfterLoad();
+            game.ApplySharedResult(_hostReport, _endingBalance);
+            game.SetScreen(GameScreen.Victory);
+            OnCompleted?.Invoke();
+        }
+
         private void Update()
         {
             var g = GameStateManager.Instance;
             if (!g || g.CurrentScreen != GameScreen.Playing) return;
+            // Keep a pending result while the guest is in a menu, even if the host leaves.
+            if (HasHostReport && !Finished) { ShowSharedEnding(g); return; }
             _securityPanel.Tick(Time.deltaTime, LaserMask);
             if (Finished) return;
             // Renewable pre-boss earnings: high-value audit bug-frogs patrol Floor 4 halls
@@ -288,8 +314,19 @@ namespace HowToVibeCoder.Floor4
             var game = GameStateManager.Instance;
             if (game) game.RequestBanner(VerdictObjective, 5f);
         }
+        internal static string HostExitHint => LocalizationDB.T("Акт подписывает ведущий. Дождись его у выхода.",
+            "The host signs the report. Wait by the exit.", "由房主签署报告。请在出口等候。");
+
+        private static bool WaitForHost()
+        {
+            if (!GameSaveSystem.HostOwnsCheckpoint) return false;
+            GameStateManager.Instance?.RequestBanner(HostExitHint, 4f);
+            return true;
+        }
+
         public void SignVerdict(int choice)
         {
+            if (WaitForHost()) return;
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
             if (Verdict != 0)
             {
@@ -305,6 +342,7 @@ namespace HowToVibeCoder.Floor4
         }
         public void CompleteFloor()
         {
+            if (WaitForHost()) return;
             var g = GameStateManager.Instance;
             if (!g) return;
             if (!Boss || !Boss.Defeated)
@@ -314,6 +352,7 @@ namespace HowToVibeCoder.Floor4
             Finished = true;
             bool saved = GameSaveSystem.SaveNow();
             g.SetScreen(GameScreen.Victory);
+            CoopWorldSync.Instance?.PublishEnding();
             Banner(saved ? "Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён." : "Башня «ЭНТРОПИК» пройдена. Не удалось сохранить акт — проверь доступ к сохранениям.",
                 saved ? "ENTROPIC tower completed. Final report saved." : "ENTROPIC tower completed. The report could not be saved — check save access.");
             if (firstCompletion) OnCompleted?.Invoke();

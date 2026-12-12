@@ -558,7 +558,10 @@ namespace HowToVibeCoder.Editor
             if(G.ActiveContractIndex!=index && (G.CompletedMask & (1<<index))==0)
                 throw new InvalidOperationException("Board did not accept "+index);
         }
-        static void Shot(string name,Vector3 eye, Vector3 look, bool includeHud=false)
+        static void Shot(string name,Vector3 eye, Vector3 look, bool includeHud=false) =>
+            report.screenshots.Add(CaptureFrame(name, eye, look, includeHud));
+
+        internal static string CaptureFrame(string name, Vector3 eye, Vector3 look, bool includeHud)
         {
             var cam=P.PlayerCamera;
             var tr=cam.transform; Vector3 position=tr.position; Quaternion rotation=tr.rotation;
@@ -591,7 +594,7 @@ namespace HowToVibeCoder.Editor
                     ?? Path.Combine(Path.GetTempPath(), "teamon-codex-artifacts", "vibecoder-floor1");
                 string path=Path.Combine(captureRoot,name+".png");
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(Root,path)));
-                File.WriteAllBytes(Path.Combine(Root,path),pixels.EncodeToPNG()); report.screenshots.Add(path);
+                File.WriteAllBytes(Path.Combine(Root,path),pixels.EncodeToPNG()); return path;
             }
             finally
             {

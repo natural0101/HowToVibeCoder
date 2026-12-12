@@ -266,7 +266,7 @@ namespace HowToVibeCoder.UI
         private GameScreen _settingsReturnScreen = GameScreen.MainMenu;
         private GameObject _mainMenuContinueBtnObj;
         private RectTransform _mainMenuLowerGroup;
-        private Button _pauseResumeButton;
+        private Button _pauseResumeButton, _pauseSaveButton;
         private Text _pauseSaveBtnLabel;
         private float _pauseSaveFeedbackTimer;
         private Text _coopStatusText;
@@ -684,13 +684,12 @@ namespace HowToVibeCoder.UI
                     UpdateSlotMachine();
                     break;
                 case GameScreen.Pause:
-                    if (_pauseSaveFeedbackTimer > 0f)
+                    if (_pauseSaveButton && _pauseSaveButton.interactable == GameSaveSystem.HostOwnsCheckpoint)
+                        RefreshSaveButton();
+                    else if (_pauseSaveFeedbackTimer > 0f)
                     {
-                        _pauseSaveFeedbackTimer -= HowToVibeCoder.Core.GameStateManager.UnscaledStep;
-                        if (_pauseSaveFeedbackTimer <= 0f && _pauseSaveBtnLabel != null)
-                        {
-                            _pauseSaveBtnLabel.text = LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏");
-                        }
+                        _pauseSaveFeedbackTimer -= GameStateManager.UnscaledStep;
+                        if (_pauseSaveFeedbackTimer <= 0f) RefreshSaveButton();
                     }
                     break;
                 case GameScreen.EscapeDossier:
@@ -5059,21 +5058,22 @@ namespace HowToVibeCoder.UI
                 iconFile: "indie_icon_play.png", fontSize: 25, tiltDeg: -0.7f, align: TextAnchor.MiddleLeft);
 
             y -= 84f;
-            var saveBtn = CreateIndieStickerButton(card.transform, "Btn_PauseSave",
+            _pauseSaveButton = CreateIndieStickerButton(card.transform, "Btn_PauseSave",
                 LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏"),
                 "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
                 new Vector2(bx, y), new Vector2(bw, 64f), () =>
                 {
                     bool ok = GameSaveSystem.SaveNow();
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, ok ? 1.08f : 0.75f);
-                    if (ok && _pauseSaveBtnLabel != null)
+                    if (_pauseSaveBtnLabel != null)
                     {
-                        _pauseSaveBtnLabel.text = LocalizationDB.T("СОХРАНЕНО", "SAVED", "已保存");
+                        _pauseSaveBtnLabel.text = ok ? LocalizationDB.T("СОХРАНЕНО", "SAVED", "已保存")
+                            : LocalizationDB.T("НЕ УДАЛОСЬ СОХРАНИТЬ", "SAVE FAILED", "保存失败");
                         _pauseSaveFeedbackTimer = 2.2f;
                     }
                 },
                 fontSize: 22, tiltDeg: 0.6f, align: TextAnchor.MiddleLeft);
-            _pauseSaveBtnLabel = saveBtn.transform.Find("Label")?.GetComponent<Text>();
+            _pauseSaveBtnLabel = _pauseSaveButton.transform.Find("Label")?.GetComponent<Text>();
 
             y -= 76f;
             CreateIndieStickerButton(card.transform, "Btn_PauseSettings",
@@ -5117,9 +5117,18 @@ namespace HowToVibeCoder.UI
                 _pauseTimeCellText.text = LocalizationDB.Format("СМЕНА {0:00}:{1:00}", mins, secs);
             if (_pauseCashCellText != null)
                 _pauseCashCellText.text = LocalizationDB.Format("КАССА ${0}", cash);
+            RefreshSaveButton();
+        }
+
+        private void RefreshSaveButton()
+        {
             _pauseSaveFeedbackTimer = 0f;
-            if (_pauseSaveBtnLabel != null)
-                _pauseSaveBtnLabel.text = LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏");
+            bool guest = GameSaveSystem.HostOwnsCheckpoint;
+            _pauseSaveButton.interactable = !guest;
+            _pauseSaveButton.GetComponent<Image>().color = guest ? new Color(.8f, .8f, .8f) : Color.white;
+            _pauseSaveBtnLabel.text = guest
+                ? LocalizationDB.T("СОХРАНЯЕТ ВЕДУЩИЙ", "HOST SAVES THE GAME", "由房主保存游戏")
+                : LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏");
         }
 
         public void SelectSettingsTab(int tabIndex)

@@ -82,11 +82,17 @@ namespace HowToVibeCoder.Core
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Save access failed: {ex.Message}"); return false; }
         }
 
+        // The guest's local world is a replica, not a continuation of their personal campaign.
+        internal static bool HostOwnsCheckpoint =>
+            (LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest) ||
+            (Floor4.Floor4Director.Instance && Floor4.Floor4Director.Instance.HasHostReport);
+
         public static bool SaveNow() => TryCaptureCheckpoint(true, out _);
 
         private static bool TryCaptureCheckpoint(bool writeToDisk, out SaveData data)
         {
             data = null;
+            if (writeToDisk && HostOwnsCheckpoint) return false;
             var gsm = GameStateManager.Instance;
             if (gsm == null || !gsm.HasStartedShift || IsLoadPending || DeveloperConsoleController.IsFloorChangePending) return false;
             try

@@ -853,6 +853,19 @@ namespace HowToVibeCoder.Core
         public bool MetVeronika { get; set; }
         public int SlackingCount { get; set; }
         public int TotalEarned { get; private set; }
+
+        internal void ApplySharedResult(SharedFinalReport report, int balance)
+        {
+            // Copy receipt inputs, not a second local award or a guest's personal contract state.
+            Cash = balance;
+            TotalEarned = report.earned;
+            TotalCodersSoldToHr = report.sold;
+            PriorDeskPlacements = report.priorDesks;
+            SeatedCodersCount = 0;
+            ShinyCodersCaught = report.shiny;
+            ShiftTimer = report.seconds;
+        }
+
         public int CompletedContracts { get; private set; }
         public int CompletedMask { get; private set; }
         public bool InOutage => ProdStability < 35f || TechDebt >= 100f;
