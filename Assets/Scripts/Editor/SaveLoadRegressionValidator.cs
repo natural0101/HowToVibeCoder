@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using System.Linq;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
@@ -24,7 +25,7 @@ namespace HowToVibeCoder.Editor
             public List<string> checks = new(), errors = new();
         }
         private static Report report;
-        private static BatchPlayModeLoop loop;
+        private static ReviewPlaySession loop;
         private static GameStateManager G => GameStateManager.Instance;
         private static PlayerFPSController P => PlayerFPSController.Instance;
         private static WeaponSystem W => WeaponSystem.Instance;
@@ -91,7 +92,6 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        private static void Frames(int count) { for (int i = 0; i < count; i++) loop.Frame(); }
         private static void Check(bool condition, string message)
         {
             if (!condition) throw new InvalidOperationException(message);
@@ -103,18 +103,21 @@ namespace HowToVibeCoder.Editor
             if (type == LogType.Exception) report.exceptions++;
             if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) report.errors.Add(message + "\n" + stack);
         }
-        private static void Reload()
+        private static async Task Reload()
         {
             Check(GameSaveSystem.SaveNow(), "Checkpoint saved");
             var source = G;
             int floor = source.CurrentFloor;
             string scene = source.gameObject.scene.name;
-            var restored = LoadCheckpoint(loop);
+            var restored = await LoadCheckpointAsync(() => loop.Frames(1));
             Check(restored.CurrentFloor == floor && restored.gameObject.scene.name == scene,
                 "Loaded checkpoint resumed the shift on the saved floor and scene");
         }
 
-        internal static GameStateManager LoadCheckpoint(BatchPlayModeLoop runner)
+        internal static GameStateManager LoadCheckpoint(BatchPlayModeLoop runner) =>
+            LoadCheckpointAsync(() => { runner.Frame(); return Task.CompletedTask; }).GetAwaiter().GetResult();
+
+        private static async Task<GameStateManager> LoadCheckpointAsync(Func<Task> frame)
         {
             var source = G;
             if (!GameSaveSystem.LoadNow())
@@ -122,14 +125,14 @@ namespace HowToVibeCoder.Editor
             // LoadNow queues a scene change. Start applies the snapshot on a later frame.
             for (int i = 0; i < 120; i++)
             {
-                runner.Frame();
+                await frame();
                 var restored = G;
                 if (restored && restored != source && restored.HasStartedShift) return restored;
             }
             throw new InvalidOperationException("The saved shift did not resume in a fresh scene.");
         }
 
-        private static void VerifyCheckpointRecovery(string save, int victoryCash)
+        private static async Task VerifyCheckpointRecovery(string save, int victoryCash)
         {
             string backup = save + ".bak";
             byte[] victoryCheckpoint = File.ReadAllBytes(save);
@@ -144,19 +147,19 @@ namespace HowToVibeCoder.Editor
             var pausedShift = G;
             Check(!GameSaveSystem.LoadNow(), "A newer checkpoint does not silently roll back to an older backup");
             Check(!GameSaveSystem.SaveNow(), "This build refuses to overwrite a newer checkpoint");
-            Frames(2);
+            await loop.Frames(2);
             Check(G == pausedShift && G.CurrentScreen == GameScreen.Pause && G.Cash == 0 &&
                 File.ReadAllBytes(save).SequenceEqual(futureBytes) && File.ReadAllBytes(backup).SequenceEqual(victoryCheckpoint),
                 "Rejecting a newer checkpoint preserves the paused shift and both files");
 
             File.WriteAllText(save, "{");
-            var recovered = LoadCheckpoint(loop);
+            var recovered = await LoadCheckpointAsync(() => loop.Frames(1));
             Check(recovered.CurrentScreen == GameScreen.Victory && recovered.Verdict == AgentVerdict.Contained &&
                 recovered.Cash == victoryCash, "A truncated primary restores the completed shift from backup");
             Check(GameSaveSystem.SaveNow() && File.ReadAllBytes(backup).SequenceEqual(victoryCheckpoint),
                 "Saving after recovery repairs the primary without rotating corrupt data into the backup");
             File.Delete(backup); // Prove the repaired primary loads without a fallback.
-            var primary = LoadCheckpoint(loop);
+            var primary = await LoadCheckpointAsync(() => loop.Frames(1));
             Check(primary.CurrentScreen == GameScreen.Victory && primary.Verdict == AgentVerdict.Contained &&
                 primary.Cash == victoryCash, "The repaired primary independently resumes the same verdict and reward");
         }
@@ -164,21 +167,19 @@ namespace HowToVibeCoder.Editor
         public static async void Run()
         {
             BatchPlayModeLoop.SilenceAudio();
-            await System.Threading.Tasks.Task.Yield();
-            BatchPlayModeLoop.SilenceAudio();
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
             string save = CheckpointPath;
             Application.logMessageReceived += OnLog;
             try
             {
                 using (PreserveCheckpointFiles())
-                using (loop = new BatchPlayModeLoop())
+                await using (loop = new ReviewPlaySession())
                 {
                     string directory = Path.GetDirectoryName(save);
                     string temporaryPattern = Path.GetFileName(save) + ".*.tmp";
                     var existingTemporaries = new HashSet<string>(Directory.GetFiles(directory, temporaryPattern));
                     EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
-                    loop.Enter(); Frames(3); G.StartNewShift(true); Frames(2);
+                    await loop.Enter(); await loop.Frames(3); G.StartNewShift(true); await loop.Frames(2);
                     G.AddCash(2000);
                     Check(G.TryBuyWeapon(0), "Net purchased through normal economy");
                     Check(G.AcceptContract(2), "Fintech contract accepted");
@@ -190,7 +191,7 @@ namespace HowToVibeCoder.Editor
                     G.SetScreen(GameScreen.Pause);
                     int savedCash = G.Cash;
                     float shift = G.ShiftTimer;
-                    Reload();
+                    await Reload();
                     Check(firstCheckpoint.Length > 0 && File.Exists(save + ".bak") &&
                         File.ReadAllBytes(save + ".bak").SequenceEqual(firstCheckpoint),
                         "Replacing a checkpoint retained the previous bytes as backup");
@@ -208,7 +209,7 @@ namespace HowToVibeCoder.Editor
                     G.AddCash(1);
                     Check(G.CompletedMask == (1 << 2) && G.CompletedContracts == 1 && G.ActiveContractIndex == -1,
                         "Restored contract completed exactly once at its target");
-                    G.SetScreen(GameScreen.Pause); Reload();
+                    G.SetScreen(GameScreen.Pause); await Reload();
                     Check(G.CompletedMask == (1 << 2) && G.CompletedContracts == 1 && !G.AcceptContract(2),
                         "Completed contract stayed complete and cannot pay out again after load");
 
@@ -221,7 +222,7 @@ namespace HowToVibeCoder.Editor
                     station.Interact(P.gameObject);
                     var second = VibeCoderManager.Instance.SpawnNextCoder();
                     second.State = CoderAIState.Subdued; second.Interact(P.gameObject);
-                    G.SetScreen(GameScreen.Pause); Reload();
+                    G.SetScreen(GameScreen.Pause); await Reload();
                     Check(G.SeatedCodersCount == 1 && Object.FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None).Count(n => n.State == CoderAIState.SeatedAtDesk) == 1,
                         "Seated count matches a restored seated actor");
                     station = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).First(s => s.SaveKey == stationKey);
@@ -232,21 +233,21 @@ namespace HowToVibeCoder.Editor
                         npc.DropFromCarry(new Vector3(-15, 0, 7));
                     // Match PlayerFPSController's normal throw path before choosing another weapon.
                     W.RestoreWeaponAfterCarry();
-                    Frames(2);
+                    await loop.Frames(2);
 
                     G.OwnedWeaponsMask |= (1 << (int)WeaponType.SolderingIron) | (1 << (int)WeaponType.MicroUzi);
                     G.HasElevatorKeycard = true;
                     W.Equip(WeaponType.MicroUzi); W.UziAmmo = 17;
                     P.RestoreSavedPose(new Vector3(3f, .05f, -7f), 180f, 0f, 100f, 100f);
                     B.TriggerBossSequenceAfterSoldering();
-                    for (int i = 0; i < 160 && !B.IsInCombat; i++) Frames(1);
+                    for (int i = 0; i < 160 && !B.IsInCombat; i++) await loop.Frames(1);
                     Check(B.IsInCombat, "Boss reached combat through repaired-panel sequence");
                     B.ApplyDamage(new DamageInfo { Amount = 600f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     B.ApplyDamage(new DamageInfo { Amount = 4500f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     float hp = B.Hp, shield = B.ShieldHp;
                     Check(W.EquippedWeapon == WeaponType.MicroUzi && W.UziAmmo == 17,
                         $"Pre-save weapon is MicroUzi with 17 rounds (actual {W.EquippedWeapon}/{W.UziAmmo})");
-                    G.SetScreen(GameScreen.Pause); Reload();
+                    G.SetScreen(GameScreen.Pause); await Reload();
                     Check(B.IsInCombat && B.Phase == 2 && Mathf.Abs(B.Hp - hp) < .1f && Mathf.Abs(B.ShieldHp - shield) < .1f,
                         "Boss phase, health and shield survived load");
                     Check(G.ElevatorRepaired && !B.DestructibleArenaWall.activeSelf, "Repaired arena is open after load");
@@ -254,23 +255,23 @@ namespace HowToVibeCoder.Editor
                         $"Selected weapon and magazine survived (actual {W.EquippedWeapon}/{W.UziAmmo})");
                     B.ApplyDamage(new DamageInfo { Amount = 100000f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     B.ApplyDamage(new DamageInfo { Amount = 100000f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
-                    for (int i = 0; i < 100 && !B.IsDefeated; i++) Frames(1);
+                    for (int i = 0; i < 100 && !B.IsDefeated; i++) await loop.Frames(1);
                     Check(B.IsDefeated && G.BossDefeated, "Boss defeat reached dossier");
-                    Reload();
+                    await Reload();
                     Check(B.IsDefeated && G.CurrentScreen == GameScreen.EscapeDossier, "Unchosen verdict survived load without a dead-end panel");
                     G.ApplyBossVerdict(AgentVerdict.Contained);
                     int finalCash = G.Cash;
-                    Reload();
+                    await Reload();
                     Check(G.Verdict == AgentVerdict.Contained && G.IsFloor2Unlocked && G.Cash == finalCash && G.CurrentScreen == GameScreen.Victory,
                         "Chosen verdict and its single reward survived");
                     G.ApplyBossVerdict(AgentVerdict.Contained);
                     Check(G.Cash == finalCash, "Verdict reward remains idempotent");
-                    G.StartNewShift(true); Frames(5);
+                    G.StartNewShift(true); await loop.Frames(5);
                     Check(G.Cash == 0 && !G.HasWeapon(WeaponType.CaptureNet) && G.CompletedMask == 0 && G.SeatedCodersCount == 0,
                         "New game resets money, inventory, contracts and desks");
                     Check(!G.BossDefeated && !G.ElevatorRepaired && B.State == ElevatorBossState.Inactive && P.transform.position.y < -3f,
                         "New game resets boss and returns to ground hall");
-                    VerifyCheckpointRecovery(save, finalCash);
+                    await VerifyCheckpointRecovery(save, finalCash);
                     Check(existingTemporaries.SetEquals(Directory.GetFiles(directory, temporaryPattern)) && !File.Exists(save + ".tmp"),
                         "Successful, rejected and recovery saves left no temporary checkpoints behind");
                 }

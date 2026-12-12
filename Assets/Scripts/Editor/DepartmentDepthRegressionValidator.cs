@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using System.Linq;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor2;
@@ -22,12 +23,13 @@ namespace HowToVibeCoder.Editor
     {
         [Serializable] sealed class Report { public string utc, status = "RUNNING", failure; public int passed; public List<string> checks = new(), errors = new(); }
         static Report report;
-        static BatchPlayModeLoop loop;
+        static ReviewPlaySession loop;
         static GameStateManager G => GameStateManager.Instance;
+        // A fresh upper-floor scene grants emergency cash, which does not count as earned income.
+        static bool OnlyStartupGrant => G.MicroGrantsIssued == 1 && G.Cash == EconomyProgressionConfig.MicroGrantUpperFloorAmount && G.TotalEarned == 0;
         static GameObject Player => PlayerFPSController.Instance.gameObject;
         static Floor3Director F3 => Floor3Director.Instance;
         static Floor4Director F4 => Floor4Director.Instance;
-        static void Frames(int n) { for (int i = 0; i < n; i++) DepartmentRegressionFixture.Frame(loop); }
         static void Check(bool ok, string description) { if (!ok) throw new InvalidOperationException(description); report.passed++; report.checks.Add(description); }
         static void OnLog(string message, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) report.errors.Add(message + "\n" + stack); }
         static Floor3Station S3(Floor3StationKind kind, int index = 0) => Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
@@ -43,44 +45,59 @@ namespace HowToVibeCoder.Editor
             interact();
             Check(reward > 0 && G.Cash == cash + reward && G.TotalEarned == earned + reward, label);
         }
-        static void Reload()
+        static async Task Reload()
         {
             var previous = G;
             int floor = G.CurrentFloor;
             Check(GameSaveSystem.SaveNow(), "Progress saves to disk");
-            Check(GameSaveSystem.LoadNow(), "Progress reload accepted"); Frames(6);
+            Check(GameSaveSystem.LoadNow(), "Progress reload accepted"); await loop.Frames(6);
             Check(G && G != previous && G.CurrentFloor == floor && G.CurrentScreen == GameScreen.Playing,
                 "Disk reload recreated the playing department");
         }
-        static void BuyUpgrade(Action open, string floor)
+        static async Task BuyUpgrade(Action open, string floor)
         {
-            open(); Frames(2);
+            open(); await loop.Frames(2);
             Check(G.CurrentScreen == GameScreen.Shop && B("CatalogTab_1").gameObject.activeInHierarchy, floor + " physical terminal opens actual shop UI");
-            B("CatalogTab_1").onClick.Invoke(); Frames(1);
+            B("CatalogTab_1").onClick.Invoke(); await loop.Frames(1);
             int belt = Array.IndexOf(GameStateManager.UpgradeOrder, Sidegrade.DirectorBelt);
             Check(belt >= 0 && belt < GameStateManager.UpgradeCatalog.Length, floor + " belt is in the upgrade catalog");
-            B("UpgradeItem_" + belt).onClick.Invoke(); Frames(1);
+            B("UpgradeItem_" + belt).onClick.Invoke(); await loop.Frames(1);
             int before = G.Cash, price = G.GetEffectivePrice(GameStateManager.UpgradeCatalog[belt]);
             Check(price > 0 && before >= price && !G.HasUpgrade(Sidegrade.DirectorBelt) && B("Purchase").IsInteractable(), floor + " earned reward can afford belt upgrade");
-            B("Purchase").onClick.Invoke(); Frames(1);
+            B("Purchase").onClick.Invoke(); await loop.Frames(1);
             Check(G.Cash == before - price && G.HasUpgrade(Sidegrade.DirectorBelt), floor + " actual purchase button spends earned cash and equips upgrade");
             Check(!B("Purchase").IsInteractable(), floor + " owned belt cannot be purchased again");
-            B("CloseShop").onClick.Invoke(); Frames(1);
+            B("CloseShop").onClick.Invoke(); await loop.Frames(1);
             Check(G.CurrentScreen == GameScreen.Playing, floor + " closing the shop resumes play");
-            Reload();
+            await Reload();
             Check(G.Cash == before - price && G.HasUpgrade(Sidegrade.DirectorBelt), floor + " purchase survives disk reload");
         }
-        static void TestFloor3()
+        static void CheckSettlement(Floor3StationKind kind, int choice)
         {
-            SceneManager.LoadScene("Floor3_Fintech"); Frames(6);
+            F3.RestoreProgressJson("{\"FlowVersion\":2,\"FeedOnline\":true,\"PowerOnline\":true,\"CoolingMask\":7,\"FuseMask\":7,\"Elapsed\":10,\"Boss\":{\"Defeated\":true}}");
+            Check(F3.ObjectiveText.Contains(LocalizationDB.T("стоек", "desk", "柜台")),
+                "F3 directs the player to the settlement desks after the boss");
+            var station = S3(kind);
+            int before = G.Cash;
+            string prompt = station.GetPromptText();
+            int baseAmount = choice == 1 ? 6000 : Mathf.RoundToInt(6000 * F3.TokenRate);
+            CheckReward(baseAmount, () => station.Interact(Player), $"{kind} pays the scaled settlement");
+            Check(F3.Verdict == choice && prompt.Contains("$" + (G.Cash - before)),
+                $"{kind} advertises the actual payout with current modifiers");
+        }
+        static async Task TestFloor3()
+        {
+            SceneManager.LoadScene("Floor3_Fintech"); await loop.Frames(6);
             F3.RestoreProgressJson("{\"Briefed\":true,\"PowerOnline\":true,\"CoolingMask\":1,\"FuseMask\":7,\"FrogsDelivered\":2}");
-            Check(F3.CoolingMask == 2 && F3.PowerOnline && F3.FuseMask == 7 && G.Cash == 0, "Legacy partial F3 preserves one completed loop and normalizes it to new sequence without rewards");
+            Check(F3.CoolingMask == 2 && F3.PowerOnline && F3.FuseMask == 7 && OnlyStartupGrant, "Legacy partial F3 preserves one completed loop and normalizes it to new sequence without rewards");
             string migrated = F3.CaptureProgressJson(); F3.RestoreProgressJson(migrated);
             Check(F3.CoolingMask == 2 && F3.NextCoolingValve == 2, "Modern partial F3 save retains exact next valve");
             F3.RestoreProgressJson("{\"Briefed\":true,\"FeedOnline\":true,\"PowerOnline\":true,\"CoolingMask\":7,\"FuseMask\":7,\"Verdict\":2,\"Finished\":true}");
-            Check(F3.ReadyForBoss && F3.Finished && F3.Verdict == 2 && G.Cash == 0, "Legacy completed F3 remains completed without double payout");
-            SceneManager.LoadScene("Floor3_Fintech"); Frames(6);
-            S3(Floor3StationKind.Briefing).Interact(Player);
+            Check(F3.ReadyForBoss && F3.Finished && F3.Verdict == 2 && OnlyStartupGrant, "Legacy completed F3 remains completed without double payout");
+            CheckSettlement(Floor3StationKind.SettlementFixed, 1);
+            G.TechDebt = 100f;
+            CheckSettlement(Floor3StationKind.SettlementMarket, 2);
+            SceneManager.LoadScene("Floor3_Fintech"); await loop.Frames(6);
             S3(Floor3StationKind.ExchangeFeed).Interact(Player);
             S3(Floor3StationKind.CryoValve, 1).Interact(Player);
             Check(!F3.FeedOnline && F3.CoolingMask == 0, "Unpowered F3 rejects feed confirmation and valve sequence");
@@ -89,6 +106,7 @@ namespace HowToVibeCoder.Editor
                 var fuse = S3(Floor3StationKind.GpuFuse, i);
                 CheckReward(350, () => fuse.Interact(Player), $"Fuse {i + 1} pays its collection reward");
             }
+            Check(!F3.Briefed && F3.ObjectiveText.Contains("3/3"), "F3 shows collected fuses even if Kristina was skipped");
             CheckReward(1650, () => S3(Floor3StationKind.PowerPanel).Interact(Player), "Service panel pays its repair reward");
             Check(F3.FuseMask == 7 && F3.PowerOnline, "Three actual fuses restore power");
             int powerCash = G.Cash;
@@ -96,38 +114,42 @@ namespace HowToVibeCoder.Editor
             Check(F3.CoolingMask == 2, "Valve II begins synchronization");
             S3(Floor3StationKind.CryoValve, 0).Interact(Player);
             Check(F3.CoolingMask == 0 && F3.PowerOnline && G.Cash == powerCash, "Wrong valve resets only the sequence, retaining power and cash");
-            Frames(45); S3(Floor3StationKind.CryoValve, 1).Interact(Player); Reload();
+            await loop.Frames(45); S3(Floor3StationKind.CryoValve, 1).Interact(Player); await Reload();
             Check(F3.CoolingMask == 2 && F3.NextCoolingValve == 2, "Actual partial synchronization survives disk reload");
             S3(Floor3StationKind.CryoValve, 2).Interact(Player);
             Check(F3.CoolingMask == 6 && !F3.ReadyForBoss && G.Cash == powerCash, "Partial cooling neither pays nor unlocks the boss");
             CheckReward(1650, () => S3(Floor3StationKind.CryoValve, 0).Interact(Player), "Closing the cooling loop pays once");
             CheckReward(1650, () => S3(Floor3StationKind.ExchangeFeed).Interact(Player), "Confirming the exchange pays once");
             Check(F3.ReadyForBoss && G.PocketFrogCount == 0, "II III I and exchange confirmation unlock boss with zero frogs");
+            string readyObjective = F3.ObjectiveText;
+            Check(!F3.Briefed, "F3 direct route has not triggered a briefing");
+            S3(Floor3StationKind.Briefing).Interact(Player);
+            Check(F3.Briefed && F3.ObjectiveText == readyObjective, "A late briefing does not replace the farm launch objective");
             int syncedCash = G.Cash;
             S3(Floor3StationKind.PowerPanel).Interact(Player); S3(Floor3StationKind.ExchangeFeed).Interact(Player); F3.RegisterCooling(0);
             Check(G.Cash == syncedCash, "Repeated synchronization cannot duplicate rewards");
-            BuyUpgrade(() => S3(Floor3StationKind.UpgradeTerminal).Interact(Player), "F3");
+            await BuyUpgrade(() => S3(Floor3StationKind.UpgradeTerminal).Interact(Player), "F3");
             var start = S3(Floor3StationKind.BossStart);
-            DepartmentRegressionFixture.StartArenaEncounter(loop, F3.Arena, start, () => F3.BossActive);
+            await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), F3.Arena, start, () => F3.BossActive);
             S3(Floor3StationKind.UpgradeTerminal).Interact(Player);
             Check(F3.BossActive && G.CurrentScreen == GameScreen.Playing, "F3 arsenal cannot interrupt a live boss encounter");
         }
-        static void TestFloor4()
+        static async Task TestFloor4()
         {
-            SceneManager.LoadScene("Floor4_Security"); Frames(6);
+            SceneManager.LoadScene("Floor4_Security"); await loop.Frames(6);
             F4.RestoreProgressJson("{\"Briefed\":true,\"FrogsDelivered\":2,\"KeyMask\":1,\"LaserMask\":3}");
-            Check(F4.AuditCount == 2 && F4.KeyMask == 1 && F4.LaserMask == 3 && !F4.LeaksSealed && G.Cash == 0,
+            Check(F4.AuditCount == 2 && F4.KeyMask == 1 && F4.LaserMask == 3 && !F4.LeaksSealed && OnlyStartupGrant,
                 "Legacy partial F4 converts two deliveries into two audited terminals and preserves other objectives");
             F4.RestoreProgressJson("{\"Briefed\":true,\"LeaksSealed\":true,\"IdentityVerified\":true,\"LaserMask\":7,\"Finished\":true,\"Verdict\":1}");
-            Check(F4.ReadyForBoss && F4.Finished && F4.EvidenceChoice == 2 && F4.AuditMask == 7 && G.Cash == 0,
+            Check(F4.ReadyForBoss && F4.Finished && F4.EvidenceChoice == 2 && F4.AuditMask == 7 && OnlyStartupGrant,
                 "Legacy completed F4 retains completion and infers solved audit without double payout");
-            SceneManager.LoadScene("Floor4_Security"); Frames(6);
+            SceneManager.LoadScene("Floor4_Security"); await loop.Frames(6);
             S4(Floor4StationKind.Briefing).Interact(Player); S4(Floor4StationKind.EvidenceReplay).Interact(Player);
             Check(!F4.LeaksSealed, "F4 evidence decision requires all three audit logs");
             CheckReward(450, () => S4(Floor4StationKind.AuditTerminal, 0).Interact(Player), "First audit log pays its reading reward");
             CheckReward(450, () => S4(Floor4StationKind.AuditTerminal, 1).Interact(Player), "Second audit log pays its reading reward");
             int partialCash = G.Cash;
-            Reload();
+            await Reload();
             S4(Floor4StationKind.AuditTerminal, 0).Interact(Player);
             Check(F4.AuditMask == 3 && G.Cash == partialCash, "Partial audit persists without paying again on reread");
             CheckReward(450, () => S4(Floor4StationKind.AuditTerminal, 2).Interact(Player), "Third audit log pays its reading reward");
@@ -140,15 +162,33 @@ namespace HowToVibeCoder.Editor
             int sealedCash = G.Cash;
             S4(Floor4StationKind.EvidenceReplay).Interact(Player);
             Check(G.Cash == sealedCash, "Repeated evidence decision cannot duplicate rewards");
-            BuyUpgrade(() => S4(Floor4StationKind.UpgradeTerminal).Interact(Player), "F4");
+            await BuyUpgrade(() => S4(Floor4StationKind.UpgradeTerminal).Interact(Player), "F4");
             for (int i = 0; i < 2; i++) S4(Floor4StationKind.BiometricKey, i).Interact(Player);
             S4(Floor4StationKind.Polygraph).Interact(Player);
-            for (int i = 0; i < 3; i++) S4(Floor4StationKind.LaserNode, i).Interact(Player);
+            for (int i = 0; i < 3; i++)
+            {
+                string landmark = i == 0 ? LocalizationDB.T("запад", "west", "西")
+                    : i == 1 ? LocalizationDB.T("восточ", "east", "东") : LocalizationDB.T("архив", "archive", "档案");
+                Check(F4.ObjectiveText.Contains(i + "/3") && F4.ObjectiveText.Contains(landmark),
+                    $"F4 points to the remaining laser node {i} after the polygraph");
+                S4(Floor4StationKind.LaserNode, i).Interact(Player);
+            }
             Check(F4.ReadyForBoss, "Audit, polygraph and three laser nodes jointly unlock Warden");
+            var progress = WeaponProgressionState.EnsureInstance();
+            foreach (var id in new[] { ConsumableId.Coffee3In1, ConsumableId.AntiBugSpray, ConsumableId.BackupFloppy1998, ConsumableId.DeadlineBar })
+                progress.AddConsumable(id, CorporateBadgeCatalog.GetConsumable(id).MaxCarry);
+            var player = PlayerFPSController.Instance;
+            player.Health = player.MaxHealth - 5f;
+            int beforeKit = G.Cash;
+            Check(beforeKit >= 2 * Floor4Director.TacticalPrepCost && F4.TryBuyTacticalPrepPackage() &&
+                player.Health == player.MaxHealth && G.Cash == beforeKit - Floor4Director.TacticalPrepCost,
+                "F4 kit can still restore health with all supplies at capacity");
+            Check(!F4.TryBuyTacticalPrepPackage() && G.Cash == beforeKit - Floor4Director.TacticalPrepCost,
+                "F4 kit cannot charge again when nothing can be restored or stocked");
         }
         public static async void Run()
         {
-            BatchPlayModeLoop.SilenceAudio(); await System.Threading.Tasks.Task.Yield();
+            BatchPlayModeLoop.SilenceAudio();
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
             string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
             var files = new Dictionary<string, byte[]>();
@@ -158,12 +198,12 @@ namespace HowToVibeCoder.Editor
             try
             {
                 EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity");
-                using (loop = new BatchPlayModeLoop())
+                await using (loop = new ReviewPlaySession())
                 {
-                    loop.Enter(); Frames(6);
+                    await loop.Enter(); await loop.Frames(6);
                     Floor2Director.Instance.CompleteNode(0); Floor2Director.Instance.CompleteNode(1);
-                    BuyUpgrade(() => Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsSortMode.None).First(s => s.Kind == Floor2StationKind.UpgradeTerminal).Interact(Player), "F2");
-                    TestFloor3(); TestFloor4();
+                    await BuyUpgrade(() => Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsSortMode.None).First(s => s.Kind == Floor2StationKind.UpgradeTerminal).Interact(Player), "F2");
+                    await TestFloor3(); await TestFloor4();
                 }
                 Check(report.errors.Count == 0, "No runtime errors or exceptions"); report.status = "PASS";
             }
@@ -214,6 +254,11 @@ namespace HowToVibeCoder.Editor
         }
 
         internal static void StartArenaEncounter<T>(BatchPlayModeLoop loop, DepartmentArenaLock arena, T startStation,
+            Func<bool> bossActive) where T : MonoBehaviour, IInteractable =>
+            StartArenaEncounterAsync(() => { Frame(loop); return Task.CompletedTask; }, arena, startStation, bossActive)
+                .GetAwaiter().GetResult();
+
+        internal static async Task StartArenaEncounterAsync<T>(Func<Task> frame, DepartmentArenaLock arena, T startStation,
             Func<bool> bossActive) where T : MonoBehaviour, IInteractable
         {
             if (!arena || !startStation || bossActive())
@@ -227,7 +272,7 @@ namespace HowToVibeCoder.Editor
             startStation.Interact(player.gameObject);
             if (!arena.IsClosing || bossActive())
                 throw new InvalidOperationException("Start station did not initiate gate closure: " + startStation.name);
-            for (int i = 0; i < 80 && !bossActive(); i++) Frame(loop);
+            for (int i = 0; i < 80 && !bossActive(); i++) await frame();
             if (!bossActive() || !arena.IsSealed)
                 throw new InvalidOperationException("Boss did not activate behind sealed gates: " + startStation.name);
         }

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using UnityEditor;
@@ -7,6 +8,81 @@ using UnityEngine;
 
 namespace HowToVibeCoder.Editor
 {
+    // Async validators run without -quit. Let Unity return from executeMethod
+    // and finish each editor tick before the next one (including its Temp allocator).
+    internal sealed class ReviewPlaySession : IAsyncDisposable
+    {
+        private readonly bool configured = EditorSettings.enterPlayModeOptionsEnabled;
+        private readonly EnterPlayModeOptions options = EditorSettings.enterPlayModeOptions;
+        private readonly IDisposable silence;
+
+        internal ReviewPlaySession()
+        {
+            if (!Application.isBatchMode || Array.IndexOf(Environment.GetCommandLineArgs(), "-quit") >= 0)
+                throw new InvalidOperationException("Run the review in batch mode without -quit.");
+            BatchPlayModeLoop.SilenceAudio();
+            silence = BatchPlayModeLoop.BeginSilentAudioScope();
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+            EditorSettings.enterPlayModeOptionsEnabled = true;
+        }
+
+        private static Task WaitUntil(Func<bool> ready)
+        {
+            var pending = new TaskCompletionSource<bool>();
+            double deadline = EditorApplication.timeSinceStartup + 40;
+            void Poll()
+            {
+                bool done = ready();
+                if (!done && EditorApplication.timeSinceStartup < deadline) return;
+                EditorApplication.update -= Poll;
+                if (done) pending.SetResult(true);
+                else pending.SetException(new TimeoutException("Timed out waiting for a Play Mode transition or frame."));
+            }
+            EditorApplication.update += Poll;
+            return pending.Task;
+        }
+
+        internal async Task Enter()
+        {
+            EditorApplication.EnterPlaymode();
+            await WaitUntil(() => Application.isPlaying);
+            BatchPlayModeLoop.MuteAudio();
+            Time.captureDeltaTime = .05f;
+            Time.fixedDeltaTime = .05f;
+        }
+
+        internal async Task Frames(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                int frame = Time.frameCount;
+                EditorApplication.QueuePlayerLoopUpdate();
+                await WaitUntil(() => Time.frameCount != frame);
+                if (AudioListener.volume != 0f || !AudioListener.pause)
+                {
+                    BatchPlayModeLoop.MuteAudio();
+                    throw new InvalidOperationException("Mute changed during a review frame.");
+                }
+            }
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            try
+            {
+                BatchPlayModeLoop.MuteAudio();
+                EditorApplication.ExitPlaymode();
+                await WaitUntil(() => !EditorApplication.isPlayingOrWillChangePlaymode);
+            }
+            finally
+            {
+                EditorSettings.enterPlayModeOptions = options;
+                EditorSettings.enterPlayModeOptionsEnabled = configured;
+                silence.Dispose();
+            }
+        }
+    }
+
     // -quit runs immediately after executeMethod. EnterPlaymode alone only schedules
     // the transition; awaiting EditorApplication.update here would never advance it.
     // Pump the pinned editor's own main-thread tick, not copies of Update or Awake.

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using System.Linq;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
@@ -19,12 +20,11 @@ namespace HowToVibeCoder.Editor
     {
         [Serializable] private sealed class Report { public string utc, status = "RUNNING", failure; public int passed, exceptions; public List<string> checks = new(), errors = new(); }
         private static Report report;
-        private static BatchPlayModeLoop loop;
+        private static ReviewPlaySession loop;
         private static GameStateManager G => GameStateManager.Instance;
         private static PlayerFPSController P => PlayerFPSController.Instance;
         private static Floor2Director D => Floor2Director.Instance;
         private static HRDirectorBoss B => D.Boss;
-        private static void Frames(int count) { for (int i = 0; i < count; i++) DepartmentRegressionFixture.Frame(loop); }
         private static void Passed(string message) { report.checks.Add(message); report.passed++; }
         private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); Passed(message); }
         private static DamageInfo Hit(float amount) => new DamageInfo { Amount = amount, Kind = DamageKind.SolderingIron, EgoBreakMultiplier = 1.8f, HitPoint = Vector3.up, HitDirection = Vector3.forward, Instigator = P.gameObject };
@@ -32,10 +32,10 @@ namespace HowToVibeCoder.Editor
         private static Floor2InteractableStation Station(Floor2StationKind kind) => Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsSortMode.None).First(s => s.Kind == kind);
         private static void OnLog(string message, string stack, LogType type)
         { if (type == LogType.Exception) report.exceptions++; if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) report.errors.Add(message + "\n" + stack); }
-        private static void Reload()
+        private static async Task Reload()
         {
             Check(GameSaveSystem.SaveNow(), "Atomic save succeeds"); int previous = G.GetInstanceID();
-            Check(GameSaveSystem.LoadNow(), "Save accepted for load"); Frames(6); Check(G.GetInstanceID() != previous, "Load recreates Floor 2 scene");
+            Check(GameSaveSystem.LoadNow(), "Save accepted for load"); await loop.Frames(6); Check(G.GetInstanceID() != previous, "Load recreates Floor 2 scene");
         }
         private static void CheckRestroomFixtures()
         {
@@ -96,7 +96,7 @@ namespace HowToVibeCoder.Editor
         }
         public static async void Run()
         {
-            BatchPlayModeLoop.SilenceAudio(); await System.Threading.Tasks.Task.Yield();
+            BatchPlayModeLoop.SilenceAudio();
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
             string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
             var originals = new Dictionary<string, byte[]>();
@@ -107,9 +107,9 @@ namespace HowToVibeCoder.Editor
             {
                 EditorSceneManager.OpenScene(Floor2SceneBuilder.ScenePath);
                 CheckRestroomFixtures();
-                using (loop = new BatchPlayModeLoop())
+                await using (loop = new ReviewPlaySession())
                 {
-                    loop.Enter(); Frames(6);
+                    await loop.Enter(); await loop.Frames(6);
                     Check(D && B && G.CurrentFloor == 2 && ReferenceEquals(CampaignHud.Source, D), "Floor 2 connects gameplay director, boss and HUD");
                     Check(G.HasWeapon(WeaponType.CaptureNet), "Required capture net is available without a resource dead-end");
                     Check(P.transform.position.y > -.5f && P.transform.position.z > 15, "Floor 2 begins at the department entrance");
@@ -117,21 +117,42 @@ namespace HowToVibeCoder.Editor
                     Check(!GameSaveSystem.CanTravelToFloor(3, out _), "Unsigned Floor 2 cannot travel");
                     Station(Floor2StationKind.Briefing).Interact(P.gameObject); Check(D.Briefed && G.BaitStock >= 2, "Alice briefing supplies renewable-loop bait");
                     for (int frame = 0; frame < 360 && G.PocketFrogCount < 3; frame++)
-                    { foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) frog.Interact(P.gameObject); Frames(1); }
+                    { foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) frog.Interact(P.gameObject); await loop.Frames(1); }
                     Check(G.PocketFrogCount >= 3, "Live renewable bug-frogs are catchable");
                     Station(Floor2StationKind.Intake).Interact(P.gameObject); Check(D.FrogsDelivered == 3 && (D.CompletedNodes & 1) != 0, "Onboarding consumes three captured bug-frogs");
                     int cash = G.Cash; D.SubmitFrogs(); Check(G.Cash == cash, "Onboarding cannot pay twice");
                     Check(!D.SubmitArchive() && !D.SubmitInterview(), "Archive and interview require their own employee evidence");
-                    var coach = Employee(Floor2EmployeeRole.OfficeManager); coach.ApplyCounter(Floor2Counter.Fish, coach.transform.position); coach.ApplyDamage(Hit(200)); coach.Interact(P.gameObject);
-                    Check(D.RecordCount == 1 && coach.Resolved && coach.Health >= 1, "Counter and nonlethal processing recover first employee record");
-                    G.SetScreen(GameScreen.Pause); Reload();
+                    var coach = Employee(Floor2EmployeeRole.OfficeManager);
+                    var firstHint = D.MissingRecordHint();
+                    float fullHealth = coach.Health;
+                    coach.ApplyCounter(Floor2Counter.Light, coach.transform.position);
+                    Check(!coach.CanInteract(), "Generic distraction is not a signature");
+                    Station(Floor2StationKind.Microwave).Interact(P.gameObject);
+                    Check(coach.CanSign && coach.CanInteract() && !coach.Subdued, "Fish opens the coach's signing window");
+                    G.SetScreen(GameScreen.Pause); await Reload();
+                    coach = Employee(Floor2EmployeeRole.OfficeManager);
+                    Check(coach.CanSign && coach.CaptureState().Signing <= 12f, "Saving preserves the remaining signature window");
+                    coach.Interact(P.gameObject);
+                    int signedCash = G.Cash;
+                    coach.Interact(P.gameObject);
+                    Check(D.RecordCount == 1 && coach.Resolved && coach.Health == fullHealth && signedCash == G.Cash &&
+                        D.MissingRecordHint() != firstHint, "Peaceful signature advances the register and pays once");
+                    G.SetScreen(GameScreen.Pause); await Reload();
                     Check(D.RecordCount == 1 && Employee(Floor2EmployeeRole.OfficeManager).Resolved && D.FrogsDelivered == 3, "Employee state and partial objectives survive load");
-                    var champion = Employee(Floor2EmployeeRole.FoosballChampion); champion.ApplyCounter(Floor2Counter.Match, champion.transform.position); champion.ApplyDamage(Hit(200)); champion.Interact(P.gameObject);
+                    var champion = Employee(Floor2EmployeeRole.FoosballChampion);
+                    Station(Floor2StationKind.Foosball).Interact(P.gameObject);
+                    Check(champion.CanSign, "Foosball opens champion signature window");
+                    var expiring = champion.CaptureState(); expiring.Signing = .01f; champion.RestoreState(expiring);
+                    await loop.Frames(3);
+                    Check(!champion.CanInteract(), "Signing opportunity expires without processing the champion");
+                    champion.ApplyDamage(Hit(200)); champion.Interact(P.gameObject);
                     var lead = Employee(Floor2EmployeeRole.PajamaSenior); lead.ApplyCounter(Floor2Counter.Blanket, lead.transform.position); lead.ApplyDamage(Hit(200)); lead.Interact(P.gameObject);
                     Check(D.RecordCount == 3 && D.SubmitArchive(), "Three distinct employees unlock archive");
                     var remote = Employee(Floor2EmployeeRole.CameraOffRemote); float ego = remote.Ego;
                     Check(!remote.ApplyDamage(Hit(300)) && remote.Ego == ego, "Camera-off remote worker resists unrevealed attacks");
-                    remote.ApplyCounter(Floor2Counter.Light, remote.transform.position); Check(!remote.CameraHidden, "Ring-light counter reveals remote worker");
+                    remote.ApplyCounter(Floor2Counter.Blanket, remote.transform.position);
+                    Check(remote.CameraHidden && !remote.CanInteract() && remote.Ego == ego, "Blanket cannot bypass the camera");
+                    remote.ApplyCounter(Floor2Counter.Light, remote.transform.position); Check(!remote.CameraHidden && remote.CanSign, "Ring-light counter reveals remote worker");
                     remote.ApplyDamage(Hit(300)); remote.Interact(P.gameObject); Check(D.InterviewVerified && D.SubmitInterview(), "Revealed remote worker completes interview branch");
                     var cat = Employee(Floor2EmployeeRole.CatTeamLead);
                     for (int i = 0; i < 3; i++) cat.LureTo(cat.transform.position, 12);
@@ -141,28 +162,28 @@ namespace HowToVibeCoder.Editor
                     Check(P.Health == P.MaxHealth && G.CoffeeCharges == G.MaxCoffeeCharges, "Matcha refills health and coffee without cash");
                     G.BaitStock = 0; Station(Floor2StationKind.FoodBait).Interact(P.gameObject); Check(G.BaitStock >= 3, "Bait supply is renewable");
                     cash = G.Cash; D.SubmitArchive(); D.SubmitInterview(); Check(G.Cash == cash, "Completed branches remain idempotent");
-                    G.SetScreen(GameScreen.Pause); Reload(); Check(D.ReadyForDirector && D.CatRecruited && G.Cash == cash, "All nodes and optional cat survive load");
-                    DepartmentRegressionFixture.StartArenaEncounter(loop, D.Arena, Station(Floor2StationKind.BossStart), () => B.Active);
-                    Frames(70);
+                    G.SetScreen(GameScreen.Pause); await Reload(); Check(D.ReadyForDirector && D.CatRecruited && G.Cash == cash, "All nodes and optional cat survive load");
+                    await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), D.Arena, Station(Floor2StationKind.BossStart), () => B.Active);
+                    await loop.Frames(70);
                     float hp = B.Health; Check(!B.ApplyDamage(Hit(500)) && B.Health == hp, "Three monitors shield boss body");
                     float fullMonitor = B.MonitorHealth[0];
                     Check(B.DamageMonitor(0, Hit(100)) && B.MonitorHealth[0] < fullMonitor, "Exposed monitor takes damage while the core is shielded");
                     float monitor = B.MonitorHealth[0];
-                    G.SetScreen(GameScreen.Pause); Reload(); Check(B.Active && Mathf.Abs(B.MonitorHealth[0] - monitor) < .1f && B.Health == hp, "Active boss and individual monitor damage survive load");
+                    G.SetScreen(GameScreen.Pause); await Reload(); Check(B.Active && Mathf.Abs(B.MonitorHealth[0] - monitor) < .1f && B.Health == hp, "Active boss and individual monitor damage survive load");
                     float previousWing = B.MonitorHealth[1];
                     B.Flash(6);
                     Check(B.DamageMonitor(1, Hit(100)) && Mathf.Abs(previousWing - B.MonitorHealth[1] - 1.8f * (fullMonitor - monitor)) < .1f, "Lamp exposure amplifies the same hit on a fresh monitor");
                     P.TakeDamage(10000, B.transform.position); Check(G.CurrentScreen == GameScreen.Knockout && !B.Active && D.ReadyForDirector, "Knockout resets encounter but preserves solved nodes");
-                    Frames(1);
+                    await loop.Frames(1);
                     Check(!D.Arena.IsSealed, "Knockout releases the arena gates");
                     P.RecoverFromKnockout(); Check(Vector3.Distance(P.transform.position, D.EntryPosition) < .5f && P.Health == P.MaxHealth, "Knockout returns to department checkpoint with health");
                     Check(B.MonitorHealth.All(value => value == HRDirectorBoss.MonitorMaxHealth), "Retry restores all three monitor wings");
-                    DepartmentRegressionFixture.StartArenaEncounter(loop, D.Arena, Station(Floor2StationKind.BossStart), () => B.Active);
-                    Frames(70);
-                    B.DamageMonitor(0, Hit(10000)); Frames(2); Check(B.Phase == 2, "First monitor loss enters phase two");
-                    B.DamageMonitor(1, Hit(10000)); Frames(2); Check(B.Phase == 3, "Second monitor loss enters phase three");
+                    await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), D.Arena, Station(Floor2StationKind.BossStart), () => B.Active);
+                    await loop.Frames(70);
+                    B.DamageMonitor(0, Hit(10000)); await loop.Frames(2); Check(B.Phase == 2, "First monitor loss enters phase two");
+                    B.DamageMonitor(1, Hit(10000)); await loop.Frames(2); Check(B.Phase == 3, "Second monitor loss enters phase three");
                     G.CoffeeCharges = 0;
-                    B.DamageMonitor(2, Hit(10000)); Frames(2); Check(B.CoreExposed && G.CoffeeCharges == G.MaxCoffeeCharges, "All wings destroyed exposes body and replenishes coffee");
+                    B.DamageMonitor(2, Hit(10000)); await loop.Frames(2); Check(B.CoreExposed && G.CoffeeCharges == G.MaxCoffeeCharges, "All wings destroyed exposes body and replenishes coffee");
                     B.ApplyDamage(Hit(100000)); Check(B.Defeated && !B.Active, "Exposed Sprint Master can be defeated");
                     Check(!GameSaveSystem.CanTravelToFloor(3, out _), "Boss defeat alone cannot unlock the lift");
                     Station(Floor2StationKind.VerdictRelease).Interact(P.gameObject);
@@ -170,12 +191,12 @@ namespace HowToVibeCoder.Editor
                     cash = G.Cash;
                     Station(Floor2StationKind.VerdictContain).Interact(P.gameObject);
                     Check(D.Verdict == 2 && G.Cash == cash, "The other station cannot overwrite or pay the signed verdict again");
-                    Check(D.CompleteFloor(), "Signed report completes Floor 2"); G.SetScreen(GameScreen.Pause); Reload();
+                    Check(D.CompleteFloor(), "Signed report completes Floor 2"); G.SetScreen(GameScreen.Pause); await Reload();
                     Check(D.Finished && D.Verdict == 2 && B.Defeated && G.Cash == cash, "Completed Floor 2 and its reward survive load");
                     Check(!GameSaveSystem.CanTravelToFloor(4, out _), "Lift rejects skipping directly from Floor 2 to Floor 4");
-                    G.StartNewShift(true); Frames(6); Check(G.CurrentFloor == 1 && !Floor2Director.Instance && P.transform.position.y < -3, "New game after Floor 2 returns to clean Floor 1 basement");
+                    G.StartNewShift(true); await loop.Frames(6); Check(G.CurrentFloor == 1 && !Floor2Director.Instance && P.transform.position.y < -3, "New game after Floor 2 returns to clean Floor 1 basement");
                     Check(GameSaveSystem.LoadNow(), "Finished Floor 2 checkpoint remains loadable from a new shift");
-                    Frames(6);
+                    await loop.Frames(6);
                     Check(G.CurrentFloor == 2 && D && D.Finished && D.Verdict == 2, "Checkpoint restores the signed departure");
                     int arrivedFloor = 0;
                     void OnArrival(int floor) => arrivedFloor = floor;
@@ -184,7 +205,7 @@ namespace HowToVibeCoder.Editor
                     {
                         Station(Floor2StationKind.Exit).Interact(P.gameObject);
                         Check(CampaignLiftTransition.IsActive && CampaignLiftTransition.DestinationFloor == 3, "Floor 2 exit calls the Floor 3 lift");
-                        for (int frame = 0; frame < 240 && CampaignLiftTransition.IsActive; frame++) Frames(1);
+                        for (int frame = 0; frame < 240 && CampaignLiftTransition.IsActive; frame++) await loop.Frames(1);
                     }
                     finally { CampaignLiftTransition.OnCompleted -= OnArrival; }
                     Check(arrivedFloor == 3 && !CampaignLiftTransition.IsActive && !D && G.CurrentFloor == 3 && G.CurrentScreen == GameScreen.Playing
