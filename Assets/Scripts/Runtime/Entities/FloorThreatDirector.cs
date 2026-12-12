@@ -326,18 +326,17 @@ namespace HowToVibeCoder.Entities
             }
 
             if (spawned == 0) return false;
-            if (doorWelded && spawned < scaledCount)
-            {
-                GameStateManager.Instance.RequestBanner(LocalizationDB.T(
-                    "Пайка шлюза задержала часть рейда СБ! Отбейся или вызови Крышу [P].",
-                    "Welded door blocked part of the SEC raid! Fight them off or call your Roof [P]."), 3.2f);
-            }
-            else
-            {
-                GameStateManager.Instance.RequestBanner(LocalizationDB.T(
-                    "Служебный вход: рейд СБ! Отбейся или вызови Крышу [P].",
-                    "Service entrance: Security raid! Fight them off or call your Roof [P]."));
-            }
+            var state = GameStateManager.Instance;
+            var player = Player.PlayerFPSController.Instance;
+            bool canRecall = player && state.HasUpgrade(Sidegrade.Pager) && player.PagerCooldownRemaining <= 0f;
+            string warning = doorWelded && spawned < scaledCount
+                ? LocalizationDB.T("Заваренная дверь задержала часть отряда СБ.", "The sealed door stopped part of the security team.", "焊死的门挡住了部分安保人员。")
+                : LocalizationDB.T("Рейд СБ у служебного входа!", "Security raid at the service entrance!", "员工入口有安保突袭！");
+
+            string action = canRecall
+                ? LocalizationDB.T("Вызови Крышу [P] или отбейся.", "Call the Roof [P] or fight back.", "按 [P] 呼叫支援或反击。")
+                : LocalizationDB.T("Держи оборону!", "Hold your ground!", "击退保安。");
+            state.RequestBanner(warning + " " + action, 3.2f);
             return true;
         }
 
