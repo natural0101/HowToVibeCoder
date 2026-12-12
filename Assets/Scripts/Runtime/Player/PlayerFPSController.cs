@@ -725,6 +725,9 @@ namespace HowToVibeCoder.Player
             _revivingPartner = null;
         }
 
+        internal bool TryInteractionHit(Ray ray, out RaycastHit hit) =>
+            TrySightHit(ray, InteractDistance, QueryTriggerInteraction.Collide, true, out hit);
+
         private void HandleInteractionRaycast()
         {
             if (PlayerCamera == null)
@@ -734,7 +737,7 @@ namespace HowToVibeCoder.Player
             }
 
             Ray ray = new Ray(PlayerCamera.transform.position, PlayerCamera.transform.forward);
-            if (TrySightHit(ray, InteractDistance, QueryTriggerInteraction.Collide, true, out RaycastHit hit))
+            if (TryInteractionHit(ray, out RaycastHit hit))
             {
                 var interactable = hit.collider.GetComponentInParent<IInteractable>();
                 if (interactable != null && interactable.CanInteract())

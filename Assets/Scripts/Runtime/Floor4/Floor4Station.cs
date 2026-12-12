@@ -1,5 +1,6 @@
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Coop;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using TMPro;
@@ -163,10 +164,37 @@ namespace HowToVibeCoder.Floor4
             Floor4StationKind.Exit => LocalizationDB.T("[E] Забрать пропуск: завершить этаж 4", "[E] Collect pass: complete floor 4"),
             _ => string.Empty
         };
+        internal static bool IsTeamTask(Floor4StationKind kind) => kind is Floor4StationKind.Briefing
+            or Floor4StationKind.AuditTerminal or Floor4StationKind.BiometricKey or Floor4StationKind.Polygraph
+            or Floor4StationKind.LaserNode or Floor4StationKind.EvidenceReplay;
+
+        // Once a task is complete, replaying its explanation is local and never pays again.
+        internal bool CanAdvance(Floor4Director director) => Kind switch
+        {
+            Floor4StationKind.Briefing => !director.Briefed,
+            Floor4StationKind.AuditTerminal => (director.AuditMask & (1 << Index)) == 0,
+            Floor4StationKind.BiometricKey => (director.KeyMask & (1 << Index)) == 0,
+            Floor4StationKind.LaserNode => (director.LaserMask & (1 << Index)) == 0,
+            Floor4StationKind.Polygraph => director.KeyMask == 3 && !director.IdentityVerified,
+            Floor4StationKind.EvidenceReplay => director.AuditMask == 7 && !director.LeaksSealed,
+            _ => false
+        };
+
+        private bool RequestTeamTask(Floor4Director director)
+        {
+            var room = LanCoopSession.Instance;
+            if (!room || room.Role != CoopRole.Guest || !CanAdvance(director)) return false;
+            room.RequestSecurityTask(this);
+            if (Kind == Floor4StationKind.AuditTerminal) Floor4Director.ShowLog(Index);
+            if (Kind == Floor4StationKind.Briefing) Floor4Director.ShowBriefing();
+            return true;
+        }
+
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
             var d = Floor4Director.Instance;
+            if (RequestTeamTask(d)) return;
             switch (Kind)
             {
                 case Floor4StationKind.DutyPhone: d.CallDutyDesk(); break;
@@ -207,7 +235,8 @@ namespace HowToVibeCoder.Floor4
         }
         public void Electrify(float duration)
         {
-            if (Kind == Floor4StationKind.LaserNode && CanInteract()) Floor4Director.Instance.DisableLaser(Index);
+            if (Kind == Floor4StationKind.LaserNode && CanInteract() && !RequestTeamTask(Floor4Director.Instance))
+                Floor4Director.Instance.DisableLaser(Index);
         }
         public void RefreshConsumedState()
         {

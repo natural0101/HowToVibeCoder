@@ -45,6 +45,7 @@ namespace HowToVibeCoder.Coop
         public string sceneName;
         public int arrivedFrom;
         public SharedFinalReport finalReport;
+        public Floor4Director.TeamTasks securityTasks;
         public int cash;
         public int seated;
         public bool hasKeycard;
@@ -389,6 +390,7 @@ namespace HowToVibeCoder.Coop
             _outgoingSnapshot.sceneName = gameObject.scene.name;
             _outgoingSnapshot.arrivedFrom = _session.ArrivedFrom;
             var security = Floor4Director.Instance;
+            _outgoingSnapshot.securityTasks = gsm.CurrentFloor == 4 && security ? security.CaptureTeamTasks() : default;
             _outgoingSnapshot.finalReport = gsm.CurrentFloor == 4 && gsm.CurrentScreen == GameScreen.Victory &&
                 security && security.Finished && security.Boss && security.Boss.Defeated
                 ? new SharedFinalReport
@@ -533,12 +535,15 @@ namespace HowToVibeCoder.Coop
             ApplyCoolerBitmask(snap.spilledCoolersMask);
             ApplyBossSnapshot(snap);
             ApplyCodersSnapshot(snap.coders, gsm);
+            if (snap.securityTasks.present && security) security.ApplyTeamTasks(snap.securityTasks, AppliedSnapshots == 0);
             if (snap.finalReport.verdict != 0) security.ReceiveEnding(snap.finalReport, snap.cash);
             AppliedSnapshots++;
         }
 
         private bool IsValidSnapshot(WorldSnapshotDto snap)
         {
+            if (snap.securityTasks.present && (snap.sceneName != GameSaveSystem.SceneForFloor(4) ||
+                snap.sequence <= 0 || !snap.securityTasks.Valid)) return false;
             if (snap.finalReport.verdict != 0 && (snap.sceneName != GameSaveSystem.SceneForFloor(4) ||
                 snap.sequence <= 0 || !snap.finalReport.IsValid || snap.seated != 0)) return false;
             if (snap.coders == null || snap.coders.Count > MaxSnapshotCoders || snap.cash < 0 || snap.seated < 0 ||

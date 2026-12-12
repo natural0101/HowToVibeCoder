@@ -2039,7 +2039,14 @@ namespace HowToVibeCoder.UI
 
             UpdateCoopHudStrip();
             UpdateDownedBanner(player);
-            UpdateInteractionPrompt(player.CurrentPromptText);
+            RefreshHudMessages(player.CurrentPromptText);
+        }
+
+        // Recompute both rows together if the output changes between Update and rendering.
+        public void RefreshHudMessages(string prompt)
+        {
+            if (!_hudPromptRow || !_hudPromptRow.parent.gameObject.activeInHierarchy) return;
+            UpdateInteractionPrompt(prompt);
             AlignHudPromptAndDownedBanner();
         }
 
@@ -2323,7 +2330,6 @@ namespace HowToVibeCoder.UI
 
         private void UpdateInteractionPrompt(string rawPrompt)
         {
-            if (!_hudPromptRow.parent.gameObject.activeInHierarchy) return;
             if (RefreshHudMessageViewport() && _hudBannerObj.activeSelf) FitHudBanner();
             if (string.IsNullOrWhiteSpace(rawPrompt))
             {

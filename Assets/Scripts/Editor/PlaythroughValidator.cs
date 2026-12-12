@@ -586,6 +586,10 @@ namespace HowToVibeCoder.Editor
                     canvas.worldCamera=cam;
                     canvas.planeDistance=cam.nearClipPlane+.01f;
                     canvas.scaleFactor=rt.width/scaler.referenceResolution.x;
+                    // The offscreen canvas uses a different pixels-per-unit ratio from Game View.
+                    // Update calls do not run between the resize and the synchronous render.
+                    Canvas.ForceUpdateCanvases();
+                    GameUIManager.Instance.RefreshHudMessages(P.CurrentPromptText);
                     Canvas.ForceUpdateCanvases();
                 }
                 cam.Render();RenderTexture.active=rt;
@@ -606,6 +610,8 @@ namespace HowToVibeCoder.Editor
                     canvas.planeDistance=distance;
                     scaler.enabled=true;
                     canvas.scaleFactor=scale;
+                    Canvas.ForceUpdateCanvases();
+                    GameUIManager.Instance.RefreshHudMessages(P.CurrentPromptText);
                     Canvas.ForceUpdateCanvases();
                 }
                 RenderTexture.active=old;RenderTexture.ReleaseTemporary(rt);Object.Destroy(pixels);

@@ -39,6 +39,7 @@ namespace HowToVibeCoder.Floor4
         private int _frogSpawnIndex;
         private readonly List<BugFrogNPC> _frogs = new List<BugFrogNPC>();
         private bool _tacticalHintShown;
+        private int _kitsIssued;
         private readonly Floor4SecurityPanel _securityPanel = new Floor4SecurityPanel();
         private (string template, int first, int second) _objectiveKey;
         private string _objectiveText;
@@ -120,6 +121,44 @@ namespace HowToVibeCoder.Floor4
             g.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.CaptureNet) | (1 << (int)WeaponType.SolderingIron);
             if (g.CurrentScreen == GameScreen.MainMenu) g.SetScreen(GameScreen.Playing);
         }
+        [Serializable]
+        public struct TeamTasks
+        {
+            public bool present, briefed, leaks, verified;
+            public int logs, keys, lasers, kitsIssued;
+
+            internal bool Valid => kitsIssued >= 0 && (kitsIssued == 0 || (leaks && verified && lasers == 7)) &&
+                (uint)logs <= 7 && (uint)keys <= 3 && (uint)lasers <= 7 &&
+                (!leaks || logs == 7) && (!verified || keys == 3);
+        }
+
+        internal TeamTasks CaptureTeamTasks() => new TeamTasks
+        {
+            present = true, briefed = Briefed, leaks = LeaksSealed, verified = IdentityVerified,
+            logs = AuditMask, keys = KeyMask, lasers = LaserMask, kitsIssued = _kitsIssued
+        };
+
+        internal void ApplyTeamTasks(TeamTasks tasks, bool firstSnapshot)
+        {
+            if (Finished || HasHostReport) return;
+            // Do not call interaction or reward methods on the replica. Moving a reader
+            // between consumed and available also needs to handle a mid-shift join.
+            bool updateReaders = KeyMask != tasks.keys;
+            bool advanced = AuditMask != tasks.logs || updateReaders || LaserMask != tasks.lasers ||
+                LeaksSealed != tasks.leaks || IdentityVerified != tasks.verified;
+            Briefed = tasks.briefed;
+            AuditMask = tasks.logs; KeyMask = tasks.keys; LaserMask = tasks.lasers;
+            IdentityVerified = tasks.verified; LeaksSealed = tasks.leaks;
+            EvidenceChoice = LeaksSealed ? 2 : 0;
+            if (updateReaders) RefreshStations();
+            // The first snapshot is a baseline, not a purchase. Reconnecting cannot refill supplies.
+            bool issued = !firstSnapshot && tasks.kitsIssued > _kitsIssued;
+            _kitsIssued = firstSnapshot ? tasks.kitsIssued : Math.Max(tasks.kitsIssued, _kitsIssued);
+            if (issued) GiveTacticalKit(GameStateManager.Instance, PlayerFPSController.Instance, WeaponProgressionState.EnsureInstance());
+            if (advanced && GameStateManager.Instance.CurrentScreen == GameScreen.Playing)
+                GameStateManager.Instance.QueueBanner(ObjectiveText, 3f);
+        }
+
         private SharedFinalReport _hostReport;
         internal bool HasHostReport => _hostReport.verdict != 0;
         private int _endingBalance;
@@ -159,9 +198,10 @@ namespace HowToVibeCoder.Floor4
                 if (!_tacticalHintShown)
                 {
                     _tacticalHintShown = true;
-                    Banner("Финал готов! Нажми K — Тактический пакет СБ ($1200: фулл HP, расходники, сброс СБ/Техдолга) или входи в архив NDA.",
-                        "Finale ready! Press K for SEC Tactical Kit ($1200: full HP, consumables, zero heat) or enter the NDA archive.",
-                        "最终战已就绪！按 K 购买安保战术包（$1200：回满生命值、补充消耗品、清零安保警戒和技术债），或进入 NDA 档案室。");
+                    if (GameSaveSystem.HostOwnsCheckpoint) ShowTeamKitHint();
+                    else if (LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Host)
+                        Banner("[K] Снабдить команду за $1200", "[K] Resupply team for $1200", "[K] 花费 $1200 为全队补给");
+                    else Banner("[K] Здоровье и припасы за $1200", "[K] Health and supplies for $1200", "[K] 花费 $1200 恢复生命并补充物资");
                 }
                 if (GameInput.GetKeyDown(KeyCode.K))
                 {
@@ -203,8 +243,13 @@ namespace HowToVibeCoder.Floor4
             }
             return false;
         }
+        private static void ShowTeamKitHint() =>
+            Banner("Припасы для команды покупает ведущий", "The host buys team supplies", "由房主为全队购买补给");
+
         public bool TryBuyTacticalPrepPackage()
         {
+            if (!ReadyForBoss || BossActive || Finished || (Boss && Boss.Defeated)) return false;
+            if (GameSaveSystem.HostOwnsCheckpoint) { ShowTeamKitHint(); return false; }
             var g = GameStateManager.Instance;
             if (!g) return false;
             var player = PlayerFPSController.Instance;
@@ -220,7 +265,14 @@ namespace HowToVibeCoder.Floor4
                 Banner("Недостаточно кэша для тактического пакета СБ ($1200).", "Not enough cash for SEC Tactical Kit ($1200).", "资金不足，无法购买安保战术包（$1200）。");
                 return false;
             }
-            if (player != null)
+            if (LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Host) _kitsIssued++;
+            GiveTacticalKit(g, player, prog);
+            return true;
+        }
+
+        private static void GiveTacticalKit(GameStateManager g, PlayerFPSController player, WeaponProgressionState prog)
+        {
+            if (player && !player.IsDowned)
             {
                 player.Health = player.MaxHealth;
                 player.Stamina = player.MaxStamina;
@@ -231,14 +283,16 @@ namespace HowToVibeCoder.Floor4
             foreach (var item in TacticalSupplies) prog.AddConsumable(item.id, item.quantity);
             var audio = StudioAudioSystem.Instance;
             if (audio && AudioListener.volume > 0f) audio.PlaySfx("slot_win_fanfare", 0.9f);
-            Banner("Тактический пакет СБ выдан: HP/стамина 100%, расходники пополнены, Техдолг 0%!",
-                "SEC Tactical Kit issued: HP/stamina 100%, consumables stocked, Tech Debt 0%!",
-                "已发放安保战术包：生命值和体力恢复至 100%，消耗品已补充，技术债清零！");
-            return true;
+            Banner("Припасы выданы. Техдолг списан.", "Resupplied. Tech debt cleared.", "已补充物资，技术债清零。");
         }
         public void Briefing()
         {
             Briefed = true;
+            ShowBriefing();
+        }
+
+        internal static void ShowBriefing()
+        {
             Banner("Виктория: Сверь журналы трёх удалённых терминалов и выбери причину утечки на стойке аудита. Два биоключа откроют полиграф; три лазерных узла — путь к архиву. В бою сначала разбей камеры Хранителя.",
                 "Viktoria: Compare logs from three remote terminals and identify the leak at the audit desk. Two biometric keys unlock the polygraph; three laser nodes clear the archive route. In combat, destroy the Warden's cameras first.",
                 "维多利亚：核对三个远程终端的日志，在审计台判断泄漏原因。两枚生物密钥用于测谎仪，关闭三个激光节点可通往档案室。战斗时先摧毁守卫的摄像头。");
@@ -259,6 +313,11 @@ namespace HowToVibeCoder.Floor4
             bool firstRead = (AuditMask & (1 << index)) == 0;
             AuditMask |= 1 << index;
             if (firstRead) AwardCash(450, "Журнал аудита изучен", "Audit log analyzed", "已分析审计日志");
+            ShowLog(index);
+        }
+
+        internal static void ShowLog(int index)
+        {
             switch (index)
             {
                 case 0: Banner("Журнал 1/3: личные биоключи сотрудников не покидали сейф. Входы подписаны исправно.", "Log 1/3: employee biometric keys never left the safe. Personal sign-ins have valid signatures.", "日志 1/3：员工生物密钥从未离开保险柜。个人登录签名有效。"); break;
@@ -389,6 +448,7 @@ namespace HowToVibeCoder.Floor4
             if (!this || string.IsNullOrWhiteSpace(json)) return;
             var data = JsonUtility.FromJson<Save>(json);
             if (data == null) return;
+            _kitsIssued = 0;
             Briefed = data.Briefed; LeaksSealed = data.LeaksSealed; IdentityVerified = data.IdentityVerified;
             FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); KeyMask = data.KeyMask & 3; LaserMask = data.LaserMask & 7;
             Verdict = data.Verdict is 1 or 2 ? data.Verdict : 0;
@@ -398,6 +458,11 @@ namespace HowToVibeCoder.Floor4
             if (Boss) Boss.RestoreState(data.Boss);
             if (Arena) Arena.RestoreAfterLoad();
             if (ExitPresentation) ExitPresentation.ResetAfterLoad();
+            RefreshStations();
+        }
+
+        private void RefreshStations()
+        {
             foreach (var station in FindObjectsByType<Floor4Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (station && station.gameObject.scene == gameObject.scene && (station.isActiveAndEnabled || station.Kind == Floor4StationKind.BiometricKey))

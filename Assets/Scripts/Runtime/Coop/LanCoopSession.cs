@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Soul;
@@ -810,6 +811,37 @@ namespace HowToVibeCoder.Coop
             }, true);
         }
 
+        internal void RequestSecurityTask(Floor4Station station)
+        {
+            if (Role != CoopRole.Guest || _hostPlayerId == 0 || !station || !Floor4Station.IsTeamTask(station.Kind)) return;
+            if (!station.TryGetComponent<BoxCollider>(out var trigger) || !trigger.enabled) return;
+            var target = trigger.bounds.center;
+            SendCustomPacket(new CoopPacketDto { kind = "security_task", intArg = (int)station.Kind,
+                px = target.x, py = target.y, pz = target.z }, true);
+        }
+
+        private void HandleSecurityTask(CoopPacketDto packet)
+        {
+            var director = Floor4Director.Instance;
+            var game = GameStateManager.Instance;
+            var player = PlayerFPSController.Instance;
+            if (Role != CoopRole.Host || !game || !player || game.CurrentFloor != 4 ||
+                !director || director.Finished || game.CurrentScreen != GameScreen.Playing ||
+                !TryGetRemoteAvatar(packet.playerId, out var avatar) || !avatar.isActiveAndEnabled ||
+                avatar.IsDowned || avatar.IsCarriedByTeammate) return;
+
+            // The request only identifies a station. Resolve it from the peer's last pose with
+            // the same reach, walls and passive-trigger rules used for the local interaction.
+            Vector3 eye = avatar.transform.position + Vector3.up * 1.55f;
+            Vector3 target = new Vector3(packet.px, packet.py, packet.pz);
+            if (!player.TryInteractionHit(new Ray(eye, target - eye), out var hit)) return;
+            var station = hit.collider.GetComponentInParent<Floor4Station>();
+            if (!station || (int)station.Kind != packet.intArg ||
+                (hit.collider.bounds.center - target).sqrMagnitude > .0001f ||
+                !station.CanInteract() || !station.CanAdvance(director)) return;
+            station.Interact(avatar.gameObject);
+        }
+
         internal void RequestDeskReminder(int netId)
         {
             if (Role != CoopRole.Guest || _hostPlayerId == 0 || netId <= 0) return;
@@ -996,6 +1028,8 @@ namespace HowToVibeCoder.Coop
                 case "revive":
                 case "full":
                     return pkt.targetPlayerId > 0;
+                case "security_task":
+                    return pkt.floor == 4 && Floor4Station.IsTeamTask((Floor4StationKind)pkt.intArg);
                 case "remind":
                 case "throw":
                     return pkt.intArg > 0;
@@ -1271,7 +1305,7 @@ namespace HowToVibeCoder.Coop
                              (!_remoteAvatars.ContainsKey(pkt.playerId) && (!presence || _remoteAvatars.Count >= MaxPlayers - 1)))
                         continue;
                     // RemovePeer relays a single bye for both explicit leaves and timeouts.
-                    if (pkt.kind != "bye" && pkt.kind != "remind") RelayPeerPacket(pkt, ep != null);
+                    if (pkt.kind != "bye" && pkt.kind != "remind" && pkt.kind != "security_task") RelayPeerPacket(pkt, ep != null);
                 }
 
                 if (Role == CoopRole.Guest && pkt.boolArg && presence)
@@ -1370,6 +1404,9 @@ namespace HowToVibeCoder.Coop
                         HandleDownedPacket(pkt);
                         break;
                     }
+                    case "security_task":
+                        HandleSecurityTask(pkt);
+                        break;
                     case "remind":
                         HandleDeskReminder(pkt);
                         break;

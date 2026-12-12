@@ -199,6 +199,76 @@ namespace HowToVibeCoder.Editor
             PlaythroughValidator.CaptureFrame(name, camera.position, camera.position + camera.forward, true);
         }
 
+        private static Floor4Station TaskStation(Floor4StationKind kind, int index = 0) =>
+            UnityEngine.Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None)
+                .Single(s => s.Kind == kind && s.Index == index);
+
+        private static CoopPacketDto LatestWorld(UdpClient peer)
+        {
+            CoopPacketDto last = default;
+            while (peer.Available > 0)
+            {
+                IPEndPoint source = null;
+                var packet = JsonUtility.FromJson<CoopPacketDto>(Encoding.UTF8.GetString(peer.Receive(ref source)));
+                if (packet.kind == "world") last = packet;
+            }
+            return last;
+        }
+
+        private static async Task<CoopPacketDto> ShareTasks(ReviewPlaySession loop, UdpClient peer, CoopPacketDto partner)
+        {
+            var director = Floor4Director.Instance;
+            partner.kind = "pose";
+            async Task Use(Floor4StationKind kind, int index = 0)
+            {
+                var station = TaskStation(kind, index);
+                var center = station.GetComponent<BoxCollider>().bounds.center;
+                var action = new CoopPacketDto { kind = "security_task", playerId = partner.playerId,
+                    floor = 4, intArg = (int)kind, px = center.x, py = center.y, pz = center.z };
+                if (kind == Floor4StationKind.BiometricKey)
+                {
+                    Send(peer, Endpoint, action);
+                    await loop.Frames(3);
+                    Check(director.KeyMask == 0, "A distant request cannot consume the team key");
+                }
+                var feet = station.transform.position + station.transform.forward * 1.65f;
+                partner.px = feet.x; partner.py = feet.y; partner.pz = feet.z;
+                partner.sequence++;
+                Send(peer, Endpoint, partner);
+                await loop.Frames(11);
+                int before = Game.Cash;
+                Send(peer, Endpoint, action);
+                await loop.Frames(3);
+                int after = Game.Cash;
+                Send(peer, Endpoint, action);
+                await loop.Frames(3);
+                Check(!station.gameObject.activeSelf || (kind switch
+                {
+                    Floor4StationKind.AuditTerminal => (director.AuditMask & (1 << index)) != 0,
+                    Floor4StationKind.Polygraph => director.IdentityVerified,
+                    Floor4StationKind.LaserNode => (director.LaserMask & (1 << index)) != 0,
+                    Floor4StationKind.EvidenceReplay => director.LeaksSealed,
+                    _ => false
+                }), "Nearby guest advances " + kind);
+                Check(Game.Cash == after && after > before, "Repeated packet has no second payout: " + kind);
+            }
+
+            TaskStation(Floor4StationKind.Briefing).Interact(Game.gameObject);
+            await Use(Floor4StationKind.BiometricKey, 0);
+            TaskStation(Floor4StationKind.BiometricKey, 1).Interact(Game.gameObject);
+            await Use(Floor4StationKind.Polygraph);
+            TaskStation(Floor4StationKind.AuditTerminal, 0).Interact(Game.gameObject);
+            TaskStation(Floor4StationKind.AuditTerminal, 1).Interact(Game.gameObject);
+            await Use(Floor4StationKind.AuditTerminal, 2);
+            await Use(Floor4StationKind.EvidenceReplay);
+            TaskStation(Floor4StationKind.LaserNode, 0).Interact(Game.gameObject);
+            TaskStation(Floor4StationKind.LaserNode, 1).Interact(Game.gameObject);
+            await Use(Floor4StationKind.LaserNode, 2);
+            Check(director.ReadyForBoss && director.KeyMask == 3 && director.AuditMask == 7, "Combined team work opens the archive");
+            await loop.Frames(5);
+            return LatestWorld(peer);
+        }
+
         private static async Task ExerciseFinal(ReviewPlaySession loop)
         {
             const string scene = "Floor4_Security";
@@ -206,7 +276,7 @@ namespace HowToVibeCoder.Editor
             await loop.Frames(8);
             Check(Game.CurrentFloor == 4 && Room && Game.CurrentScreen == GameScreen.Playing, "Security floor is live");
             string save = SaveLoadRegressionValidator.CheckpointPath;
-            CoopPacketDto hello, prior, final = default;
+            CoopPacketDto hello, prior, progress, supplied, final;
             int earned, balance, caught;
             float seconds;
             using (var peer = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
@@ -218,6 +288,13 @@ namespace HowToVibeCoder.Editor
                 await loop.Frames(6);
                 hello = Receive(peer, "hello", 4, out _);
                 prior = Receive(peer, "world", 4, out _);
+                progress = await ShareTasks(loop, peer, partner);
+                var buyer = PlayerFPSController.Instance;
+                buyer.Health = 45;
+                Check(Floor4Director.Instance.TryBuyTacticalPrepPackage() && buyer.Health == buyer.MaxHealth &&
+                    Game.Cash == progress.cash - Floor4Director.TacticalPrepCost, "One host payment restores the buyer");
+                await loop.Frames(8);
+                supplied = LatestWorld(peer);
                 Check(hello.boolArg && GameSaveSystem.SaveNow(), "Host can checkpoint before signing");
                 Game.TotalCodersSoldToHr = 5;
                 Game.ShinyCodersCaught = 2;
@@ -232,12 +309,7 @@ namespace HowToVibeCoder.Editor
                 Check(Game.CurrentScreen == GameScreen.Victory && director.Finished, "Host reached the signed ending");
                 Capture("host_final");
                 earned = Game.TotalEarned; balance = Game.Cash; seconds = Game.ShiftTimer; caught = Game.CodersCaughtThisShift;
-                while (peer.Available > 0)
-                {
-                    IPEndPoint source = null;
-                    var packet = JsonUtility.FromJson<CoopPacketDto>(Encoding.UTF8.GetString(peer.Receive(ref source)));
-                    if (packet.kind == "world") final = packet;
-                }
+                final = LatestWorld(peer);
                 Check(!string.IsNullOrEmpty(final.payload) &&
                     JsonUtility.FromJson<WorldSnapshotDto>(final.payload).finalReport.verdict == 2,
                     "Host repeats its signed ending in world updates");
@@ -254,6 +326,52 @@ namespace HowToVibeCoder.Editor
                 Send(host, guest, prior);
                 await loop.Frames(5);
                 Check(Room.Role == CoopRole.Guest && !Floor4Director.Instance.Finished, "Ordinary host packet keeps guest playing");
+                var key = TaskStation(Floor4StationKind.BiometricKey, 0);
+                int guestBalance = Game.Cash;
+                key.Interact(PlayerFPSController.Instance.gameObject);
+                await loop.Frames(2);
+                var request = Receive(host, "security_task", 4, out _);
+                Check(request.intArg == (int)key.Kind && key.CanInteract() &&
+                    Floor4Director.Instance.KeyMask == 0 && Game.Cash == guestBalance,
+                    "Guest requests the key without claiming or paying locally");
+                TaskStation(Floor4StationKind.Briefing).Interact(Game.gameObject);
+                await loop.Frames(2);
+                Check(Receive(host, "security_task", 4, out _).intArg == (int)Floor4StationKind.Briefing &&
+                    !Floor4Director.Instance.Briefed, "Briefing text does not commit guest progress");
+                var corrupt = progress;
+                var incomplete = JsonUtility.FromJson<WorldSnapshotDto>(progress.payload);
+                incomplete.securityTasks.logs = 3;
+                incomplete.sequence += 100;
+                corrupt.payload = JsonUtility.ToJson(incomplete);
+                Send(host, guest, corrupt);
+                await loop.Frames(3);
+                Check(Game.Cash == guestBalance && !Floor4Director.Instance.LeaksSealed &&
+                    key.CanInteract(), "An impossible leak verdict cannot change tasks, cash or sequence");
+                Send(host, guest, progress);
+                await loop.Frames(4);
+                Check(!key.gameObject.activeSelf && Floor4Director.Instance.Briefed && Floor4Director.Instance.ReadyForBoss &&
+                    Floor4Director.Instance.EvidenceChoice == 2 && Game.Cash == progress.cash,
+                    "Guest consumes team progress and the actual host balance");
+                Capture("guest_tasks");
+                TaskStation(Floor4StationKind.AuditTerminal, 2).Interact(Game.gameObject);
+                await loop.Frames(2);
+                Capture("guest_log");
+                var recipient = PlayerFPSController.Instance;
+                recipient.Health = 52;
+                Check(!Floor4Director.Instance.TryBuyTacticalPrepPackage() && recipient.Health == 52 &&
+                    Game.Cash == progress.cash, "Guest cannot buy supplies against a temporary local balance");
+                Send(host, guest, supplied);
+                await loop.Frames(3);
+                Check(recipient.Health == recipient.MaxHealth && Game.Cash == progress.cash - Floor4Director.TacticalPrepCost,
+                    "The same payment supplies the teammate");
+                recipient.Health = 61;
+                var resend = supplied;
+                var receipt = JsonUtility.FromJson<WorldSnapshotDto>(resend.payload);
+                receipt.sequence++;
+                resend.payload = JsonUtility.ToJson(receipt);
+                Send(host, guest, resend);
+                await loop.Frames(3);
+                Check(recipient.Health == 61, "A fresh world snapshot cannot grant the same supplies twice");
                 var exit = UnityEngine.Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None)
                     .First(s => s.Kind == Floor4StationKind.Exit);
                 Check(exit.CanInteract() && !exit.GetPromptText().Contains("[E]"), "Guest exit identifies the host instead of offering a second ending");
@@ -273,7 +391,7 @@ namespace HowToVibeCoder.Editor
                 invalid.payload = JsonUtility.ToJson(bad);
                 Send(host, guest, invalid);
                 await loop.Frames(3);
-                Check(!director.Finished && Game.Cash == prior.cash, "Malformed report cannot replace cash or consume sequence");
+                Check(!director.Finished && Game.Cash == supplied.cash, "Malformed report cannot replace cash or consume sequence");
                 Send(host, guest, final);
                 await loop.Frames(3);
                 Check(Game.CurrentScreen == GameScreen.Pause, "Host ending does not dismiss guest menus");
