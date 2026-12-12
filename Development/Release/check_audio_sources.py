@@ -1,0 +1,95 @@
+"""Offline drift check, not a legal clearance or a Steam publication step."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+AUDIO = ROOT / "Assets/Audio"
+SOURCES = ROOT / "Development/AudioSources"
+LEGACY = "681880728ebbdf08d5de64a0b78de48084dfe005"
+UNITY_IMPORT = "c685c4fcbe06d5fc2a8915cb676cac27e46ac52b"
+EFFECTS = "df295fe0f7dbf17e82a80b5b354eeb3d7a1bd903"
+RETAKES = {"vo_veronika_frogs", "vo_veronika_buynet", "vo_veronika_done"}
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, encoding="utf-8")
+
+
+def tree(revision, folder):
+    result = {}
+    for line in git("ls-tree", "-r", revision, "--", folder).splitlines():
+        header, path = line.split("\t", 1)
+        if path.endswith(".wav"):
+            result[path.removeprefix(folder + "/")] = header.split()[2]
+    return result
+
+
+def blob(path):
+    data = path.read_bytes()
+    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def audit():
+    errors = []
+    effects = tree(EFFECTS, "Assets/Audio/SFX")
+    tracks = tree(UNITY_IMPORT, "Assets/Audio/Music")
+    voices = tree(LEGACY, "assets/sounds/vo")
+    docs = (AUDIO / "THIRD_PARTY_AUDIO.md").read_text(encoding="utf-8-sig")
+    table = dict(re.findall(r"\| `([^|]+?\.wav)` \| [A-Z] \| `([a-f0-9]{12})`", docs))
+    for name, digest in effects.items():
+        if name in table:
+            if not digest.startswith(table[name]):
+                errors.append(f"{name}: provenance table points to different audio")
+        elif f"`SFX/{name}`" not in docs:
+            errors.append(f"{name}: missing source entry")
+
+    expected = {AUDIO / "SFX" / name: value for name, value in effects.items()}
+    for name, value in voices.items():
+        language = "en" if name.startswith("en/") else "ru"
+        expected[AUDIO / "VO" / language / Path(name).name] = value
+    expected.update({AUDIO / "Music" / name: value for name, value in tracks.items()})
+    for language, prefix in [("ru", ""), ("en", "en/")]:
+        original = json.loads(git("show", f"{LEGACY}:assets/sounds/vo/{prefix}vo_manifest.json"))
+        current = read(AUDIO / "VO" / language / "vo_manifest.json")
+        changed = {key for key, entry in original.items()
+                   if entry["text"] != current.get(key, {}).get("text")}
+        if original.keys() != current.keys() or changed != RETAKES:
+            errors.append(f"{language}: check recording scripts against the actual voice takes")
+
+    lift = AUDIO / "Music/music_lift_radio.wav"
+    for path in sorted(set(AUDIO.rglob("*.wav")) | set(expected) | {lift}):
+        if not path.is_file():
+            errors.append(f"{path.name}: missing WAV")
+        elif path == lift:
+            if hashlib.sha256(path.read_bytes()).hexdigest() != read(SOURCES / "LiftRadio/source.json")["output_sha256"]:
+                errors.append("Lift radio does not match the documented CC0 edit")
+        elif blob(path) != expected.get(path):
+            errors.append(f"{path.relative_to(ROOT)}: new or changed audio; review origin and update evidence")
+
+    streaming = ROOT / "Assets/StreamingAssets/Audio"
+    copies = tree(EFFECTS, "Assets/StreamingAssets/Audio")
+    for path in sorted(set(streaming.rglob("*.wav")) | {streaming / name for name in copies}):
+        name = path.relative_to(streaming).as_posix()
+        if (not path.is_file() or name not in copies or blob(path) != copies[name]
+                or copies[name] != expected.get(AUDIO / name)):
+            errors.append(f"{name}: new, missing or divergent streaming copy")
+
+    print(f"Compared with source history: {len(effects)} effects, {len(voices)} voice takes, "
+          f"{len(tracks)} original Unity tracks and the lift radio.")
+    print("NOT CLEARED by this check: licenses for generated music and voices; six outdated takes.")
+    return errors
+
+
+if __name__ == "__main__":
+    findings = audit()
+    for finding in findings:
+        print(finding, file=sys.stderr)
+    sys.exit(1 if findings else 0)
