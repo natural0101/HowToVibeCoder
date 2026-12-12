@@ -804,12 +804,6 @@ namespace HowToVibeCoder.Player
                 _weaponShowcaseRoot.localPosition = new Vector3(0f, hoverY, 0.35f);
             }
 
-            if (GameInput.GetKeyDown(KeyCode.R))
-            {
-                GameAppearance.Current.Randomize();
-                GameAppearance.NotifyChanged();
-            }
-
             if (GameInput.GetKeyDown(KeyCode.Escape))
             {
                 SaveAndClose();

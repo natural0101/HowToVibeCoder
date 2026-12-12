@@ -28,6 +28,9 @@ namespace HowToVibeCoder.Progression
     {
         public ConsumableId Id;
         public int Count;
+        // A spent last charge can still have an active effect and a cooldown.
+        public float BuffRemaining;
+        public float CooldownRemaining;
     }
 
     /// <summary>
@@ -36,11 +39,12 @@ namespace HowToVibeCoder.Progression
     [Serializable]
     public sealed class WeaponProgressionSnapshot
     {
-        public int SchemaVersion = 1;
+        public int SchemaVersion = 2;
         public List<WeaponProgressEntry> Weapons = new List<WeaponProgressEntry>();
         public List<string> OwnedBadgeIds = new List<string>();
         public List<string> EquippedBadgeIds = new List<string>();
         public List<ConsumableStackDto> Consumables = new List<ConsumableStackDto>();
+        public float CoffeeTremorRemaining;
         public List<KpiPactId> ActiveKpiPacts = new List<KpiPactId>();
         public int TotalBadgesShredded;
         public int TotalShredCashEarned;
@@ -113,6 +117,7 @@ namespace HowToVibeCoder.Progression
         public const int MinWeaponLevel = 1;
         public const int MaxWeaponLevel = 10;
         public const int MaxEquippedBadges = 4;
+        private const float CoffeeTremorSeconds = 4f;
 
         private static WeaponProgressionState _instance;
         public static WeaponProgressionState Instance => _instance;
@@ -514,6 +519,10 @@ namespace HowToVibeCoder.Progression
             return true;
         }
 
+        // Spray creates a scene-local zone, not a buff that travels with the player.
+        private static bool HasPersonalBuff(ConsumableDef def) =>
+            !def.InstantEffect && def.Id != ConsumableId.AntiBugSpray && def.DurationSeconds > 0f;
+
         public bool UseConsumable(ConsumableId id, Vector3? worldOrigin = null)
         {
             var def = CorporateBadgeCatalog.GetConsumable(id);
@@ -528,13 +537,13 @@ namespace HowToVibeCoder.Progression
             float durationMult = GetAggregatedPassiveStats().ConsumableDurationMultiplier;
             float effectiveDuration = def.DurationSeconds * durationMult;
 
-            if (!def.InstantEffect && effectiveDuration > 0f)
+            if (HasPersonalBuff(def))
                 _activeBuffTimers[id] = effectiveDuration;
 
             switch (id)
             {
                 case ConsumableId.Coffee3In1:
-                    _coffeeTremorRemaining = 4f;
+                    _coffeeTremorRemaining = CoffeeTremorSeconds;
                     break;
 
                 case ConsumableId.AntiBugSpray:
@@ -864,6 +873,7 @@ namespace HowToVibeCoder.Progression
         {
             var snap = new WeaponProgressionSnapshot
             {
+                CoffeeTremorRemaining = _coffeeTremorRemaining,
                 TotalBadgesShredded = _totalBadgesShredded,
                 TotalShredCashEarned = _totalShredCashEarned
             };
@@ -887,7 +897,13 @@ namespace HowToVibeCoder.Progression
 
             foreach (var kv in _consumables)
             {
-                snap.Consumables.Add(new ConsumableStackDto { Id = kv.Key, Count = kv.Value });
+                snap.Consumables.Add(new ConsumableStackDto
+                {
+                    Id = kv.Key,
+                    Count = kv.Value,
+                    BuffRemaining = GetConsumableBuffRemaining(kv.Key),
+                    CooldownRemaining = GetConsumableCooldownRemaining(kv.Key)
+                });
             }
 
             foreach (var pact in _activeKpiPacts)
@@ -895,6 +911,9 @@ namespace HowToVibeCoder.Progression
 
             return snap;
         }
+
+        private static float RestoreSeconds(float seconds, float limit) =>
+            float.IsNaN(seconds) || float.IsInfinity(seconds) ? 0f : Mathf.Clamp(seconds, 0f, limit);
 
         public void ApplySnapshot(WeaponProgressionSnapshot snap)
         {
@@ -956,12 +975,28 @@ namespace HowToVibeCoder.Progression
 
             if (snap.Consumables != null)
             {
+                // A duration badge can be removed between using the consumable and saving.
+                float maxDurationMultiplier = 1f;
+                foreach (var badge in CorporateBadgeCatalog.Badges)
+                    maxDurationMultiplier += Mathf.Max(0f, badge.Modifiers.ConsumableDurationBonus);
+
+                var restoredIds = new HashSet<ConsumableId>();
                 foreach (var stack in snap.Consumables)
                 {
                     var def = CorporateBadgeCatalog.GetConsumable(stack.Id);
-                    if (def != null)
-                        _consumables[stack.Id] = Mathf.Clamp(stack.Count, 0, def.MaxCarry);
+                    if (def == null || !restoredIds.Add(stack.Id)) continue;
+                    _consumables[stack.Id] = Mathf.Clamp(stack.Count, 0, def.MaxCarry);
+
+                    // Version 1 has no timers: missing float fields deserialize as zero.
+                    // Never replay use events, heals or other instant effects on load.
+                    float cooldown = RestoreSeconds(stack.CooldownRemaining, def.CooldownSeconds);
+                    if (cooldown > 0f) _consumableCooldowns[stack.Id] = cooldown;
+                    if (!HasPersonalBuff(def)) continue;
+                    float buff = RestoreSeconds(stack.BuffRemaining, def.DurationSeconds * maxDurationMultiplier);
+                    if (buff > 0f) _activeBuffTimers[stack.Id] = buff;
                 }
+                _coffeeTremorRemaining = RestoreSeconds(snap.CoffeeTremorRemaining,
+                    Mathf.Min(CoffeeTremorSeconds, GetConsumableBuffRemaining(ConsumableId.Coffee3In1)));
             }
 
             if (snap.ActiveKpiPacts != null)

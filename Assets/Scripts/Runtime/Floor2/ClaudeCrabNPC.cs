@@ -420,7 +420,7 @@ namespace HowToVibeCoder.Floor2
             StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.80f, 1.08f);
 
             var gsm = GameStateManager.Instance;
-            if (gsm != null) gsm.AddPocketFrog(120);
+            if (gsm != null) gsm.AddRareFrog();
             var player = PlayerFPSController.Instance;
             if (player != null) player.Health = Mathf.Min(player.MaxHealth, player.Health + 15f);
 

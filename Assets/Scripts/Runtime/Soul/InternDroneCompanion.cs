@@ -203,8 +203,9 @@ namespace HowToVibeCoder.Soul
 
             if (!IsActiveInSolo)
             {
-                // Pause and its settings overlay freeze the trolley in place, cargo included.
-                if (solo && (gsm.CurrentScreen == GameScreen.Pause || gsm.CurrentScreen == GameScreen.Settings))
+                // Keep the mission and cargo throughout the pause stack, not when leaving the shift.
+                if (solo && Time.timeScale == 0f && (gsm.CurrentScreen is GameScreen.Pause or
+                    GameScreen.Settings or GameScreen.Wardrobe or GameScreen.CoopLobby))
                     return;
                 if (_wasSoloVisible)
                 {

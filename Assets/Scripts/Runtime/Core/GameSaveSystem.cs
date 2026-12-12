@@ -44,6 +44,7 @@ namespace HowToVibeCoder.Core
             public bool HasElevatorKeycard, HasGuruAccessChip, ElevatorRepaired, MetVeronika, IsFloor2Unlocked;
             public bool BossDefeated, BossEscapedPursuit;
             public int Verdict, TotalCodersSoldToHr, SeatedCodersCount, PocketFrogCount, PocketFrogValue, SlotCoupons;
+            public int PocketRareFrogs;
             public int CoffeeCharges, BaitStock, Onboarding, ShinyCodersCaught, StoryBeatsMask;
             public float ShiftTimer, TechDebt, SecurityLevel, ProdStability;
             public Vector3 PlayerPos;
@@ -100,7 +101,8 @@ namespace HowToVibeCoder.Core
                     MetVeronika = gsm.MetVeronika, IsFloor2Unlocked = gsm.IsFloor2Unlocked,
                     BossDefeated = gsm.BossDefeated, BossEscapedPursuit = gsm.BossEscapedPursuit, Verdict = (int)gsm.Verdict,
                     TotalCodersSoldToHr = gsm.TotalCodersSoldToHr, SeatedCodersCount = gsm.SeatedCodersCount,
-                    PocketFrogCount = gsm.PocketFrogCount, PocketFrogValue = gsm.PocketFrogValue, SlotCoupons = gsm.SlotCoupons,
+                    PocketFrogCount = gsm.PocketFrogCount, PocketFrogValue = gsm.PocketFrogValue,
+                    PocketRareFrogs = gsm.PocketRareFrogs, SlotCoupons = gsm.SlotCoupons,
                     CoffeeCharges = gsm.CoffeeCharges, BaitStock = gsm.BaitStock, Onboarding = (int)gsm.Onboarding,
                     ShinyCodersCaught = gsm.ShinyCodersCaught, StoryBeatsMask = gsm.StoryBeatsMask,
                     ShiftTimer = gsm.ShiftTimer, TechDebt = gsm.TechDebt, SecurityLevel = gsm.SecurityLevel, ProdStability = gsm.ProdStability,
@@ -226,6 +228,12 @@ namespace HowToVibeCoder.Core
             }
             data.UpperFloorProgress = upperFloor?.ToString(Formatting.None);
             data.WeaponProgressionJson = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.WeaponProgressionJson)])?.ToString(Formatting.None);
+            // Older checkpoints have only the total. Recover a crab reward only
+            // when the cleared encounter and the value rule out an ordinary batch.
+            if (snapshot[nameof(SaveData.PocketRareFrogs)] == null && data.Floor2?.CrabDefeated == true &&
+                data.PocketFrogCount > 0 && data.PocketFrogValue >= GameStateManager.RareFrogValue &&
+                data.PocketFrogValue > (long)data.PocketFrogCount * EconomyProgressionConfig.GetFrogValue(BugFrogTier.Hotfix8Dollar))
+                data.PocketRareFrogs = 1;
             var pose = snapshot[nameof(SaveData.PlayerPos)] as JObject;
             data.UseFloorEntrance = !IsCoordinate(pose?["x"]) || !IsCoordinate(pose?["y"]) || !IsCoordinate(pose?["z"]);
             if (data.Boss != null && !Enum.IsDefined(typeof(ElevatorBossState), data.Boss.State))
@@ -412,6 +420,8 @@ namespace HowToVibeCoder.Core
             gsm.SeatedCodersCount = Mathf.Max(0, data.SeatedCodersCount);
             gsm.PocketFrogCount = Mathf.Max(0, data.PocketFrogCount);
             gsm.PocketFrogValue = Mathf.Max(0, data.PocketFrogValue);
+            gsm.PocketRareFrogs = Mathf.Clamp(data.PocketRareFrogs, 0,
+                Mathf.Min(gsm.PocketFrogCount, gsm.PocketFrogValue / GameStateManager.RareFrogValue));
             gsm.CoffeeCharges = Mathf.Clamp(data.CoffeeCharges, 0, gsm.MaxCoffeeCharges);
             gsm.BaitStock = Mathf.Max(0, data.BaitStock);
             gsm.TechDebt = Mathf.Clamp(data.TechDebt, 0f, 100f);
@@ -464,6 +474,9 @@ namespace HowToVibeCoder.Core
                 if (atEntrance)
                     position = CampaignProgress.Active?.RespawnPosition ?? (Floor2Director.Instance ? Floor2Director.Instance.EntryPosition : PlayerFPSController.LobbyRespawn);
                 float yaw = atEntrance ? (gsm.CurrentFloor == 1 ? 84f : 180f) : data.PlayerYaw;
+                // Establish badge-adjusted caps before clamping absolute checkpoint
+                // values; restoring a badge is not a second equip/heal event.
+                player.SyncPassiveVitals(gsm.GetActivePassiveStats());
                 player.RestoreSavedPose(position, Finite(yaw) ? yaw : player.CurrentYaw,
                     !atEntrance && Finite(data.PlayerPitch) ? data.PlayerPitch : 0f,
                     Finite(data.PlayerHp) && data.PlayerHp > 0f ? data.PlayerHp : player.MaxHealth,

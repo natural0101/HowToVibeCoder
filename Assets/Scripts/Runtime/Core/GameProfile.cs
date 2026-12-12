@@ -9,6 +9,9 @@ namespace HowToVibeCoder.Core
     // before its exit callbacks. Normal gameplay continues to use Unity's profile.
     internal static class GameProfile
     {
+        internal static bool ReviewRequested { get; } =
+            Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1";
+
         internal static bool IsMenuReviewArgument(string arg) =>
             arg == "-reviewMenus" || arg == "-reviewMenuSuite";
 
@@ -16,7 +19,7 @@ namespace HowToVibeCoder.Core
         internal static bool IsCampaignAudit => false;
 #else
         internal static bool IsCampaignAudit { get; } =
-            Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1" &&
+            ReviewRequested &&
             Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "-reviewCampaignSuite" || arg == "-captureClaudeCrabVideo" || IsMenuReviewArgument(arg));
 #endif
         private static readonly Dictionary<string, object> AuditPrefs =

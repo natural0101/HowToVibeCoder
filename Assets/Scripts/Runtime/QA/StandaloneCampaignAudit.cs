@@ -1564,6 +1564,7 @@ namespace HowToVibeCoder.QA
 
             int prevFrogs = gsm.PocketFrogCount;
             int prevFrogVal = gsm.PocketFrogValue;
+            int prevRare = gsm.PocketRareFrogs;
 
             // 1. Real raycast + InputSystem Key.E pickup (equips permanent 1P 3D Plunger tool)
             var pCol = pickup.GetComponentInChildren<Collider>();
@@ -1955,6 +1956,7 @@ namespace HowToVibeCoder.QA
                 int prevDirCash = gsm.Cash;
                 int prevFrogCountSnap = gsm.PocketFrogCount;
                 int prevFrogValSnap = gsm.PocketFrogValue;
+                int rareSnap = gsm.PocketRareFrogs;
 
                 var intakeCol = intakeStation.GetComponent<Collider>() ?? intakeStation.GetComponentInChildren<Collider>();
                 Vector3 intakeAim = intakeCol != null ? intakeCol.bounds.center : intakeStation.transform.position + Vector3.up * 0.6f;
@@ -1977,12 +1979,14 @@ namespace HowToVibeCoder.QA
                 _report.crabOnboardingDeliveryVerified = targetedIntake
                     && (prevNodes & 1) != 0
                     && gsm.PocketFrogCount == frogsBefore
+                    && rareSnap == 1 && gsm.PocketRareFrogs == 0
                     && gsm.Cash > prevDirCash;
                 f2DirCheck.FrogsDelivered = prevDelivered;
                 f2DirCheck.CompletedNodes = prevNodes;
                 gsm.Cash = prevDirCash;
                 gsm.PocketFrogCount = prevFrogCountSnap;
                 gsm.PocketFrogValue = prevFrogValSnap;
+                gsm.PocketRareFrogs = rareSnap;
             }
             if (!_report.crabOnboardingDeliveryVerified)
             { ReleaseInputs(); Fail("Onboarding Intake raycast + Key.E failed to accept crab rare bug-frog after Node 0 completion"); yield break; }
@@ -2079,6 +2083,13 @@ namespace HowToVibeCoder.QA
                 | (1 << (int)WeaponType.SawedOff);
             int frogsAfterLoad = gsm.PocketFrogCount;
             int frogValAfterLoad = gsm.PocketFrogValue;
+            int rareAfterLoad = gsm.PocketRareFrogs;
+            if (rareAfterLoad != 1 || frogValAfterLoad < GameStateManager.RareFrogValue)
+            {
+                ReleaseInputs();
+                Fail("Crab reward lost its rarity on Floor 2 reload");
+                yield break;
+            }
 
             // Verify normal toilet flush is genuinely re-enabled via real InputSystem Key.E after defeating Claude-Crab & reloading save
             AimPlayerAt(player, pumpFeet, bowlAim);
@@ -2248,6 +2259,7 @@ namespace HowToVibeCoder.QA
                 if (extraBubble != null) Destroy(extraBubble.gameObject);
             gsm.PocketFrogCount = frogsAfterLoad;
             gsm.PocketFrogValue = frogValAfterLoad;
+            gsm.PocketRareFrogs = rareAfterLoad;
             _report.claudeCrabAllWeaponsVerified = uziDamaged && shotgunDamaged && netDamaged;
             if (!_report.claudeCrabAllWeaponsVerified)
             {
@@ -2337,6 +2349,7 @@ namespace HowToVibeCoder.QA
             gsm.OwnedWeaponsMask = prevMask;
             gsm.PocketFrogCount = prevFrogs;
             gsm.PocketFrogValue = prevFrogVal;
+            gsm.PocketRareFrogs = prevRare;
             ws.Equip(WeaponType.Belt);
             player.RestoreSavedPose(player.transform.position, player.CurrentYaw, 0f, 100f, 100f);
             Floor2PlungerPickup.ResetForNewAttempt();

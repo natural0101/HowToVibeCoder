@@ -153,26 +153,36 @@ namespace HowToVibeCoder.Floor2
         {
             var gsm = GameStateManager.Instance;
             if (gsm == null) return false;
-            if ((CompletedNodes & 1) != 0)
+            bool cleared = (CompletedNodes & 1) != 0;
+            if (gsm.PocketFrogCount <= 0)
             {
-                if (gsm.PocketFrogCount <= 0)
-                {
-                    Banner("Онбординг уже закрыт. Редких жабычей можно принести сюда.", "Onboarding is already cleared. You can bring rare bug-frogs here.");
-                    return false;
-                }
-                int count = gsm.PocketFrogCount;
-                int val = gsm.PocketFrogValue;
-                gsm.PocketFrogCount = 0;
-                gsm.PocketFrogValue = 0;
-                gsm.AddCash(ScaleFloor2Payout(Mathf.Max(val, count * 120)),
-                    LocalizationDB.T("Редкий жабыч (онбординг)", "Rare bug-frog (onboarding)", "稀有漏洞蛙（入职）"));
-                Banner("Редкий жабыч принят на стойке онбординга!", "Rare bug-frog accepted at onboarding!", "稀有漏洞蛙已在入职台提交！");
-                return true;
+                if (cleared) Banner("Онбординг уже закрыт. Пойманных жабычей можно сдать здесь.", "Onboarding is complete. You can still turn in bug-frogs here.", "入职已完成。仍可在此提交漏洞蛙。");
+                else Banner("Поймай жабычей сачком и принеси к стойке онбординга.", "Catch bug-frogs with the net and bring them to onboarding.");
+                return false;
             }
-            int take = Mathf.Min(3 - FrogsDelivered, gsm.PocketFrogCount);
-            if (take <= 0) { Banner("Поймай жабычей сачком и принеси к стойке онбординга.", "Catch bug-frogs with the net and bring them to onboarding."); return false; }
-            int value = Mathf.RoundToInt(gsm.PocketFrogValue * (take / (float)gsm.PocketFrogCount));
-            gsm.PocketFrogCount -= take; gsm.PocketFrogValue = Mathf.Max(0, gsm.PocketFrogValue - value);
+
+            // Pay the actual pocket value after onboarding. Before 3/3, a rare
+            // frog still counts towards the quota AND keeps its cash reward.
+            int rare = gsm.PocketRareFrogs;
+            int rareValue = rare * GameStateManager.RareFrogValue;
+            int ordinary = gsm.PocketFrogCount - rare;
+            int ordinaryValue = gsm.PocketFrogValue - rareValue;
+            int needed = cleared ? 0 : Mathf.Max(0, 3 - FrogsDelivered);
+            int used = cleared ? ordinary : Mathf.Min(ordinary, Mathf.Max(0, needed - rare));
+            int take = Mathf.Min(needed, used + rare);
+            int usedValue = used == ordinary ? ordinaryValue : (int)((long)ordinaryValue * used / ordinary);
+            gsm.PocketFrogCount = ordinary - used;
+            gsm.PocketFrogValue = ordinaryValue - usedValue;
+            gsm.PocketRareFrogs = 0;
+            int payout = rareValue + (cleared ? usedValue : 0);
+            if (payout > 0)
+            {
+                bool rareOnly = rare > 0 && (!cleared || ordinary == 0);
+                gsm.AddCash(ScaleFloor2Payout(payout), rareOnly
+                    ? LocalizationDB.T("Редкий жабыч (онбординг)", "Rare bug-frog (onboarding)", "稀有漏洞蛙（入职）")
+                    : LocalizationDB.T("Сдача жабычей", "Bug-frogs turned in", "提交漏洞蛙"));
+            }
+            if (cleared) return true;
             FrogsDelivered += take;
             if (FrogsDelivered >= 3) CompleteNode(0);
             else Banner("Партия принята. Нужно ещё жабычей.", "Batch accepted. Bring the remaining bug-frogs.");

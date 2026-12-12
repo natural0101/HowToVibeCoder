@@ -230,6 +230,7 @@ namespace HowToVibeCoder.Coop
 
         private void TryInitializeCliLanSelfTest()
         {
+            if (!GameProfile.ReviewRequested) return;
             string[] cliArgs = Environment.GetCommandLineArgs();
             for (int i = 0; i < cliArgs.Length; i++)
             {

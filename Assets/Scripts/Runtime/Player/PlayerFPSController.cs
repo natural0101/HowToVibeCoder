@@ -1054,7 +1054,7 @@ namespace HowToVibeCoder.Player
             else if (GameInput.GetKeyDown(KeyCode.Alpha0)) TryUseConsumableHotkey(gsm, ConsumableId.DeadlineBar);
         }
 
-        private void SyncPassiveVitals(AggregatedPassiveStats passives)
+        internal void SyncPassiveVitals(AggregatedPassiveStats passives)
         {
             float targetMaxHp = Mathf.Max(50f, _baseMaxHealth + passives.BonusMaxHp);
             if (!Mathf.Approximately(MaxHealth, targetMaxHp))

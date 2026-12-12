@@ -599,6 +599,8 @@ namespace HowToVibeCoder.Core
         public int BaitStock = 1;
         public int PocketFrogCount = 0;
         public int PocketFrogValue = 0;
+        internal const int RareFrogValue = 120;
+        internal int PocketRareFrogs;
         public bool HasGuruAccessChip = false;
         public bool HasElevatorKeycard = false;
         public bool ElevatorRepaired = false;
@@ -696,8 +698,7 @@ namespace HowToVibeCoder.Core
             if (GameSaveSystem.ApplyPendingLoad()) yield break;
             if (newShift.HasValue)
             {
-                HasStartedShift = false;
-                StartNewShift(newShift.Value);
+                BeginFreshShift(newShift.Value);
                 yield break;
             }
             SetScreen(CurrentScreen, true);
@@ -1059,6 +1060,9 @@ namespace HowToVibeCoder.Core
         public void StartNewShift(bool skipIntroComic = false)
         {
             GameSaveSystem.CancelPendingLoad();
+            // The progression singleton lives across scenes. Clear it before a fresh
+            // shift spawns actors, never during an elevator ride or Continue.
+            WeaponProgressionState.EnsureInstance().InitializeDefaults();
             if (HasStartedShift || CurrentFloor != 1)
             {
                 _newShiftAfterReload = skipIntroComic;
@@ -1066,7 +1070,11 @@ namespace HowToVibeCoder.Core
                 UnityEngine.SceneManagement.SceneManager.LoadScene("Floor1_Entropic");
                 return;
             }
-            _newShiftAfterReload = null;
+            BeginFreshShift(skipIntroComic);
+        }
+
+        private void BeginFreshShift(bool skipIntroComic)
+        {
             HasStartedShift = true;
             ShiftTimer = 0f;
             HowToVibeCoder.Player.PlayerFPSController.Instance?.TeleportToEntranceSpawn();
@@ -1194,6 +1202,12 @@ namespace HowToVibeCoder.Core
             OnEconomyChanged?.Invoke();
         }
 
+        internal void AddRareFrog()
+        {
+            PocketRareFrogs = AddClamped(PocketRareFrogs, 1);
+            AddPocketFrog(RareFrogValue);
+        }
+
         public void AddPocketFrog(int dollarValue)
         {
             PocketFrogCount = AddClamped(PocketFrogCount, 1);
@@ -1220,6 +1234,7 @@ namespace HowToVibeCoder.Core
             int count = PocketFrogCount;
             PocketFrogCount = 0;
             PocketFrogValue = 0;
+            PocketRareFrogs = 0;
             AddCash(payout, LocalizationDB.FormatT("Сдано жабычей: {0}", "Bug-frogs deposited: {0}", count));
             TryTriggerStoryBeat(1 << 1, LocalizationDB.T(
                 "Герой: Неплохой навар с жабычей! Хватаю Сачок за $15 — или сразу иду трясти вайб-кодеров в опенспейсе.",

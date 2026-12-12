@@ -288,7 +288,7 @@ namespace HowToVibeCoder.UI
         private Text _videoResolutionLabel;
         private Button _videoResolutionPrevious;
         private Button _videoResolutionNext;
-        private float _nextVideoDisplayRefresh;
+        private float _nextSettingsRefresh;
         private readonly Image[] _videoQualityBtnBgs = new Image[3];
         private Image _videoFullscreenBtnBg;
         private Text _videoFullscreenBtnLbl;
@@ -623,7 +623,7 @@ namespace HowToVibeCoder.UI
                     UpdateMainMenuCameraOrbit();
                     if (_autoCaptureMenuShotPath == null)
                     {
-                        var cmdArgs = Environment.GetCommandLineArgs();
+                        var cmdArgs = GameProfile.ReviewRequested ? Environment.GetCommandLineArgs() : Array.Empty<string>();
                         _autoCaptureMenuShotPath = string.Empty;
                         for (int ai = 0; ai < cmdArgs.Length - 1; ai++)
                         {
@@ -676,10 +676,9 @@ namespace HowToVibeCoder.UI
                     UpdateBossBar();
                     break;
                 case GameScreen.Wardrobe:
-                    if (_wardrobeTab == 0 && GameInput.GetKeyDown(KeyCode.R))
-                    {
-                        RefreshWardrobeUI();
-                    }
+                    if (_wardrobeRandomButton && _wardrobeRandomButton.isActiveAndEnabled &&
+                        _wardrobeRandomButton.IsInteractable() && GameInput.GetKeyDown(KeyCode.R))
+                        _wardrobeRandomButton.onClick.Invoke();
                     break;
                 case GameScreen.SlotMachine:
                     UpdateSlotMachine();
@@ -698,11 +697,12 @@ namespace HowToVibeCoder.UI
                     UpdateDossierHotkeys();
                     break;
                 case GameScreen.Settings:
-                    // SetResolution finishes after the current frame; show the observed mode, also after Alt+Enter.
-                    if (_settingsTab == SettingsTabVideo && Time.unscaledTime >= _nextVideoDisplayRefresh)
+                    // Display changes and LAN joins can finish after the click, including while paused.
+                    if (Time.unscaledTime >= _nextSettingsRefresh)
                     {
-                        _nextVideoDisplayRefresh = Time.unscaledTime + 0.25f;
-                        RefreshVideoSettingsUI();
+                        _nextSettingsRefresh = Time.unscaledTime + 0.25f;
+                        if (_settingsTab == SettingsTabVideo) RefreshVideoSettingsUI();
+                        else if (_settingsTab == SettingsTabCoop) RefreshCoopSettingsStatus();
                     }
                     if (GameInput.GetKeyDown(KeyCode.Escape)) CloseSettingsReturn();
                     break;
@@ -5160,6 +5160,17 @@ namespace HowToVibeCoder.UI
                 if (_settingsTabLabels[i]) _settingsTabLabels[i].rectTransform.anchoredPosition = active ? new Vector2(0f, 3f) : new Vector2(0f, 1f);
             }
             if (_settingsTab == SettingsTabVideo) RefreshVideoSettingsUI();
+            else if (_settingsTab == SettingsTabCoop) RefreshCoopSettingsStatus();
+        }
+
+        private void RefreshCoopSettingsStatus()
+        {
+            if (!_coopStatusText) return;
+            var session = LanCoopSession.Instance;
+            string status = session ? session.StatusText : null;
+            _coopStatusText.text = string.IsNullOrWhiteSpace(status)
+                ? LocalizationDB.T("Статус: Одиночная смена", "Status: Solo Shift", "状态：单人班次")
+                : status;
         }
 
         private void CloseSettingsReturn()
@@ -5543,7 +5554,7 @@ namespace HowToVibeCoder.UI
             CreateIndieIcon(statusBanner.transform, "StatusDot", "indie_icon_dot_green.png", new Vector2(20f, 3f), 22f,
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
             _coopStatusText = CreateIndieText(statusBanner.transform, "CoopStatus",
-                LocalizationDB.T("Статус: Одиночная смена", "Status: Solo Shift"),
+                string.Empty,
                 20, IndieCream, new Vector2(54f, 3f), new Vector2(760f, 36f), TextAnchor.MiddleLeft,
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
             FitLabelWithinCell(_coopStatusText, 14);
@@ -5554,7 +5565,6 @@ namespace HowToVibeCoder.UI
                 new Vector2(24f, -100f), new Vector2(834f, 70f), () =>
                 {
                     LanCoopSession.Instance?.StartCoopHost(true);
-                    if (_coopStatusText != null && LanCoopSession.Instance != null) _coopStatusText.text = LanCoopSession.Instance.StatusText;
                     GameStateManager.Instance?.SetScreen(GameScreen.CoopLobby);
                 },
                 iconFile: "indie_icon_coop.png", fontSize: 22, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
@@ -5587,7 +5597,7 @@ namespace HowToVibeCoder.UI
                 {
                     string ip = _coopIpInput != null && !string.IsNullOrWhiteSpace(_coopIpInput.text) ? _coopIpInput.text : "127.0.0.1";
                     LanCoopSession.Instance?.JoinHost(ip);
-                    if (_coopStatusText != null && LanCoopSession.Instance != null) _coopStatusText.text = LanCoopSession.Instance.StatusText;
+                    RefreshCoopSettingsStatus();
                 },
                 iconFile: null, fontSize: 21, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
