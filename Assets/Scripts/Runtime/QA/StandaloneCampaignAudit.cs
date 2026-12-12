@@ -153,7 +153,18 @@ namespace HowToVibeCoder.QA
 
         private void Start()
         {
-            if (_folder != null) StartCoroutine(RunGuarded(RunRoutine()));
+            if (_folder == null) return;
+            GameSaveSystem.OnTravelArrived += CheckArrivalIncome;
+            StartCoroutine(RunGuarded(RunRoutine()));
+        }
+
+        private void OnDestroy() => GameSaveSystem.OnTravelArrived -= CheckArrivalIncome;
+
+        private void CheckArrivalIncome(int floor)
+        {
+            var state = GameStateManager.Instance;
+            if (!_finished && state && state.LastCashGainAmount != 0)
+                Fail($"F{floor} reported a phantom payment of ${state.LastCashGainAmount} before the arrival checkpoint");
         }
 
         // Unity drives nested iterators separately; catch failures at the step that raised them.

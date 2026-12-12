@@ -730,7 +730,9 @@ namespace HowToVibeCoder.Core
 
         private void Update()
         {
-            if (CurrentScreen != GameScreen.Playing) return;
+            // Start waits a frame for scene actors before restoring a checkpoint.
+            // Never run the economy against the destination's temporary empty wallet.
+            if (CurrentScreen != GameScreen.Playing || GameSaveSystem.IsLoadPending) return;
 
             float dt = Time.deltaTime;
             ShiftTimer += dt;
