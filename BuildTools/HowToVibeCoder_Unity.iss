@@ -47,6 +47,10 @@ english.UninstallProgram=Uninstall {#MyAppName}
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
+[InstallDelete]
+; Pre-staging installers copied the development override next to the executable.
+Type: files; Name: "{app}\steam_appid.txt"; Check: IsLegacyTestAppId
+
 [Files]
 Source: "{#MyBuildSource}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildSource}\*"; DestDir: "{app}"; Excludes: "{#MyAppExeName},steam_appid.txt,*_BurstDebugInformation_DoNotShip,*_BackUpThisFolder_ButDontShipItWithYourGame,*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -59,3 +63,17 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDi
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function IsLegacyTestAppId: Boolean;
+var
+  Value: AnsiString;
+  AppIdFile: String;
+begin
+  Result := False;
+  if not FileExists(ExpandConstant('{app}\{#MyAppExeName}')) then Exit;
+  if not FileExists(ExpandConstant('{app}\HowToVibeCoder_Data\app.info')) then Exit;
+  AppIdFile := ExpandConstant('{app}\steam_appid.txt');
+  if LoadStringFromFile(AppIdFile, Value) then
+    Result := Trim(String(Value)) = '480';
+end;
