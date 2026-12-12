@@ -164,6 +164,61 @@ namespace HowToVibeCoder.Editor
                 primary.Cash == victoryCash, "The repaired primary independently resumes the same verdict and reward");
         }
 
+        private static async Task CheckLastFrog(string save)
+        {
+            G.StartNewShift(true);
+            await loop.Frames(12);
+            var frogs = BugFrogManager.Instance;
+            int quota = EconomyProgressionConfig.GetMaxFrogsPerFloor();
+            Check(frogs.UncaughtOnFloor == quota && frogs.TotalSpawnedOnFloor == 1,
+                "The tracker counts both active frogs and future arrivals");
+            Check(GameSaveSystem.SaveNow(), "Saved with a live frog");
+            var snapshot = JObject.Parse(File.ReadAllText(save));
+            snapshot["Floor1Frogs"]["Issued"] = quota;
+            var sceneStations = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
+            var coffee = sceneStations.Single(o => o.Kind == StationKind.CoffeeMachine);
+            var tracker = sceneStations.Single(o => o.Kind == StationKind.BugTerminal);
+            var coffeePosition = coffee.transform.position;
+            var trackerFacing = tracker.transform.rotation;
+            var fixtures = snapshot["Stations"];
+            fixtures.Single(o => (string)o["Key"] == coffee.SaveKey)["Position"] =
+                new JObject { ["x"] = 2.96f, ["y"] = 0f, ["z"] = 12.22f };
+            fixtures.Single(o => (string)o["Key"] == tracker.SaveKey)["Rotation"] =
+                new JObject { ["x"] = 0f, ["y"] = 0f, ["z"] = 0f, ["w"] = 1f };
+            File.WriteAllText(save, snapshot.ToString());
+            await LoadCheckpointAsync(() => loop.Frames(1));
+            await loop.Frames(3);
+            frogs = BugFrogManager.Instance;
+            InteractableStation Tracker() => Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
+                .First(s => s.Kind == StationKind.BugTerminal);
+            var terminal = Tracker();
+            var machine = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
+                .Single(o => o.Kind == StationKind.CoffeeMachine);
+            Check(Vector3.Distance(machine.transform.position, coffeePosition) < .001f &&
+                Quaternion.Angle(terminal.transform.rotation, trackerFacing) < .1f,
+                "Loading an earlier floor plan preserves the authored coffee and tracker placements");
+            Check(frogs.RemainingFloorFrogs == 0 && frogs.UncaughtOnFloor == 1 && terminal.GetPromptText().Contains("1"),
+                "Last live frog is still available after restoring the issued quota");
+            var last = Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Single();
+            int amount = last.DollarValue;
+            last.Interact(P.gameObject);
+            Check(frogs.UncaughtOnFloor == 0 && G.PocketFrogCount == 1 && terminal.GetPromptText().Contains("$" + amount),
+                "Final catch immediately changes the prompt to the actual deposit");
+            int balance = G.Cash;
+            terminal.Interact(P.gameObject);
+            Check(G.Cash == balance + amount && G.PocketFrogCount == 0, "Final deposit pays once");
+            await Reload();
+            terminal = Tracker();
+            string banner = null;
+            void Observe(string message, float seconds) => banner = message;
+            G.OnBannerRequested += Observe;
+            terminal.Interact(P.gameObject);
+            G.OnBannerRequested -= Observe;
+            Check(BugFrogManager.Instance.UncaughtOnFloor == 0 && G.Cash == balance + amount &&
+                terminal.GetPromptText().IndexOf('$') < 0 && banner == G.GetCurrentObjectiveText() && !string.IsNullOrEmpty(banner),
+                "Exhausted tracker survives reload and offers the next objective without paying twice");
+        }
+
         private static async Task CheckBaitArrivals(string save)
         {
             // Save while the floor is empty, both before and after the
@@ -465,6 +520,7 @@ namespace HowToVibeCoder.Editor
                     Check(!G.BossDefeated && !G.ElevatorRepaired && B.State == ElevatorBossState.Inactive && P.transform.position.y < -3f,
                         "New game resets boss and returns to ground hall");
                     await VerifyCheckpointRecovery(save, finalCash);
+                    await CheckLastFrog(save);
                     Check(existingTemporaries.SetEquals(Directory.GetFiles(directory, temporaryPattern)) && !File.Exists(save + ".tmp"),
                         "Successful, rejected and recovery saves left no temporary checkpoints behind");
                 }

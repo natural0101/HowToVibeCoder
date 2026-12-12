@@ -1394,7 +1394,8 @@ namespace HowToVibeCoder.Core
                 if (Cash >= GetEffectivePrice(WeaponCatalog[0]))
                     return LocalizationDB.T("Купи сачок у Вероники за $15 [E]. Откроется западное крыло.",
                         "Buy the $15 net from Veronika [E] to open the west wing.", "找维罗妮卡花 $15 买捕网 [E]，打开西翼。");
-                if (Onboarding < OnboardingStep.BuyNet)
+                if (Onboarding < OnboardingStep.BuyNet &&
+                    (!BugFrogManager.Instance || BugFrogManager.Instance.UncaughtOnFloor > 0))
                     return LocalizationDB.T("Поймай жабыча у ресепшена [E]. Сачок пока не нужен.",
                         "Catch a bug-frog near reception [E]. No net needed yet.", "在前台附近抓一只漏洞蛙 [E]，暂时不需要网。");
             }

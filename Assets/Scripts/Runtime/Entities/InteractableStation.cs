@@ -235,9 +235,11 @@ namespace HowToVibeCoder.Entities
         {
             IsOccupied = saved.Occupied;
             IsEmpty = saved.Empty;
-            transform.SetPositionAndRotation(saved.Position, saved.Rotation);
+            // Layout belongs to the loaded scene, not an earlier version of the office.
+            // Only a tipped cooler changes pose as part of gameplay.
             if (Kind == StationKind.WaterCooler && IsEmpty)
             {
+                transform.SetPositionAndRotation(saved.Position, saved.Rotation);
                 CreatePuddle(saved.PuddlePosition);
                 ElectrifiedTimer = Mathf.Max(0f, saved.Electrified);
                 if (ElectrifiedTimer > 0f && _puddleObj)
@@ -299,9 +301,7 @@ namespace HowToVibeCoder.Entities
                 StationKind.ServerRack when gsm != null && gsm.InOutage => LocalizationDB.T("[E] СЕРВЕРНАЯ: АВАРИЯ P1 — УСТАНОВИТЬ ХОТФИКС!", "[E] SERVER ROOM: P1 OUTAGE — DEPLOY HOTFIX!"),
                 StationKind.ServerRack when gsm != null && gsm.TechDebt >= RackServiceThreshold => LocalizationDB.FormatT("[E] Серверная: сбросить Техдолг ({0}%)", "[E] Server Room: clear Tech Debt ({0}%)", Mathf.RoundToInt(gsm.TechDebt)),
                 StationKind.ServerRack => LocalizationDB.T("[E] Серверная: всё в норме (проверить статус)", "[E] Server Room: all systems nominal (check status)"),
-                StationKind.BugTerminal => gsm != null && gsm.PocketFrogCount > 0
-                    ? LocalizationDB.FormatT("[E] Сдать Джаба-жаб ({0} шт. / +${1})", "[E] Deposit Jaba-frogs ({0} / +${1})", gsm.PocketFrogCount, gsm.PocketFrogPayout)
-                    : LocalizationDB.T("[E] Баг-трекер (поймай Джаба-жаб)", "[E] Bug-Tracker (catch Jaba-frogs first)"),
+                StationKind.BugTerminal => TrackerPrompt(gsm),
                 StationKind.CoffeeMachine => LocalizationDB.T("[E] Заварить эспрессо (полный запас)", "[E] Brew Espresso (full refill)"),
                 StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить бесплатный Wi-Fi на ЯблоБуке", "[E] Activate Free Wi-Fi Bait on MacBook"),
                 StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер (лужа для перегрева/тока)", "[E] Kick Water Cooler (puddle for stun/shock)"),
@@ -324,6 +324,21 @@ namespace HowToVibeCoder.Entities
             };
         }
 
+        private static string TrackerPrompt(GameStateManager game)
+        {
+            if (game.PocketFrogCount > 0)
+                return string.Format(LocalizationDB.T("[E] Жабычи: {0}. Сдать за ${1}",
+                    "[E] Bug-frogs: {0}. Turn in for ${1}", "[E] 提交 {0} 只漏洞蛙，领取 ${1}"),
+                    game.PocketFrogCount, game.PocketFrogPayout);
+            var frogs = BugFrogManager.Instance;
+            if (!frogs) return LocalizationDB.T("[E] Баг-трекер", "[E] Bug Tracker", "[E] 漏洞追踪器");
+            int left = frogs.UncaughtOnFloor;
+            return left == 0
+                ? LocalizationDB.T("[E] Все жабычи сданы. Что дальше?", "[E] All bug-frogs turned in. What's next?", "[E] 漏洞蛙已全部提交。下一步？")
+                : string.Format(LocalizationDB.T("[E] Баг-трекер: осталось поймать {0}", "[E] Bug Tracker: {0} left to catch",
+                    "[E] 漏洞追踪器：还需捕捉 {0} 只"), left);
+        }
+
         public void Interact(GameObject interactor)
         {
             var gsm = GameStateManager.Instance;
@@ -337,8 +352,11 @@ namespace HowToVibeCoder.Entities
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.75f);
                     else if (FloorThreatDirector.Instance != null && FloorThreatDirector.Instance.CanCommission(this))
                         FloorThreatDirector.Instance.Commission(this);
+                    else if (BugFrogManager.Instance && BugFrogManager.Instance.UncaughtOnFloor == 0)
+                        gsm.RequestBanner(gsm.GetCurrentObjectiveText(), 4f);
                     else
-                        gsm.RequestBanner(LocalizationDB.T("В карманах пусто — поймай Джаба-жаб у ресепшена!", "No frogs in pockets — catch Jaba-frogs near reception!"), 2.4f);
+                        gsm.RequestBanner(LocalizationDB.T("Ищи жабычей у вентиляции возле ресепшена.",
+                            "Look for bug-frogs by the vents near reception.", "在前台附近的通风口寻找漏洞蛙。"), 3f);
                     break;
 
                 case StationKind.ServerRack:

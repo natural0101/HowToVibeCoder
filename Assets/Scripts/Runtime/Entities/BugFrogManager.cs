@@ -15,6 +15,19 @@ namespace HowToVibeCoder.Entities
         public int TotalSpawnedOnFloor => _totalSpawnedOnFloor;
         public int RemainingFloorFrogs => Mathf.Max(0, EconomyProgressionConfig.GetMaxFrogsPerFloor() - _totalSpawnedOnFloor);
 
+        // The last spawn can still be hopping around. A caught actor remains in the list
+        // until Unity finishes the frame, so neither the issued quota nor Count is enough.
+        public int UncaughtOnFloor
+        {
+            get
+            {
+                int count = RemainingFloorFrogs;
+                foreach (var frog in _frogs)
+                    if (frog.Npc && !frog.Npc.IsCaught) count++;
+                return count;
+            }
+        }
+
         private sealed class FloorFrog
         {
             public BugFrogNPC Npc;
