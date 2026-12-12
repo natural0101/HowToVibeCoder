@@ -109,8 +109,11 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.BossStart => LocalizationDB.T("[E] Запустить ферму", "[E] Start the farm"),
             Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket when Floor3Director.Instance.Verdict != 0 =>
                 LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
-            Floor3StationKind.SettlementFixed => LocalizationDB.T("[E] Зафиксировать расчёт: $6000", "[E] Settle at fixed rate: $6000", "[E] 按固定汇率结算：$6000"),
-            Floor3StationKind.SettlementMarket => LocalizationDB.FormatT("[E] Рыночный расчёт: ×{0:0.00}", "[E] Market settlement: ×{0:0.00}", Floor3Director.Instance.TokenRate),
+            Floor3StationKind.SettlementFixed => string.Format(LocalizationDB.T(
+                "[E] Фиксированная выплата: ${0}", "[E] Fixed payout: ${0}", "[E] 固定结算：${0}"), Floor3Director.Instance.SettlementPayout(market: false)),
+            Floor3StationKind.SettlementMarket => string.Format(LocalizationDB.T(
+                "[E] По курсу ×{0:0.00}: ${1}", "[E] Market ×{0:0.00}: ${1}", "[E] 按市价 ×{0:0.00} 结算：${1}"),
+                Floor3Director.Instance.TokenRate, Floor3Director.Instance.SettlementPayout(market: true)),
             Floor3StationKind.Exit when Floor3Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
             Floor3StationKind.Exit => LocalizationDB.T("[E] Лифт в отдел кибербезопасности", "[E] Lift to Cybersecurity"),

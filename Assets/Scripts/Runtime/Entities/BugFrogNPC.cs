@@ -39,6 +39,8 @@ namespace HowToVibeCoder.Entities
         private Quaternion _takeoffPitch = Quaternion.identity;
         private float _landingTimeLeft;
         private bool _caught;
+        internal bool IsCaught => _caught;
+        internal Vector3 SaveLanding => _airborne ? _hopEnd : transform.position;
         private Vector3 _spawnAnchor;
         private bool _departmentWander;
         private readonly List<Material> _ownedMaterials = new();

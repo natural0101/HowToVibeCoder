@@ -41,6 +41,54 @@ namespace HowToVibeCoder.Entities
             _totalSpawnedOnFloor = 0;
         }
 
+        [System.Serializable] public struct SavedFrog
+        {
+            public BugFrogTier Tier;
+            public Vector3 Landing;
+            public float Yaw;
+        }
+
+        [System.Serializable] public sealed class Snapshot
+        {
+            public int Issued, NextVent;
+            public float SpawnDelay;
+            public SavedFrog[] Alive;
+        }
+
+        internal Snapshot CaptureState()
+        {
+            var alive = new List<SavedFrog>(_frogs.Count);
+            foreach (var entry in _frogs)
+            {
+                var frog = entry.Npc;
+                // Destroy is deferred to frame end; never duplicate a frog already in a pocket.
+                if (!frog || frog.IsCaught) continue;
+                alive.Add(new SavedFrog { Tier = frog.Tier, Landing = frog.SaveLanding, Yaw = frog.transform.eulerAngles.y });
+            }
+            return new Snapshot { Issued = _totalSpawnedOnFloor, NextVent = _ventIndex,
+                SpawnDelay = _spawnTimer, Alive = alive.ToArray() };
+        }
+
+        internal void RestoreState(Snapshot saved, int pocketCount)
+        {
+            ClearFrogs();
+            // Legacy saves did not record turn-ins. Count only known captures;
+            // inventing the rest could leave a new player without a first catch.
+            int maxIssued = EconomyProgressionConfig.GetMaxFrogsPerFloor(3);
+            _totalSpawnedOnFloor = Mathf.Clamp(Mathf.Max(saved?.Issued ?? 0, pocketCount), 0, maxIssued);
+            if (saved == null) return;
+            _ventIndex = Mathf.Clamp(saved.NextVent, 0, VentMouths.Length - 1);
+            _spawnTimer = Mathf.Clamp(saved.SpawnDelay, 0f, 5.5f);
+            if (saved.Alive == null) return;
+            int limit = Mathf.Min(EconomyProgressionConfig.GetMaxConcurrentFrogs(3), _totalSpawnedOnFloor - pocketCount);
+            foreach (var frog in saved.Alive)
+            {
+                if (_frogs.Count >= limit) break;
+                if ((uint)frog.Tier > (uint)BugFrogTier.Hotfix8Dollar) continue;
+                CreateFrog(frog.Tier, frog.Landing, Quaternion.Euler(0f, frog.Yaw, 0f), emerging: false);
+            }
+        }
+
         private static readonly Vector3[] VentMouths =
         {
             new Vector3(8.2f, 0f, 11.65f),
@@ -61,9 +109,15 @@ namespace HowToVibeCoder.Entities
 
         private void OnDestroy()
         {
+            ClearFrogs();
+            if (Instance == this) Instance = null;
+        }
+
+        private void ClearFrogs()
+        {
             foreach (var frog in _frogs)
                 if (frog.Npc) { frog.Npc.gameObject.SetActive(false); Destroy(frog.Npc.gameObject); }
-            if (Instance == this) Instance = null;
+            _frogs.Clear();
         }
 
         private void Update()
@@ -105,15 +159,21 @@ namespace HowToVibeCoder.Entities
                 tier = BugFrogTier.Syntax2Dollar;
             }
 
+            CreateFrog(tier, pos, Quaternion.LookRotation(direction), emerging: true);
+            _totalSpawnedOnFloor++;
+            return true;
+        }
+
+        private void CreateFrog(BugFrogTier tier, Vector3 pos, Quaternion rotation, bool emerging)
+        {
             var go = new GameObject($"BugFrog_{tier}");
             var frog = go.AddComponent<BugFrogNPC>();
             frog.Initialize(tier, pos);
-            go.transform.rotation = Quaternion.LookRotation(direction);
+            go.transform.rotation = rotation;
             var visual = go.transform.Find("FrogVisualRoot");
-            if (visual) visual.localPosition = Vector3.back * EmergenceDistance;
-            _totalSpawnedOnFloor++;
-            _frogs.Add(new FloorFrog { Npc = frog, Visual = visual, SpawnedAt = _floorTime });
-            return true;
+            if (visual && emerging) visual.localPosition = Vector3.back * EmergenceDistance;
+            _frogs.Add(new FloorFrog { Npc = frog, Visual = visual,
+                SpawnedAt = emerging ? _floorTime : _floorTime - EmergenceDuration });
         }
 
         private bool TryFindLanding(out Vector3 landing, out Vector3 direction)

@@ -337,7 +337,8 @@ namespace HowToVibeCoder.Floor2
                         ? LocalizationDB.T("Архивная копия: все три дела приняты.", "Archive copy: all three records filed.", "归档副本：三份档案均已入库。")
                         : string.Format(LocalizationDB.T("Реестр кандидатов: к передаче в архив готово {0} из 3 дел.",
                             "Candidate register: {0} of 3 records ready to file.", "候选人名册：3 份档案中有 {0} 份可归档。"), director.RecordCount);
-                    gsm.RequestBanner(register, 3f);
+                    gsm.RequestBanner(director.RecordCount < 3 && (director.CompletedNodes & 2) == 0
+                        ? director.MissingRecordHint() : register, 5f);
                     _cooldown = 1.8f;
                     break;
                 case Floor2StationKind.ReviewBoard:

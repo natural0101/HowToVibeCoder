@@ -84,11 +84,14 @@ namespace HowToVibeCoder.Floor2
                 if (Boss && Boss.Defeated) return Verdict == 0
                     ? LocalizationDB.T("Подпиши акт у питч-арены: остановить созвоны или оставить запись.", "Sign the arena report: stop the calls or preserve the recording.")
                     : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift.");
-                if (!Briefed) return LocalizationDB.T("Поговори с Алисой у входа в отдел.", "Talk to Alice at the department entrance.");
                 if (ReadyForDirector) return LocalizationDB.T("Три узла восстановлены. Запусти ретро-созвон на питч-арене.", "Three systems restored. Start the retrospective in the pitch arena.");
+                if (!Briefed && CompletedNodes == 0 && EmployeeRecords == 0 && !InterviewVerified && FrogsDelivered == 0)
+                    return LocalizationDB.T("Поговори с Алисой у входа в отдел.", "Talk to Alice at the department entrance.", "去部门入口和爱丽丝交谈。");
                 var tasks = new List<string>();
                 if ((CompletedNodes & 1) == 0) tasks.Add(LocalizationDB.FormatT("Онбординг: жабычи {0}/3", "Onboarding: bug-frogs {0}/3", FrogsDelivered));
-                if ((CompletedNodes & 2) == 0) tasks.Add(LocalizationDB.FormatT("Архив: дела {0}/3", "Archive: records {0}/3", RecordCount));
+                if ((CompletedNodes & 2) == 0) tasks.Add(RecordCount == 3
+                    ? LocalizationDB.T("Отнеси дела в архив", "File the records", "把档案送到档案室")
+                    : LocalizationDB.FormatT("Архив: дела {0}/3", "Archive: records {0}/3", RecordCount));
                 if ((CompletedNodes & 4) == 0) tasks.Add(InterviewVerified
                     ? LocalizationDB.T("Подтверди собеседование", "Confirm the interview")
                     : LocalizationDB.T("Раскрой удалёнщика кольцевой лампой", "Expose the remote worker with a ring light"));
@@ -146,8 +149,9 @@ namespace HowToVibeCoder.Floor2
             if (gsm == null) return;
             gsm.BaitStock = Mathf.Max(2, gsm.BaitStock);
             gsm.RequestBanner(LocalizationDB.T(
-                "Алиса: Макс запер лифт на вечное ретро. Разбери жабычей онбординга, верни три дела в архив и проведи собеседование. Порядок выбирай сам.",
-                "Alice: Max locked the lift in an endless retrospective. Clear onboarding's bug-frogs, recover three records and finish the interview. Any order works."), 7f);
+                "Алиса: Макс запер лифт до конца ретро. Сдай жабычей, верни три дела и проведи собеседование. Хочешь без драки? Подсказки на доске в переговорной.",
+                "Alice: Max locked the lift until the retro ends. Turn in the bug-frogs, file three records and finish the interview. Want to skip the fight? Check the meeting room board.",
+                "爱丽丝：麦克斯锁了电梯，复盘会结束才开。交出漏洞蛙，归档三份档案，再完成面试。不想动手？去看会议室的白板。"), 8f);
         }
         public bool SubmitFrogs()
         {
@@ -200,8 +204,26 @@ namespace HowToVibeCoder.Floor2
         }
         public bool SubmitArchive()
         {
-            if (RecordCount < 3) { Banner("Нужны дела коуча, чемпиона питчей и лида дизайн-системы.", "Recover the coach, pitch champion and design lead records."); return false; }
+            if (RecordCount < 3)
+            {
+                GameStateManager.Instance?.RequestBanner(MissingRecordHint(), 5f);
+                return false;
+            }
             return CompleteNode(1);
+        }
+        public string MissingRecordHint()
+        {
+            if ((EmployeeRecords & 1) == 0)
+                return LocalizationDB.T("Не хватает подписи коуча. Разогрей рыбу и беги за стойку онбординга [E].",
+                    "Coach’s signature missing. Reheat the fish, then run past the onboarding desk [E].",
+                    "还缺教练的签名。加热鱼后，跑到入职服务台后面找教练 [E]。");
+            if ((EmployeeRecords & 2) == 0)
+                return LocalizationDB.T("Нет подписи чемпиона. Прерви его серию в настольном футболе и подойди за подписью [E].",
+                    "Champion’s signature missing. Break the foosball streak, then get close for a signature [E].",
+                    "还缺冠军的签名。终结他的桌上足球连胜，再上前请他签字 [E]。");
+            return LocalizationDB.T("Нет подписи лида. Когда он рядом, набрось на него плед и возьми подпись [E].",
+                "Design lead’s signature missing. When the lead is close, use the blanket and get a signature [E].",
+                "还缺设计主管的签名。等他靠近时给他盖上毯子，再请他签字 [E]。");
         }
         public bool SubmitInterview()
         {

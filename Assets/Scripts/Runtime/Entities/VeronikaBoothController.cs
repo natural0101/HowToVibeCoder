@@ -369,10 +369,10 @@ namespace HowToVibeCoder.Entities
                         "Герой: Понятно, дурдом на выезде... Как мне на второй этаж-то пробиться?",
                         "Hero: Got it, total madhouse... So how do I break through to Floor 2?",
                         "主角：懂了，大型疯人院……那我怎么冲上 2 楼？"), 3.2f),
-                    (LocalizationDB.FormatT(
-                        "Вероника: Через Техчасть на севере — но нужен Паяльник ($90) и Пропуск СБ (${0}). Лови кодеров и жабычей, тащи ко мне на Вайб-Чек — и закрутим башку в HR-крутилке!",
-                        "Veronika: Through North Tech Section — grab a Soldering Iron ($90) and Security Pass (${0}). Catch coders & bug-frogs, bring them for a Vibe Check and spin my HR Wheel!",
-                        gsm.CurrentKeycardPrice), 5.0f)
+                    (LocalizationDB.T(
+                        "Вероника: Через северный лифт. Сначала заработай на снаряжение. Жабычей сдавай в Баг-трекер у стойки, а кодеров неси мне!",
+                        "Veronika: Take the north lift. Earn some gear money first. Drop bug-frogs at the Bug Tracker by reception and bring me the coders!",
+                        "维罗妮卡：坐北边的电梯。先赚点装备钱。把漏洞蛙交给前台旁的漏洞追踪器，程序员则带到我这里来！"), 5.0f)
                 );
                 return;
             }

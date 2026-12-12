@@ -73,9 +73,9 @@ namespace HowToVibeCoder.UI
                 fromHero: false, isSystemBadge: false,
                 HrRu, HrEn, HrZh,
                 "09:01",
-                "Хочешь вернуть свои деньги — начинай с ресепшена на первом этаже. Паяльник у тебя с собой, так что прорвёшься.",
-                "Want your money back? Start at Floor 1 reception. You brought your soldering iron, so you'll manage.",
-                "想拿回你的钱就从一楼前台开始。你自带电烙铁，肯定能杀上去。",
+                "Я на ресепшене первого этажа. Поднимайся по технической лестнице. Покажу, как заработать на ремонт лифта.",
+                "I'm at reception on Floor 1. Take the service stairs up. I'll show you how to pay for the lift repairs.",
+                "我在一楼前台。走员工楼梯上来吧，我教你怎么挣到修电梯的钱。",
                 4.2f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: true,

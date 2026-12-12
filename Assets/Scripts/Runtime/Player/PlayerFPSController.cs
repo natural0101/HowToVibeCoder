@@ -374,6 +374,18 @@ namespace HowToVibeCoder.Player
             }
         }
 
+        // A cinematic owns the camera, not the player's movement, health or inventory.
+        // Match both look axes at the cut so the next mouse delta starts from this view.
+        internal void FaceAfterIntro(Vector3 target)
+        {
+            if (!PlayerCamera || !CameraPivot) return;
+            Vector3 direction = target - PlayerCamera.transform.position;
+            if (direction.x * direction.x + direction.z * direction.z < .01f) return;
+            transform.rotation = Quaternion.Euler(0f, Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg, 0f);
+            _pitch = Mathf.Clamp(-Mathf.Asin(direction.normalized.y) * Mathf.Rad2Deg, -82f, 82f);
+            CameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+        }
+
         private void HandleMouseLook(float dt)
         {
             Vector2 delta = GameInput.MouseDelta * MouseSensitivity;
@@ -970,13 +982,31 @@ namespace HowToVibeCoder.Player
                     }
 
                     Vector3 baitPos = transform.position + flatFwd * placeDist;
-                    baitPos.y = 0f;
+                    // The basement and the stairs sit below Y=0. Never spend a laptop
+                    // on another storey, inside a desk, or over the edge of a landing.
+                    if ((gsm.CurrentFloor == 1 && transform.position.y < -.15f) ||
+                        !Physics.Raycast(baitPos + Vector3.up * .55f, Vector3.down, out var support,
+                            .85f, ~0, QueryTriggerInteraction.Ignore) ||
+                        support.normal.y < .97f || Mathf.Abs(support.point.y - transform.position.y) > .3f ||
+                        Physics.CheckBox(support.point + Vector3.up * .15f, new Vector3(.21f, .13f, .15f),
+                            transform.rotation, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        gsm.RequestBanner(LocalizationDB.T("Для приманки нужен свободный ровный пол в офисе.",
+                            "Find a clear, level spot on the office floor for the bait.", "请在办公室找一块平坦的空地放置诱饵。"), 2.5f);
+                        return;
+                    }
+                    baitPos = support.point;
 
                     gsm.BaitStock--;
+                    gsm.ActiveBaitOrigin = WifiBaitOrigin.Portable;
+                    gsm.ActiveBaitYaw = transform.eulerAngles.y + 180f;
                     gsm.ActiveBaitPosition = baitPos;
                     gsm.FreeWifiBaitActive = true;
                     gsm.FreeWifiBaitTimer = 35f;
                     SpawnOrMoveDeployedBaitProp(baitPos);
+                    if (gsm.CurrentFloor == 2)
+                        foreach (var employee in FindObjectsByType<Floor2.Floor2Employee>(FindObjectsSortMode.None))
+                            employee.LureTo(baitPos, 12f);
                     StudioAudioSystem.Instance?.PlaySfx("bait_deploy", 0.9f);
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.65f, 1.25f);
                     gsm.RequestBanner(LocalizationDB.T("Ноутбук с бесплатным Wi-Fi установлен здесь!", "Free Wi-Fi laptop bait deployed here!", "免费 Wi-Fi 诱饵笔记本已部署在此！"), 2.8f);
@@ -1185,20 +1215,20 @@ namespace HowToVibeCoder.Player
             }
 
             _deployedBaitProp.transform.position = worldPos;
-            _deployedBaitProp.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y + 180f, 0f);
+            _deployedBaitProp.transform.rotation = Quaternion.Euler(0f, GameStateManager.Instance.ActiveBaitYaw, 0f);
             _deployedBaitProp.SetActive(true);
         }
 
         private void UpdateDeployedBaitVisual(GameStateManager gsm)
         {
-            if (_deployedBaitProp == null) return;
-            if (!gsm.FreeWifiBaitActive)
+            if (!gsm.FreeWifiBaitActive || gsm.ActiveBaitOrigin != WifiBaitOrigin.Portable)
             {
-                if (_deployedBaitProp.activeSelf) _deployedBaitProp.SetActive(false);
+                if (_deployedBaitProp && _deployedBaitProp.activeSelf) _deployedBaitProp.SetActive(false);
                 return;
             }
 
-            if (!_deployedBaitProp.activeSelf) _deployedBaitProp.SetActive(true);
+            if (!_deployedBaitProp || !_deployedBaitProp.activeSelf)
+                SpawnOrMoveDeployedBaitProp(gsm.ActiveBaitPosition);
             if (_baitLight != null)
                 _baitLight.intensity = .20f + .035f * Mathf.Sin(Time.time * 3f);
         }

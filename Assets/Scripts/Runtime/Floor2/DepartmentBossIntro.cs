@@ -68,14 +68,25 @@ namespace HowToVibeCoder.Floor2
                 else if (Warden) Warden.SkipEntrance();
                 skipRequested = false;
             }
-            if (!BossActive || Remaining <= 0) { RestoreControl(); return; }
+            if (!BossActive || Remaining <= 0)
+            {
+                var viewer = player;
+                bool handoff = BossActive && playerEnabled && g.CurrentScreen == GameScreen.Playing;
+                RestoreControl();
+                if (handoff) viewer.FaceAfterIntro(LookTarget.position);
+                return;
+            }
             if (g.CurrentScreen != GameScreen.Playing) return;
             // Settle on the revealed boss before handing the camera back to the player.
             const float finalHold = .4f;
             float elapsed = Duration - Remaining;
             float t = Mathf.SmoothStep(0f, 1f, elapsed / (Duration - finalHold));
             shotCamera.transform.position = Vector3.Lerp(CameraStart.position, CameraEnd.position, t);
-            Vector3 sightline = LookTarget.position - shotCamera.transform.position;
+            // Hold the opening in the centre of frame while the lift is still below ground.
+            Vector3 focus = LookTarget.position;
+            if (Leviathan) focus.y = Mathf.Lerp(MotorPosition ? MotorPosition.position.y : 0f,
+                focus.y, Mathf.SmoothStep(0f, 1f, (elapsed - 1.65f) / 1.1f));
+            Vector3 sightline = focus - shotCamera.transform.position;
             if (sightline.sqrMagnitude > .0001f) shotCamera.transform.rotation = Quaternion.LookRotation(sightline);
             // Keep the authored horizontal composition on narrower displays without cropping at 16:9.
             const float referenceAspect = 16f / 9f;

@@ -55,6 +55,9 @@ namespace HowToVibeCoder.Core
             public bool FreeWifiBaitActive;
             public float FreeWifiBaitTimer;
             public Vector3 ActiveBaitPosition;
+            public WifiBaitOrigin ActiveBaitOrigin;
+            public float ActiveBaitYaw;
+            public BugFrogManager.Snapshot Floor1Frogs;
             public GameStateManager.ContractSaveState Contracts;
             public ElevatorBossController.SavedEncounter Boss;
             public FloorThreatDirector.SavedThreats Threats;
@@ -113,6 +116,9 @@ namespace HowToVibeCoder.Core
                     Language = LocalizationDB.CurrentLanguage, LastTarotVerdict = gsm.LastTarotVerdict,
                     FreeWifiBaitActive = gsm.FreeWifiBaitActive, FreeWifiBaitTimer = gsm.FreeWifiBaitTimer,
                     ActiveBaitPosition = gsm.ActiveBaitPosition, Contracts = gsm.CaptureContracts(),
+                    ActiveBaitOrigin = gsm.ActiveBaitOrigin, ActiveBaitYaw = gsm.ActiveBaitYaw,
+                    Floor1Frogs = gsm.CurrentFloor == 1 && BugFrogManager.Instance
+                        ? BugFrogManager.Instance.CaptureState() : null,
                     Boss = ElevatorBossController.Instance ? ElevatorBossController.Instance.CaptureState() : null,
                     Threats = FloorThreatDirector.Instance ? FloorThreatDirector.Instance.CaptureState() : null,
                     Floor2 = gsm.CurrentFloor == 2 ? floor2.CaptureState() : null,
@@ -354,6 +360,7 @@ namespace HowToVibeCoder.Core
                 data.Floor2 = null; data.UpperFloorProgress = null;
                 data.ElevatorRepaired = false; data.SeatedCodersCount = 0;
                 data.FreeWifiBaitActive = false; data.FreeWifiBaitTimer = 0f;
+                data.Floor1Frogs = null;
                 data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;
                 data.UseFloorEntrance = true;
                 BeginLoad(data, true);
@@ -432,9 +439,10 @@ namespace HowToVibeCoder.Core
             gsm.StoryBeatsMask = data.StoryBeatsMask;
             gsm.ShinyCodersCaught = Mathf.Max(0, data.ShinyCodersCaught);
             gsm.LastTarotVerdict = data.LastTarotVerdict ?? string.Empty;
-            gsm.FreeWifiBaitActive = data.FreeWifiBaitActive && data.FreeWifiBaitTimer > 0;
-            gsm.FreeWifiBaitTimer = Mathf.Max(0, data.FreeWifiBaitTimer);
-            gsm.ActiveBaitPosition = data.ActiveBaitPosition;
+            gsm.RestoreWifiBait(data.FreeWifiBaitActive, data.FreeWifiBaitTimer, data.ActiveBaitPosition,
+                data.ActiveBaitOrigin, data.ActiveBaitYaw);
+            if (gsm.CurrentFloor == 1 && BugFrogManager.Instance)
+                BugFrogManager.Instance.RestoreState(data.Floor1Frogs, gsm.PocketFrogCount);
             gsm.RestoreContracts(data.Contracts);
             gsm.HasStartedShift = true;
             if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.RestoreState(data.Threats);

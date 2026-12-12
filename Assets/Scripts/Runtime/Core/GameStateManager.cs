@@ -28,6 +28,8 @@ namespace HowToVibeCoder.Core
         CoopLobby
     }
 
+    internal enum WifiBaitOrigin { Unknown, Desk, Portable }
+
     public enum WeaponType
     {
         BareHands = 0,
@@ -633,6 +635,22 @@ namespace HowToVibeCoder.Core
         public bool FreeWifiBaitActive = false;
         public float FreeWifiBaitTimer = 0f;
         public Vector3 ActiveBaitPosition = new Vector3(-12.4f, 0f, 7.7f);
+        internal WifiBaitOrigin ActiveBaitOrigin;
+        internal float ActiveBaitYaw;
+
+        internal void RestoreWifiBait(bool active, float seconds, Vector3 position, WifiBaitOrigin origin, float yaw)
+        {
+            FreeWifiBaitActive = active && seconds > 0f;
+            FreeWifiBaitTimer = FreeWifiBaitActive ? seconds : 0f;
+            // Older saves have only coordinates. Before overwriting the scene default,
+            // distinguish the fixed F1 desk from laptops placed with G.
+            if (origin == WifiBaitOrigin.Unknown)
+                origin = CurrentFloor == 1 && position == ActiveBaitPosition
+                    ? WifiBaitOrigin.Desk : WifiBaitOrigin.Portable;
+            ActiveBaitOrigin = FreeWifiBaitActive ? origin : WifiBaitOrigin.Unknown;
+            ActiveBaitPosition = position;
+            ActiveBaitYaw = yaw;
+        }
         public string LastTarotVerdict = string.Empty;
         public SlotRouletteState Slot = new SlotRouletteState();
 
@@ -1237,8 +1255,9 @@ namespace HowToVibeCoder.Core
             PocketRareFrogs = 0;
             AddCash(payout, LocalizationDB.FormatT("Сдано жабычей: {0}", "Bug-frogs deposited: {0}", count));
             TryTriggerStoryBeat(1 << 1, LocalizationDB.T(
-                "Герой: Неплохой навар с жабычей! Хватаю Сачок за $15 — или сразу иду трясти вайб-кодеров в опенспейсе.",
-                "Hero: Solid cash from those bug-frogs! Time to grab the $15 Net or hunt Vibe Coders in the open space."), 4.2f, queue: true);
+                "Герой: За баги теперь платят? А у нас за них премии лишали!",
+                "Hero: They pay you for bugs now? We used to lose our bonuses over those!",
+                "主角：现在有漏洞还能拿钱？我们那会儿可要扣奖金！"), 4.2f, queue: true);
             if (Onboarding <= OnboardingStep.DepositFrogs) AdvanceOnboarding(OnboardingStep.BuyNet);
             return payout;
         }
@@ -1294,21 +1313,90 @@ namespace HowToVibeCoder.Core
 
         public string GetCurrentObjectiveText()
         {
-            if (CurrentFloor > 1 && CampaignHud.Source != null) return CampaignHud.Source.ObjectiveText;
+            if (CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? string.Empty;
             if (IsFloor2Unlocked && Verdict != AgentVerdict.Pending)
-                return LocalizationDB.T("2-й этаж разблокирован — смена закрыта", "Floor 2 unlocked — shift complete", "2 楼已解锁——班次完成");
+                return LocalizationDB.T("Войди в северный лифт — отдел кадров ждёт наверху.", "Enter the north lift — HR awaits upstairs.", "进入北翼电梯——楼上是人事部。");
             if (BossDefeated || BossEscapedPursuit)
-                return LocalizationDB.T("Выбери вердикт для ИИ-Агента v0.1 у Северного лифта", "Choose a verdict for AI Agent v0.1 at North Elevator", "在北电梯为 AI 特工 v0.1 做出裁决");
+                return LocalizationDB.T("Выбери вердикт для ИИ-Агента v0.1.", "Choose a verdict for AI Agent v0.1.", "为 AI 特工 v0.1 做出裁决。");
+            if (ElevatorRepaired || (ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive))
+                return LocalizationDB.T("Одолей ИИ-Агента v0.1 или прорвись в лифт!", "Defeat AI Agent v0.1 or break into the lift!", "击败 AI 特工 v0.1 或冲进电梯！");
             if (ActiveContractIndex >= 0) return ContractProgress();
+
+            // Read the live facts, not just the tutorial ordinal: the player can use G
+            // before meeting HR, drop a coder, load mid-lure or skip the net entirely.
+            if (CarriedCoder)
+                return LocalizationDB.T("Отнеси кодера Веронике [E] или посади за свободный стол на западе.",
+                    "Bring the coder to Veronika [E] or seat them at a free desk in the west wing.",
+                    "把程序员带给维罗妮卡 [E]，或安排到西翼的空工位上。");
             if (!MetVeronika)
-                return LocalizationDB.T("Поднимись на 1-й этаж и поговори с Вероникой на ресепшене [E]", "Climb to Floor 1 & talk to Veronika at reception [E]", "上到 1 楼并在前台与维罗妮卡交谈 [E]");
-            if (HasElevatorKeycard && HasSolderingIron && !ElevatorRepaired)
-                return LocalizationDB.T("Зайди в Техчасть (Север) и спаяй щиток лифта [E]", "Enter Tech Section (North) & solder the elevator panel [E]", "进入北侧技术区并焊接电梯控制箱 [E]");
-            if (!HasSolderingIron)
-                return LocalizationDB.FormatT("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ (${0})", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Security Pass (${0})", CurrentKeycardPrice);
-            if (!HasElevatorKeycard)
-                return LocalizationDB.FormatT("Сдай кодеров Веронике или закрой контракт — купи Пропуск СБ (${0})", "Turn in coders to Veronika or finish a contract — buy Security Pass (${0})", CurrentKeycardPrice);
-            return LocalizationDB.T("Одолей ИИ-Агента v0.1 или прорвись в лифт на 2-й этаж!", "Defeat AI Agent v0.1 or break into the elevator to Floor 2!", "击败 AI 特工 v0.1 或冲进电梯前往 2 楼！");
+                return LocalizationDB.T("Поднимись по технической лестнице. Поговори с Вероникой на ресепшене [E].",
+                    "Take the service stairs up. Talk to Veronika at reception [E].",
+                    "走员工楼梯上楼，在前台和维罗妮卡交谈 [E]。");
+            if (NorthUnlocked)
+                return LocalizationDB.T("У северного лифта открой щиток [E] и припаяй четыре контакта.",
+                    "Open the panel at the north lift [E] and solder all four pins.",
+                    "打开北侧电梯的控制箱 [E]，焊好四个触点。");
+            if (InOutage)
+                return LocalizationDB.T("Устрани аварию P1 в Баг-трекере у ресепшена [E].",
+                    "Fix the P1 outage at the Bug Tracker by reception [E].", "在前台旁的漏洞追踪器修复 P1 故障 [E]。");
+            if (PocketFrogCount > 0)
+                return LocalizationDB.T("Сдай жабычей в Баг-трекер у ресепшена [E].",
+                    "Deposit bug-frogs at the Bug Tracker by reception [E].", "把漏洞蛙交给前台旁的漏洞追踪器 [E]。");
+
+            bool handled = TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;
+            if (!HasElevatorKeycard && Cash >= CurrentKeycardPrice)
+                return LocalizationDB.T("Купи пропуск СБ у Вероники [E].", "Buy a Security Pass from Veronika [E].",
+                    "找维罗妮卡购买安保通行证 [E]。");
+            if (!HasSolderingIron && (handled || HasElevatorKeycard) && Cash >= GetEffectivePrice(WeaponCatalog[2]))
+                return LocalizationDB.T("Купи паяльник у Вероники [E].", "Buy a soldering iron from Veronika [E].",
+                    "找维罗妮卡购买电烙铁 [E]。");
+
+            var coders = VibeCoderManager.Instance?.ActiveCoders;
+            bool available = false;
+            for (int i = 0; coders != null && i < coders.Count; i++)
+            {
+                var coder = coders[i];
+                if (!coder || coder.State == CoderAIState.SeatedAtDesk || coder.State == CoderAIState.Carried) continue;
+                if (coder.State == CoderAIState.Subdued && !coder.IsThrown)
+                    return LocalizationDB.T("Подойди к оглушённому кодеру и возьми его [E].",
+                        "Approach the stunned coder and pick them up [E].", "靠近被击晕的程序员，按 [E] 抱起。");
+                available = true;
+            }
+            if (!available && FreeWifiBaitActive)
+            {
+                var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
+                if (player && VibeCoderManager.TooCloseToBait(player.transform.position, ActiveBaitPosition))
+                    return LocalizationDB.T("Отойди от приманки на 7,5 м, чтобы кодеры вышли.",
+                        "Move 7.5 m away from the bait to draw the coders out.", "离诱饵至少 7.5 米，程序员才会出来。");
+                return LocalizationDB.T("Дождись кодера у приманки. Не подходи, пока он не выйдет.",
+                    "Watch the bait. Keep your distance until a coder comes out.", "盯住诱饵，等程序员出来再靠近。");
+            }
+            if (!available && !handled && !WestUnlocked && !HasElevatorKeycard)
+            {
+                if (Cash >= GetEffectivePrice(WeaponCatalog[0]))
+                    return LocalizationDB.T("Купи сачок у Вероники за $15 [E]. Откроется западное крыло.",
+                        "Buy the $15 net from Veronika [E] to open the west wing.", "找维罗妮卡花 $15 买捕网 [E]，打开西翼。");
+                if (Onboarding < OnboardingStep.BuyNet)
+                    return LocalizationDB.T("Поймай жабыча у ресепшена [E]. Сачок пока не нужен.",
+                        "Catch a bug-frog near reception [E]. No net needed yet.", "在前台附近抓一只漏洞蛙 [E]，暂时不需要网。");
+            }
+            if (!available)
+            {
+                if (WestUnlocked)
+                    return LocalizationDB.T("Включи бесплатный Wi-Fi на ЯблоБуке в западном крыле [E].",
+                        "Turn on free Wi-Fi at the laptop in the west wing [E].", "在西翼的笔记本电脑上开启免费 Wi-Fi [E]。");
+                return BaitStock > 0
+                    ? LocalizationDB.T("Размести приманку с Wi-Fi [G] в холле на первом этаже.",
+                        "Place Wi-Fi bait in the Floor 1 lobby [G].", "在一楼大厅放置 Wi-Fi 诱饵 [G]。")
+                    : LocalizationDB.T("Пополни запас приманки у Вероники [E].",
+                        "Restock bait at Veronika’s desk [E].", "找维罗妮卡补充诱饵 [E]。");
+            }
+            if (handled && !HasElevatorKeycard)
+                return string.Format(LocalizationDB.T("Пропуск СБ: ${0}. Сдавай кодеров Веронике или бери контракты.",
+                    "Security Pass: ${0}. Bring coders to Veronika or take contracts.",
+                    "安保通行证：${0}。把程序员带给维罗妮卡，或接取合同。"), CurrentKeycardPrice);
+            return LocalizationDB.T("Оглуши кодера у приманки [ЛКМ], затем возьми его [E].",
+                "Stun a coder by the bait [LMB], then pick them up [E].", "在诱饵旁击晕程序员 [左键]，然后按 [E] 抱起。");
         }
     }
 }

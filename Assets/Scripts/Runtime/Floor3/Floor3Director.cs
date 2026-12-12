@@ -30,12 +30,16 @@ namespace HowToVibeCoder.Floor3
         private const float VentHeat = 75f;
         internal bool ThermalThrottle => BossActive && Boss.Heat >= VentHeat && !Boss.CoreExposed;
         public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 3 закрыт. Лифт готов.", "Floor 3 cleared. Lift ready.")
-            : Boss && Boss.Defeated ? (Verdict == 0 ? LocalizationDB.T("Кристина ждёт расчёт и акт у северного лифта.", "Kristina awaits settlement and the report by the north lift.") : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift."))
+            : Boss && Boss.Defeated ? (Verdict == 0 ? SettlementObjective : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift."))
             : BossActive ? BossHint
-            : !Briefed ? LocalizationDB.T("Найди Кристину у биржевого терминала.", "Find Kristina by the exchange terminal.")
+            : !Briefed && FuseMask == 0 && !PowerOnline ? LocalizationDB.T("Найди Кристину у биржевого терминала.", "Find Kristina by the exchange terminal.")
             : ReadyForBoss ? LocalizationDB.T("Питание, данные и охлаждение готовы. Запусти ферму.", "Power, data and cooling are ready. Start the farm.")
             : !PowerOnline || CoolingMask != 7 ? ProgressObjective()
             : LocalizationDB.T("Контуры синхронизированы. Подтверди биржевую линию у Кристины.", "Circuits synchronized. Confirm the exchange feed at Kristina's terminal.", "回路已同步。前往克里斯蒂娜的终端确认行情数据。" );
+        private static string SettlementObjective => LocalizationDB.T(
+            "Подпиши акт на одной из двух стоек у северного лифта. Выбери фиксированную выплату или расчёт по курсу.",
+            "Sign at either desk by the north lift. Choose a fixed payout or the market rate.",
+            "在北侧电梯旁的两张柜台中选择一张签署报告。可选择固定金额或按市价结算。");
         private static int Count(int mask) => (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
         public bool BossActive => Boss && Boss.Active;
         public string BossTitle => LocalizationDB.T("МАЙНЕР-ЛЕВИАФАН", "MINER LEVIATHAN");
@@ -387,16 +391,18 @@ namespace HowToVibeCoder.Floor3
         {
             var audio = StudioAudioSystem.Instance;
             if (audio) audio.PlayMusic(MusicTrack.Office90s);
-            Banner("Ферма остыла. Забери расчёт у Кристины и подпиши акт.", "Farm cooled down. Settle with Kristina and sign the report.");
+            GameStateManager.Instance?.RequestBanner(SettlementObjective, 5f);
         }
+        internal int SettlementPayout(bool market) =>
+            ScaleFloor3Payout(market ? Mathf.RoundToInt(6000 * TokenRate) : 6000);
+
         public void Settle(int choice)
         {
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
             if (Verdict != 0) { Banner("Акт уже подписан. Пройди к северному лифту.", "The report is already signed. Head to the north lift."); return; }
             if (choice < 1 || choice > 2) return;
             Verdict = choice;
-            int baseAmount = choice == 1 ? 6000 : Mathf.RoundToInt(6000 * TokenRate);
-            int amount = ScaleFloor3Payout(baseAmount);
+            int amount = SettlementPayout(market: choice == 2);
             var gsm = GameStateManager.Instance;
             if (gsm) gsm.AddCash(amount, LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement"));
         }

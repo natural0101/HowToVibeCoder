@@ -20,6 +20,9 @@ namespace HowToVibeCoder.Floor2
         private Vector3 _home, _lure;
         private float _attack = 3f, _windup, _stun, _revealed, _lureTime, _hintTime;
         private bool _armor = true;
+        // Only a personal distraction opens a voluntary signing window, never a generic hit.
+        private float _signing;
+        public bool CanSign => _signing > 0f && !Subdued && !Resolved;
         private Vector3 _aim;
         private Vector3 _lastSeenPlayer;
         private float _attentionRemaining;
@@ -80,6 +83,7 @@ namespace HowToVibeCoder.Floor2
             var gsm = GameStateManager.Instance;
             if (!Floor2OfficeRoutine.CanAct(gsm && gsm.CurrentScreen == GameScreen.Playing, Resolved, Subdued, false)) return;
             float dt = Time.deltaTime;
+            _signing = Mathf.Max(0f, _signing - dt);
             _revealed = Mathf.Max(0, _revealed - dt); _stun = Mathf.Max(0, _stun - dt); _hintTime -= dt;
             if (_stun > 0f)
             {
@@ -294,7 +298,7 @@ namespace HowToVibeCoder.Floor2
         }
         public void ApplyCounter(Floor2Counter counter, Vector3 origin)
         {
-            if (Resolved || Subdued) return;
+            if (Resolved || Subdued || (CameraHidden && counter != Floor2Counter.Light)) return;
             float duration = 5f;
             switch (counter)
             {
@@ -315,6 +319,27 @@ namespace HowToVibeCoder.Floor2
             }
             BreakAttack();
             _counterOrigin = origin;
+            if (Ego > 0)
+            {
+                float window = (Role, counter) switch
+                {
+                    // The microwave and the coach's work area are on opposite sides of the floor.
+                    (Floor2EmployeeRole.OfficeManager, Floor2Counter.Fish) => 12f,
+                    (Floor2EmployeeRole.FoosballChampion, Floor2Counter.Match) => 5f,
+                    (Floor2EmployeeRole.PajamaSenior, Floor2Counter.Blanket) => 5f,
+                    (Floor2EmployeeRole.CameraOffRemote, Floor2Counter.Light) => 6f,
+                    _ => 0f
+                };
+                if (window > 0f)
+                {
+                    _signing = window;
+                    duration = window;
+                    GameStateManager.Instance?.RequestBanner(string.Format(LocalizationDB.T(
+                        "{0}: подойди за подписью [E]. У тебя {1} с.",
+                        "{0}: get close and press [E] for a signature. {1}s left.",
+                        "{0}：靠近后按 [E] 请对方签字。还剩 {1} 秒。"), DisplayName, (int)window), 3f);
+                }
+            }
             _stun = Mathf.Max(_stun, duration);
             OfficeActivity = "Distracted by station";
             if (Ego <= 0) Subdue();
@@ -347,6 +372,7 @@ namespace HowToVibeCoder.Floor2
             }
             BreakAttack();
             _stun = Mathf.Max(_stun, .18f);
+            _signing = 0f;
             if (Health <= 1f || Ego <= 0f) Subdue();
             return true;
         }
@@ -437,9 +463,11 @@ namespace HowToVibeCoder.Floor2
             Subdued = true; _windup = 0f;
             GameStateManager.Instance?.RequestBanner(LocalizationDB.FormatT("{0}: готов к оформлению (нажми E).", "{0}: ready to process (press E).", DisplayName));
         }
-        public bool CanInteract() => isActiveAndEnabled && Subdued && !Resolved && Floor2Director.Instance &&
+        public bool CanInteract() => isActiveAndEnabled && (Subdued || CanSign) && !Resolved && Floor2Director.Instance &&
             GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
-        public string GetPromptText() => LocalizationDB.FormatT("[E] Оформить: {0}", "[E] Process: {0}", DisplayName);
+        public string GetPromptText() => CanSign
+            ? string.Format(LocalizationDB.T("[E] Взять подпись: {0}", "[E] Get signature: {0}", "[E] 请对方签字：{0}"), DisplayName)
+            : LocalizationDB.FormatT("[E] Оформить: {0}", "[E] Process: {0}", DisplayName);
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
@@ -447,15 +475,28 @@ namespace HowToVibeCoder.Floor2
             Floor2Director.Instance.RegisterEmployee(Role);
             StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
         }
-        [Serializable] public sealed class Snapshot { public Floor2EmployeeRole Role; public Vector3 Position; public Quaternion Rotation; public float Health, Ego, Revealed; public bool Resolved, Subdued, Armor; }
+        [Serializable] public sealed class Snapshot
+        {
+            public Floor2EmployeeRole Role;
+            public Vector3 Position, Lure;
+            public Quaternion Rotation;
+            public float Health, Ego, Revealed, Signing, LureTime;
+            public bool Resolved, Subdued, Armor;
+        }
         public Snapshot CaptureState() => new Snapshot { Role = Role, Position = transform.position, Rotation = transform.rotation,
-            Health = Health, Ego = Ego, Revealed = _revealed, Resolved = Resolved, Subdued = Subdued, Armor = _armor };
+            Health = Health, Ego = Ego, Revealed = _revealed, Signing = CanSign ? _signing : 0f,
+            Lure = _lure, LureTime = _lureTime, Resolved = Resolved, Subdued = Subdued, Armor = _armor };
         public void RestoreState(Snapshot saved)
         {
             ClearOfficePose();
             Health = saved.Health; Ego = saved.Ego; _revealed = saved.Revealed; Resolved = saved.Resolved; Subdued = saved.Subdued; _armor = saved.Armor;
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attack = 3f; _windup = 0f;
-            _attentionRemaining = _stun = _lureTime = _hintTime = 0f;
+            _attentionRemaining = _hintTime = 0f;
+            // Resume the route, not the initial bait effect (the cat pays ego only once).
+            _lure = saved.Lure;
+            _lureTime = Resolved || Subdued || !(_lure.sqrMagnitude < 10000f) ? 0f : Mathf.Clamp(saved.LureTime, 0f, 12f);
+            _stun = _signing = Resolved || Subdued || CameraHidden || Role == Floor2EmployeeRole.CatTeamLead
+                ? 0f : Mathf.Clamp(saved.Signing, 0f, 12f);
             _counterOrigin = null;
             ResetOfficeRoutine();
         }

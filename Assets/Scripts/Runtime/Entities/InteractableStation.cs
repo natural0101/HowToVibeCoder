@@ -354,6 +354,7 @@ namespace HowToVibeCoder.Entities
                     break;
 
                 case StationKind.MacBookBaitDesk:
+                    gsm.ActiveBaitOrigin = WifiBaitOrigin.Desk;
                     gsm.ActiveBaitPosition = new Vector3(transform.position.x, 0f, transform.position.z);
                     gsm.FreeWifiBaitActive = true;
                     gsm.FreeWifiBaitTimer = 35f;

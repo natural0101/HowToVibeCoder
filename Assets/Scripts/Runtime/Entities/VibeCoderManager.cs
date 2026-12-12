@@ -37,6 +37,12 @@ namespace HowToVibeCoder.Entities
         private const float ReplyDelay = .48f;
 
         private const float SafeBaitDistance = 7.5f;
+        internal static bool TooCloseToBait(Vector3 player, Vector3 bait)
+        {
+            Vector3 offset = player - bait;
+            return offset.x * offset.x + offset.z * offset.z < SafeBaitDistance * SafeBaitDistance;
+        }
+
         private const float BaitTooCloseHintInterval = 4.0f;
         private const float StrictShinyChance = 0.10f;
 
@@ -302,8 +308,7 @@ namespace HowToVibeCoder.Entities
             // Coders only emerge from doors once the player steps back to a safe ambush distance (>= 7.5m from bait).
             var player = PlayerFPSController.Instance;
             if (!player) return;
-            Vector3 offset = player.transform.position - gsm.ActiveBaitPosition;
-            if (offset.x * offset.x + offset.z * offset.z < SafeBaitDistance * SafeBaitDistance)
+            if (TooCloseToBait(player.transform.position, gsm.ActiveBaitPosition))
             {
                 _baitTooCloseHintTimer -= Time.deltaTime;
                 if (_baitTooCloseHintTimer <= 0f)
@@ -311,9 +316,9 @@ namespace HowToVibeCoder.Entities
                     _baitTooCloseHintTimer = BaitTooCloseHintInterval;
                     gsm.RequestBanner(
                         LocalizationDB.T(
-                            "Отойди подальше от приманки, чтобы вайб-кодеры вышли!",
-                            "Step further away from the bait so vibe coders come out!",
-                            "离诱饵远一点，程序员才会出来！"),
+                            "Чтобы вышли новые кодеры, отойди от приманки на 7,5 м.",
+                            "Move 7.5 m away from the bait to draw out more coders.",
+                            "离诱饵至少 7.5 米，才会有更多程序员出来。"),
                         2.5f);
                 }
                 return;

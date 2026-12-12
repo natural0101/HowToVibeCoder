@@ -2048,32 +2048,12 @@ namespace HowToVibeCoder.UI
         {
             if (gsm == null) return string.Empty;
             if (gsm.CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? FloorLabel();
-            if (gsm.IsFloor2Unlocked)
-                return LocalizationDB.T("Войди в северный лифт — отдел кадров ждёт наверху.", "Enter the north lift — HR awaits upstairs.", "进入北翼电梯——楼上是人事部。");
-            if (gsm.BossDefeated || gsm.BossEscapedPursuit)
-                return LocalizationDB.T("Подпиши акт утилизации у Северного лифта", "Sign the decommissioning act at North Elevator", "在北翼电梯签署销毁协议");
-            var boss = ElevatorBossController.Instance;
-            if (gsm.ElevatorRepaired || (boss != null && boss.IsActive))
-                return LocalizationDB.T("Одолей ИИ-Агента v0.1 или прорвись в лифт на 2-й этаж!", "Defeat AI-Agent v0.1 or break into the Floor 2 elevator!", "击败 AI 特工 v0.1 或冲进 2 楼电梯！");
-            if (gsm.ActiveContractIndex >= 0)
-            {
-                string contractText = StripObjectivePrefix(SanitizeKeyHints(gsm.ContractProgress()));
-                if (!string.IsNullOrEmpty(contractText))
-                {
-                    contractText = contractText
-                        .Replace("Карантинная шахта", "Техническая шахта")
-                        .Replace("карантин", "доступ СБ")
-                        .Replace("Карантин", "Доступ СБ");
-                    return contractText;
-                }
-            }
-            if (!gsm.MetVeronika)
-                return LocalizationDB.T("Из нижнего холла по технической лестнице к Веронике на ресепшен", "Take the tech stairs to Floor 1 HR reception", "上到 1 楼并在前台与维罗妮卡交谈");
-            if (!gsm.HasSolderingIron)
-                return LocalizationDB.FormatT("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ (${0})", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Security Pass (${0})", gsm.CurrentKeycardPrice);
-            if (!gsm.HasElevatorKeycard)
-                return LocalizationDB.FormatT("Сдай кодеров Веронике или закрой контракт — купи Пропуск СБ (${0})", "Turn in coders to Veronika or finish a contract — buy Security Pass (${0})", gsm.CurrentKeycardPrice);
-            return LocalizationDB.T("Открой Техническую часть (Север) и перепаяй щиток лифта", "Open the Technical Section (North) and solder the elevator panel", "打开北翼技术区并焊接电梯配电箱");
+            string objective = gsm.GetCurrentObjectiveText();
+            if (gsm.ActiveContractIndex < 0) return objective;
+            return StripObjectivePrefix(SanitizeKeyHints(objective))
+                .Replace("Карантинная шахта", "Техническая шахта")
+                .Replace("карантин", "доступ СБ")
+                .Replace("Карантин", "Доступ СБ");
         }
 
         private void BuildCoopHudStrip(Transform parent)

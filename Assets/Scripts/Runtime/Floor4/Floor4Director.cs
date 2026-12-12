@@ -21,6 +21,11 @@ namespace HowToVibeCoder.Floor4
         public event Action OnCompleted;
         public int AuditMask, EvidenceChoice;
         public const int TacticalPrepCost = 1200;
+        private static readonly (ConsumableId id, int quantity)[] TacticalSupplies =
+        {
+            (ConsumableId.Coffee3In1, 2), (ConsumableId.AntiBugSpray, 1),
+            (ConsumableId.BackupFloppy1998, 1), (ConsumableId.DeadlineBar, 1)
+        };
         // BugFrogNPC roams a square extending 3.2 m on each axis. Keep the whole
         // patch on uninterrupted ground, not just its centre clear of a reader.
         private static readonly Vector3[] FrogNests =
@@ -49,8 +54,19 @@ namespace HowToVibeCoder.Floor4
             : !Briefed && !LeaksSealed ? LocalizationDB.T("Найди Викторию у биометрического шлюза.", "Find Viktoria by the biometric checkpoint.")
             : ReadyForBoss ? LocalizationDB.T("Утечки закрыты, личность подтверждена, сеть отключена. Открой архив NDA.", "Leaks sealed, identity verified, network disabled. Open the NDA archive.")
             : !LeaksSealed ? FormatObjective(LocalizationDB.T("Журналы аудита {0}/3. Сравни улики и выбери причину утечки у Виктории.", "Audit logs {0}/3. Compare the evidence and identify the leak at Viktoria's desk.", "审计日志 {0}/3。比较证据，在维多利亚的桌旁判断泄漏原因。"), AuditCount)
-            : !IdentityVerified && (KeyMask & 3) == 3 ? LocalizationDB.T("Оба биоключа у тебя. Пройди полиграф.", "You have both biometric keys. Complete the polygraph.", "你已拿到两枚生物密钥。去完成测谎测试。")
-            : FormatObjective(LocalizationDB.T("Биоключи: {0}/2   Лазерные узлы: {1}/3", "Biometric keys: {0}/2   Laser nodes: {1}/3", "生物密钥：{0}/2   激光节点：{1}/3"), (KeyMask & 1) + ((KeyMask >> 1) & 1), (LaserMask & 1) + ((LaserMask >> 1) & 1) + ((LaserMask >> 2) & 1));
+            : IdentityVerified ? LaserObjective()
+            : (KeyMask & 3) == 3 ? LocalizationDB.T("Оба биоключа у тебя. Пройди полиграф.", "You have both biometric keys. Complete the polygraph.", "你已拿到两枚生物密钥。去完成测谎测试。")
+            : FormatObjective(LocalizationDB.T("Биоключи: {0}/2   Лазерные узлы: {1}/3", "Biometric keys: {0}/2   Laser nodes: {1}/3", "生物密钥：{0}/2   激光节点：{1}/3"), (KeyMask & 1) + ((KeyMask >> 1) & 1), DisabledLaserCount);
+        private int DisabledLaserCount => (LaserMask & 1) + ((LaserMask >> 1) & 1) + ((LaserMask >> 2) & 1);
+        private string LaserObjective()
+        {
+            string template = (LaserMask & 1) == 0
+                ? LocalizationDB.T("Лазеры {0}/3. Отключи западный узел у входа на этаж.", "Lasers {0}/3. Disable the west node by the floor entrance.", "激光节点 {0}/3。关闭楼层入口西侧的节点。")
+                : (LaserMask & 2) == 0
+                    ? LocalizationDB.T("Лазеры {0}/3. Отключи восточный узел у входа на этаж.", "Lasers {0}/3. Disable the east node by the floor entrance.", "激光节点 {0}/3。关闭楼层入口东侧的节点。")
+                    : LocalizationDB.T("Лазеры {0}/3. Отключи узел перед архивом NDA.", "Lasers {0}/3. Disable the node at the NDA archive.", "激光节点 {0}/3。关闭 NDA 档案室前的节点。");
+            return FormatObjective(template, DisabledLaserCount);
+        }
         private static string VerdictObjective => LocalizationDB.T("Подпиши акт на одной из двух стоек у аварийного выхода: опечатай архив NDA или передай его на аудит.",
             "Sign the report at either desk by the emergency exit: seal the NDA archive or release it for audit.",
             "到紧急出口旁的两张桌子中选择一张签署报告：封存 NDA 档案或将其移交审计。");
@@ -152,15 +168,32 @@ namespace HowToVibeCoder.Floor4
                 break;
             }
         }
+        private static bool CanRestock(WeaponProgressionState progress)
+        {
+            foreach (var item in TacticalSupplies)
+            {
+                var def = CorporateBadgeCatalog.GetConsumable(item.id);
+                if (def != null && progress.GetConsumableCount(item.id) < def.MaxCarry) return true;
+            }
+            return false;
+        }
         public bool TryBuyTacticalPrepPackage()
         {
             var g = GameStateManager.Instance;
-            if (g == null || !g.TrySpendCash(TacticalPrepCost))
+            if (!g) return false;
+            var player = PlayerFPSController.Instance;
+            var prog = WeaponProgressionState.EnsureInstance();
+            bool needsRecovery = player && (player.Health < player.MaxHealth || player.Stamina < player.MaxStamina);
+            if (!needsRecovery && g.TechDebt <= 0f && g.SecurityLevel <= 0f && g.ProdStability >= 100f && !CanRestock(prog))
+            {
+                Banner("Пополнять нечего. Деньги не списаны.", "Nothing to restore or restock. No charge.", "无需恢复或补充物资。未扣款。");
+                return false;
+            }
+            if (!g.TrySpendCash(TacticalPrepCost))
             {
                 Banner("Недостаточно кэша для тактического пакета СБ ($1200).", "Not enough cash for SEC Tactical Kit ($1200).", "资金不足，无法购买安保战术包（$1200）。");
                 return false;
             }
-            var player = PlayerFPSController.Instance;
             if (player != null)
             {
                 player.Health = player.MaxHealth;
@@ -169,11 +202,7 @@ namespace HowToVibeCoder.Floor4
             g.TechDebt = 0f;
             g.SecurityLevel = 0f;
             g.ProdStability = 100f;
-            var prog = WeaponProgressionState.EnsureInstance();
-            prog.AddConsumable(ConsumableId.Coffee3In1, 2);
-            prog.AddConsumable(ConsumableId.AntiBugSpray, 1);
-            prog.AddConsumable(ConsumableId.BackupFloppy1998, 1);
-            prog.AddConsumable(ConsumableId.DeadlineBar, 1);
+            foreach (var item in TacticalSupplies) prog.AddConsumable(item.id, item.quantity);
             var audio = StudioAudioSystem.Instance;
             if (audio && AudioListener.volume > 0f) audio.PlaySfx("slot_win_fanfare", 0.9f);
             Banner("Тактический пакет СБ выдан: HP/стамина 100%, расходники пополнены, Техдолг 0%!",

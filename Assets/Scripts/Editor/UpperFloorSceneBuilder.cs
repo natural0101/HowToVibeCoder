@@ -892,6 +892,7 @@ namespace HowToVibeCoder.Editor
         static void Save(string path)
         {
             var scene=EditorSceneManager.GetActiveScene();
+            DepartmentArenaBuilder.BuildUpperFloor(_floor);
             foreach(var root in scene.GetRootGameObjects())foreach(var r in root.GetComponentsInChildren<Renderer>(true))foreach(var m in r.sharedMaterials)if(!m || !m.shader || !m.shader.isSupported)throw new InvalidOperationException("Missing shader on "+r.name);
             Directory.CreateDirectory("Assets/Scenes");EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene,path))throw new IOException("Save failed: "+path);
             var scenes=EditorBuildSettings.scenes.ToList();if(!scenes.Any(s=>s.path==path))scenes.Add(new EditorBuildSettingsScene(path,true));EditorBuildSettings.scenes=scenes.ToArray();GameAssetRegistryBuilder.RebuildRegistry();AssetDatabase.SaveAssets();

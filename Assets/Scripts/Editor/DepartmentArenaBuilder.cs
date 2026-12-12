@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Floor3;
@@ -12,7 +13,7 @@ using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
-    // Targeted additions to the currently open scene. Never rebuilds an existing floor or saves it.
+    // BuildCurrent is a transient preview. Only the explicit batch repair saves existing scenes.
     public static class DepartmentArenaBuilder
     {
         const string RootName = "DepartmentArenaAuthored";
@@ -28,6 +29,22 @@ namespace HowToVibeCoder.Editor
             var scene = SceneManager.GetActiveScene();
             floor = scene.name == "Floor2_HR" ? 2 : scene.name == "Floor3_Fintech" ? 3 : scene.name == "Floor4_Security" ? 4 : 0;
             if (floor == 0 || !scene.isLoaded || string.IsNullOrEmpty(scene.path)) throw new InvalidOperationException("Expected saved Floor2, Floor3 or Floor4 scene");
+            return BuildArena(scene, persistMaterials, reuseFinishes: false);
+        }
+
+        // Full generation runs on an untitled scene, before the first SaveScene.
+        internal static void BuildUpperFloor(int number)
+        {
+            if (Application.isPlaying || (number != 3 && number != 4))
+                throw new InvalidOperationException("Expected a F3 or F4 scene in Edit Mode");
+            var scene = SceneManager.GetActiveScene();
+            floor = number;
+            BuildArena(scene, persistMaterials: false, reuseFinishes: true);
+            if (!HasUpperArena(scene, number)) throw new InvalidOperationException($"F{number}: arena was not generated");
+        }
+
+        static string BuildArena(Scene scene, bool persistMaterials, bool reuseFinishes)
+        {
             if (scene.GetRootGameObjects().Any(go => go.name == RootName)) throw new InvalidOperationException("Arena candidate already present; review or explicitly discard before rebuilding");
             glass = metal = accent = serviceSteel = null;
             root = null;
@@ -35,7 +52,13 @@ namespace HowToVibeCoder.Editor
             var createdAssets = new List<string>();
             try
             {
-                CreateMaterials();
+                if (reuseFinishes)
+                {
+                    glass = LoadFinish("ArenaGlass");
+                    metal = LoadFinish("ArenaFrame");
+                    accent = LoadFinish("ArenaSafety");
+                }
+                else CreateMaterials();
                 root = new GameObject(RootName).transform;
                 var arena = root.gameObject.AddComponent<DepartmentArenaLock>();
                 // Link and move existing scene objects only after the candidate passes validation.
@@ -64,6 +87,88 @@ namespace HowToVibeCoder.Editor
             }
             EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
             return "Transient arena F" + floor + ": " + gates.Count + " visible gates. Scene NOT saved; review fresh pixels and collision before saving.";
+        }
+
+        static Material LoadFinish(string name)
+        {
+            string path = $"Assets/Materials/DepartmentArenas/{name}_F{floor}.mat";
+            var finish = AssetDatabase.LoadAssetAtPath<Material>(path);
+            DepartmentWallMaterialBuilder.RequirePbr(finish, path);
+            return finish;
+        }
+
+        // A missing arena can be restored. An existing partial setup needs inspection, not a second set of gates.
+        static bool HasUpperArena(Scene scene, int number)
+        {
+            var roots = scene.GetRootGameObjects();
+            T[] Components<T>() where T : Component => roots.SelectMany(go => go.GetComponentsInChildren<T>(true)).ToArray();
+            var arenas = Components<DepartmentArenaLock>();
+            var doors = Components<DepartmentArenaGate>();
+            var intros = Components<DepartmentBossIntro>();
+            var hatches = Components<DepartmentShaftHatch>();
+            var farm = number == 3 ? Components<Floor3Director>().Single() : null;
+            var security = number == 4 ? Components<Floor4Director>().Single() : null;
+            if (farm ? !farm.Boss || !farm.Boss.ShaftCover : !security.Boss || !security.Boss.UpperAnchor)
+                throw new InvalidOperationException($"F{number}: missing boss or entrance anchor");
+            if (arenas.Length == 0 && doors.Length == 0 && intros.Length == 0 && hatches.Length == 0 &&
+                !roots.Any(go => go.name == RootName) &&
+                (farm ? !farm.Arena && !farm.Boss.ShaftHatch : !security.Arena && !security.Boss.EntranceLeft && !security.Boss.EntranceRight))
+                return false;
+
+            var arena = arenas.Single();
+            var intro = intros.Single();
+            if (!arena.enabled || !arena.gameObject.activeInHierarchy || !intro.enabled || !intro.gameObject.activeInHierarchy ||
+                !intro.CameraStart || !intro.CameraEnd || !intro.LookTarget || !intro.MotorPosition || !intro.EntranceLight ||
+                doors.Length != (farm ? 4 : 3) || arena.Gates == null || arena.Gates.Length != doors.Length ||
+                doors.Any(gate => !gate.IsValid || !gate.gameObject.activeInHierarchy || !arena.Gates.Contains(gate)))
+                throw new InvalidOperationException($"F{number}: incomplete arena, gates or intro");
+            if (farm)
+            {
+                var hatch = hatches.Single();
+                if (farm.Arena != arena || arena.Leviathan != farm.Boss || intro.Leviathan != farm.Boss ||
+                    farm.Boss.ShaftHatch != hatch || !hatch.Left || !hatch.Right || farm.Boss.ShaftCover.gameObject.activeSelf)
+                    throw new InvalidOperationException("F3: Leviathan or shaft hatch is not bound");
+            }
+            else if (security.Arena != arena || arena.Warden != security.Boss || intro.Warden != security.Boss ||
+                !security.Boss.EntranceLeft || !security.Boss.EntranceRight || security.Boss.EntranceLeft == security.Boss.EntranceRight)
+                throw new InvalidOperationException("F4: Warden or entrance doors are not bound");
+            return true;
+        }
+
+        // -batchmode -quit -executeMethod HowToVibeCoder.Editor.DepartmentArenaBuilder.RestoreMissingUpperFloorArenas
+        public static void RestoreMissingUpperFloorArenas()
+        {
+            if (!Application.isBatchMode || Application.isPlaying)
+                throw new InvalidOperationException("Run the arena repair in a separate batch editor");
+            var originals = new Dictionary<string, byte[]>();
+            try
+            {
+                foreach (int number in new[] { 3, 4 })
+                {
+                    string path = number == 3 ? UpperFloorSceneBuilder.Floor3Path : UpperFloorSceneBuilder.Floor4Path;
+                    var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                    if (HasUpperArena(scene, number))
+                    {
+                        Debug.Log($"[UpperArena] F{number} already complete; not saved");
+                        continue;
+                    }
+                    BuildUpperFloor(number);
+                    originals.Add(path, File.ReadAllBytes(path));
+                    if (!EditorSceneManager.SaveScene(scene, path)) throw new IOException("Could not save " + path);
+                    var saved = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                    if (!HasUpperArena(saved, number)) throw new InvalidOperationException($"F{number}: saved arena missing");
+                    Debug.Log($"[UpperArena] F{number} restored and verified after reload");
+                }
+            }
+            catch
+            {
+                foreach (var original in originals)
+                {
+                    File.WriteAllBytes(original.Key, original.Value);
+                    AssetDatabase.ImportAsset(original.Key, ImportAssetOptions.ForceSynchronousImport);
+                }
+                throw;
+            }
         }
 
         static Action BuildPitch(DepartmentArenaLock arena)
