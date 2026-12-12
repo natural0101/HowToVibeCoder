@@ -1,0 +1,81 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace HowToVibeCoder.Editor
+{
+    // One static batch per floor. The penumbra is the same soft contact material
+    // as the lobby, fitted to the plinths, not the overhanging monitor banks.
+    internal static class OfficeGrounding
+    {
+        public static void Bake(Scene scene, int floor)
+        {
+            string label = "Floor" + floor + "FixtureContacts";
+            string path = "Assets/Materials/Generated/" + label + ".asset";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/FurnitureContactShadowAO.mat");
+            if (!mat) throw new FileNotFoundException("Missing lobby contact material");
+            var roots = scene.GetRootGameObjects();
+            var vertices = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var indices = new List<int>();
+            void Patch(Transform t, float x, float width, float depth)
+            {
+                var origin = t.TransformPoint(x, 0, 0);
+                if (Mathf.Abs(origin.y) > .04f) return;
+                origin.y = .005f;
+                Vector3 side = t.right * (width * .5f), front = t.forward * (depth * .5f);
+                int i = vertices.Count;
+                vertices.Add(origin - side - front);
+                vertices.Add(origin - side + front);
+                vertices.Add(origin + side + front);
+                vertices.Add(origin + side - front);
+                uv.Add(Vector2.zero); uv.Add(Vector2.up); uv.Add(Vector2.one); uv.Add(Vector2.right);
+                indices.AddRange(new[] { i, i+1, i+2, i, i+2, i+3 });
+            }
+            foreach (var t in roots.SelectMany(r => r.GetComponentsInChildren<Transform>()))
+            {
+                switch (t.name)
+                {
+                    case "f3_gpu_rack": Patch(t, 0, 3.32f, 3.08f); break;
+                    case "f3_power_cabinet": Patch(t, 0, 2.8f, 1.65f); break;
+                    case "f3_trading_terminal_0":
+                    case "f3_trading_terminal_1":
+                        Patch(t, -1.2f, .86f, 2.1f);
+                        Patch(t,  1.2f, .86f, 2.1f);
+                        break;
+                    case "f2_archive_cabinet": Patch(t, 0, 3.98f, 1.75f); break;
+                    case "f2_taxelle_reception_counter": Patch(t, 0, 8.2f, 3.25f); break;
+                    case "f2_matcha_bar": Patch(t, 0, 7.8f, 3.15f); break;
+                }
+            }
+            if (indices.Count == 0) throw new InvalidDataException("No floor fixtures: " + scene.name);
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (!mesh)
+            {
+                mesh = new Mesh { name = label };
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+            mesh.Clear();
+            mesh.SetVertices(vertices); mesh.SetUVs(0, uv); mesh.SetTriangles(indices, 0);
+            mesh.RecalculateNormals();
+            EditorUtility.SetDirty(mesh);
+            AssetDatabase.SaveAssetIfDirty(mesh);
+            var batch = roots.SingleOrDefault(r => r.name == label);
+            if (!batch) batch = new GameObject(label, typeof(MeshFilter), typeof(MeshRenderer));
+            batch.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = batch.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = mat;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            Debug.Log($"[OfficeGrounding] {label}: {vertices.Count/4} contacts");
+        }
+    }
+}
+#endif

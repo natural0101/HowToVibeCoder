@@ -171,7 +171,10 @@ namespace HowToVibeCoder.Editor
                 case 2:return n=="Floor2_InteriorKey_0" || n=="Floor2_InteriorKey_6" || n=="Floor2_InteriorKey_7"
                         || n=="MX_Corridor_Mid" || n=="MX_Kitchen_Key" || n=="MX_OpenSpace_Key";
                 case 3:return n=="KristinaBriefingKey" || n.StartsWith("TradingRowKey_",StringComparison.Ordinal) || (n=="TradingTask" && Mathf.Abs(p.x+15)<.01f);
-                case 4:return n=="ViktoriaBriefingKey" || (n=="SecurityRoute" && (Mathf.Abs(p.z-8)<.01f || Mathf.Abs(p.z+8)<.01f));
+                // The two portal keys start on the arch centreline and finish at the
+                // centre of the adjacent diffuser two metres towards the entrance.
+                case 4:return n=="ViktoriaBriefingKey" || (n=="SecurityRoute" &&
+                    (Mathf.Abs(Mathf.Abs(p.z)-8)<.01f || Mathf.Abs(Mathf.Abs(p.z-2)-8)<.01f));
                 default:throw new ArgumentOutOfRangeException(nameof(floor));
             }
         }

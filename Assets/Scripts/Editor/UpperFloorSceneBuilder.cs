@@ -41,6 +41,7 @@ namespace HowToVibeCoder.Editor
             Lighting();
             DepartmentSpatialDepthBuilder.Build(3);
             UpperFloorTaskLightingBuilder.PolishReadability(3);
+            TradingConcourse.Apply(_root);
             Save(Floor3Path);
         }
         [MenuItem("HowToVibeCoder/Build Floor 4 Security Scene")]
@@ -55,6 +56,8 @@ namespace HowToVibeCoder.Editor
             DepartmentSpatialDepthBuilder.Build(4);
             SecurityWorkZonesBuilder.BuildForScene(_root);
             UpperFloorTaskLightingBuilder.PolishReadability(4);
+            SecurityPassageBuilder.Apply(_root);
+            SecurityCeiling.Apply(_root);
             Save(Floor4Path);
         }
 

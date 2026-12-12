@@ -82,7 +82,7 @@ namespace HowToVibeCoder.Editor
             FixAllPlantWallAndPillarClipping(scene);
 
             // 8. Ensure ALL interior glass partitions have BreakableGlassPanel + active Default-layer collider
-            EnsureAllGlassPartitionsBreakable(scene, mats);
+            EnsureAllGlassPartitionsBreakable(scene);
 
             // 9. Furnish empty South & East panoramic galleries with 2026 IT-office clusters & lounges
             FurnishEmptyPanoramicWings(scene);
@@ -1153,8 +1153,68 @@ namespace HowToVibeCoder.Editor
         // =========================================================================
         // 8. ENSURE ALL INTERIOR GLASS PARTITIONS ARE BREAKABLE WITH ACTIVE COLLIDER
         // =========================================================================
-        private static void EnsureAllGlassPartitionsBreakable(Scene scene, Dictionary<string, Material> mats)
+        // AtriumGlazing carries the mullions. Its disabled construction box used to be
+        // turned back into a second wall in front of the eight individually cut bays.
+        // Validate both wings before mutating either, and leave saving to the caller.
+        public static int RemoveObsoleteAtriumShells()
         {
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (Application.isPlaying || !scene.IsValid() || !scene.isLoaded)
+                throw new InvalidOperationException("Open the Floor 1 scene in edit mode first.");
+            Physics.SyncTransforms();
+            var shells = new List<BreakableGlassPanel>(2);
+            var sides = new HashSet<int>();
+            foreach (var frame in CollectAllTransforms(scene))
+            {
+                if (frame.name != "AtriumGlazing" || !frame.parent || frame.parent.name != "NorthQuarantineGate")
+                    continue;
+                int side = frame.localPosition.x < 0f ? -1 : 1;
+                if (!sides.Add(side) || !frame.Find("GlazingMullions"))
+                    throw new InvalidOperationException($"Unexpected atrium frame on side {side}.");
+                for (int bay = 0; bay < 8; bay++)
+                {
+                    var name = $"AtriumPane_{side}_{bay}";
+                    var tr = frame.parent.Find(name);
+                    var panel = tr ? tr.GetComponent<BreakableGlassPanel>() : null;
+                    var box = panel && panel.Intact ? panel.Intact.GetComponent<BoxCollider>() : null;
+                    if (!box || !box.enabled || box.isTrigger || !box.gameObject.activeInHierarchy ||
+                        !panel.Fracture || !panel.enabled || panel.Fracture.activeSelf)
+                        throw new InvalidOperationException($"Missing intact CAD glass in {name}.");
+                    // Test the actual collider at all four corners inside the frame clearances.
+                    var centre = frame.TransformPoint(new Vector3((bay + .5f) / 8f - .5f, 0, 0));
+                    for (int x = -1; x <= 1; x += 2)
+                    for (int y = -1; y <= 1; y += 2)
+                    {
+                        var point = centre + frame.right * (x * 1.41f) + frame.up * (y * 2.22f);
+                        var ray = new Ray(point - frame.forward, frame.forward);
+                        if (!box.Raycast(ray, out var hit, 2f) || Mathf.Abs(hit.distance - 1f) > .02f)
+                            throw new InvalidOperationException($"Uncovered atrium bay: {name} ({x},{y}).");
+                    }
+                }
+
+                var legacy = frame.GetComponent<BreakableGlassPanel>();
+                if (!legacy) continue;
+                if (!legacy.Intact || !legacy.Fracture ||
+                    frame.Find("GlassPane_Intact") != legacy.Intact.transform ||
+                    frame.Find("GlassPane_Fracture") != legacy.Fracture.transform)
+                    throw new InvalidOperationException("Unexpected legacy glass hierarchy; refusing to remove it.");
+                shells.Add(legacy);
+            }
+            if (sides.Count != 2) throw new InvalidOperationException("Both atrium frames are required.");
+            foreach (var shell in shells)
+            {
+                UnityEngine.Object.DestroyImmediate(shell.Intact);
+                UnityEngine.Object.DestroyImmediate(shell.Fracture);
+                UnityEngine.Object.DestroyImmediate(shell);
+            }
+            if (shells.Count > 0) EditorSceneManager.MarkSceneDirty(scene);
+            Debug.Log($"Atrium: 16 CAD bays, 64 corner raycasts passed; removed {shells.Count} duplicate shells.");
+            return shells.Count;
+        }
+
+        private static void EnsureAllGlassPartitionsBreakable(Scene scene)
+        {
+            RemoveObsoleteAtriumShells();
             int existingFixed = 0;
             int newlyWired = 0;
 
@@ -1180,14 +1240,13 @@ namespace HowToVibeCoder.Editor
                 existingFixed++;
             }
 
-            // 2. Wire BreakableGlassPanel onto AtriumGlazing and MeetingGlass partitions that lack it
+            // 2. Wire only actual meeting-room partitions, never the atrium frame carrier.
             var allTransforms = CollectAllTransforms(scene);
             foreach (var tr in allTransforms)
             {
                 if (tr == null) continue;
                 string nm = tr.name;
-                bool isPartition = string.Equals(nm, "AtriumGlazing", StringComparison.OrdinalIgnoreCase)
-                    || nm.IndexOf("MeetingGlass", StringComparison.OrdinalIgnoreCase) >= 0;
+                bool isPartition = nm.IndexOf("MeetingGlass", StringComparison.OrdinalIgnoreCase) >= 0;
                 if (!isPartition) continue;
                 if (tr.GetComponent<BreakableGlassPanel>() != null || tr.GetComponentInParent<BreakableGlassPanel>() != null)
                     continue;
@@ -1195,8 +1254,7 @@ namespace HowToVibeCoder.Editor
                 var bgp = tr.gameObject.AddComponent<BreakableGlassPanel>();
                 SetLayerRecursive(tr.gameObject, 0);
 
-                // For AtriumGlazing (a scaled Cube with GlazingMullions child), move the cube's MeshFilter/MeshRenderer
-                // onto an Intact child so GlazingMullions stays standing when the glass shatters!
+                // Move the pane mesh onto an Intact child so the frame survives.
                 var rootMf = tr.GetComponent<MeshFilter>();
                 var rootMr = tr.GetComponent<MeshRenderer>();
                 if (rootMf != null && rootMr != null)
@@ -1225,8 +1283,6 @@ namespace HowToVibeCoder.Editor
                     UnityEngine.Object.DestroyImmediate(rootMf);
 
                     bgp.Intact = intactGo;
-                    bgp.Fracture = BuildProceduralGlassShards(tr, mats["clear_glass"]);
-                    bgp.Fracture.SetActive(false);
                 }
                 else
                 {
@@ -1255,53 +1311,13 @@ namespace HowToVibeCoder.Editor
                     foreach (var ch in existingChildren) ch.SetParent(intactGo.transform, true);
 
                     bgp.Intact = intactGo;
-                    bgp.Fracture = BuildProceduralGlassShards(tr, mats["clear_glass"], isWorldMeterScale: true);
-                    bgp.Fracture.SetActive(false);
                 }
 
                 EditorUtility.SetDirty(tr.gameObject);
                 newlyWired++;
             }
 
-            Debug.Log($"[Floor1VisualFixPatcher] 8. Verified {existingFixed} existing BreakableGlassPanels + wired {newlyWired} AtriumGlazing/MeetingGlass partitions.");
-        }
-
-        private static GameObject BuildProceduralGlassShards(Transform parent, Material glassMat, bool isWorldMeterScale = false)
-        {
-            var fracRoot = new GameObject("GlassPane_Fracture");
-            fracRoot.transform.SetParent(parent, false);
-            fracRoot.transform.localPosition = Vector3.zero;
-            fracRoot.transform.localRotation = Quaternion.identity;
-            fracRoot.transform.localScale = Vector3.one;
-
-            // Build 12 dynamic shards across the pane that BreakableGlassPanel.Shatter() will launch with Rigidbody physics!
-            var cubeMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            int idx = 0;
-            for (int ix = -1; ix <= 2; ix++)
-            {
-                for (int iy = -1; iy <= 1; iy++)
-                {
-                    var shard = new GameObject($"Shard_Dynamic_{idx++}");
-                    shard.transform.SetParent(fracRoot.transform, false);
-                    if (isWorldMeterScale)
-                    {
-                        shard.transform.localPosition = new Vector3((ix - 0.5f) * 0.55f, 1.25f + iy * 0.65f, 0f);
-                        shard.transform.localScale = new Vector3(0.42f, 0.52f, 0.03f);
-                    }
-                    else
-                    {
-                        shard.transform.localPosition = new Vector3((ix - 0.5f) * 0.22f, iy * 0.28f, 0f);
-                        shard.transform.localScale = new Vector3(0.20f, 0.24f, 0.85f);
-                    }
-                    shard.transform.localRotation = Quaternion.Euler(0f, 0f, (idx * 23) % 35 - 17f);
-                    var mf = shard.AddComponent<MeshFilter>();
-                    mf.sharedMesh = cubeMesh;
-                    var mr = shard.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = glassMat;
-                    mr.shadowCastingMode = ShadowCastingMode.Off;
-                }
-            }
-            return fracRoot;
+            Debug.Log($"[Floor1VisualFixPatcher] 8. Verified {existingFixed} existing BreakableGlassPanels + wired {newlyWired} MeetingGlass partitions.");
         }
 
         // =========================================================================

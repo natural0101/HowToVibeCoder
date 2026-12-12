@@ -76,17 +76,40 @@ def intake():
     for x in [-1.42,1.42]:box('Counter return',(x,.49,.52),(.14,.7,1.04),oak,.015)
 
 def archive():
-    box('Steel cabinet shell',(0,0,1.10),(1.5,.52,2.2),white,.018)
-    box('Recessed archive face',(0,-.268,1.12),(1.40,.015,2.05),black,.007)
-    colors=[sage,oak,felt,white]
+    # Keep a 1.50 x 2.20 m footprint and the existing station collider. A solid
+    # shell would hide the binders from the aisle; the back belongs behind them.
+    liner=mat('Archive interior',(63,68,67),.05,.64)
+    ink=mat('Deep eucalyptus',(46,77,73),.04,.59)
+    rust=mat('Oxblood filing cloth',(135,68,53),0,.68)
+    box('Backing',(0,.248,1.10),(1.5,.024,2.2),liner,.004)
+    for x in (-.731,.731):
+        box('End cheek',(x,-.012,1.10),(.038,.496,2.2),oak,.005)
+    box('Recessed toe',(0,.01,.046),(1.424,.39,.092),liner,.004)
+    box('Cap',(0,-.012,2.174),(1.424,.496,.052),oak,.005)
+    rng=random.Random(938)
+    runs=[(ink,ink,sage),(felt,rust,white),(sage,ink,ink),(rust,white,felt),(ink,sage,white)]
     for row in range(5):
-        z=.22+row*.40
-        box('Archive shelf',(0,-.03,z-.16),(1.42,.51,.025),metal,.004)
-        for i in range(13):
-            x=-.65+i*.108
-            box('Candidate binder',(x,-.045,z),(.085,.40,.30),colors[(i+row)%4],.006)
-            box('Binder label',(x,-.252,z+.04),(.055,.002,.075),white,.001)
-            cyl('Finger pull',(x,-.254,z-.08),(x,-.258,z-.08),.012,black,verts=16)
+        h=.092+row*.411
+        box('Shelf',(0,-.012,h+.014),(1.424,.496,.028),oak,.004)
+        box('Shelf nosing',(0,-.263,h+.014),(1.42,.006,.02),metal,0)
+        x=-.676
+        for group,count in enumerate(((5,3,4),(3,5,3),(4,4,5),(6,2,4),(4,5,3))[row]):
+            for i in range(count):
+                w=.092
+                tall=rng.choice((.318,.335,.34))
+                front=-.226+rng.uniform(-.011,.012)
+                # Round the visible spine only; flat paper labels sit on it.
+                spine=box('Lever file',(x+w/2,front+.18,h+.028+tall/2),(w,.36,tall),runs[row][group],.005)
+                spine.modifiers[0].segments=1
+                box('Index',(x+w/2,front-.0009,h+.028+tall-.082),(.058,.0018,.104),white if runs[row][group]!=white else felt,0)
+                box('Tab',(x+w/2,front-.002,h+.028+tall-.061),(.040,.0007,.009),liner,0)
+                hole=cyl('Pull',(x+w/2,front,h+.106),(x+w/2,front-.002,h+.106),.013,liner,verts=10)
+                hole.modifiers.clear()
+                x+=w+.006
+            x+=.028
+        if row in (1,4):
+            for i in range(3):
+                box('Folder',(x+.054,-.035,h+.041+i*.026),(.106,.35,.024),(sage,white,ink)[i],.002)
 
 def pod():
     for x in [-1.6,1.6]:
@@ -226,5 +249,6 @@ for name,builder in [('f2_wall_panel',panel),('f2_floor_tile',floor),('f2_ceilin
 print('FLOOR2_CAD_COMPLETE',len(REPORT))
 
 for name,builder in [('f2_ring_light_stand',ringlightstand),('f2_ring_light_head',ringlighthead)]:
+    if os.environ.get('FLOOR2_ONLY') and name not in os.environ['FLOOR2_ONLY'].split(','):continue
     bpy.ops.wm.read_factory_settings(use_empty=True);materials();builder();export_cad(name)
     (QA/'ring_metrics.json').write_text(json.dumps(REPORT,indent=2),encoding='utf-8')

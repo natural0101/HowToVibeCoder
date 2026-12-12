@@ -70,6 +70,7 @@ namespace HowToVibeCoder.Editor
             BuildLandmarksAndProps(propsRoot.transform, layout, mats);
             BuildArchitecturalAccentLights(propsRoot.transform);
             FurnishParity(propsRoot.transform, layout, mats);
+            LobbyFitout.Furnish(propsRoot.transform);
             BuildSunlitAir(archRoot.transform);
             CitySkylineLife.EnsureInScene();
 
@@ -1204,8 +1205,7 @@ namespace HowToVibeCoder.Editor
             Area(acc.transform, "Canopy front return", new Vector3(-.6f, 4.30f, 11.1f),
                 new Vector3(.15f, -.64f, 1f).normalized, new Vector2(4.2f, .65f), WarmStrip, 4.5f);
 
-            // 2. Espresso Coffee Bar — bright golden-warm cafe glow
-            CreatePointLight(acc.transform, "Accent_EspressoCoffeeBar", new Vector3(2.96f, 2.45f, 12.10f), Color.white, 4f, 5f, 2800);
+            // 2. Coffee service lighting is mounted on the alcove in LobbyFitout.
 
             // 3. Veronika's Arsenal Shop Counter — warm brass spotlight/point wash
             CreatePointLight(acc.transform, "Accent_ArsenalCounter", new Vector3(-6.1f, 2.85f, 14.15f), new Color(1.0f, 0.84f, 0.56f), 5.0f, 9.0f);
@@ -1245,8 +1245,8 @@ namespace HowToVibeCoder.Editor
             // Core Interactive Landmarks (HR Veronika Tarot Sanctuary & Walnut Executive Counter are assembled cleanly inside BuildVeronikaRig!)
             SpawnStationLandmark(parent, "Arsenal_Shop_Counter", "prop_arsenal_counter", new Vector3(-6.1f, 0f, 14.7f), 0f, new Vector3(4.5f, 1.12f, 1.9f), mats["walnut_wood_slat"], StationKind.ArsenalCounter);
             SpawnStationLandmark(parent, "MacBook_WiFi_BaitDesk", "prop_macbook_trap_desk", new Vector3(-12.4f, 0f, 7.7f), 0f, new Vector3(1.1f, 0.85f, 0.8f), mats["brushed_steel"], StationKind.MacBookBaitDesk);
-            SpawnStationLandmark(parent, "Bug_Tracker_Terminal", "prop_bug_terminal", new Vector3(-3.1f, 0f, 10.85f), 25f, new Vector3(0.75f, 1.35f, 0.65f), mats["brushed_steel"], StationKind.BugTerminal);
-            SpawnStationLandmark(parent, "Coffee_Machine_Station", "prop_coffee_machine", new Vector3(2.96f, 0f, 12.22f), -35f, new Vector3(0.85f, 1.39f, 0.68f), mats["architectural_bronze"], StationKind.CoffeeMachine);
+            SpawnStationLandmark(parent, "Bug_Tracker_Terminal", "prop_bug_terminal", new Vector3(-3.1f, 0f, 10.85f), LobbyFitout.TrackerYaw, new Vector3(0.75f, 1.35f, 0.65f), mats["brushed_steel"], StationKind.BugTerminal);
+            SpawnStationLandmark(parent, "Coffee_Machine_Station", "prop_coffee_machine", LobbyFitout.Coffee, 0f, new Vector3(0.85f, 1.39f, 0.68f), mats["architectural_bronze"], StationKind.CoffeeMachine);
             SpawnStationLandmark(parent, "Contract_Board", "prop_whiteboard", new Vector3(-3.16f, 0f, 14.38f), 180f, new Vector3(1.6f, 1.8f, 0.25f), mats["walnut_wood_slat"], StationKind.ContractBoard);
 
             // Iconic Floor 1 Main Office Entrance Diorama: Orange Voxel Claude Mascots & «КУС НЕ ПРОЙДЕН» Barricade

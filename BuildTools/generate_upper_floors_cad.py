@@ -5,7 +5,7 @@ PROJECT=Path(os.environ.get('VIBECODER_PROJECT',r'C:\Users\se-20\.gemini\antigra
 exec(compile((PROJECT/'BuildTools/generate_cad_peripherals.py').read_text(encoding='utf-8').split('SPECS=')[0],str(PROJECT/'BuildTools/generate_cad_peripherals.py'),'exec'))
 ROOT=PROJECT
 STAGE=Path(os.environ.get('UPPER_OUT',r'D:\Codex\2026-11-30\x20\work\staging\Assets\Models'))
-QA=Path(os.environ['TEMP'])/'teamon-codex-artifacts/vibecoder-upper-cad';QA.mkdir(parents=True,exist_ok=True)
+QA=Path(os.environ.get('UPPER_QA',Path(os.environ['TEMP'])/'teamon-codex-artifacts/vibecoder-upper-cad'));QA.mkdir(parents=True,exist_ok=True)
 REPORT={}
 TEX=STAGE.parent/'Textures'/'Upper';TEX.mkdir(parents=True,exist_ok=True)
 
@@ -181,6 +181,19 @@ def livecable():
 
 def power():
     box('Power distribution cabinet',(0,0,1),(.85,.35,2),black,.025)
+    # A freestanding power island is seen from both sides of the trading floor.
+    skin=mat('Satin anodised cabinet shell',(98,112,118),.32,.42)
+    box('Ventilated access cover',(0,.178,1.04),(.79,.019,1.82),skin,.009)
+    box('Status recess',(0,.189,1.56),(.735,.012,.175),black,.004)
+    box('Amber status',(.18,.197,1.56),(.25,.008,.024),amber,.002)
+    for x in (-.185,-.237,-.289):
+        box('Witness light',(x,.197,1.56),(.022,.008,.024),cyan,.002)
+    for row in range(8):
+        for x in (-.175,.175):
+            box('Louvred return',(x,.188,.31+row*.046),(.29,.012,.021),black,.003)
+    for x in (-.352,.352):
+        for z in (.19,1.02,1.896):
+            box('Retainer',(x,.188,z),(.028,.01,.028),metal,.005)
     box('Service panel',(0,-.19,1),(.77,.025,1.78),metal,.015)
     for row in range(3):
         for col in range(3):box('Circuit breaker',(-.22+col*.22,-.225,.55+row*.31),(.13,.045,.20),black,.008)
@@ -224,8 +237,159 @@ def f4wall():
     _cassette_box('Security top closure',(0,-.04875,4.7675),(3.964,.2975,.065),edge,.004)
 
 def rib():
-    tube('Security portal rib',[(-2.2,0,0),(-2.2,0,3.6),(-1.6,0,4.3),(1.6,0,4.3),(2.2,0,3.6),(2.2,0,0)],.15,white,4)
-    tube('Portal recessed illumination',[(-2.05,-.13,.1),(-2.05,-.13,3.55),(-1.5,-.13,4.13),(1.5,-.13,4.13),(2.05,-.13,3.55),(2.05,-.13,.1)],.014,cyan,8)
+    """Folded gate with mitred joints. Preserve the 4.10 m clear span and 300 mm depth."""
+    # The five service shells meet on angle bisectors, not overlapping rotated boxes.
+    # An inner solid core carries both faceplates and is exposed only in the expansion joints.
+    path=[Vector((x,h)) for x,h in [(-2.2,0),(-2.2,3.6),(-1.6,4.3),(1.6,4.3),(2.2,3.6),(2.2,0)]]
+    direction=[(q-p).normalized() for p,q in zip(path,path[1:])]
+    normal=[Vector((d.y,-d.x)) for d in direction]
+    mitres=[normal[0]]
+    for a,b in zip(normal,normal[1:]):
+        bisector=(a+b).normalized()
+        mitres.append(bisector/bisector.dot(a))
+    mitres.append(normal[-1])
+    def extrusion(label,i,lo,hi,y0,y1,finish_mat,radius,start=.006,end=.006):
+        points=[]
+        for j,gap in [(i,start),(i+1,-end)]:
+            for offset,depth in [(lo,y0),(hi,y0),(hi,y1),(lo,y1)]:
+                p=path[j]+direction[i]*gap+mitres[j]*offset
+                points.append((p.x,depth,p.y))
+        faces=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+        mesh=bpy.data.meshes.new(label);mesh.from_pydata(points,[],faces);mesh.update()
+        bm=bmesh.new();bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+        obj=bpy.data.objects.new(label,mesh);bpy.context.collection.objects.link(obj)
+        finish(obj,label,finish_mat,radius)
+        for mod in obj.modifiers:
+            if mod.type=='BEVEL':mod.segments=2
+    ceramic=mat('Porcelain coated scanner fascia',(211,215,213),.13,.37)
+    satin=mat('Champagne titanium shoulder',(161,151,130),.66,.35)
+    screen=mat('Black optical liner',(28,39,45),.22,.19)
+    opal=emissive('Opal guide diffuser',(143,239,229),1.2)
+    for i in range(5):
+        bottom=.32 if i==0 else .006
+        top=.32 if i==4 else .006
+        extrusion('Continuous folded spine',i,-.136,.135,-.119,.119,dark,.004,.00025,.00025)
+        extrusion('Titanium corner protector',i,-.148,-.127,-.127,.127,satin,.004,bottom,top)
+        extrusion('Glazed inner return',i,.124,.148,-.140,.140,screen,.004,bottom,top)
+        for side in (-1,1):
+            def cover(name,lo,hi,y0,y1,m,r):
+                extrusion(name,i,lo,hi,min(y0*side,y1*side),max(y0*side,y1*side),m,r,bottom,top)
+            cover('Formed ceramic panel',-.146,.056,.117,.15,ceramic,.008)
+            cover('Recessed lamp housing',.057,.132,.115,.128,black,.003)
+            cover('Frosted light guide',.077,.106,.127,.144,opal,.004)
+            cover('Inboard bead',.124,.148,.137,.15,metal,.003)
+    for side in (-1,1):
+        x=side*2.2
+        box('Bolted floor socket',(x,0,.142),(.30,.292,.284),dark,.016)
+        box('Socket reveal',(x,0,.297),(.294,.294,.026),satin,.005)
+        # A replaceable flush access cover integrated into the protective boot, front and rear.
+        for face in (-1,1):
+            box('Service plate',(x,face*.147,.133),(.199,.006,.149),metal,.0008)
+            for dx in (-.078,.078):
+                cyl('Captive fastener',(x+dx,face*.148,.175),(x+dx,face*.151,.175),.008,black,verts=12)
+
+def passagecove():
+    """One modular 4 m luminaire; local -Y is the exposed face, Z=0 is the wall cap."""
+    satin=mat('Satin folded light hood',(151,157,154),.49,.38)
+    diffuser=emissive('Passage indirect diffuser',(255,236,205),1.55)
+    box('Wall fixing channel',(0,-.041,-.168),(3.984,.082,.336),dark,.009)
+    box('Ceiling return lip',(0,-.213,-.032),(3.984,.38,.064),metal,.011)
+    box('Continuous folded nose',(0,-.396,-.137),(3.984,.074,.266),satin,.013)
+    box('Recessed dark reveal',(0,-.391,-.282),(3.964,.066,.025),black,.004)
+    box('Lower wall return',(0,-.061,-.319),(3.986,.118,.043),satin,.006)
+    box('Reflector bed',(0,-.221,-.101),(3.94,.286,.095),steel,.008)
+    box('Frosted downward aperture',(0,-.241,-.158),(3.792,.152,.029),diffuser,.009)
+    for side in (-1,1):
+        box('End cap',(side*1.966,-.219,-.159),(.038,.338,.202),metal,.006)
+
+def passage_sign(kind):
+    """Raised opal wayfinding on anodized carriers. Front is -Y, local origin sits on the wall."""
+    enamel=mat('Abyss enamel',(19,40,47),.24,.39)
+    edge=mat('Sign satin aluminium',(163,174,178),.72,.35)
+    frost=emissive('Wayfinding opal acrylic',(199,237,233),.92)
+    direction=emissive('Wayfinding bone acrylic',(247,226,194),.9)
+    arrow={'bio':1,'pulse':-1,'audit':-1,'camera':0}[kind]
+    width=1.72 if arrow else 1.06
+    for z in (-.31,.31):
+        box('Rear cleat',(0,-.021,z),(width-.19,.046,.054),dark,.005)
+    box('Anodized carrier',(0,-.060,0),(width,.042,1.02),edge,.012)
+    box('Enamel face',(0,-.086,0),(width-.042,.017,.978),enamel,.005)
+
+    # Convex strokes sit proud of the enamel with their rear edges seated in the panel.
+    def stroke(points,r=.021,closed=False,m=frost):
+        if kind in ('pulse','camera'):
+            # Sharp changes in direction need flat-cut mitres, not the frame transport
+            # used for curved tubes. Keep the two sides equally far from each segment.
+            points=[Vector((x-arrow*.29,y)) for x,y in points]
+            ends=points[1:]+([points[0]] if closed else [])
+            normals=[Vector((b.y-a.y,a.x-b.x)).normalized() for a,b in zip(points,ends)]
+            vertices=[];faces=[]
+            for i,p in enumerate(points):
+                last=normals[i-1] if i or closed else normals[0]
+                current=normals[min(i,len(normals)-1)]
+                v=(last+current).normalized()
+                v*=r/max(.52,v.dot(current))
+                for q,y in [(p-v,-.091),(p+v,-.091),(p+v,-.119),(p-v,-.119)]:
+                    vertices.append((q.x,y,q.y))
+            for i in range(len(normals)):
+                a=i*4;b=(i+1)%len(points)*4
+                for j in range(4):faces.append((a+j,a+(j+1)%4,b+(j+1)%4,b+j))
+            if not closed:
+                v=len(vertices);faces.extend([(3,2,1,0),(v-4,v-3,v-2,v-1)])
+            mesh=bpy.data.meshes.new('Routed opal');mesh.from_pydata(vertices,[],faces);mesh.update()
+            bm=bmesh.new();bm.from_mesh(mesh)
+            bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+            obj=bpy.data.objects.new('Routed opal',mesh);bpy.context.collection.objects.link(obj)
+            # The pulse has two acute returns. Milling a radius there folds the inner faces;
+            # leave those laser-cut profiles sharp and bevel only the camera outline.
+            finish(obj,'Precision acrylic',m,0 if kind=='pulse' else .003)
+            return
+        points=[(x-arrow*.29,-.098,y) for x,y in points]
+        if closed:points.append(points[0])
+        tube('Raised routed acrylic',points,r,m,10)
+
+    if arrow:
+        # A continuous arrow with a machined triangular head, kept separate from the icon.
+        def point(x,z):return (arrow*(.466+x),-.105,z)
+        box('Direction stem',point(-.048,0),(.39,.026,.067),direction,.007)
+        for side in (-1,1):
+            o=box('Direction head',point(.118,side*.091),(.271,.026,.067),direction,.007)
+            o.rotation_euler.y=side*arrow*math.pi/4
+    if kind=='bio':
+        # Nested, open papillary ridges with staggered cuts. No font or flat illustrated decal.
+        for i in range(4):
+            radius=.307-.075*i
+            arc=[(radius*math.cos(a),.024+radius*math.sin(a))
+                 for a in [math.pi*j/22 for j in range(23)]]
+            a,b=arc[0],arc[-1]
+            start=[(a[0]-.048,-.316), (a[0]-.019,-.236), (a[0]-.004,-.114)]
+            end=[(b[0]+.006,-.104),(b[0]+.036,-.205),(b[0]+.091,-.287)]
+            if i==0:stroke(start[2:]+arc[0:15]);stroke(arc[17:]+end[:1])
+            elif i==1:stroke(start[1:]+arc+end[:2])
+            elif i==2:stroke(start+arc+end)
+            else:stroke(start[1:]+arc+end)
+        stroke([(0,.005),(.002,-.107),(.022,-.216),(.063,-.32)])
+    elif kind=='pulse':
+        stroke([(-.37,.004),(-.23,.004),(-.168,.109),(-.092,-.088),
+                (.001,.324),(.089,-.296),(.166,.003),(.357,.003)],.028)
+    elif kind=='audit':
+        stroke([(0,.341),(.288,.226),(.283,.01),(.261,-.094),(.209,-.187),
+                (.128,-.262),(0,-.337),(-.128,-.262),(-.209,-.187),
+                (-.261,-.094),(-.283,.01),(-.288,.226)],.025,True)
+        stroke([(-.13,.013),(-.035,-.083),(.143,.109)],.029)
+    else:
+        # The same tilt as the ceiling camera, including the wall bracket and lens hood.
+        stroke([(-.345,.146),(-.246,.311),(.342,.082),(.248,-.132),(-.302,.083)],.025,True)
+        stroke([(.058,-.118),(.022,-.225),(-.262,-.225)],.025)
+        stroke([(-.278,-.119),(-.278,-.328)],.027)
+        stroke([(.349,-.063),(.296,-.189)],.023)
+
+def passage_border():
+    # A flush factory divider between the mineral walkway and darker perimeter resin.
+    for side in (-1,1):
+        box('Divider bed',(side*1.976,0,.0015),(.048,3.994,.005),dark,.001)
+        box('Brushed inlay',(side*1.976,0,.0045),(.026,3.994,.003),steel,.0008)
 
 def rail():
     box('Glass balustrade',(0,0,.57),(2.86,.025,1.03),clear,.006)
@@ -310,6 +474,9 @@ def securityceiling():ceiling(True)
 
 SPECS=[('f3_floor',f3floor),('f3_wall',f3wall),('f3_server_cage',cage),('f3_gpu_rack',gpu),('f3_coolant_tank',coolant),('f3_valve_body',valvebody),('f3_valve_wheel',valvewheel),('f3_copper_trunk',pipe),('f3_trading_terminal',terminal),('f3_gpu_fuse',fuse),('f3_power_cabinet',power),('f3_pit_rim',pitrim),('f3_service_ceiling',ceiling),('f3_reactor_core',reactorcore),('f3_live_cable',livecable),('f4_floor',f4floor),('f4_wall',f4wall),('f4_portal_rib',rib),('f4_glass_rail',rail),('f4_staircase',stairs),('f4_biometric_reader',biometric),('f4_polygraph',polygraph),('f4_security_camera',camera),('f4_camera_drone',drone),('f4_contract_lectern',lectern),('f4_armoured_shutter',shutter),('f4_laser_emitter',emitter),('f4_service_ceiling',ceiling)]
 SPECS=[(name,securityceiling if name=='f4_service_ceiling' else builder) for name,builder in SPECS]
+SPECS.append(('f4_passage_cove', passagecove))
+SPECS.append(('f4_passage_border', passage_border))
+SPECS.extend(('f4_sign_'+kind,lambda kind=kind:passage_sign(kind)) for kind in ('bio','audit','pulse','camera'))
 
 def export_upper(name):
     objects=[o for o in bpy.context.scene.objects if o.type=='MESH']
@@ -327,7 +494,7 @@ def export_upper(name):
     out=STAGE/('Floor3_CAD' if name.startswith('f3') else 'Floor4_CAD');out.mkdir(parents=True,exist_ok=True)
     path=out/(name+'.glb');bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True,export_apply=True)
     o.data.calc_loop_triangles();REPORT[name]={'bytes':path.stat().st_size,'triangles':len(o.data.loop_triangles),'nonManifoldEdges':bad,'uvLayers':len(o.data.uv_layers),'dimensions':list(o.dimensions)}
-    if name in ['f3_gpu_rack','f3_coolant_tank','f3_valve_body','f3_trading_terminal','f3_reactor_core','f4_polygraph','f4_camera_drone','f4_staircase','f4_portal_rib']:
+    if os.environ.get('UPPER_NO_PREVIEW')!='1' and name in ['f3_gpu_rack','f3_coolant_tank','f3_valve_body','f3_trading_terminal','f3_reactor_core','f4_polygraph','f4_camera_drone','f4_staircase','f4_portal_rib']:
         low=Vector(tuple(min(v.co[i] for v in o.data.vertices) for i in range(3)));high=Vector(tuple(max(v.co[i] for v in o.data.vertices) for i in range(3)))
         o.location.x-=(low.x+high.x)*.5;o.location.y-=(low.y+high.y)*.5
         o.location.z-=min(v.co.z for v in o.data.vertices)

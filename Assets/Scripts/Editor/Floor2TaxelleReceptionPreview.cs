@@ -100,14 +100,40 @@ namespace HowToVibeCoder.Editor
                 light.spotAngle = cone;
                 light.innerSpotAngle = cone * .48f;
             }
+            // The counter needs vertical light on the host as well as a readable worktop.
             Pool("Reception_Counter", new Vector3(-12.4f, 4.1f, 8.6f), new Vector3(-12.7f, 1f, 11.6f),
-                new Color(1f, .94f, .86f), 25f, 7.6f, 106f);
+                new Color(1f, .94f, .86f), 18f, 7.6f, 106f);
             Pool("Reception_Aisle", new Vector3(-9.4f, 4.1f, 11.2f), new Vector3(-10f, 0f, 8.4f),
-                new Color(.93f, .97f, 1f), 16f, 7f, 116f);
+                new Color(.93f, .97f, 1f), 14f, 7f, 116f);
             Pool("Reception_Records", new Vector3(-16.5f, 4.1f, 9.5f), new Vector3(-16f, 1.1f, 12.5f),
-                new Color(1f, .94f, .86f), 14f, 7.2f, 118f);
+                new Color(1f, .94f, .86f), 19f, 7.2f, 118f);
             Pool("Reception_Waiting", new Vector3(-8.85f, 1.65f, 4.65f), new Vector3(-7.3f, .48f, 5.2f),
-                new Color(1f, .84f, .64f), 4f, 3.6f, 128f);
+                new Color(1f, .84f, .64f), 2f, 3.6f, 128f);
+            Pool("Reception_Front", new Vector3(-12f, 2.64f, 9.93f), new Vector3(-12f, 1.52f, 11.8f),
+                new Color(1f, .925f, .86f), 6f, 4.7f, 115f);
+            Pool("Reception_Oak", new Vector3(-12.84f, 4.12f, 15.75f), new Vector3(-12.84f, 1.72f, 17.81f),
+                new Color(1f, .85f, .71f), 25f, 6.8f, 112f);
+            Pool("Reception_Arch", new Vector3(-8.5f, 4.14f, 6.35f), new Vector3(-7.7f, 1.48f, 4.2f),
+                new Color(1f, .96f, .91f), 19f, 6f, 100f);
+            Pool("Reception_Documents", new Vector3(-12.25f, 4.14f, 6.6f), new Vector3(-11.8f, 1.35f, 4.5f),
+                new Color(1f, .96f, .9f), 18f, 6f, 108f);
+            // Indirect light bounced off the limestone island and ceiling, confined to this room.
+            Pool("Reception_SoftCeiling", new Vector3(-11.85f, 2.87f, 9.3f), new Vector3(-11.85f, 4.3f, 9.3f),
+                new Color(1f, .92f, .83f), 1.4f, 8f, 164f);
+            Pool("Reception_Archive", new Vector3(-19f, 4.2f, 10.1f), new Vector3(-20f, 1.35f, 12.35f),
+                new Color(.93f, .97f, 1f), 19f, 7.5f, 116f);
+            Pool("Reception_Matcha", new Vector3(-19.1f, 3.78f, 10.86f), new Vector3(-18.15f, .85f, 8.82f),
+                new Color(1f, .89f, .74f), 18f, 6.5f, 97f);
+            Pool("Reception_Files", new Vector3(-19.6f, 3.52f, 11.6f), new Vector3(-20f, 1.36f, 14.8f),
+                new Color(1f, .945f, .86f), 31f, 8.6f, 102f);
+            Pool("Reception_Stone", new Vector3(-21f, 3.6f, 10.4f), new Vector3(-23.8f, 1.32f, 10.4f),
+                new Color(1f, .93f, .83f), 18f, 7.2f, 105f);
+            Pool("Reception_FilingFront", new Vector3(-15.65f, 3.75f, -1.1f), new Vector3(-15.6f, .96f, -4f),
+                new Color(1f, .95f, .87f), 19f, 8f, 110f);
+            Pool("Reception_FilingRear", new Vector3(-18.5f, 3.75f, -14.9f), new Vector3(-18.5f, 1f, -18f),
+                new Color(1f, .95f, .87f), 19f, 8f, 110f);
+            if (!parent.Find("f2_halo"))
+                Model("f2_halo", new Vector3(-12f, 2.71f, 10f), 0, parent);
         }
 
         // The fitout exists already in the authored scene. Update its fixtures
@@ -120,6 +146,7 @@ namespace HowToVibeCoder.Editor
             var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(Floor2SceneBuilder.ScenePath);
             var parent = scene.GetRootGameObjects().Single(go => go.name == RootName);
             LightReception(parent.transform);
+            OfficeGrounding.Bake(scene, 2);
             if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene))
                 throw new IOException("Unable to save reception lighting");
             Debug.Log("[Reception] Saved local lighting");

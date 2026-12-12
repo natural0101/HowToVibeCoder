@@ -43,13 +43,13 @@ namespace HowToVibeCoder.Editor
                 }
 
                 // Graze the low acoustic canopy from the west wall; the aisle side of
-                // its stepped fascia sends a cooler wash up onto the higher service soffit.
+                // its stepped fascia lights the passage alongside the trading desks.
                 foreach (float z in new[] { 13f, 7f, 1f })
                 {
                     Spot(root, "TradingWestCove", new Vector3(-25.68f, 3.32f, z),
                         new Vector3(-23.25f, 4.08f, z), new Color(1f, .78f, .56f), 5f, 5.2f, 98, false);
                     Spot(root, "TradingAisleCove", new Vector3(-5.90f, 4.15f, z),
-                        new Vector3(-3.55f, 4.68f, z), new Color(.60f, .79f, 1f), 4f, 5f, 96, false);
+                        new Vector3(-5.1f, .7f, z), new Color(1f, .93f, .82f), 16f, 8f, 106, false);
                 }
                 foreach(float z in new[]{15f,7f,-1f})
                     Spot(root,"TradingAcousticWall",new Vector3(-23.6f,3.8f,z),new Vector3(-25.75f,1.6f,z),
