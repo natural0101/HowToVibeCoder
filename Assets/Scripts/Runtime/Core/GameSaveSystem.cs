@@ -256,6 +256,7 @@ namespace HowToVibeCoder.Core
                     throw new InvalidDataException("Missing HR checkpoint progress.");
                 if (floor >= 3 && upperFloor?[floor == 3 ? "CoolingMask" : "LaserMask"]?.Type != JTokenType.Integer)
                     throw new InvalidDataException("Missing department checkpoint progress.");
+                if (floor == 4 && data.Version >= 5) ValidateSecurityReport(upperFloor);
             }
             data.UpperFloorProgress = upperFloor?.ToString(Formatting.None);
             data.WeaponProgressionJson = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.WeaponProgressionJson)])?.ToString(Formatting.None);
@@ -275,6 +276,19 @@ namespace HowToVibeCoder.Core
             if (data.Coders != null && Array.Exists(data.Coders, coder => !Enum.IsDefined(typeof(CoderAIState), coder.State)))
                 throw new InvalidDataException("Unknown checkpoint coder state.");
             return data;
+        }
+
+        private static void ValidateSecurityReport(JObject progress)
+        {
+            // Signing pays immediately; exiting later writes the victory checkpoint.
+            // Do not turn a damaged paid report into an unsigned, payable one on load.
+            int verdict = ReadCheckpointInt(progress, "Verdict");
+            if ((uint)verdict > 2 || progress["Finished"]?.Type != JTokenType.Boolean ||
+                ((bool)progress["Finished"] && verdict == 0))
+                throw new InvalidDataException("Invalid security report status.");
+            if (verdict != 0 && (!(progress["Boss"] is JObject boss) ||
+                boss["Defeated"]?.Type != JTokenType.Boolean || !(bool)boss["Defeated"]))
+                throw new InvalidDataException("Signed security report without a defeated warden.");
         }
 
         private static int ReadCheckpointInt(JObject snapshot, string field)

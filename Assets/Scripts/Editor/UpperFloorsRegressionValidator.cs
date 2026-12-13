@@ -8,6 +8,7 @@ using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor3;
 using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Player;
+using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -43,20 +44,48 @@ namespace HowToVibeCoder.Editor
             Check(GameSaveSystem.LoadNow(), "Load accepts current save"); await loop.Frames(6);
             Check(G.GetInstanceID() != previous, "Load recreates the scene");
         }
+        private static async Task CheckSecurityReportRecovery(int cash, int earned)
+        {
+            string save = SaveLoadRegressionValidator.CheckpointPath;
+            string backup = save + ".bak";
+            byte[] victory = File.ReadAllBytes(save);
+            Check(GameSaveSystem.SaveNow() && File.ReadAllBytes(backup).SequenceEqual(victory),
+                "The original security finale autosave becomes the recovery checkpoint");
+            foreach (bool missing in new[] { false, true })
+            {
+                string problem = missing ? "missing verdict" : "unsigned finale";
+                var primary = JObject.Parse(File.ReadAllText(save));
+                var progress = JObject.Parse((string)primary["UpperFloorProgress"]);
+                Check((bool)progress["Finished"] && (int)progress["Verdict"] == 2,
+                    "Valid signed primary before testing " + problem);
+                if (missing) progress.Remove("Verdict");
+                else progress["Verdict"] = 0;
+                primary["UpperFloorProgress"] = progress.ToString(Newtonsoft.Json.Formatting.None);
+                primary["Cash"] = cash + 1; // Distinguish backup recovery from silently fixing the primary.
+                File.WriteAllText(save, primary.ToString());
+                await LoadCheckpoint();
+                Check(F4.Finished && F4.Verdict == 2 && F4.Boss.Defeated && G.CurrentScreen == GameScreen.Victory &&
+                    G.Cash == cash && G.TotalEarned == earned, "Recovery preserves the original verdict and balance: " + problem);
+                Check(GameSaveSystem.SaveNow() && File.ReadAllBytes(backup).SequenceEqual(victory),
+                    "Repair leaves the original backup intact: " + problem);
+            }
+            File.Delete(backup); // Only this run's files exist inside PreserveCheckpointFiles.
+            await LoadCheckpoint();
+            Check(F4.Finished && F4.Verdict == 2 && G.CurrentScreen == GameScreen.Victory &&
+                G.Cash == cash && G.TotalEarned == earned, "Repaired finale loads independently without a backup");
+        }
         private static Floor3Station Station3(Floor3StationKind kind, int index = 0) => Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
         private static Floor4Station Station4(Floor4StationKind kind, int index = 0) => Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
         public static async void Run()
         {
             BatchPlayModeLoop.SilenceAudio();
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
-            string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
-            var originals = new Dictionary<string, byte[]>();
-            foreach (string path in new[] { save, save + ".bak", save + ".tmp" }) originals[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;
             var restorePreferences = DepartmentRegressionFixture.CapturePreferences();
             Application.logMessageReceived += OnLog;
             try
             {
                 EditorSceneManager.OpenScene("Assets/Scenes/Floor3_Fintech.unity");
+                using (SaveLoadRegressionValidator.PreserveCheckpointFiles())
                 await using (loop = new ReviewPlaySession())
                 {
                     await loop.Enter(); await loop.Frames(6);
@@ -172,12 +201,20 @@ namespace HowToVibeCoder.Editor
                         F4.Boss.ApplyDamage(Hit(F4.Boss.MaxHealth * .02f));
                     Check(F4.Boss.Active && F4.Boss.Phase == 3, "Low health enters charge phase before defeat");
                     F4.Boss.ApplyDamage(Hit(100000)); Check(F4.Boss.Defeated, "Ground combat can defeat Warden");
-                    F4.SignVerdict(2); cash = G.Cash; F4.SignVerdict(1); Check(G.Cash == cash && F4.Verdict == 2, "Security verdict is idempotent");
+                    F4.SignVerdict(2);
+                    cash = G.Cash;
+                    int earned = G.TotalEarned;
+                    await Reload();
+                    Check(F4.Boss.Defeated && F4.Verdict == 2 && !F4.Finished && G.CurrentScreen == GameScreen.Playing &&
+                        G.Cash == cash && G.TotalEarned == earned, "Signed report survives reload before the security exit");
+                    F4.SignVerdict(1);
+                    Check(G.Cash == cash && G.TotalEarned == earned && F4.Verdict == 2, "Reload cannot reopen the signed report or pay again");
                     F4.CompleteFloor();
                     Check(F4.Finished && G.CurrentScreen == GameScreen.Victory, "Signed final report opens the victory screen");
                     await LoadCheckpoint();
                     Check(F4.Finished && F4.Verdict == 2 && F4.Boss.Defeated && G.Cash == cash && G.CurrentScreen == GameScreen.Victory,
                         "Finale autosave restores victory, verdict and reward without a manual save");
+                    await CheckSecurityReportRecovery(cash, earned);
                     Check(!GameSaveSystem.QueueTravelToFloor(5), "Unbuilt floor 5 is not entered");
                     G.StartNewShift(true); await loop.Frames(6); Check(G.CurrentFloor == 1 && CampaignProgress.Active == null && P.transform.position.y < -3, "New game after floor 4 returns cleanly to floor 1 basement");
                 }
@@ -188,7 +225,6 @@ namespace HowToVibeCoder.Editor
             {
                 AudioListener.volume = 0f;
                 Application.logMessageReceived -= OnLog;
-                foreach (var entry in originals) { if (entry.Value == null) { if (File.Exists(entry.Key)) File.Delete(entry.Key); } else File.WriteAllBytes(entry.Key, entry.Value); }
                 restorePreferences();
                 string logDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs")); Directory.CreateDirectory(logDir);
                 File.WriteAllText(Path.Combine(logDir, "upper-floors-regression.json"), JsonUtility.ToJson(report, true));
