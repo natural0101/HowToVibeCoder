@@ -1,16 +1,19 @@
 """Rebuild the first-person net from the hero's existing open and cylindrical grips.
 
-Run with Python + NumPy. Keep both donors, UV sets, wardrobe names and external
-texture references intact. Inputs are glTF Y-up; the palm frame below uses
+Run with Python + NumPy. Preserve both donors, skin UVs, wardrobe names and
+external textures. Inputs are glTF Y-up; the palm frame below uses
 Unity's mirrored X so its dimensions can be checked against WeaponSystem.
 """
 from pathlib import Path
 import json
 import struct
+import sys
 import numpy as np
 
 
 MODELS = Path(__file__).resolve().parents[1] / "Assets/Models/Weapons"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Development"))
+from net_grip import curl, nail_plates
 MIRROR = np.array([-1., 1., 1.])
 PALM = np.array([.18, -.15, .62])
 
@@ -54,6 +57,10 @@ def conform(p):
     return out + smooth(.067, .009, along)[:, None]*(.232*cross + .0045*radial)
 
 
+def grip(p):
+    return PALM + curl((conform(p)-PALM)*1000)*.001
+
+
 def verify(p, q, triangles):
     def normals(x):
         a, b, c = x[triangles].transpose(1, 0, 2)
@@ -93,14 +100,22 @@ def build():
         for key in ("images", "textures", "samplers"):
             out[key].extend(doc[key])
 
-        def copy_accessor(i):
+        def copy_accessor(i, replacement=None):
             ac = doc["accessors"][i].copy()
             view = doc["bufferViews"][ac["bufferView"]].copy()
             assert "byteStride" not in view and not ac.get("byteOffset")
             start = view.get("byteOffset", 0)
             blob.extend(bytes(-len(blob) % 4))
             view["byteOffset"] = len(blob)
-            blob.extend(binary[start:start+view["byteLength"]])
+            if replacement is None:
+                blob.extend(binary[start:start+view["byteLength"]])
+            else:
+                ac["count"] = len(replacement)
+                view["byteLength"] = replacement.nbytes
+                if "min" in ac:
+                    ac["min"] = replacement.min(axis=0).tolist()
+                    ac["max"] = replacement.max(axis=0).tolist()
+                blob.extend(replacement.tobytes())
             ac["bufferView"] = len(out["bufferViews"])
             out["bufferViews"].append(view)
             out["accessors"].append(ac)
@@ -113,23 +128,37 @@ def build():
             return np.ndarray((view["byteLength"] // np.dtype(dtype).itemsize // 3, 3),
                               dtype=dtype, buffer=blob, offset=view["byteOffset"])
 
+        skin = None
         for part in mesh["primitives"]:
             mat = doc["materials"][part["material"]].copy()
             name = mat["name"]
             mat["name"] = name + "_" + hand
             part["material"] = len(out["materials"])
             out["materials"].append(mat)
-            part["indices"] = copy_accessor(part["indices"])
             attrs = part["attributes"]
+            if hand == "Right" and name == "nail":
+                assert skin is not None
+                verts, norms, uv, faces = nail_plates(*skin)
+                q = PALM + verts*.001
+                verify(q, q, faces)
+                assert doc["accessors"][part["indices"]]["componentType"] == 5123
+                part["indices"] = copy_accessor(part["indices"], faces.astype("<u2").reshape(-1, 1))
+                for key, values in (("POSITION", q*MIRROR), ("NORMAL", norms*MIRROR), ("TEXCOORD_0", uv)):
+                    attrs[key] = copy_accessor(attrs[key], values.astype("<f4"))
+                continue
+            part["indices"] = copy_accessor(part["indices"])
             for semantic in attrs:
                 attrs[semantic] = copy_accessor(attrs[semantic])
 
             if hand == "Right":
                 p = data(attrs["POSITION"]) * MIRROR
-                flesh = name in ("fps_skin", "nail", "gold", "onyx")
+                flesh = name in ("fps_skin", "gold", "onyx")
+                shape = grip if name == "fps_skin" else conform
                 # Bring the full tailoring assembly up the forearm, leaving
                 # the polished buttons, cuff and lapel in their source frame.
-                q = conform(p) if flesh else p + np.array([-.01178, .01348, .01373])
+                q = shape(p) if flesh else p + np.array([-.01178, .01348, .01373])
+                if name == "fps_skin":
+                    skin = (q-PALM)*1000, data(part["indices"]).copy()
                 verify(p, q, data(part["indices"]))
                 data(attrs["POSITION"])[:] = q * MIRROR
                 ac = out["accessors"][attrs["POSITION"]]
@@ -142,7 +171,7 @@ def build():
                 # Inverse transpose of the local deformation, retaining the
                 # donor's baked hard edges and smooth normals across UV seams.
                 eps = 1e-6
-                jac = np.stack([(conform(p+e)-conform(p-e))/(2*eps) for e in np.eye(3)*eps], axis=1)
+                jac = np.stack([(shape(p+e)-shape(p-e))/(2*eps) for e in np.eye(3)*eps], axis=1)
                 assert np.all(np.linalg.det(jac) > 0)
                 n = np.linalg.solve(jac, (data(attrs["NORMAL"])*MIRROR)[:, :, None])[:, :, 0]
                 data(attrs["NORMAL"])[:] = MIRROR * n / np.linalg.norm(n, axis=1, keepdims=True)

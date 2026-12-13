@@ -54,7 +54,7 @@ namespace HowToVibeCoder.Core
         private static readonly string[] KnownCommands =
         {
             "help", "sv_cheats", "noclip", "floor", "god", "money",
-            "speed", "fov", "fps", "unlock_all", "tp", "pos", "clear"
+            "speed", "fov", "fps", "netgrip", "unlock_all", "tp", "pos", "clear"
         };
 
         private Canvas _canvas;
@@ -319,6 +319,14 @@ namespace HowToVibeCoder.Core
             string cmd = parts[0].ToLowerInvariant();
             switch (cmd)
             {
+                case "netgrip":
+                    if (parts.Length == 2 && int.TryParse(parts[1], out int grip) && grip >= 1 && grip <= 4)
+                        WeaponSystem.NetGripNumber = grip;
+                    else if (parts.Length > 1)
+                        Log("netgrip 1..4");
+                    Log($"netgrip = {WeaponSystem.NetGripNumber}");
+                    break;
+
                 case "help":
                     Log(LocalizationDB.T("<color=#E8B85C>Доступные команды:</color>", "<color=#E8B85C>Available commands:</color>", "<color=#E8B85C>可用命令：</color>"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>sv_cheats 1|0</color> — включить/выключить читы", "  <color=#8EE8FF>sv_cheats 1|0</color> — enable/disable cheats", "  <color=#8EE8FF>sv_cheats 1|0</color> — 启用/禁用作弊"));
@@ -332,6 +340,7 @@ namespace HowToVibeCoder.Core
                     Log(LocalizationDB.T("  <color=#8EE8FF>fps 1|0</color> — счётчик FPS в углу экрана", "  <color=#8EE8FF>fps 1|0</color> — toggle FPS counter", "  <color=#8EE8FF>fps 1|0</color> — 显示/隐藏帧率计数器"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>unlock_all</color> — открыть всё оружие, моды и скины", "  <color=#8EE8FF>unlock_all</color> — unlock all weapons, mods and skins", "  <color=#8EE8FF>unlock_all</color> — 解锁所有武器、改装和皮肤"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>tp x y z / pos</color> — телепорт / текущие координаты", "  <color=#8EE8FF>tp x y z / pos</color> — teleport / current coordinates", "  <color=#8EE8FF>tp x y z / pos</color> — 传送 / 当前位置"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>netgrip 1..4</color> — хват сачка", "  <color=#8EE8FF>netgrip 1..4</color> — net grip", "  <color=#8EE8FF>netgrip 1..4</color> — 捕网握法"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>clear</color> — очистить консоль", "  <color=#8EE8FF>clear</color> — clear console", "  <color=#8EE8FF>clear</color> — 清空控制台"));
                     break;
 

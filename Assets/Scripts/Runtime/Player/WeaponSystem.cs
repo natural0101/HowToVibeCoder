@@ -43,10 +43,51 @@ namespace HowToVibeCoder.Player
         private readonly HashSet<Material> _viewmodelMaterials = new HashSet<Material>();
         private readonly Dictionary<WeaponType, bool> _slotUsesGlbHands = new Dictionary<WeaponType, bool>();
         private static readonly Vector3 NetPalm = new Vector3(.18f, -.15f, .62f);
-        private static readonly Vector3 NetHandle = new Vector3(.015f, -.01641f, .00543f);
-        // Unpitch the imported shaft, then roll the hoop around the palm's Z axis.
-        private static readonly Quaternion NetToGrip =
-            Quaternion.AngleAxis(-22f, Vector3.forward) * Quaternion.AngleAxis(44f, Vector3.right);
+        // The GLB is a closed cylindrical hand. Its local +Z is the shaft axis.
+        // Each grip binds a point on the handle to that same axis throughout the
+        // stroke. Only the hoop's roll relative to the fist differs by grip.
+        private readonly struct NetGrip
+        {
+            public readonly Vector3 Palm, Angles, Handle;
+            public readonly Quaternion Mount;
+            public NetGrip(Vector3 palm, Vector3 angles, float hoopRoll, float slide)
+            {
+                Palm = palm;
+                Angles = angles;
+                Mount = Quaternion.AngleAxis(hoopRoll - angles.z, Vector3.forward)
+                      * Quaternion.AngleAxis(44f, Vector3.right);
+                Handle = new Vector3(.015f, -.01641f, .00543f)
+                       - Quaternion.Inverse(Mount) * Vector3.forward * slide;
+            }
+        }
+
+        private static readonly NetGrip[] NetGrips =
+        {
+            // Upright at the shoulder, low scoop, choked up under the hoop, backhand.
+            new(new Vector3(.293f, -.108f, .601f), new Vector3(-53f, 9f, -18f), 48f, .021f),
+            new(new Vector3(.286f, -.119f, .580f), new Vector3(-24f, -18f, -29f), -11f, .022f),
+            new(new Vector3(.260f, -.125f, .577f), new Vector3(-46f, -8f, -57f), 14f, .006f),
+            new(new Vector3(.249f, -.114f, .594f), new Vector3(-37f, -14f, 47f), 1f, .012f)
+        };
+
+        private const string NetGripPreference = "HTVC_NetGrip";
+        private static int _netGripIndex = -1;
+        internal static int NetGripNumber
+        {
+            get
+            {
+                if (_netGripIndex < 0)
+                    _netGripIndex = Mathf.Clamp(GameProfile.GetInt(NetGripPreference, 1), 1, NetGrips.Length) - 1;
+                return _netGripIndex + 1;
+            }
+            set
+            {
+                if (value < 1 || value > NetGrips.Length) return;
+                _netGripIndex = value - 1;
+                GameProfile.SetInt(NetGripPreference, value);
+                GameProfile.Save();
+            }
+        }
         private Transform _netHands, _netBody, _netFreeHand;
         private Transform _solderTipAnchor;
         private SolderContactVFX _solderSmoke;
@@ -2265,23 +2306,26 @@ namespace HowToVibeCoder.Player
         // that slot, not the slot itself: its Update runs after this animation.
         private void PoseCaptureNet(float cast, float settle)
         {
-            var palm = new Vector3(.27f, -.079f, .569f)
-                + new Vector3(-.11f, .075f, .072f) * cast
-                + new Vector3(.006f, -.012f, -.008f) * settle;
-            var orientation = Quaternion.Euler(-30f + 4f * cast + 2f * settle, -16f - 21f * cast, 29f - 20f * cast);
+            var grip = NetGrips[NetGripNumber - 1];
+            var palm = Vector3.Lerp(grip.Palm, new Vector3(.165f, -.048f, .677f), cast)
+                     + new Vector3(.005f, -.013f, -.007f) * settle;
+            // Keep the wrist behind the knuckles on extension. The scoop turns
+            // towards the crosshair rather than dragging the net over the HUD.
+            var angles = Vector3.Lerp(grip.Angles, new Vector3(-29f, -34f, grip.Angles.z * .72f), cast);
+            var orientation = Quaternion.Euler(angles + Vector3.right * (2f * settle));
             var position = palm - orientation * NetPalm;
             _netHands.SetLocalPositionAndRotation(position, orientation);
             if (_netBody)
             {
-                var shaft = orientation * NetToGrip;
-                _netBody.SetLocalPositionAndRotation(palm - shaft * NetHandle, shaft);
+                var shaft = orientation * grip.Mount;
+                _netBody.SetLocalPositionAndRotation(palm - shaft * grip.Handle, shaft);
             }
             if (!_netFreeHand) return;
 
             // Counterbalance the scoop at the wrist. Both arms still receive
             // the common gait, mouse lag, draw and wall-clearance transforms.
-            var wrist = new Vector3(-.283f, -.133f, .521f) + new Vector3(-.014f, -.031f, -.012f) * cast;
-            var freeRotation = Quaternion.Euler(-3f + 7f * cast, 25f - 7f * cast, -17f + 7f * cast);
+            var wrist = new Vector3(-.328f, -.247f, .492f) + new Vector3(.045f, .091f, .040f) * cast;
+            var freeRotation = Quaternion.Euler(12f - 14f * cast, 13f + 9f * cast, -24f + 11f * cast);
             var toHands = Quaternion.Inverse(orientation);
             var freePosition = wrist - freeRotation * new Vector3(-.18f, -.16f, .52f);
             _netFreeHand.SetLocalPositionAndRotation(toHands * (freePosition - position), toHands * freeRotation);
