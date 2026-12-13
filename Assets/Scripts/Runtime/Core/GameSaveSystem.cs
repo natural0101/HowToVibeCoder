@@ -592,9 +592,11 @@ namespace HowToVibeCoder.Core
                 (gsm.CurrentFloor >= 3 && CampaignHud.Source != null && CampaignHud.Source.BossActive);
             StudioAudioSystem.Instance?.PlayMusic(bossActive
                 ? MusicTrack.BossFight : MusicTrack.Office90s);
-            gsm.RequestBanner(data.RecoveredFromBackup
-                ? LocalizationDB.T("Загружена резервная копия сохранения.", "Loaded the backup checkpoint.", "已加载备用存档。")
-                : LocalizationDB.T("Сохранение загружено.", "Save loaded."), 2.2f);
+            // The first ride commits its own transfer snapshot. It isn't a Continue action.
+            if (!(commitArrival && CampaignLiftTransition.IsActive && gsm.CurrentFloor == 2))
+                gsm.RequestBanner(data.RecoveredFromBackup
+                    ? LocalizationDB.T("Загружена резервная копия сохранения.", "Loaded the backup checkpoint.", "已加载备用存档。")
+                    : LocalizationDB.T("Сохранение загружено.", "Save loaded."), 2.2f);
             if (commitArrival)
             {
                 if (guestArrival || SaveNow())

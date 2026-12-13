@@ -372,6 +372,9 @@ namespace HowToVibeCoder.Core
                 ? ArrivalCenter - Vector3.up * ((1 - progress) * StoreyHeight)
                 : _departureCenter + Vector3.up * (progress * StoreyHeight);
 
+            if (_heightIndex)
+                _heightIndex.localPosition = new Vector3(-ConsoleX, ScaleBottom + progress * ScaleTravel, FasciaZ + .025f);
+
             float inertia = Mathf.Sin(u * Mathf.PI) * (t < ramp ? -1 : 1);
             _camera.transform.localPosition = PassengerEye + Vector3.up * (.024f * inertia + .001f * speed * Mathf.Sin(t * 14));
             // Keep look input local to the passenger camera. Ease back to the doorway
@@ -524,6 +527,7 @@ namespace HowToVibeCoder.Core
             Cleanup(); _motorClip = null;
             if (_doorReveal) Destroy(_doorReveal);
             if (_indicatorFrame) Destroy(_indicatorFrame);
+            if (_heightIndexMesh) Destroy(_heightIndexMesh);
             if (_fitOut) Destroy(_fitOut);
             if (_indicatorFont)
             {

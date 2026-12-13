@@ -21,6 +21,7 @@ namespace HowToVibeCoder.Editor
         const string Sofa = "OfficeProps_347/Prop_0_LeatherSofa";
         const string Planter = "OfficeProps_347/Prop_1_PottedFicus";
         const string EastPlanter = "OfficeProps_347/Prop_69_PottedFicus";
+        const string WestPlanter = "OfficeProps_347/Prop_66_PottedFicus";
         const string EastCabinet = "OfficeProps_347/Prop_82_FilingCabinet";
         const string Display = "YabloBook screen";
         const string Back = "Sofa backrest", Left = "Sofa left arm", Right = "Sofa right arm";
@@ -232,6 +233,12 @@ namespace HowToVibeCoder.Editor
             Walk(new(-4.47f, 8.13f), new(-5.83f, 7.66f), new(-7.36f, 7.65f),
                 new(-8.67f, 7.05f), new(-8.8f, 6.38f), new(-10.36f, 6.24f));
             Walk(new(-10.36f, 6.24f), new(-10.36f, 9.35f), new(-12.34f, 9.35f));
+            var west = Fixture(root, WestPlanter);
+            var pot = west.GetComponent<BoxCollider>();
+            Check(pot.enabled && !pot.isTrigger && Mathf.Abs(pot.bounds.min.y) < .02f &&
+                  west.GetComponent<Renderer>().bounds.min.x > -12f, "planter obstructs the west work aisle");
+            Walk(new(-18.65f, .4f), new(-18.65f, -3.4f));
+            Walk(new(-18.65f, -3.4f), new(-18.65f, .4f));
             var east = Fixture(root, EastPlanter);
             var cabinet = Fixture(root, EastCabinet);
             var box = cabinet.GetComponent<BoxCollider>().bounds;

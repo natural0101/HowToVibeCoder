@@ -2530,15 +2530,21 @@ namespace HowToVibeCoder.UI
             Vector3 feet = player.transform.position;
             float distanceSq = (guru.transform.position - feet).sqrMagnitude;
             // Keep the bar in a close encounter on either side of the arch, not back at HR.
-            if (distanceSq > 225f || (feet.x > -9.6f && distanceSq > 4f)) return null;
-            if (guru == _seenGuru && Time.time < _guruVisibleUntil) return guru;
-            var eye = player.PlayerCamera.transform;
-            Vector3 sight = guru.transform.position + Vector3.up * 1.48f - eye.position;
-            if (distanceSq > 4f && Vector3.Dot(eye.forward, sight) <= 0f) return null;
-            if (player.WorldRay(new Ray(eye.position, sight), sight.magnitude, out var hit, QueryTriggerInteraction.Ignore)
-                && !hit.transform.IsChildOf(guru.transform)) return null;
+            bool remembered = guru == _seenGuru && Time.time < _guruVisibleUntil;
+            if (distanceSq > (remembered ? 225f : 100f) || (feet.x > -9.6f && distanceSq > 4f)) return null;
+            // Keep refreshing while visible. A clock checked only on expiry flickers
+            // when the next sample happens to land behind a column.
+            var target = guru.transform.position + Vector3.up * 1.48f;
+            var view = player.PlayerCamera.WorldToViewportPoint(target);
+            bool inFrame = view.z > 0 && view.x is >= 0f and <= 1f && view.y is >= 0f and <= 1f;
+            var eye = player.PlayerCamera.transform.position;
+            // Looking back at the exit doesn't end an encounter. Only a physical
+            // obstruction or leaving range should relinquish an acquired target.
+            if ((!remembered && !inFrame && distanceSq > 4f) ||
+                (player.WorldRay(new Ray(eye, target - eye), Vector3.Distance(eye, target), out var hit, QueryTriggerInteraction.Ignore)
+                    && !hit.transform.IsChildOf(guru.transform))) return remembered ? guru : null;
             _seenGuru = guru;
-            _guruVisibleUntil = Time.time + .75f;
+            _guruVisibleUntil = Time.time + 1.25f;
             return guru;
         }
 

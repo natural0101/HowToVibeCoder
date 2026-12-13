@@ -86,9 +86,9 @@ namespace HowToVibeCoder.Entities
             var facade = transform.Find("Floor1_OfficeEntranceFacade");
             if (!facade) return;
 
-            // Align with the card reader and the top of the portal. The wall
+            // Above the card reader and the KYC hologram on the return. The wall
             // face is at 5.06; the two short steel arms end inside the casing.
-            var mount = Node(facade, "HR turn from stairs", new Vector3(2.18f, 2.68f, 5.06f));
+            var mount = Node(facade, "HR turn from stairs", new Vector3(2.18f, 3.02f, 5.06f));
             Plate(mount, Vector3.back * .012f, .176f, .432f, .024f, _shell);
             for (int i = -1; i <= 1; i += 2)
                 Plate(mount, new Vector3(0, i * .13f, -.053f), .061f, .055f, .072f, _trim);

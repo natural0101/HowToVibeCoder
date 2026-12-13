@@ -135,6 +135,7 @@ namespace HowToVibeCoder.Core
 
             FitRadio(joinery, brass, gunmetal, gasket, glass);
             FitCapacityPlate(joinery, brass, gasket);
+            if (_departureFloor == 1) FitHeightRepeater(joinery, brass, gasket, opal);
             _fitOut = new Mesh { name = "Passenger car | framed joinery & fittings" };
             joinery.Mount(transform, _fitOut);
         }
@@ -155,10 +156,54 @@ namespace HowToVibeCoder.Core
             lamp.cullingMask = 1 << CabinLayer;
         }
 
+        // First journey: a physical travel repeater on the service pier opposite the radio.
+        // It follows the car's eased height, never load time or the audio clock.
+        private const float ScaleBottom = 1.31f, ScaleTravel = .82f;
+        private Transform _heightIndex;
+        private Mesh _heightIndexMesh;
+
+        private void FitHeightRepeater(CabinJoinery car, Material brass, Material dark, Material opal)
+        {
+            Vector3 face = Vector3.forward;
+            var centre = new Vector3(-ConsoleX, ScaleBottom + ScaleTravel * .5f, FasciaZ);
+            car.Panel(brass, centre + face * .018f, face, .233f, 1.146f, .021f, .006f);
+            car.Panel(dark, centre + face * .021f, face, .213f, 1.126f, .006f, .003f);
+            car.Panel(brass, centre + face * .024f, face, .012f, ScaleTravel, .004f);
+            for (int end = 0; end < 2; ++end)
+            {
+                var level = new GameObject("Landing number");
+                level.transform.SetParent(transform, false);
+                level.transform.SetLocalPositionAndRotation(centre + new Vector3(0, (end * 2 - 1) * .483f, .025f),
+                    Quaternion.Euler(0, 180, 0));
+                var number = level.AddComponent<TextMeshPro>();
+                number.font = _indicatorFont;
+                number.fontSize = .68f;
+                number.rectTransform.sizeDelta = new Vector2(.19f, .126f);
+                number.alignment = TextAlignmentOptions.Midline;
+                number.color = new Color(1f, .83f, .53f);
+                number.text = (end == 0 ? _departureFloor : _nextFloor).ToString("00");
+            }
+            for (int i = 0; i <= 10; ++i)
+            {
+                float width = i % 5 == 0 ? .058f : .029f;
+                for (int side = -1; side <= 1; side += 2)
+                    car.Panel(brass, centre + new Vector3(side * (.087f - width * .5f),
+                        (i * .1f - .5f) * ScaleTravel, .024f), face, width, .009f, .004f);
+            }
+            _heightIndex = new GameObject("Height follower").transform;
+            _heightIndex.SetParent(transform, false);
+            _heightIndex.localPosition = new Vector3(-ConsoleX, ScaleBottom, FasciaZ + .025f);
+            var slider = new CabinJoinery(null);
+            slider.Panel(brass, face * .008f, face, .139f, .051f, .009f, .004f);
+            slider.Panel(opal, face * .01f, face, .115f, .025f, .004f);
+            _heightIndexMesh = new Mesh { name = "Lift height cursor" };
+            slider.Mount(_heightIndex, _heightIndexMesh);
+        }
+
         private void FitCapacityPlate(CabinJoinery car, Material brass, Material inset)
         {
             var f = Vector3.forward;
-            var centre = new Vector3(-ConsoleX, 1.49f, FasciaZ + .012f);
+            var centre = new Vector3(-ConsoleX, _departureFloor == 1 ? .99f : 1.49f, FasciaZ + .012f);
             car.Panel(brass, centre, f, .262f, .154f, .014f, .004f);
             car.Panel(inset, centre + f * .002f, f, .25f, .142f, .004f);
 
