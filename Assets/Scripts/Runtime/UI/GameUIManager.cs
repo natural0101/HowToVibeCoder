@@ -92,6 +92,7 @@ namespace HowToVibeCoder.UI
         private GameObject _objectiveCard;
         private Text _hudObjectiveText;
         private Text _hudWeaponText;
+        private float _itemLabelAge;
         private GameObject _hudDropCoderRow;
         private GameObject _hudMetersPill;
         private GameObject _hudStylePill;
@@ -313,11 +314,11 @@ namespace HowToVibeCoder.UI
         private bool _autoCaptureMenuTriggered;
 
         private static readonly string[] SlotArt = { "icon_slot_net", "icon_slot_1_belt", "icon_slot_2_solder", "icon_slot_3_uzi", "icon_slot_4_shotgun" };
-        private static readonly int[] HotbarSlotPrices = { 15, 0, 90, 280, 520 };
+        private RectTransform _weaponDock;
+        private int? _dockInventory;
         private readonly Image[] _slotFrames = new Image[5];
         private readonly RawImage[] _slotIcons = new RawImage[5];
         private readonly Image[] _slotBgImages = new Image[5];
-        private readonly Text[] _slotPriceLabels = new Text[5];
         private readonly Text[] _slotNumberLabels = new Text[5];
         private Text _meters;
         private Image _checkIronBox, _checkCardBox;
@@ -1511,17 +1512,20 @@ namespace HowToVibeCoder.UI
             // One quiet glass-like dock; standard sliced UI sprites, no scene blur or extra render pass.
             var hotbarBottom = new Vector2(.5f, 0f);
             var hotbarCenter = Vector2.one * .5f;
-            var hotbarDock = CreateBox(root.transform, "WeaponDock", new Vector2(0f, 18f), new Vector2(364f, 66f),
+            var hotbarLeft = new Vector2(0f, .5f);
+            var hotbarDock = CreateBox(root.transform, "WeaponDock", new Vector2(0f, 18f), Vector2.zero,
                 hotbarBottom, hotbarBottom, hotbarBottom, HotbarDockVisuals.DockColor);
+            _weaponDock = (RectTransform)hotbarDock.transform;
+            _dockInventory = null;
             HotbarDockVisuals.Style(hotbarDock.GetComponent<UnityEngine.UI.Image>());
             var dockEdge = CreateBox(hotbarDock.transform, "DockEdge", Vector2.zero, Vector2.zero,
                 Vector2.zero, Vector2.one, hotbarCenter, new Color32(235, 241, 248, 38));
             HotbarDockVisuals.Style(dockEdge.GetComponent<UnityEngine.UI.Image>(), edge: true);
 
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < _slotBgImages.Length; i++)
             {
-                var slot = CreateBox(hotbarDock.transform, "WeaponSlot" + i, new Vector2((i - 2) * 70f, 0f), new Vector2(64f, 54f),
-                    hotbarCenter, hotbarCenter, hotbarCenter, HotbarDockVisuals.IdleSlotColor);
+                var slot = CreateBox(_weaponDock, "WeaponSlot" + i, Vector2.zero, Vector2.zero,
+                    hotbarLeft, hotbarLeft, hotbarCenter, HotbarDockVisuals.IdleSlotColor);
                 _slotBgImages[i] = slot.GetComponent<UnityEngine.UI.Image>();
                 HotbarDockVisuals.Style(_slotBgImages[i]);
                 var frame = CreateBox(slot.transform, "Frame", Vector2.zero, Vector2.zero,
@@ -1538,20 +1542,16 @@ namespace HowToVibeCoder.UI
                 iconImg.color = Color.white;
                 iconImg.raycastTarget = false;
                 iconImg.rectTransform.anchorMin = iconImg.rectTransform.anchorMax = iconImg.rectTransform.pivot = hotbarCenter;
-                iconImg.rectTransform.anchoredPosition = new Vector2(7f, -1f);
-                iconImg.rectTransform.sizeDelta = new Vector2(44f, 44f);
+                iconImg.rectTransform.anchoredPosition = new Vector2(7f, 0f);
+                iconImg.rectTransform.sizeDelta = new Vector2(40f, 40f);
                 _slotIcons[i] = iconImg;
 
-                // A corner index, not a second button. Keep the 720p glyph legible without covering the icon.
+                // Reserve a separate column for each key. Numeric glyphs use the same face in RU/EN/ZH.
                 _slotNumberLabels[i] = CreateIndieText(slot.transform, "Number", (i + 1).ToString(), 16, HotbarDockVisuals.NumberColor,
-                    new Vector2(7f, -6f), new Vector2(14f, 20f), TextAnchor.MiddleCenter,
+                    Vector2.zero, new Vector2(14f, 24f), TextAnchor.MiddleCenter, hotbarCenter, hotbarCenter,
                     overrideFont: LocalizationDB.GetMonoFont(), fitToCell: false);
-
-                var priceLbl = CreateText(slot.transform, "PriceTag", HotbarSlotPrices[i] > 0 ? $"${HotbarSlotPrices[i]}" : string.Empty,
-                    15, IndieAmber, new Vector2(-5f, 4f), new Vector2(58f, 22f), TextAnchor.LowerRight, true, anchorBottomRight: true);
-                priceLbl.gameObject.SetActive(false);
-                _slotPriceLabels[i] = priceLbl;
             }
+            FitWeaponDock(GameStateManager.Instance);
 
             // Center interaction prompt (auto-converts leading [E]/[F] into physical keycap!)
             BuildInteractionPromptRow(root.transform);
@@ -1805,6 +1805,28 @@ namespace HowToVibeCoder.UI
             _bossShieldRow.SetActive(false);
         }
 
+        // Only a purchase, load or rebuilt HUD changes the layout. Cycling slots never moves a key.
+        private void FitWeaponDock(GameStateManager gsm)
+        {
+            int inventory = gsm ? gsm.OwnedWeaponsMask : 0;
+            if (_dockInventory == inventory) return;
+            const float padding = 6f, gap = 4f, height = 48f;
+            float left = padding;
+            for (int i = 0; i < _slotBgImages.Length; i++)
+            {
+                bool owned = gsm && gsm.HasWeapon((WeaponType)(i + 1));
+                float width = owned ? 60f : 30f;
+                var slot = _slotBgImages[i].rectTransform;
+                slot.sizeDelta = new Vector2(width, height);
+                slot.anchoredPosition = new Vector2(left + width * .5f, 0f);
+                _slotIcons[i].gameObject.SetActive(owned);
+                _slotNumberLabels[i].rectTransform.anchoredPosition = owned ? new Vector2(-20f, 0f) : Vector2.zero;
+                left += width + gap;
+            }
+            _weaponDock.sizeDelta = new Vector2(left - gap + padding, height + 8f);
+            _dockInventory = inventory;
+        }
+
         private void UpdatePlayingHud()
         {
             var gsm = GameStateManager.Instance;
@@ -1982,7 +2004,8 @@ namespace HowToVibeCoder.UI
             // Hotbar Sync Fix: when carrying a coder in BareHands or wielding the 3D Plunger, highlight NOTHING in slots 1–5!
             bool plungerOut = HowToVibeCoder.Floor2.Floor2PlungerPickup.IsPlungerEquipped;
             bool carryingBare = (ws != null && ws.EquippedWeapon == WeaponType.BareHands && gsm.CarriedCoder != null) || plungerOut;
-            for (int i = 0; i < 5; i++)
+            FitWeaponDock(gsm);
+            for (int i = 0; i < _slotBgImages.Length; i++)
             {
                 WeaponType slotWeapon = (WeaponType)(i + 1);
                 bool owned = gsm.HasWeapon(slotWeapon);
@@ -1990,13 +2013,6 @@ namespace HowToVibeCoder.UI
                     ? ws.EquippedWeapon == slotWeapon
                     : (ws.EquippedWeapon == WeaponType.BareHands && ws.SelectedHotbarSlot == i));
 
-                if (_slotPriceLabels[i] != null) _slotPriceLabels[i].gameObject.SetActive(false);
-
-                if (_slotIcons[i] != null)
-                {
-                    _slotIcons[i].gameObject.SetActive(owned);
-                    _slotIcons[i].color = Color.white;
-                }
                 if (_slotBgImages[i] != null)
                     _slotBgImages[i].color = selectedSlot ? HotbarDockVisuals.SelectedSlotColor : HotbarDockVisuals.IdleSlotColor;
                 if (_slotFrames[i] != null)
@@ -2019,9 +2035,16 @@ namespace HowToVibeCoder.UI
                 string ammo = ws.GetAmmoDisplayString();
                 if (_hudWeaponText != null)
                 {
-                    _hudWeaponText.text = plungerOut
+                    string label = plungerOut
                         ? LocalizationDB.T("Вантуз 90-х", "90s Plunger", "90年代皮搋子")
                         : (string.IsNullOrEmpty(ammo) ? wName : $"{wName}  {ammo}");
+                    // The highlighted slot already identifies a held tool. Clear the
+                    // sleeve after the draw, but never fade a gauge or an off-bar item.
+                    bool transient = !plungerOut && (ws.EquippedWeapon == WeaponType.CaptureNet ||
+                        ws.EquippedWeapon == WeaponType.Belt);
+                    _itemLabelAge = transient && _hudWeaponText.text == label ? _itemLabelAge + Time.deltaTime : 0f;
+                    _hudWeaponText.text = label;
+                    _hudWeaponText.canvasRenderer.SetAlpha(1f - Mathf.InverseLerp(1.65f, 2f, _itemLabelAge));
                 }
 
                 if (_hitmarkerImg != null)

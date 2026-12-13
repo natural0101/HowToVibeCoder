@@ -6,17 +6,18 @@ namespace HowToVibeCoder.UI
     /// <summary>Shared nine-slice styling; weapon slot frames also ease between selection states.</summary>
     internal sealed class HotbarDockVisuals : BaseMeshEffect
     {
-        internal static readonly Color32 DockColor = new Color32(16, 19, 23, 198);
+        // A small, dense backing keeps the unselected numbers visible against bright lobby floors.
+        internal static readonly Color32 DockColor = new Color32(16, 19, 23, 242);
         internal static readonly Color32 IdleSlotColor = new Color32(235, 241, 248, 7);
         internal static readonly Color32 SelectedSlotColor = new Color32(234, 196, 128, 36);
         internal static readonly Color32 SelectionColor = new Color32(245, 196, 116, 229);
         internal static readonly Color32 NumberColor = new Color32(248, 249, 246, 255);
-        internal static readonly Color32 EmptyNumberColor = new Color32(169, 180, 191, 255);
+        internal static readonly Color32 EmptyNumberColor = new Color32(190, 201, 211, 255);
         internal static readonly Color32 SelectedNumberColor = new Color32(255, 235, 194, 255);
 
-        // Even two adjacent 64-unit slots at peak fit the 70-unit pitch.
-        private const float RestScale = 1.035f;
-        private const float PeakScale = 1.09f;
+        // At peak, even two adjacent 60-unit cells retain 1.6 of their 4-unit gutter.
+        private const float RestScale = 1.015f;
+        private const float PeakScale = 1.04f;
         private const float AttackTime = .065f;
         private const float SettleTime = .15f;
         private Transform _slot;

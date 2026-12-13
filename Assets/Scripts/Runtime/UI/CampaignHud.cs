@@ -76,7 +76,7 @@ namespace HowToVibeCoder.Core
             {
                 instruction.fontSize = 20;
                 instruction.resizeTextMaxSize = 20;
-                CampaignReadout.Bind(instruction);
+                CampaignReadout.Bind(instruction, objective: true);
             }
 
             var equipment = card.Find("EquipmentRow");
@@ -111,15 +111,17 @@ namespace HowToVibeCoder.Core
         private Text _second;
         private float _split;
         private bool _pagerKey;
+        private bool _objective;
         private string _lastText;
 
-        internal static void Bind(Text source, float split = 0f, bool pagerKey = false)
+        internal static void Bind(Text source, float split = 0f, bool pagerKey = false, bool objective = false)
         {
             if (source.TryGetComponent<CampaignReadout>(out _)) return;
             var row = source.gameObject.AddComponent<CampaignReadout>();
             row._source = source;
             row._split = split;
             row._pagerKey = pagerKey;
+            row._objective = objective;
             row._first = row.CreateCell("Primary", split > 0f ? TextAnchor.MiddleLeft : source.alignment);
             if (split > 0f) row._second = row.CreateCell("Secondary", TextAnchor.MiddleRight);
             source.enabled = false;
@@ -147,6 +149,27 @@ namespace HowToVibeCoder.Core
             return label;
         }
 
+        // Only explicit controls are keys. In particular, "key 1", "3/3" and "(1)" are ordinary copy.
+        private const string Control = @"(?<key>[0-9EGHQ]|ЛКМ|LMB|左键)";
+        private static readonly Regex ObjectiveKey = new Regex(
+            @"\[" + Control + @"\]|【" + Control + "】|［" + Control + @"］|\((?<key>[EGHQ])\)|（(?<key>[EGHQ])）");
+        private static readonly Regex ObjectiveSeparator = new Regex(@"[ \t]*[·•∙‧][ \t·•∙‧]*");
+        private static readonly string KeyTint = "<color=#" +
+            ColorUtility.ToHtmlStringRGB(HowToVibeCoder.UI.ShellTheme.Amber) + ">[${key}]</color>";
+
+        internal static string FormatObjective(string value, out bool richText)
+        {
+            richText = false;
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            string plain = ObjectiveSeparator.Replace(value, " ").Trim();
+            // Legacy UI.Text is not HTML: do not escape comparisons such as "SEC <45" as &lt;.
+            // If the source might contain markup, render it literally, including its key brackets.
+            if (plain.IndexOf('<') >= 0) return plain;
+            string marked = ObjectiveKey.Replace(plain, KeyTint);
+            richText = marked != plain;
+            return marked;
+        }
+
         internal static string WithoutMarkers(string value)
         {
             // Keep the words, prices and key names; only the printed wrappers disappear.
@@ -167,6 +190,13 @@ namespace HowToVibeCoder.Core
             string raw = _source.text;
             if (raw == _lastText) return;
             _lastText = raw;
+            if (_objective)
+            {
+                string display = FormatObjective(raw, out bool richText);
+                _first.supportRichText = richText;
+                _first.text = display;
+                return;
+            }
             int gap = _second ? raw.IndexOf("   ", StringComparison.Ordinal) : -1;
             bool paired = _pagerKey || gap >= 0;
             _first.text = _pagerKey ? "P" : WithoutMarkers(gap < 0 ? raw : raw.Substring(0, gap));
