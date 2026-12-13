@@ -416,7 +416,7 @@ namespace HowToVibeCoder.Editor
         static void ClimbStairs(bool proof)
         {
             var controller=P.GetComponent<CharacterController>();
-            foreach(var point in new[]{new Vector2(-5.9f,-.15f),new Vector2(-5.9f,4.25f),new Vector2(-4.1f,4.25f),new Vector2(-4.1f,1.35f),new Vector2(-2.65f,1.35f)})
+            foreach(var point in new[]{new Vector2(-5.9f,-.15f),new Vector2(-5.9f,4.25f),new Vector2(-4.1f,4.25f),new Vector2(-4.1f,1.47f),new Vector2(-2.65f,1.47f)})
             {
                 for(int i=0;i<100;i++)
                 {

@@ -7,6 +7,7 @@ namespace HowToVibeCoder.Narrative
     public sealed class FloorOneShiftNote : MonoBehaviour, IInteractable
     {
         private bool _isPrintout;
+        private bool _isChat;
 
         internal static void Bind(Scene scene)
         {
@@ -27,6 +28,16 @@ namespace HowToVibeCoder.Narrative
                     notice.gameObject.AddComponent<FloorOneShiftNote>();
                 }
 
+                var board = root.transform.Find("Floor1_GroundHallAndTechStairs/StairHallFinish/ShiftCorkboard");
+                if (board && board.GetComponent<IInteractable>() == null)
+                {
+                    var face = board.gameObject.AddComponent<BoxCollider>();
+                    face.isTrigger = true;
+                    face.center = new Vector3(0, 0, .05f);
+                    face.size = new Vector3(.99f, .66f, .06f);
+                    board.gameObject.AddComponent<FloorOneShiftNote>()._isChat = true;
+                }
+
                 // The west copier already has a solid hitbox; don't change its collision.
                 var copier = root.transform.Find("OfficeProps_347/Prop_182_XeroxPhotocopier");
                 if (copier && copier.GetComponent<IInteractable>() == null)
@@ -41,13 +52,20 @@ namespace HowToVibeCoder.Narrative
             return state && state.CurrentScreen == GameScreen.Playing;
         }
 
-        public string GetPromptText() => _isPrintout
+        public string GetPromptText() => _isChat
+            ? LocalizationDB.T("[E] Прочитать переписку с Вероникой", "[E] Read messages from Veronika", "[E] 查看与维罗妮卡的聊天记录")
+            : _isPrintout
             ? LocalizationDB.T("[E] Прочитать пометку на копии", "[E] Read the handwritten note", "[E] 阅读复印件上的批注")
             : LocalizationDB.T("[E] Прочитать заявку № 17", "[E] Read ticket #17", "[E] 阅读 17 号维修工单");
 
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
+            if (_isChat)
+            {
+                GameStateManager.Instance.SetScreen(GameScreen.IntroComic);
+                return;
+            }
             string text = _isPrintout
                 ? LocalizationDB.T(
                     "Шесть копий заявки № 17. На верхней от руки:\n«В 97-м механика вызывали по пейджеру. В 2026-м его тоже печатать? Вероника»",

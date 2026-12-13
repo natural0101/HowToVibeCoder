@@ -411,11 +411,26 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[Sprint2Scene] Rebuilt {gates.Length} quarantine zones; KYC at entrance: {(kyc ? kyc.transform.position.ToString() : "MISSING")}.");
         }
 
+        // The shelf projects towards the visitor. Keep its top clear for the
+        // actual exhibition frog; the old full-height box swallowed its E ray.
+        internal static void FitReceptionCounter(GameObject booth)
+        {
+            var boxes = booth.GetComponents<BoxCollider>();
+            if (boxes.Length > 2) throw new System.InvalidOperationException("Unexpected reception collision.");
+            var face = boxes.Length > 0 ? boxes[0] : booth.AddComponent<BoxCollider>();
+            var desk = boxes.Length > 1 ? boxes[1] : booth.AddComponent<BoxCollider>();
+            face.center = new Vector3(0f, 1.55f, -.20f);
+            face.size = new Vector3(3.6f, .91f, .55f);
+            desk.center = new Vector3(0f, .535f, .01f);
+            desk.size = new Vector3(3.6f, 1.12f, 1.0f);
+        }
+
         // Shared by full builds and in-place patches, after the lift and reception hardware exist.
         internal static void ApplyLobbyPolish(Scene scene)
         {
             DressReception(scene);
             PolishCorridorAndStairwell(scene);
+            Floor1StairLanding.Fit(scene);
 
             // Reuse the installed fixtures. Short pools leave a dark return between wall bays;
             // neither exposure nor the sign materials need to change to bring out the metal.

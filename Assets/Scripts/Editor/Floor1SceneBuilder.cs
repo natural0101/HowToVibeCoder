@@ -1516,10 +1516,7 @@ namespace HowToVibeCoder.Editor
             root.transform.position = origin;
             root.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
-            // Clean interaction collider spanning Tarot counter & wings
-            var col = root.AddComponent<BoxCollider>();
-            col.center = new Vector3(0f, 1.0f, 0.32f);
-            col.size = new Vector3(3.6f, 2.0f, 1.55f);
+            FitReceptionCounter(root);
 
             // 1. Reception Desk: prefer Floor1_AAA/f1_reception_desk.glb when delivered, else legacy central table
             // 1. Legacy Tarot Table — automatically retired once sleek 2026 f1_reception_desk.glb replaces reception_counter_aaa in BuildVeronikaSanctuaryArchitecture!

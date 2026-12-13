@@ -49,33 +49,33 @@ namespace HowToVibeCoder.UI
                 fromHero: false, isSystemBadge: false,
                 HrRu, HrEn, HrZh,
                 "09:00",
-                "Добро пожаловать в башню «ЭНТРОПИК». Вы правда совладелец завода электроники 1998 года, который стоял на этом месте?",
-                "Welcome to ENTROPIC Tower. Are you really the 1998 electronics factory co-owner who owned this plot?",
-                "欢迎来到熵能大厦。您真的是1998年这片地皮上电子厂的股东吗？",
+                "Петрович, нашла ваш пропуск. «Завод электроники, совладелец». Он от 1998 года!",
+                "Petrovich, I found your badge. “Electronics factory, co-owner.” It’s dated 1998!",
+                "彼得罗维奇，找到您的工牌了。“电子厂股东”，还是1998年的！",
                 4.0f),
             new ChatBeat(
                 fromHero: true, isSystemBadge: false,
                 "Ты", "You", "你",
                 "09:00",
-                "Вернулся за своей долей. Где фаундер, где касса — и почему у вас стойка B12 дымится, а всем плевать?",
-                "Came back for my stake. Where's the founder, where's the safe — and why is rack B12 smoking while nobody cares?",
-                "我来拿回我的股份。创始人在哪？保险箱在哪？还有B12机柜都在冒烟了，怎么没人管？",
+                "Я и сам не вчерашний. На этом месте мы платы паяли. Завода нет, а доля моя осталась.",
+                "I’m no spring chicken either. We soldered boards right here. Factory’s gone, but I still own my share.",
+                "我也不年轻了。当年我们就在这里焊电路板。工厂没了，我的股份还在。",
                 4.0f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
                 HrRu, HrEn, HrZh,
                 "09:01",
-                "Фаундер ночью улетел с кассой в Дубай. За главного остался ИИ-директор «Нулевой Промпт» — он запер лифт наверх и развёл по этажам «жабычей».",
-                "The founder flew to Dubai with the treasury last night. AI Director 'Zero Prompt' is in charge now — locked the upper elevator and flooded the floors with 'froggies'.",
-                "创始人昨晚卷款飞迪拜了。现在由AI总监“零号提示词”当家——他锁了上楼的电梯，还放满了一楼的“青蛙Bug”。",
+                "Основатель ночью улетел. Бухгалтерия ищет его с утра. И деньги тоже.",
+                "The founder flew out last night. Accounting’s been looking for him all morning. And for the money.",
+                "创始人昨晚飞走了。财务部找了他一早上，也在找那笔钱。",
                 4.6f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
                 HrRu, HrEn, HrZh,
                 "09:01",
-                "Я на ресепшене первого этажа. Поднимайся по технической лестнице. Покажу, как заработать на ремонт лифта.",
-                "I'm at reception on Floor 1. Take the service stairs up. I'll show you how to pay for the lift repairs.",
-                "我在一楼前台。走员工楼梯上来吧，我教你怎么挣到修电梯的钱。",
+                "Если хотите всё-таки поговорить с директором, зайдите ко мне в отдел кадров. Объясню на месте.",
+                "If you still want to speak to the director, stop by HR. I’ll explain in person.",
+                "如果您还是想见总监，就来人事部找我吧。当面说。",
                 4.2f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: true,
@@ -226,7 +226,7 @@ namespace HowToVibeCoder.UI
 
             CreateIndieKeycap(footer.transform, "ESC", out _);
             _skipHintLabel = MakeFooterHintLabel(footer.transform, "SkipHint",
-                LocalizationDB.T("сразу в холл", "enter lobby", "直接进入大厅"));
+                LocalizationDB.T("закрыть", "close", "关闭"));
 
             return _root;
         }
@@ -270,7 +270,7 @@ namespace HowToVibeCoder.UI
             if (_skipHintLabel != null)
             {
                 _skipHintLabel.font = GetBoldFont();
-                _skipHintLabel.text = LocalizationDB.T("сразу в холл", "enter lobby", "直接进入大厅");
+                _skipHintLabel.text = LocalizationDB.T("закрыть", "close", "关闭");
                 ResizeHintLabel(_skipHintLabel);
             }
 

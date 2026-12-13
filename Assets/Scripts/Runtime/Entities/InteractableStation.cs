@@ -332,11 +332,13 @@ namespace HowToVibeCoder.Entities
                     game.PocketFrogCount, game.PocketFrogPayout);
             var frogs = BugFrogManager.Instance;
             if (!frogs) return LocalizationDB.T("[E] Баг-трекер", "[E] Bug Tracker", "[E] 漏洞追踪器");
+            if (game.Onboarding == OnboardingStep.BuyNet && !game.WestUnlocked)
+                return LocalizationDB.T("[E] Улов сдан. Что дальше?", "[E] Catch deposited. What next?", "[E] 已提交。下一步？");
             int left = frogs.UncaughtOnFloor;
             return left == 0
                 ? LocalizationDB.T("[E] Все жабычи сданы. Что дальше?", "[E] All bug-frogs turned in. What's next?", "[E] 漏洞蛙已全部提交。下一步？")
-                : string.Format(LocalizationDB.T("[E] Баг-трекер: осталось поймать {0}", "[E] Bug Tracker: {0} left to catch",
-                    "[E] 漏洞追踪器：还需捕捉 {0} 只"), left);
+                : string.Format(LocalizationDB.T("[E] Жабычи на этаже: {0}", "[E] Bug-frogs on this floor: {0}",
+                    "[E] 本层剩余漏洞蛙：{0} 只"), left);
         }
 
         public void Interact(GameObject interactor)
@@ -352,7 +354,8 @@ namespace HowToVibeCoder.Entities
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.75f);
                     else if (FloorThreatDirector.Instance != null && FloorThreatDirector.Instance.CanCommission(this))
                         FloorThreatDirector.Instance.Commission(this);
-                    else if (BugFrogManager.Instance && BugFrogManager.Instance.UncaughtOnFloor == 0)
+                    else if (gsm.Onboarding <= OnboardingStep.BuyNet ||
+                        (BugFrogManager.Instance && BugFrogManager.Instance.UncaughtOnFloor == 0))
                         gsm.RequestBanner(gsm.GetCurrentObjectiveText(), 4f);
                     else
                         gsm.RequestBanner(LocalizationDB.T("Ищи жабычей у вентиляции возле ресепшена.",

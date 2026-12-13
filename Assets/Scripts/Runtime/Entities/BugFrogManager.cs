@@ -14,6 +14,8 @@ namespace HowToVibeCoder.Entities
         public const int MaxFrogsOnFloor = 3;
         public int TotalSpawnedOnFloor => _totalSpawnedOnFloor;
         public int RemainingFloorFrogs => Mathf.Max(0, EconomyProgressionConfig.GetMaxFrogsPerFloor() - _totalSpawnedOnFloor);
+        internal BugFrogNPC DeskFrog { get; private set; }
+        internal bool HasDeskFrog => DeskFrog && !DeskFrog.IsCaught;
 
         // The last spawn can still be hopping around. A caught actor remains in the list
         // until Unity finishes the frame, so neither the issued quota nor Count is enough.
@@ -59,6 +61,7 @@ namespace HowToVibeCoder.Entities
             public BugFrogTier Tier;
             public Vector3 Landing;
             public float Yaw;
+            public bool OnCounter;
         }
 
         [System.Serializable] public sealed class Snapshot
@@ -76,7 +79,8 @@ namespace HowToVibeCoder.Entities
                 var frog = entry.Npc;
                 // Destroy is deferred to frame end; never duplicate a frog already in a pocket.
                 if (!frog || frog.IsCaught) continue;
-                alive.Add(new SavedFrog { Tier = frog.Tier, Landing = frog.SaveLanding, Yaw = frog.transform.eulerAngles.y });
+                alive.Add(new SavedFrog { Tier = frog.Tier, Landing = frog.SaveLanding,
+                    Yaw = frog.transform.eulerAngles.y, OnCounter = frog == DeskFrog });
             }
             return new Snapshot { Issued = _totalSpawnedOnFloor, NextVent = _ventIndex,
                 SpawnDelay = _spawnTimer, Alive = alive.ToArray() };
@@ -98,6 +102,7 @@ namespace HowToVibeCoder.Entities
             {
                 if (_frogs.Count >= limit) break;
                 if ((uint)frog.Tier > (uint)BugFrogTier.Hotfix8Dollar) continue;
+                if (frog.OnCounter && !HasDeskFrog && PlaceAtReception()) continue;
                 CreateFrog(frog.Tier, frog.Landing, Quaternion.Euler(0f, frog.Yaw, 0f), emerging: false);
             }
         }
@@ -131,6 +136,7 @@ namespace HowToVibeCoder.Entities
             foreach (var frog in _frogs)
                 if (frog.Npc) { frog.Npc.gameObject.SetActive(false); Destroy(frog.Npc.gameObject); }
             _frogs.Clear();
+            DeskFrog = null;
         }
 
         private void Update()
@@ -157,6 +163,13 @@ namespace HowToVibeCoder.Entities
 
         private bool SpawnOneFrog(GameStateManager gsm)
         {
+            // Count the demonstration against both quotas. The visitor may take it
+            // before talking, leave it there, or deposit any other frog first.
+            if (_totalSpawnedOnFloor == 0 && !gsm.MetVeronika && PlaceAtReception())
+            {
+                _totalSpawnedOnFloor++;
+                return true;
+            }
             if (!TryFindLanding(out Vector3 pos, out Vector3 direction)) return false;
 
             BugFrogTier tier = BugFrogTier.Hopper1Dollar;
@@ -177,7 +190,17 @@ namespace HowToVibeCoder.Entities
             return true;
         }
 
-        private void CreateFrog(BugFrogTier tier, Vector3 pos, Quaternion rotation, bool emerging)
+        private bool PlaceAtReception()
+        {
+            var booth = VeronikaBoothController.Instance;
+            if (!booth || !booth.isActiveAndEnabled || HasDeskFrog) return false;
+            Vector3 perch = booth.CounterPerch;
+            DeskFrog = CreateFrog(BugFrogTier.Hopper1Dollar, perch, booth.transform.rotation, emerging: false);
+            DeskFrog.Perch(perch);
+            return true;
+        }
+
+        private BugFrogNPC CreateFrog(BugFrogTier tier, Vector3 pos, Quaternion rotation, bool emerging)
         {
             var go = new GameObject($"BugFrog_{tier}");
             var frog = go.AddComponent<BugFrogNPC>();
@@ -187,6 +210,7 @@ namespace HowToVibeCoder.Entities
             if (visual && emerging) visual.localPosition = Vector3.back * EmergenceDistance;
             _frogs.Add(new FloorFrog { Npc = frog, Visual = visual,
                 SpawnedAt = emerging ? _floorTime : _floorTime - EmergenceDuration });
+            return frog;
         }
 
         private bool TryFindLanding(out Vector3 landing, out Vector3 direction)
@@ -222,7 +246,7 @@ namespace HowToVibeCoder.Entities
             foreach (var frog in _frogs)
             {
                 Vector3 position = frog.Npc.transform.position;
-                bool airborne = position.y > 0.06f;
+                bool airborne = frog.Npc.InFlight;
                 if (airborne && !frog.Airborne) leader = frog;
                 frog.Airborne = airborne;
                 float radius = frog.PlayerClose ? 3.6f : 2.8f;

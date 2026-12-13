@@ -84,21 +84,25 @@ def printedpass(lang):
     return im
 
 def terminal(lang):
-    im = Image.open(UNITY / 'Assets/Models/_CompressedTextures/tex_3fe23e85d2b2.png').convert('RGB')
+    # Printed at a steep angle on a small in-world display; one rate for every colour.
+    title, unit, action = {
+        'ru': ('БАГ-ТРЕКЕР', 'ЗА ЖАБЫЧА', '[E] СДАТЬ УЛОВ'),
+        'en': ('BUG TRACKER', 'PER BUG-FROG', '[E] DEPOSIT ALL'),
+        'zh': ('漏洞追踪器', '每只漏洞蛙', '[E] 全部提交'),
+    }[lang]
+    im = Image.new('RGB', (512, 256), (7, 17, 24))
     d = ImageDraw.Draw(im)
-    en = lang == 'en'
-    d.rectangle((0, 0, 511, 40), fill=(17, 24, 37))
-    text(im, 'BUG-TRACKER / BASE BOUNTIES' if en else 'БАГ-ТРЕКЕР / БАЗОВЫЕ ВЫПЛАТЫ', (16, 20), 19, (249, 214, 87), anchor='lm', maxwidth=480)
-    d.rectangle((20, 53, 240, 82), fill=(5, 8, 12))
-    text(im, '3+ AT ONCE: +$45' if en else '3+ ЗА РАЗ: +$45', (28, 66), 17, (91, 225, 230), anchor='lm', maxwidth=205)
-    colors = [(96, 232, 78), (48, 224, 245), (246, 74, 58), (255, 212, 62)]
-    names = ['BUG', 'CACHE', 'CRASH', 'HOTFIX'] if en else ['БАГ', 'КЭШ', 'КРАШ', 'ХОТФИКС']
-    for i, (name, value, color) in enumerate(zip(names, [15, 25, 40, 65], colors)):
-        y = 55 + i * 38
-        d.rectangle((256, y, 496, y + 29), fill=(11, 17, 24))
-        d.rectangle((256, y, 265, y + 29), fill=color)
-        text(im, name, (278, y + 14), 17, color, anchor='lm', maxwidth=140)
-        text(im, '$' + str(value), (487, y + 14), 20, color, anchor='rm')
-    d.rectangle((16, 222, 496, 251), fill=(11, 46, 41))
-    text(im, '[E] DEPOSIT ALL CAUGHT FROGS' if en else '[E] СДАТЬ ВСЕХ ПОЙМАННЫХ ЖАБ', (256, 237), 17, (92, 250, 199), maxwidth=465)
+    mint, ivory, gold = (99, 245, 204), (222, 237, 242), (255, 210, 86)
+    text(im, title, (24, 36), 36, ivory, lang, anchor='lm', maxwidth=370)
+    # Grid from the diagnostic oscilloscope, behind the pulse and away from the copy.
+    for y in range(84, 184, 24):
+        d.line((280, y, 484, y), fill=(20, 52, 65), width=2)
+    for x in range(286, 486, 24):
+        d.line((x, 84, x, 180), fill=(20, 52, 65), width=2)
+    d.line([(278, 143), (313, 143), (328, 127), (339, 158), (356, 90), (371, 175),
+            (390, 125), (405, 143), (425, 143), (438, 131), (450, 143), (485, 143)], fill=mint, width=5)
+    text(im, '$1', (21, 107), 91, gold, lang, anchor='lm', maxwidth=230)
+    text(im, unit, (24, 171), 28, gold, lang, anchor='lm', maxwidth=235)
+    d.rectangle((0, 204, 511, 255), fill=(11, 48, 43))
+    text(im, action, (256, 228), 29, mint, lang, maxwidth=470)
     return im

@@ -43,6 +43,7 @@ namespace HowToVibeCoder.Core
             public int Cash, OwnedWeaponsMask, UpgradesMask;
             public int[] WeaponSkinMasks, EquippedWeaponSkins;
             public bool HasElevatorKeycard, HasGuruAccessChip, ElevatorRepaired, MetVeronika, IsFloor2Unlocked;
+            public bool TriedLobbyLift;
             public bool BossDefeated, BossEscapedPursuit;
             public int PriorDeskPlacements;
             public int Verdict, TotalCodersSoldToHr, SeatedCodersCount, PocketFrogCount, PocketFrogValue, SlotCoupons;
@@ -123,6 +124,7 @@ namespace HowToVibeCoder.Core
                     WeaponSkinMasks = (int[])gsm.WeaponSkinMasks.Clone(), EquippedWeaponSkins = (int[])gsm.EquippedWeaponSkins.Clone(),
                     HasElevatorKeycard = gsm.HasElevatorKeycard, HasGuruAccessChip = gsm.HasGuruAccessChip, ElevatorRepaired = gsm.ElevatorRepaired,
                     MetVeronika = gsm.MetVeronika, IsFloor2Unlocked = gsm.IsFloor2Unlocked,
+                    TriedLobbyLift = gsm.TriedLobbyLift,
                     BossDefeated = gsm.BossDefeated, BossEscapedPursuit = gsm.BossEscapedPursuit, Verdict = (int)gsm.Verdict,
                     PriorDeskPlacements = gsm.PriorDeskPlacements,
                     TotalCodersSoldToHr = gsm.TotalCodersSoldToHr, SeatedCodersCount = gsm.SeatedCodersCount,
@@ -479,6 +481,7 @@ namespace HowToVibeCoder.Core
             gsm.SlotCoupons = Mathf.Max(0, data.SlotCoupons);
             gsm.ElevatorRepaired = data.ElevatorRepaired && (modern || data.IsFloor2Unlocked);
             gsm.MetVeronika = data.MetVeronika;
+            gsm.TriedLobbyLift = data.TriedLobbyLift;
             gsm.IsFloor2Unlocked = data.IsFloor2Unlocked;
             gsm.BossDefeated = data.BossDefeated || (!modern && data.IsFloor2Unlocked);
             gsm.BossEscapedPursuit = data.BossEscapedPursuit;

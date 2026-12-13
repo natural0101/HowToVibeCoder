@@ -181,6 +181,7 @@ namespace HowToVibeCoder.UI
         private const float SlotCardStride = 186f;
         private Transform _shopListRoot;
         private Text _shopCashHeader;
+        private Text _shopGrant;
         private Text _slotHeadlineText;
         private Text _slotSubText;
         private GameObject _slotButtonsRow;
@@ -277,6 +278,10 @@ namespace HowToVibeCoder.UI
         private Text _pauseCashCellText;
         private Text _pauseFloorCellText;
         private Text _objectiveTitleText;
+        private Text _foyerControls;
+        private bool _visitorMoved;
+        internal string VisibleBanner => _hudBannerObj && _hudBannerObj.activeInHierarchy && _bannerTimer > 0f
+            ? _hudBannerRawText : null;
         private Text _victoryStampText;
         private Text _victoryCaptionText;
         private Text _victoryCaptionSubText;
@@ -542,6 +547,9 @@ namespace HowToVibeCoder.UI
             }
             else if (screen == GameScreen.Shop)
             {
+                if (gsm && gsm.CurrentFloor == 1 && gsm.Onboarding == OnboardingStep.BuyNet &&
+                    !gsm.HasWeapon(WeaponType.CaptureNet))
+                    _shopTab = _shopSelection = 0;
                 RebuildShopEntries();
             }
             else if (screen == GameScreen.SlotMachine)
@@ -1338,7 +1346,8 @@ namespace HowToVibeCoder.UI
             }
             if (_eyecatchTimer >= EyecatchDuration || GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetMouseButtonDown(0))
             {
-                GameStateManager.Instance?.SetScreen(GameScreen.IntroComic);
+                // Start in control. The correspondence can still be read on the hall board.
+                GameStateManager.Instance?.SetScreen(GameScreen.Playing);
             }
         }
 
@@ -1422,9 +1431,7 @@ namespace HowToVibeCoder.UI
                 Vector2.up, Vector2.up, Vector2.up, new Color32(24, 20, 18, 232));
             _objectiveCard = objCard;
             objCard.GetComponent<Image>().raycastTarget = false;
-            var objBorder = objCard.AddComponent<Outline>();
-            objBorder.effectColor = IndieInk;
-            objBorder.effectDistance = new Vector2(2.5f, -2.5f);
+            HotbarDockVisuals.Style(objCard.GetComponent<Image>());
             var objShadow = objCard.AddComponent<Shadow>();
             objShadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
             objShadow.effectDistance = new Vector2(4f, -5f);
@@ -1475,6 +1482,10 @@ namespace HowToVibeCoder.UI
             objNextRt.anchorMin = objNextRt.anchorMax = objNextRt.pivot = Vector2.up;
             objNextRt.anchoredPosition = new Vector2(18f, -65f);
             objNextRt.sizeDelta = new Vector2(404f, 46f);
+            _foyerControls = CreateIndieText(objCard.transform, "ArrivalControls", "",
+                16, new Color32(209, 207, 197, 255), new Vector2(18f, -76f), new Vector2(400f, 26f),
+                TextAnchor.MiddleLeft, overrideFont: LocalizationDB.GetGameplayFont());
+            _foyerControls.gameObject.SetActive(false);
 
             // Conditional Security Alert / Outage pill cleanly BELOW the objective card
             _hudMetersPill = CreateBox(root.transform, "MetricsPill", new Vector2(24f, -148f), new Vector2(436f, 50f),
@@ -1850,6 +1861,12 @@ namespace HowToVibeCoder.UI
             for (int i = 0; !combat && coders != null && i < coders.Count; i++)
                 combat = coders[i] != null && coders[i].isActiveAndEnabled && coders[i].State == CoderAIState.Combat;
             if (_objectiveCard != null && _objectiveCard.activeSelf == combat) _objectiveCard.SetActive(!combat);
+            bool visitor = !combat && gsm.CurrentFloor == 1 && !gsm.WestUnlocked && !gsm.HasElevatorKeycard &&
+                !gsm.IsFloor2Unlocked && !gsm.HasSolderingIron && gsm.CarriedCoder == null;
+            bool emptyHands = visitor && ws && ws.EquippedWeapon == WeaponType.Belt && ws.BeltAtRest;
+            if (_hudStylePill) _hudStylePill.SetActive(!visitor);
+            if (_weaponDock) _weaponDock.gameObject.SetActive(!emptyHands);
+            if (_hudWeaponText) _hudWeaponText.gameObject.SetActive(!emptyHands);
             float dt = GameStateManager.UnscaledStep;
             float hpRatio = Mathf.Clamp01(player.Health / Mathf.Max(1f, player.MaxHealth));
             float stRatio = Mathf.Clamp01(player.Stamina / Mathf.Max(1f, player.MaxStamina));
@@ -1868,7 +1885,7 @@ namespace HowToVibeCoder.UI
             if (_hudConsumableHint)
             {
                 bool needsCoffee = hpRatio < .7f && gsm.CoffeeCharges > 0;
-                bool showBait = !combat && _hudBaitVisibleFor > 0f;
+                bool showBait = !visitor && !combat && _hudBaitVisibleFor > 0f;
                 _hudConsumableHint.gameObject.SetActive(needsCoffee || showBait);
                 if (needsCoffee) _hudConsumableHint.text = "H  " + LocalizationDB.T("Кофе", "Coffee", "咖啡") + "  " + gsm.CoffeeCharges;
                 else if (showBait) _hudConsumableHint.text = "G  " + LocalizationDB.T("Наживка", "Bait", "诱饵") + "  " + gsm.BaitStock;
@@ -1918,16 +1935,40 @@ namespace HowToVibeCoder.UI
             {
                 _hudObjectiveText.text = GetCleanObjectiveCardText(gsm);
                 bool upperFloor = gsm.CurrentFloor > 1;
-                if (_objectiveTitleText) _objectiveTitleText.text = upperFloor ? FloorLabel() : LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ", "REACH FLOOR 2", "突破至第2层");
+                var arrival = gsm.ArrivalStage;
+                if (!_visitorMoved && (arrival != GameStateManager.Arrival.Lobby ||
+                    (player.transform.position - PlayerFPSController.LobbyRespawn).sqrMagnitude > .45f))
+                    _visitorMoved = true;
+                bool orient = !_visitorMoved && arrival == GameStateManager.Arrival.Lobby;
+                if (_foyerControls)
+                {
+                    _foyerControls.gameObject.SetActive(orient);
+                    if (orient) _foyerControls.text = LocalizationDB.T("WASD   Ходьба       Мышь   Обзор",
+                        "WASD   Move       Mouse   Look", "WASD   移动       鼠标   环顾");
+                }
+                bool checklist = !upperFloor && arrival == GameStateManager.Arrival.Finished &&
+                    (gsm.WestUnlocked || gsm.HasElevatorKeycard || gsm.HasSolderingIron) &&
+                    !gsm.ElevatorRepaired && !gsm.IsFloor2Unlocked;
+                if (_objectiveTitleText) _objectiveTitleText.text = arrival switch
+                {
+                    GameStateManager.Arrival.Lobby => LocalizationDB.T("К ДИРЕКТОРУ", "FIND THE DIRECTOR", "去找总监"),
+                    GameStateManager.Arrival.FindStairs => LocalizationDB.T("ЛИФТ НЕ РАБОТАЕТ", "LIFT OUT OF ORDER", "电梯故障"),
+                    GameStateManager.Arrival.Climb => LocalizationDB.T("СЛУЖЕБНАЯ ЛЕСТНИЦА", "SERVICE STAIRS", "员工楼梯"),
+                    GameStateManager.Arrival.Reception => LocalizationDB.T("ОТДЕЛ КАДРОВ", "HUMAN RESOURCES", "人事部"),
+                    _ when upperFloor => FloorLabel(),
+                    _ when !gsm.WestUnlocked && !checklist && !gsm.IsFloor2Unlocked => LocalizationDB.T("ПЕРВАЯ СМЕНА", "FIRST SHIFT", "首次值班"),
+                    _ => LocalizationDB.T("НА ВТОРОЙ ЭТАЖ", "REACH FLOOR 2", "前往二楼")
+                };
                 if (_objectiveCard)
                 {
                     var equipment = _objectiveCard.transform.Find("EquipmentRow");
-                    if (equipment) equipment.gameObject.SetActive(!upperFloor);
+                    if (equipment) equipment.gameObject.SetActive(checklist);
                     var divider = _objectiveCard.transform.Find("ObjDivider");
-                    if (divider) divider.gameObject.SetActive(!upperFloor);
+                    if (divider) divider.gameObject.SetActive(checklist);
+                    ((RectTransform)_objectiveCard.transform).sizeDelta = new Vector2(436f, checklist || upperFloor ? 118f : orient ? 114f : 91f);
                 }
-                _hudObjectiveText.rectTransform.anchoredPosition = new Vector2(18f, upperFloor ? -38f : -65f);
-                _hudObjectiveText.rectTransform.sizeDelta = new Vector2(404f, upperFloor ? 72f : 46f);
+                _hudObjectiveText.rectTransform.anchoredPosition = new Vector2(18f, checklist ? -65f : -38f);
+                _hudObjectiveText.rectTransform.sizeDelta = new Vector2(404f, upperFloor ? 72f : orient ? 32f : 46f);
             }
 
             if (_hudMetersPill != null && _meters != null)
@@ -3230,6 +3271,8 @@ namespace HowToVibeCoder.UI
                 LocalizationDB.T("АРСЕНАЛ ВЕРОНИКИ", "VERONIKA'S ARSENAL", "维罗妮卡军火箱"),
                 34, IndieCream, new Vector2(152f, -92f), new Vector2(680f, 46f), TextAnchor.MiddleLeft, heavy: true);
 
+            _shopGrant = CreateIndieText(card.transform, "GrantReceipt", "",
+                24, IndieAmber, new Vector2(854f, -92f), new Vector2(475f, 46f), TextAnchor.MiddleRight, heavy: true);
             _shopCashHeader = CreateIndieText(card.transform, "ShopCash", "$0",
                 36, IndieEmerald, new Vector2(-218f, -92f), new Vector2(320f, 46f),
                 TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(1f, 1f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
@@ -3293,6 +3336,9 @@ namespace HowToVibeCoder.UI
             ClearChildren(_shopListRoot);
 
             _shopCashHeader.text = "$" + game.Cash;
+            _shopGrant.text = game.CurrentShopGrant > 0
+                ? string.Format(LocalizationDB.T("ГРАНТ HR  +${0}", "HR GRANT  +${0}", "人事补贴  +${0}"), game.CurrentShopGrant)
+                : string.Empty;
             var paper = new Color32(246, 236, 214, 255);
             var selectedPaper = new Color32(255, 226, 152, 255);
 

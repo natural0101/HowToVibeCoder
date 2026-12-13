@@ -18,8 +18,8 @@ namespace HowToVibeCoder.Entities
     {
         public const float AutoTriggerDelaySeconds = 0.5f;
         public const float AutoTriggerMaxDistance = 9.5f;
-        private const float GroundHallBannerSeconds = 5.2f;
-        private const float EntranceBannerSeconds = 5.5f;
+        private const float GroundHallBannerSeconds = 4.1f;
+        private const float EntranceBannerSeconds = 2.5f;
         private const float ScanDuration = 0.5f;
 
         private bool _groundHallLineTriggered;
@@ -187,8 +187,8 @@ namespace HowToVibeCoder.Entities
             // Keep the kiosk clock and deliberate [E] inspections independent.
             if (gsm.MetVeronika || (_autoTriggered && _groundHallLineTriggered)) return;
 
-            // 1. Ground-floor wrecked hall opener (Y < -2.0m): notice broken elevator and head up tech stairs
-            if (!_groundHallLineTriggered && _playingElapsed >= 0.7f && _playingElapsed >= _nextAutoLineAt && player.transform.position.y < -2.0f)
+            // Say why we are here. The lift only answers a real call.
+            if (!_groundHallLineTriggered && !gsm.TriedLobbyLift && _playingElapsed >= .4f && _playingElapsed >= _nextAutoLineAt && gsm.ArrivalStage == GameStateManager.Arrival.Lobby)
             {
                 _groundHallLineTriggered = true;
                 _nextAutoLineAt = _playingElapsed + GroundHallBannerSeconds;
@@ -233,12 +233,11 @@ namespace HowToVibeCoder.Entities
 
         private static void PlayGroundHallReaction(GameStateManager gsm)
         {
-            StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.72f, 0.96f);
             gsm.RequestBanner(
                 LocalizationDB.T(
-                    "Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
-                    "Hero: Great... Main lobby is trashed and the elevator is sparking. Guess I'm taking the service stairs up to Floor 1.",
-                    "主角：真行……一楼大厅被砸烂了，电梯还在冒火花。算了，走消防楼梯上办公层吧。"),
+                    "Петрович: Завод снесли, башню поставили. А про мою долю директор забыл?",
+                    "Petrovich: Factory gone, tower in its place. Did the director forget about my share?",
+                    "彼得罗维奇：工厂拆了，盖了座大楼。总监是不是把我那份股份给忘了？"),
                 GroundHallBannerSeconds);
         }
 
@@ -247,9 +246,9 @@ namespace HowToVibeCoder.Entities
             StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.78f, 1.04f);
             gsm.RequestBanner(
                 LocalizationDB.T(
-                    "Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен.",
-                    "Hero: ...What the fuck is that orange blocky thing at the office entrance?! Am I hallucinating?! Better walk inside and ask the lady at reception.",
-                    "主角：……办公室门口那块橙色方块玩意儿是什么鬼？！我是撞坏脑子还是出现幻觉了？！进去问问前台小姐到底是怎么回事。"),
+                    "Петрович: Отдел кадров… Там и спрошу.",
+                    "Petrovich: HR… They’ll know.",
+                    "彼得罗维奇：人事部……去那儿问问。"),
                 EntranceBannerSeconds);
         }
 

@@ -29,6 +29,24 @@ namespace HowToVibeCoder.Entities
         private Transform _visualRoot;
         private float _hopCooldown;
         private bool _airborne;
+        private bool _onCounter;
+        internal bool InFlight => _airborne;
+
+        internal void Perch(Vector3 at)
+        {
+            _onCounter = true;
+            transform.position = at;
+            // The display model has a key on top. Let E reach it without stealing
+            // the gaze ray through Veronika's face or blocking movement.
+            var hit = GetComponent<SphereCollider>();
+            hit.center = Vector3.up * .136f;
+            hit.radius = .226f;
+        }
+
+        internal void WindUp()
+        {
+            if (_onCounter && !_airborne) _hopCooldown = WindupDuration;
+        }
         private Vector3 _hopStart;
         private Vector3 _hopEnd;
         private float _hopElapsed;
@@ -217,7 +235,7 @@ namespace HowToVibeCoder.Entities
                 float t = Mathf.Clamp01(_hopElapsed / HopDuration);
                 Vector3 pos = Vector3.Lerp(_hopStart, _hopEnd, t);
                 float arc = Mathf.Sin(t * Mathf.PI);
-                pos.y = 0.01f + arc * 0.62f;
+                pos.y = _onCounter ? _hopStart.y + arc * .145f : .01f + arc * .62f;
                 transform.position = pos;
 
                 if (_visualRoot != null)
@@ -235,7 +253,8 @@ namespace HowToVibeCoder.Entities
                 if (t >= 1f)
                 {
                     _airborne = false;
-                    _hopCooldown = UnityEngine.Random.Range(0.65f, 1.65f);
+                    _hopCooldown = _onCounter ? UnityEngine.Random.Range(3.2f, 5f) :
+                        UnityEngine.Random.Range(0.65f, 1.65f);
                     if (_visualRoot != null)
                     {
                         _landingTimeLeft = LandingSettle;
@@ -280,6 +299,11 @@ namespace HowToVibeCoder.Entities
                 _takeoffPitch = _visualRoot.localRotation;
             }
             _hopStart = transform.position;
+            if (_onCounter)
+            {
+                _hopEnd = _hopStart;
+                return;
+            }
             float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
             float dist = UnityEngine.Random.Range(1.2f, 2.6f);
             Vector3 target = _hopStart + new Vector3(Mathf.Cos(angle) * dist, 0f, Mathf.Sin(angle) * dist);
@@ -288,20 +312,23 @@ namespace HowToVibeCoder.Entities
                 // Later departments have different room plans: stay near this physical nest.
                 target.x = Mathf.Clamp(target.x, _spawnAnchor.x - 3.2f, _spawnAnchor.x + 3.2f);
                 target.z = Mathf.Clamp(target.z, _spawnAnchor.z - 3.2f, _spawnAnchor.z + 3.2f);
-                Vector3 travel = target - _hopStart; travel.y = 0;
-                if (travel.sqrMagnitude > .0001f)
-                {
-                    int count = Physics.SphereCastNonAlloc(_hopStart + Vector3.up * .4f, .26f,
-                        travel.normalized, HopHits, travel.magnitude, ~0, QueryTriggerInteraction.Ignore);
-                    for (int i = 0; i < count; i++)
-                        if (HopHits[i].collider && !HopHits[i].transform.IsChildOf(transform)) { target = _hopStart; break; }
-                }
             }
             else
             {
-                // Preserve the established Floor 1 atrium route.
+                // A free landing doesn't guarantee a clear arc: never hop
+                // through a partition, past the reception desk or into the stairwell.
                 target.x = Mathf.Clamp(target.x, -8.2f, 8.2f);
                 target.z = Mathf.Clamp(target.z, 2.2f, 13.4f);
+                if (!Physics.Raycast(target + Vector3.up * .07f, Vector3.down, .16f, ~0, QueryTriggerInteraction.Ignore))
+                    target = _hopStart;
+            }
+            Vector3 travel = target - _hopStart; travel.y = 0;
+            if (travel.sqrMagnitude > .0001f)
+            {
+                int count = Physics.SphereCastNonAlloc(_hopStart + Vector3.up * .4f, .26f,
+                    travel.normalized, HopHits, travel.magnitude, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < count; i++)
+                    if (HopHits[i].collider && !HopHits[i].transform.IsChildOf(transform)) { target = _hopStart; break; }
             }
             target.y = 0.01f;
             if (Physics.CheckSphere(target + Vector3.up*.39f,.30f,~0,QueryTriggerInteraction.Ignore))
@@ -321,6 +348,8 @@ namespace HowToVibeCoder.Entities
 
         public string GetPromptText()
         {
+            if (_onCounter)
+                return LocalizationDB.T("[E] Поймать жабыча", "[E] Catch bug-frog", "[E] 抓住漏洞蛙");
             int value = DollarValue;
             string label = Tier switch
             {

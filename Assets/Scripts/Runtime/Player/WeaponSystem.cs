@@ -90,6 +90,9 @@ namespace HowToVibeCoder.Player
         }
         private Transform _netHands, _netBody, _netFreeHand;
         private float _netAside;
+        private float _beltRaiseUntil;
+        private float _beltEase = 1f;
+        internal bool BeltAtRest => _beltEase >= .95f;
         private Transform _solderTipAnchor;
         private SolderContactVFX _solderSmoke;
         private Component _solderContactTarget;
@@ -2491,6 +2494,18 @@ namespace HowToVibeCoder.Player
                 }
 
                 float parryRoll = _parryWindowTimer > 0f ? 22f : 0f;
+                // Keep the first view of the lift and the conversation clear. Drawing a
+                // swing or parrying always wins; the swing timing and hit tests stay intact.
+                var shift = GameStateManager.Instance;
+                bool usingBelt = _swingAnimT > .001f || _parryWindowTimer > 0f;
+                if (usingBelt) _beltRaiseUntil = Time.time + 2.4f;
+                bool approach = shift && shift.CurrentFloor == 1 && !shift.WestUnlocked &&
+                    !shift.HasElevatorKeycard && !shift.IsFloor2Unlocked && !shift.HasSolderingIron &&
+                    Time.time >= _beltRaiseUntil;
+                _beltEase = Mathf.MoveTowards(_beltEase, approach ? 1f : 0f, dt / (usingBelt ? .065f : .32f));
+                float tuck = Mathf.SmoothStep(0f, 1f, _beltEase);
+                beltPosOff += new Vector3(.045f, -.34f, -.028f) * tuck;
+                beltRotOff += new Vector3(12f, 4f, -7f) * tuck;
                 SetViewmodelPose(restPos, new Vector3(swayX, swayY, 0f) + beltPosOff, Quaternion.Euler(
                     beltRotOff.x + actionPitch + lagPitch,
                     beltRotOff.y + lagYaw,

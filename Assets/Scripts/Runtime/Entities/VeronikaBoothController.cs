@@ -16,6 +16,8 @@ namespace HowToVibeCoder.Entities
     public sealed class VeronikaBoothController : MonoBehaviour, IInteractable
     {
         public static VeronikaBoothController Instance { get; private set; }
+        internal Vector3 CounterPerch => transform.TransformPoint(.55f, 1.098f, .193f);
+        private bool _pointedOutFrog;
 
         [Header("References")]
         public VeronikaAudioLipSync LipSync;
@@ -28,6 +30,24 @@ namespace HowToVibeCoder.Entities
         private float _readyGlow;
         private readonly StationPromptRing _promptRing = new();
         private float _readingPulse;
+        private bool _welcomed;
+        private bool _callingOver;
+        private (string text, float duration)[] _briefing;
+        private float _gesture;
+        private int BriefingLine
+        {
+            get
+            {
+                if (_briefing == null) return -1;
+                var ui = UI.GameUIManager.Instance;
+                var current = ui ? ui.VisibleBanner : null;
+                if (current != null)
+                    for (int i = 0; i < _briefing.Length; ++i)
+                        if (_briefing[i].text == current) return i;
+                return -1;
+            }
+        }
+        internal bool ExplainingLift => BriefingLine is >= 0 and < 3;
         private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
         private const float MaxGazeYaw = 44f;
         private Transform _receptionBody;
@@ -192,8 +212,27 @@ namespace HowToVibeCoder.Entities
             if (counterOpen)
             {
                 Vector3 offset = player.transform.position - transform.position;
-                float radius = wasAtCounter ? 4.5f : 3.5f;
+                float radius = wasAtCounter ? 5.25f : 4.5f;
                 _visitorAtCounter = offset.sqrMagnitude < radius * radius && Vector3.Dot(transform.forward, offset) > 0f;
+                if (!_welcomed && !gsm.MetVeronika && gsm.CurrentScreen == GameScreen.Playing &&
+                    offset.z < -4f && offset.sqrMagnitude < 121f && player.transform.position.y > -.25f &&
+                    player.PlayerCamera && !player.IsDowned)
+                {
+                    var eyes = player.PlayerCamera.transform.position;
+                    var target = transform.position + Vector3.up * 1.65f;
+                    var view = player.PlayerCamera.WorldToViewportPoint(target);
+                    if (view.z > 0f && view.x > 0f && view.x < 1f && view.y > 0f && view.y < 1f &&
+                        (!player.WorldRay(new Ray(eyes, target - eyes), Vector3.Distance(eyes, target),
+                            out var obstacle, QueryTriggerInteraction.Ignore) || obstacle.transform.IsChildOf(transform)))
+                    {
+                        _welcomed = true;
+                        _callingOver = true;
+                        SpeakLine("vo_veronika_intro", LocalizationDB.T(
+                            "Вероника: О, хозяин вернулся! Подойди ко мне на стойку — введу в курс дела за минуту.",
+                            "Veronika: Oh, the boss is back! Come over to my reception desk — I'll get you up to speed in a minute.",
+                            "维罗妮卡：老板回来了！来前台吧，我给你讲讲情况。"));
+                    }
+                }
                 if (_visitorAtCounter && !wasAtCounter)
                     _readingPulse = Mathf.Max(_readingPulse, 0.14f);
             }
@@ -201,7 +240,12 @@ namespace HowToVibeCoder.Entities
             if (_receptionBody == null || !_receptionBody.gameObject.activeInHierarchy) return;
             float yaw = 0f;
             float pitch = 0f;
-            if (_visitorAtCounter)
+            bool greeting = _callingOver && gsm && !gsm.MetVeronika && LipSync && LipSync.IsSpeaking;
+            int line = BriefingLine;
+            if ((line == 1 || line == 3) && LipSync) LipSync.TriggerFallbackSpeech(.09f);
+            float gesture = line == 3 ? 1f : greeting ? .65f : 0f;
+            _gesture = Mathf.MoveTowards(_gesture, gesture, dt * (gesture > _gesture ? 2f : 1.65f));
+            if (_visitorAtCounter || (counterOpen && greeting))
             {
                 var eyes = player.PlayerCamera != null ? player.PlayerCamera.transform : player.CameraPivot;
                 Vector3 target = eyes != null ? eyes.position : player.transform.position;
@@ -214,6 +258,18 @@ namespace HowToVibeCoder.Entities
                     pitch = Mathf.Clamp(-Mathf.Atan2(sight.y, horizontal) * Mathf.Rad2Deg, -16f, 20f);
                 }
             }
+            if (line == 3)
+            {
+                var frogs = BugFrogManager.Instance;
+                bool showFrog = gsm && gsm.PocketFrogCount == 0 && frogs && frogs.HasDeskFrog;
+                if (!_pointedOutFrog && showFrog)
+                {
+                    frogs.DeskFrog.WindUp();
+                    _pointedOutFrog = true;
+                }
+                yaw = Mathf.Lerp(yaw, 38f, _gesture);
+                pitch = Mathf.Lerp(pitch, showFrog ? 23f : 12f, _gesture);
+            }
             // Look up first; the shoulders follow without pivoting the feet behind the desk.
             float gazeBlend = 1f - Mathf.Exp(-8f * dt);
             _gazeYaw = Mathf.Lerp(_gazeYaw, yaw, gazeBlend);
@@ -221,7 +277,7 @@ namespace HowToVibeCoder.Entities
             _torsoYaw = Mathf.Lerp(_torsoYaw, yaw * 0.4f, 1f - Mathf.Exp(-3f * dt));
             bool speaking = LipSync != null && LipSync.IsSpeaking;
             // A short bout at the physical keyboard between longer waits at the counter.
-            bool typing = counterOpen && !_visitorAtCounter && !speaking && KeyboardAtCounter
+            bool typing = counterOpen && !_visitorAtCounter && !speaking && line < 0 && _gesture == 0 && KeyboardAtCounter
                 && _leftHand != null && _rightHand != null && _leftIndexTip != null && _rightIndexTip != null
                 && Mathf.Repeat(_crystalPhase, 13.7f) < 4.2f;
             _typingWeight = Mathf.MoveTowards(_typingWeight, typing ? 1f : 0f, dt * (typing ? 0.9f : 1.8f));
@@ -273,6 +329,15 @@ namespace HowToVibeCoder.Entities
                 float pitch = _gazePitch + 9f * _typingWeight - breath * 0.5f;
                 _head.rotation = Quaternion.AngleAxis(yaw, transform.up) * Quaternion.AngleAxis(pitch, transform.right) * _head.rotation;
             }
+            if (_gesture > 0f && _rightHand && _rightIndexTip)
+            {
+                Vector3 shoulder = _rightHand.parent.parent.position;
+                float side = Mathf.Sign(Vector3.Dot(shoulder - _receptionBody.position, transform.right));
+                Vector3 direction = transform.forward * .59f + transform.right * (.8f * side);
+                Vector3 goal = shoulder + direction * .59f + Vector3.up * (_callingOver ? .10f : -.21f);
+                DeskReach.Place(_rightHand, _rightIndexTip, goal, direction, transform.right,
+                    side, Mathf.SmoothStep(0f, 1f, _gesture), _callingOver ? -1.7f : .22f);
+            }
             if (_typingWeight <= 0f || !KeyboardAtCounter) return;
             ReachKeyboard(_leftHand, _leftIndexTip, keyColumn, Mathf.Max(0f, Mathf.Sin(t * 15f)));
             ReachKeyboard(_rightHand, _rightIndexTip, keyColumn, Mathf.Max(0f, Mathf.Sin(t * 17f + 1.6f)));
@@ -301,6 +366,12 @@ namespace HowToVibeCoder.Entities
             {
                 return LocalizationDB.T("[E] Сдать вайб-кодера Веронике на Вайб-Чек", "[E] Turn in Vibe Coder to Veronika for Vibe Check");
             }
+            if (gsm != null && !gsm.MetVeronika)
+                return LocalizationDB.T("[E] Поговорить с Вероникой", "[E] Talk to Veronika", "[E] 与维罗妮卡交谈");
+            if (BriefingLine >= 0)
+                return LocalizationDB.T("[E] Дальше", "[E] Next", "[E] 继续");
+            if (gsm && !gsm.WestUnlocked && !gsm.HasElevatorKeycard)
+                return LocalizationDB.T("[E] Магазин Вероники", "[E] Veronika’s shop", "[E] 维罗妮卡的商店");
             if (gsm != null && gsm.HasGuruAccessChip && !gsm.HasElevatorKeycard)
             {
                 return LocalizationDB.FormatT("[E] Арсенал Вероники (Ключ-карта со скидкой: ${0})", "[E] Veronika's Arsenal (Discounted Keycard: ${0})", gsm.CurrentKeycardPrice);
@@ -324,31 +395,54 @@ namespace HowToVibeCoder.Entities
                 return;
             }
 
-            // First onboarding dialogue (4 crisp back-and-forth lines: 90s hero vs modern 2026 HR-tarot Veronika!)
+            int line = BriefingLine;
+            if (line >= 0)
+            {
+                UI.GameUIManager.Instance.DismissBannerIfCurrent(_briefing[line].text);
+                return;
+            }
             if (!gsm.MetVeronika)
             {
                 gsm.MetVeronika = true;
                 gsm.BaitStock = Mathf.Max(gsm.BaitStock, 1);
-                gsm.AdvanceOnboarding(OnboardingStep.CatchFrogs);
-                SpeakLine("vo_veronika_intro", null);
-                gsm.QueueDialogue(
-                    (LocalizationDB.T(
-                        "Герой: Слышь, барышня, там у входа два рыжих квадрата бастуют, а лифт внизу вообще разнесли. Чё у вас тут творится?",
-                        "Hero: Hey lady, two orange blocky guys are protesting outside and the lobby lift is wrecked. What the hell is going on?",
-                        "主角：喂美女，门口两个橙色方块在闹事，楼下电梯也被砸烂了。这儿到底怎么回事？"), 3.9f),
-                    (LocalizationDB.T(
-                        "Вероника: Наш ИИ-Агент v0.1 захватил башню и вырубил лифты! Прогеры слетели с катушек на вайб-кодинге, а из багов попёрли жабычи.",
-                        "Veronika: Our AI Agent v0.1 hijacked the tower and killed the lifts! Coders went feral on vibe-coding, and bug-frogs spilled out of prod.",
-                        "维罗妮卡：我们的 AI 特工 v0.1 劫持了大楼还关了电梯！程序员写氛围代码写疯了，Bug 里还蹦出一堆蛤蟆。"), 4.4f),
-                    (LocalizationDB.T(
-                        "Герой: Понятно, дурдом на выезде... Как мне на второй этаж-то пробиться?",
-                        "Hero: Got it, total madhouse... So how do I break through to Floor 2?",
-                        "主角：懂了，大型疯人院……那我怎么冲上 2 楼？"), 3.2f),
-                    (LocalizationDB.T(
-                        "Вероника: Через северный лифт. Сначала заработай на снаряжение. Жабычей сдавай в Баг-трекер у стойки, а кодеров неси мне!",
-                        "Veronika: Take the north lift. Earn some gear money first. Drop bug-frogs at the Bug Tracker by reception and bring me the coders!",
-                        "维罗妮卡：坐北边的电梯。先赚点装备钱。把漏洞蛙交给前台旁的漏洞追踪器，程序员则带到我这里来！"), 5.0f)
-                );
+                bool caught = gsm.PocketFrogCount > 0;
+                bool atDesk = BugFrogManager.Instance && BugFrogManager.Instance.HasDeskFrog;
+                bool deposited = gsm.Onboarding >= OnboardingStep.BuyNet;
+                gsm.AdvanceOnboarding(caught ? OnboardingStep.DepositFrogs : OnboardingStep.CatchFrogs);
+                // Interrupt only the invitation, so that the reply cannot overlap it.
+                if (_callingOver && StudioAudioSystem.Instance)
+                    StudioAudioSystem.Instance.VeronikaVoiceSource?.Stop();
+                _callingOver = false;
+                _briefing = new (string text, float duration)[]
+                {
+                    (gsm.TriedLobbyLift
+                        ? LocalizationDB.T("Петрович: Мне к директору. Лифт даже не дёрнулся.",
+                            "Petrovich: I need the director. That lift won’t budge.", "彼得罗维奇：我要见总监。楼下的电梯一点反应都没有。")
+                        : LocalizationDB.T("Петрович: Мне к директору. Как наверх попасть?",
+                            "Petrovich: I’m here to see the director. How do I get upstairs?", "彼得罗维奇：我要见总监。怎么上楼？"), 2.9f),
+                    (LocalizationDB.T("Вероника: У нас теперь директор — ИИ. Он отключил лифты. Северный ещё можно починить.",
+                        "Veronika: Our new director is an AI. It shut down the lifts. We can still fix the north one.",
+                        "维罗妮卡：新总监是人工智能，它关停了所有电梯。北边那台还能修。"), 4.2f),
+                    (LocalizationDB.T("Петрович: Дайте паяльник. Я здесь ещё на заводе платы собирал.",
+                        "Petrovich: Get me a soldering iron. I used to build circuit boards right here.",
+                        "彼得罗维奇：给我一把烙铁。我以前就在这里组装电路板。"), 3.2f),
+                    (caught
+                        ? LocalizationDB.T("Вероника: Уже поймали жабыча? Вон слева баг-трекер. За каждого даст доллар.",
+                            "Veronika: Caught one already? The Bug Tracker on your left pays a dollar each.",
+                            "维罗妮卡：已经抓到漏洞蛙了？左边的追踪器每只付一美元。")
+                        : deposited
+                        ? LocalizationDB.T("Вероника: Жабычей уже сдавали? Тогда вам положен грант. Загляните в мой магазин.",
+                            "Veronika: You already turned one in? You qualify for a grant. Come see me at the shop.",
+                            "维罗妮卡：已经提交过漏洞蛙了？那就能领补贴了。来我的商店吧。")
+                        : atDesk
+                        ? LocalizationDB.T("Вероника: Сперва покажите, что руки помнят. Ловите жабыча на стойке. За каждого доллар.",
+                            "Veronika: Let’s see if you’ve still got it. Catch the bug-frog on my counter. A dollar each.",
+                            "维罗妮卡：先让我看看您的手艺。抓住柜台上的漏洞蛙，每只一美元。")
+                        : LocalizationDB.T("Вероника: Начните с жабычей. Они скачут по холлу. Ловите руками, за каждого доллар.",
+                            "Veronika: Start with the bug-frogs hopping around the lobby. Catch them by hand. A dollar each.",
+                            "维罗妮卡：先抓大厅里蹦跳的漏洞蛙。徒手抓，每只一美元。"), 4.8f)
+                };
+                gsm.QueueDialogue(_briefing);
                 return;
             }
 
@@ -509,6 +603,9 @@ namespace HowToVibeCoder.Entities
             }
             var box = owner.GetComponent<BoxCollider>();
             var footprint = box ? new Bounds(box.center, box.size) : new Bounds(Vector3.up * .5f, Vector3.one);
+            if (owner.TryGetComponent<VeronikaBoothController>(out _))
+                foreach (var part in owner.GetComponents<BoxCollider>())
+                    footprint.Encapsulate(new Bounds(part.center, part.size));
             float shortSide = Mathf.Min(footprint.size.x, footprint.size.z);
             float padding = Mathf.Clamp(shortSide * .15f, .025f, .15f);
             float width = Mathf.Clamp(shortSide * .05f, .012f, .042f);

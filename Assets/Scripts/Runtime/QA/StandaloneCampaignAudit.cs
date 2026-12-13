@@ -21,6 +21,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 #endif
 using UnityEngine.SceneManagement;
+using Arrival = HowToVibeCoder.Core.GameStateManager.Arrival;
 using UnityEngine.UI;
 
 namespace HowToVibeCoder.QA
@@ -37,6 +38,7 @@ namespace HowToVibeCoder.QA
             public bool audioListenerPaused;
             public bool silentOneShotCleanupVerified;
             public string introChatScreenName = "";
+            public List<string> entryChecks = new List<string>();
             public List<string> languagesVerified = new List<string>();
             public List<string> nonCombatPagesVerified = new List<string>();
             public bool zhSettingsTabsVisited;
@@ -239,6 +241,13 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
 
+            if (_onlyEntry)
+            {
+                yield return RunEntryReplay();
+                if (!_finished) Finish();
+                yield break;
+            }
+
             var registry = GameAssetRegistry.Instance;
             _report.liftMotorValidBeforeTransitions = registry != null && registry.GetAudio("SFX/lift_motor") != null;
 
@@ -365,19 +374,35 @@ namespace HowToVibeCoder.QA
             Require(wardrobeDone, "Wardrobe close button").onClick.Invoke();
             yield return WaitSeconds(0.4f);
 
-            // 2. Click real Btn_Play -> Wait past Eyecatch (2.2s) into real Screen_IntroComic
+            // 2. Start in the playable hall, then open the optional correspondence from the board.
             var gsm = Require(GameStateManager.Instance, "Main menu state manager");
             var playBtn = FindUniqueActiveButton("Btn_Play");
             if (playBtn == null) { Fail("Btn_Play not found on MainMenu"); yield break; }
             playBtn.onClick.Invoke();
 
             double introWaitDeadline = Time.realtimeSinceStartupAsDouble + 8f;
-            while (Require(gsm, "Intro state manager").CurrentScreen != GameScreen.IntroComic && Time.realtimeSinceStartupAsDouble < introWaitDeadline)
+            while (Require(gsm, "Intro state manager").CurrentScreen != GameScreen.Playing && Time.realtimeSinceStartupAsDouble < introWaitDeadline)
                 yield return null;
+            if (gsm.CurrentScreen != GameScreen.Playing || gsm.ArrivalStage != GameStateManager.Arrival.Lobby ||
+                gsm.TriedLobbyLift || gsm.MetVeronika)
+            {
+                Fail("New shift did not hand control to a fresh visitor in the lift hall");
+                yield break;
+            }
+            yield return WaitSeconds(.6f);
+            CheckEntryCard(Arrival.Lobby, false);
+            _report.entryChecks.Add("new visitor objective");
+            var board = GameObject.Find("Floor1_GroundHallAndTechStairs/StairHallFinish/ShiftCorkboard");
+            if (!board || !board.TryGetComponent<HowToVibeCoder.Narrative.FloorOneShiftNote>(out var archive))
+            {
+                Fail("Missing shift correspondence in the lift hall");
+                yield break;
+            }
+            archive.Interact(PlayerFPSController.Instance.gameObject);
             _report.introChatScreenName = gsm.CurrentScreen.ToString();
             if (gsm.CurrentScreen != GameScreen.IntroComic)
             {
-                Fail("Expected GameScreen.IntroComic after Eyecatch, got " + gsm.CurrentScreen);
+                Fail("Expected messages at the noticeboard, got " + gsm.CurrentScreen);
                 yield break;
             }
             yield return WaitSeconds(1.8f);
@@ -474,6 +499,12 @@ namespace HowToVibeCoder.QA
             var hall = GameObject.Find("Floor1_GroundHallAndTechStairs");
             if (hall == null || HasLiftObstacles(hall.transform))
             { Fail("North lift did not open cleanly or repair obstacles remain"); yield break; }
+            var lowerCall = Require(hall.GetComponentInChildren<LobbyLiftCall>(true), "Lower lift after repair");
+            EntryCheck(!lowerCall.CanInteract() && gsm.ArrivalStage == Arrival.Finished &&
+                !Array.Exists(lowerCall.GetComponents<Collider>(), hit => hit.enabled),
+                "lower lift still offers a failed call after repair");
+            CheckEntryLeds(false);
+            _report.entryChecks.Add("lower call unavailable after repair");
             Vector3 doorCenter = (Require(boss.NorthDoorLeft, "North left door").position +
                 Require(boss.NorthDoorRight, "North right door").position) * 0.5f;
             _report.northLiftDoorsOpen = true;
@@ -978,6 +1009,310 @@ namespace HowToVibeCoder.QA
         // Optional quick replay of exactly these pages, including at the secondary 720p QA size.
         private readonly bool _onlyNonCombatPages =
             Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewNonCombatUIOnly") >= 0;
+
+        // The F1 replay deliberately loads synthetic pre-lift saves. It never mutates
+        // the ordinary campaign walk or runs in a user profile.
+        private readonly bool _onlyEntry =
+            Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewF1Entry") >= 0;
+
+        private static void EntryCheck(bool ok, string issue)
+        {
+            if (!ok) throw new InvalidOperationException("F1 entry: " + issue);
+        }
+
+        private static void CheckEntryCard(Arrival stage, bool tried)
+        {
+            var g = Require(GameStateManager.Instance, "F1 state");
+            EntryCheck(g.CurrentFloor == 1 && g.CurrentScreen == GameScreen.Playing &&
+                g.ArrivalStage == stage && g.TriedLobbyLift == tried && g.MetVeronika == (stage == Arrival.Finished),
+                $"expected {stage}, tried={tried}; got {g.ArrivalStage}, tried={g.TriedLobbyLift}, met={g.MetVeronika}");
+            Canvas.ForceUpdateCanvases();
+            var card = ActivePage("ObjectiveCard").transform;
+            StandaloneMenuReview.CheckVisibleText(card, "ObjTitle");
+            // CampaignReadout disables the raw Text. Its child renders the tinted keys.
+            StandaloneMenuReview.CheckVisibleText(card, "ObjNextStep/Primary");
+            string title = card.Find("ObjTitle").GetComponent<Text>().text;
+            string task = card.Find("ObjNextStep").GetComponent<Text>().text;
+            string displayed = card.Find("ObjNextStep/Primary").GetComponent<Text>().text;
+            string expected = stage switch
+            {
+                Arrival.Lobby => LocalizationDB.T("К ДИРЕКТОРУ", "FIND THE DIRECTOR", "去找总监"),
+                Arrival.FindStairs => LocalizationDB.T("ЛИФТ НЕ РАБОТАЕТ", "LIFT OUT OF ORDER", "电梯故障"),
+                Arrival.Climb => LocalizationDB.T("СЛУЖЕБНАЯ ЛЕСТНИЦА", "SERVICE STAIRS", "员工楼梯"),
+                Arrival.Reception => LocalizationDB.T("ОТДЕЛ КАДРОВ", "HUMAN RESOURCES", "人事部"),
+                _ => LocalizationDB.T("ПЕРВАЯ СМЕНА", "FIRST SHIFT", "首次值班")
+            };
+            bool showControls = stage == Arrival.Lobby &&
+                Vector3.Distance(PlayerFPSController.Instance.transform.position, PlayerFPSController.LobbyRespawn) < .3f;
+            if (stage == Arrival.FindStairs)
+                EntryCheck(task.Contains(LocalizationDB.T("лестниц", "stairs", "楼梯")), "wrong route after a call: " + task);
+            EntryCheck(title == expected && task == g.GetCurrentObjectiveText() &&
+                displayed == CampaignReadout.FormatObjective(task, out _) &&
+                card.Find("ArrivalControls").gameObject.activeInHierarchy == showControls &&
+                !card.Find("EquipmentRow").gameObject.activeInHierarchy,
+                $"{stage} stale HUD: {title} / {task} / visible: {displayed}");
+        }
+
+        private static void CheckEntryLeds(bool lit)
+        {
+            var hall = Require(GameObject.Find("Floor1_GroundHallAndTechStairs"), "Lobby").transform;
+            var display = Require(hall.Find("lift_indicator_err"), "Lift display");
+            var station = Require(hall.Find("lift_call_station"), "Call station");
+            var led = Require(Array.Find(display.GetComponentsInChildren<Transform>(true), t => t.name == "LED"), "ERR LED");
+            var cross = Require(Array.Find(station.GetComponentsInChildren<Transform>(true), t => t.name == "Fault cross"), "Call cross");
+            EntryCheck(led.gameObject.activeInHierarchy == lit && cross.gameObject.activeInHierarchy == lit,
+                "fault display and call station should both be " + (lit ? "on" : "off"));
+        }
+
+        private static IEnumerator WaitForEntryScene(int previous)
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 30;
+            while (true)
+            {
+                var g = GameStateManager.Instance;
+                if (g && g.gameObject.scene.handle != previous && g.gameObject.scene == SceneManager.GetActiveScene() &&
+                    g.HasStartedShift && !GameSaveSystem.IsLoadPending && g.CurrentScreen == GameScreen.Playing) break;
+                if (Time.realtimeSinceStartupAsDouble >= deadline)
+                    throw new TimeoutException("F1 entry did not resume in a fresh scene");
+                yield return null;
+            }
+            yield return null; // Let the player ray and the HUD observe the restored pose.
+            yield return null;
+        }
+
+        private IEnumerator ReloadEntry(bool legacy = false)
+        {
+            EntryCheck(GameProfile.IsCampaignAudit && _onlyEntry, "refusing to alter a normal profile");
+            var g = GameStateManager.Instance;
+            var stage = g.ArrivalStage;
+            var pose = PlayerFPSController.Instance.transform.position;
+            bool tried = g.TriedLobbyLift;
+            var onboarding = g.Onboarding;
+            int cash = g.Cash, frogs = g.PocketFrogCount, bait = g.BaitStock, story = g.StoryBeatsMask;
+            bool perched = BugFrogManager.Instance.HasDeskFrog;
+            // Do not let backup fallback produce a false pass for a missing legacy field.
+            if (legacy) GameSaveSystem.ClearSave();
+            EntryCheck(GameSaveSystem.SaveNow(), "save failed at " + stage);
+            string file = Path.Combine(GameProfile.DataPath, "htvc_floor1_save.json");
+            var json = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(file));
+            EntryCheck((bool?)json["TriedLobbyLift"] == tried, "missing or wrong lift flag in " + stage);
+            if (legacy)
+            {
+                EntryCheck(!tried && !File.Exists(file + ".bak") && (int?)json["Version"] == 5 &&
+                    json.Remove("TriedLobbyLift"), "invalid legacy v5 fixture");
+                // Recreate a pre-demo hall save taken before the first vent spawn.
+                // At reception the real E catch has already removed the demonstration frog.
+                var floor = json["Floor1Frogs"];
+                if (stage == Arrival.Lobby)
+                {
+                    floor["Issued"] = 0;
+                    floor["SpawnDelay"] = .35f;
+                    floor["Alive"] = new Newtonsoft.Json.Linq.JArray();
+                }
+                foreach (Newtonsoft.Json.Linq.JObject frog in floor["Alive"])
+                {
+                    EntryCheck((bool?)frog["OnCounter"] != true, "cannot put a live counter frog in a v5 fixture");
+                    frog.Remove("OnCounter");
+                }
+                File.WriteAllText(file, json.ToString());
+            }
+            int scene = g.gameObject.scene.handle;
+            EntryCheck(GameSaveSystem.LoadNow(), "load rejected at " + stage);
+            yield return WaitForEntryScene(scene);
+            g = GameStateManager.Instance;
+            CheckEntryCard(stage, tried);
+            CheckEntryLeds(tried);
+            EntryCheck(Vector3.Distance(PlayerFPSController.Instance.transform.position, pose) < .35f &&
+                g.Cash == cash && g.BaitStock == bait && g.PocketFrogCount == frogs && g.Onboarding == onboarding &&
+                g.StoryBeatsMask == story && !g.HasElevatorKeycard && !g.ElevatorRepaired && !g.IsFloor2Unlocked,
+                "load lost progress or relocated player at " + stage);
+            if (!legacy || stage != Arrival.Lobby)
+                EntryCheck(BugFrogManager.Instance.HasDeskFrog == perched, "lost or duplicated counter frog on Continue");
+            _report.entryChecks.Add((legacy ? "legacy v5 " : "roundtrip ") + stage + ", tried=" + tried);
+        }
+
+        private IEnumerator RunEntryReplay()
+        {
+            EntryCheck(GameProfile.IsCampaignAudit && !_onlyNonCombatPages, "incompatible audit mode");
+            _report.auditModeNote = "F1 only. Fixed player poses, real raycast and queued E, live counter frog, isolated v5 checkpoints. No pathfinding or full campaign claim.";
+#if ENABLE_INPUT_SYSTEM
+            var background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            IEnumerator PressE(IInteractable target)
+            {
+                var player = PlayerFPSController.Instance;
+                EntryCheck(ReferenceEquals(player.CurrentInteractable, target) && target.CanInteract(),
+                    $"missed {target} at {player.transform.position}: {player.CurrentPromptText}");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                yield return new WaitForEndOfFrame(); // Consume CampaignReadout.LateUpdate.
+            }
+            try
+            {
+                yield return null;
+                LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+                yield return null;
+                Require(FindUniqueActiveButton("Btn_Play"), "F1 Play").onClick.Invoke();
+                yield return WaitForEntryScene(-1);
+                RecordFloorVisit(1);
+                yield return WaitSeconds(.8f);
+                CheckEntryCard(Arrival.Lobby, false);
+                yield return CaptureFrame("f1_spawn.png", GameScreen.Playing);
+                yield return ReloadEntry(legacy: true);
+
+                var hall = Require(GameObject.Find("Floor1_GroundHallAndTechStairs"), "Lobby").transform;
+                var call = Require(hall.GetComponentInChildren<LobbyLiftCall>(), "Lower lift");
+                var station = Require(hall.Find("lift_call_station"), "Lower lift station");
+                var key = Require(Array.Find(station.GetComponentsInChildren<Transform>(true), t => t.name == "Cylinder"), "UP cap");
+                var rest = key.position;
+                EntryCheck(!call.FaultVisible, "the lift reveals its fault before a call");
+                var feet = new Vector3(key.position.x - 2.7f, PlayerFPSController.LobbyRespawn.y, key.position.z);
+                AimPlayerAt(PlayerFPSController.Instance, feet, key.position);
+                yield return null;
+                yield return null;
+                CheckEntryCard(Arrival.Lobby, false);
+                var state = GameStateManager.Instance;
+                int replies = 0;
+                void Count(string text, float duration) { if (text.Contains("Пешком так пешком")) replies++; }
+                state.OnBannerRequested += Count;
+                try
+                {
+                    yield return PressE(call);
+                    CheckEntryCard(Arrival.FindStairs, true);
+                    EntryCheck(key.position.x > rest.x + .001f, "UP cap did not depress");
+                    double faultDeadline = Time.realtimeSinceStartupAsDouble + 5;
+                    while (!call.FaultVisible && Time.realtimeSinceStartupAsDouble < faultDeadline) yield return null;
+                    yield return null;
+                    EntryCheck(call.FaultVisible, "no fault after a real call");
+                    CheckEntryLeds(true);
+                    yield return CaptureFrame("f1_call.png", GameScreen.Playing,
+                        checkFraming: () => CheckEntryCard(Arrival.FindStairs, true));
+                    double deadline = Time.realtimeSinceStartupAsDouble + 5;
+                    while (string.IsNullOrEmpty(call.GetPromptText()) && Time.realtimeSinceStartupAsDouble < deadline)
+                        yield return null;
+                    EntryCheck(call.GetPromptText().Contains("ещё") && Vector3.Distance(rest, key.position) < .001f,
+                        "button or retry prompt did not reset");
+                    var leaf = Require(hall.Find("LiftLeaf"), "Lower lift door");
+                    AimPlayerAt(PlayerFPSController.Instance, new Vector3(leaf.position.x - 2.9f, feet.y, leaf.position.z), leaf.position);
+                    yield return null;
+                    yield return null;
+                    yield return PressE(call);
+                    EntryCheck(replies == 1 && string.IsNullOrEmpty(call.GetPromptText()) &&
+                        state.Cash == 0 && !state.ElevatorRepaired && !state.HasElevatorKeycard &&
+                        !state.IsFloor2Unlocked && state.Onboarding == OnboardingStep.TalkToVeronika,
+                        "retry missing, duplicate reply, reward or bypass");
+                }
+                finally { state.OnBannerRequested -= Count; }
+                _report.entryChecks.Add("button and door share one refusal");
+                yield return ReloadEntry();
+                var restoredCall = Require(FindFirstObjectByType<LobbyLiftCall>(), "Reloaded lift");
+                EntryCheck(restoredCall.FaultVisible && !string.IsNullOrEmpty(restoredCall.GetPromptText()),
+                    "transient lift animation replayed after load");
+
+                foreach (var locale in AuditLocales)
+                {
+                    LocalizationDB.SetLanguage(locale.lang);
+                    yield return null;
+                    yield return CaptureFrame("f1_status" + locale.suffix + ".png", GameScreen.Playing, locale.lang,
+                        checkFraming: () => CheckEntryCard(Arrival.FindStairs, true));
+                }
+                LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+                _report.entryChecks.Add("lift status RU EN ZH");
+                var atDesk = new Vector3(0f, .05f, 12f);
+                foreach (bool tried in new[] { true, false })
+                {
+                    if (!tried)
+                    {
+                        int old = SceneManager.GetActiveScene().handle;
+                        GameStateManager.Instance.StartNewShift(true);
+                        yield return WaitForEntryScene(old);
+                        CheckEntryCard(Arrival.Lobby, false);
+                        CheckEntryLeds(false);
+                    }
+                    AimPlayerAt(PlayerFPSController.Instance, new Vector3(-4.1f, -1.85f, 4.25f), new Vector3(-4.1f, .8f, 1f));
+                    yield return null;
+                    yield return null;
+                    CheckEntryCard(Arrival.Climb, tried);
+                    if (tried) yield return ReloadEntry();
+
+                    var booth = Require(VeronikaBoothController.Instance, "Reception");
+                    double spawnDeadline = Time.realtimeSinceStartupAsDouble + 5;
+                    while (!BugFrogManager.Instance.HasDeskFrog && Time.realtimeSinceStartupAsDouble < spawnDeadline)
+                        yield return null;
+                    var frog = Require(BugFrogManager.Instance.DeskFrog, "Live counter frog");
+                    var face = booth.transform.position + Vector3.up * 1.65f;
+                    AimPlayerAt(PlayerFPSController.Instance, atDesk, face);
+                    yield return null;
+                    yield return null;
+                    CheckEntryCard(Arrival.Reception, tried);
+                    if (!tried)
+                    {
+                        AimPlayerAt(PlayerFPSController.Instance, atDesk, frog.GetComponent<Collider>().bounds.center);
+                        yield return null;
+                        yield return null;
+                        yield return CaptureFrame("f1_early_frog.png", GameScreen.Playing);
+                        yield return PressE(frog);
+                        EntryCheck(!BugFrogManager.Instance.HasDeskFrog && GameStateManager.Instance.PocketFrogPayout == 1 &&
+                            !GameStateManager.Instance.MetVeronika, "early E did not catch one frog before HR");
+                        AimPlayerAt(PlayerFPSController.Instance, atDesk, face);
+                        yield return null;
+                        yield return null;
+                        yield return ReloadEntry(legacy: true);
+                        booth = Require(VeronikaBoothController.Instance, "Legacy reception");
+                    }
+                    var g = GameStateManager.Instance;
+                    EntryCheck(booth.GetPromptText().Contains("Поговорить"), "first visit advertised a shop");
+                    yield return PressE(booth);
+                    var step = tried ? OnboardingStep.CatchFrogs : OnboardingStep.DepositFrogs;
+                    EntryCheck(g.Onboarding == step && g.BaitStock >= 1 && g.PocketFrogPayout == (tried ? 0 : 1) &&
+                        g.Cash == 0 && !g.WestUnlocked, "incorrect first-meeting progression");
+                    var ui = GameUIManager.Instance;
+                    string briefing = g.GetCurrentObjectiveText();
+                    EntryCheck(briefing.Contains("Вероники") && (ui.VisibleBanner ?? "").Contains(
+                        tried ? "Лифт даже" : "Как наверх"), "wrong first line or objective for route");
+                    yield return CaptureFrame(tried ? "f1_hr_call.png" : "f1_hr_walk.png", GameScreen.Playing,
+                        checkFraming: () => CheckEntryCard(Arrival.Finished, tried));
+                    var lines = new HashSet<string>();
+                    for (int i = 0; i < 4; i++)
+                    {
+                        string text = ui.VisibleBanner;
+                        EntryCheck(!string.IsNullOrEmpty(text) && lines.Add(text) && booth.GetPromptText().Contains("Дальше") &&
+                            booth.ExplainingLift == (i < 3) && (g.GetCurrentObjectiveText() == briefing) == (i < 3),
+                            "unexpected dialogue state at line " + i);
+                        if (i == 3)
+                        {
+                            EntryCheck(text.Contains(tried ? "на стойке" : "баг-трекер"), "wrong cue for the actual catch");
+                            yield return CaptureFrame(tried ? "f1_hr_counter.png" : "f1_hr_deposit.png",
+                                GameScreen.Playing, checkFraming: () => CheckEntryCard(Arrival.Finished, tried));
+                        }
+                        yield return PressE(booth);
+                    }
+                    CheckEntryCard(Arrival.Finished, tried);
+                    string objective = g.GetCurrentObjectiveText();
+                    EntryCheck(booth.GetPromptText().Contains("Магазин") &&
+                        objective.Contains(tried ? "на стойке" : "Сдай"), "next task or shop unavailable");
+                    yield return ReloadEntry(legacy: !tried);
+                    EntryCheck(!VeronikaBoothController.Instance.ExplainingLift &&
+                        GameStateManager.Instance.GetCurrentObjectiveText() == objective, "briefing replayed on Continue");
+                    yield return PressE(VeronikaBoothController.Instance);
+                    EntryCheck(GameStateManager.Instance.CurrentScreen == GameScreen.Shop,
+                        "repeat visit did not open shop after Continue");
+                    _report.entryChecks.Add(tried ? "called lift, first meeting, Continue" : "stairs first, early frog, Continue");
+                }
+                _report.saveLoadRoundtripVerified = true;
+            }
+            finally
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                InputSystem.settings.backgroundBehavior = background;
+            }
+#else
+            throw new InvalidOperationException("F1 input audit requires the Input System");
+#endif
+        }
 
         private IEnumerator CaptureNonCombatPages(GameStateManager gsm)
         {
@@ -2609,7 +2944,7 @@ namespace HowToVibeCoder.QA
             string retry = Path.Combine(_folder, "retry_" + fileName);
             int w = Screen.width;
             int h = Screen.height;
-            if ((w != 1920 || h != 1080) && !(_onlyNonCombatPages && w == 1280 && h == 720))
+            if ((w != 1920 || h != 1080) && !((_onlyNonCombatPages || _onlyEntry) && w == 1280 && h == 720))
             { Fail("Unexpected audit capture resolution: " + w + "x" + h); yield break; }
             if (File.Exists(final) || File.Exists(first) || File.Exists(retry)) { Fail("Screenshot already exists: " + fileName); yield break; }
 
@@ -2749,7 +3084,8 @@ namespace HowToVibeCoder.QA
             string loggedError = _log.FirstError;
             if (loggedError != null && !_report.errors.Contains(loggedError)) _report.errors.Add(loggedError);
             bool pass = _report.errors.Count == 0;
-            string suite = _onlyNonCombatPages ? "NON_COMBAT_UI_AUDIT" : "CAMPAIGN_AUDIT";
+            string suite = _onlyEntry ? "F1_ENTRY_AUDIT" :
+                _onlyNonCombatPages ? "NON_COMBAT_UI_AUDIT" : "CAMPAIGN_AUDIT";
             _report.status = suite + (pass ? "_PASS" : "_FAIL");
             var state = GameStateManager.Instance;
             string screen = state != null ? state.CurrentScreen.ToString() : "none";

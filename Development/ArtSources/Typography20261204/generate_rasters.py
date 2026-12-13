@@ -86,14 +86,7 @@ elif GROUP=='props':
   for key in ['kyc_placard_unban','kyc_placard_tokens','kyc_placard_access']:save(g['placard'](key,lang),key+'_'+lang+'.png')
   save(g['barricade'](lang),'kyc_barricade_front_'+lang+'.png')
   for key,fn in [('xerox_panel','copier'),('xerox_printed_pass','printedpass'),('bug_terminal_screen','terminal')]:
-   if lang!='zh' or fn in ['copier','printedpass']:im=g[fn](lang)
-   else:
-    old=g['text']
-    def zh(im,caption,xy,size,color,lang='ru',anchor='mm',bold=True,maxwidth=None):return old(im,trans.get(caption,caption),xy,size,color,'zh',anchor,bold,maxwidth)
-    g['text']=zh
-    try:im=g[fn]('en')
-    finally:g['text']=old
-   save(im,key+'_'+lang+'.png')
+   save(g[fn](lang),key+'_'+lang+'.png')
  v=defs('vending.py')
  for lang in ['ru','en','zh']:
   active=v

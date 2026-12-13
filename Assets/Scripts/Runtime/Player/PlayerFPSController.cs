@@ -159,7 +159,7 @@ namespace HowToVibeCoder.Player
             var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
             var upperFloor = CampaignProgress.Active;
             Relocate(upperFloor?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn),
-                upperFloor != null || floor2 ? 180f : 84f, 0f);
+                upperFloor != null || floor2 ? 180f : 90f, 0f);
         }
 
         public void RestoreSavedPose(Vector3 position, float yaw, float pitch, float health, float stamina)

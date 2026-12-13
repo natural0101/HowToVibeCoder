@@ -839,9 +839,9 @@ public sealed class FullCampaignInputDriver : MonoBehaviour
         yield return Until(() => G.CurrentScreen == GameScreen.Playing, 15, "Start intro");
         if (G.Cash != 0 || G.TotalEarned != 0 || G.HasWeapon(WeaponType.CaptureNet) || G.HasWeapon(WeaponType.MicroUzi) || G.HasSolderingIron || G.HasElevatorKeycard)
             throw new InvalidOperationException("Start is not a fresh earned-resource run");
-        // The north jamb ends at z=.60; the .40m player capsule stops at z=1.08.
+        // Walk the centreline between the solid pilaster (z=.895) and return (z=2.05).
         // Leave the flight through its authored east exit instead of aiming inside the jamb.
-        foreach (var point in new[] { new Vector3(-5.9f,-3.6f,-.15f), new Vector3(-5.9f,-1.8f,4.25f), new Vector3(-4.1f,-1.8f,4.25f), new Vector3(-4.1f,0,1.10f), new Vector3(-2.65f,0,1.35f) }) yield return WalkPoint(point, 20);
+        foreach (var point in new[] { new Vector3(-5.9f,-3.6f,-.15f), new Vector3(-5.9f,-1.8f,4.25f), new Vector3(-4.1f,-1.8f,4.25f), new Vector3(-4.1f,0,1.47f), new Vector3(-2.65f,0,1.47f) }) yield return WalkPoint(point, 20);
         if (P.transform.position.y < -.35f) throw new InvalidOperationException("Did not physically climb basement stairs");
     }
     IEnumerator EconomyFloor1()

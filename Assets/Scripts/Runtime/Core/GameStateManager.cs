@@ -413,6 +413,7 @@ namespace HowToVibeCoder.Core
         public bool CodersAsleep => SeatedCodersCount > 0 && _afkTimer >= EconomyProgressionConfig.AntiAfkTimeoutSeconds;
         public float AfkTimer => _afkTimer;
         public int MicroGrantsIssued { get; private set; }
+        public int CurrentShopGrant { get; private set; }
 
         private float _comboFuse;
         private int _streak;
@@ -842,6 +843,25 @@ namespace HowToVibeCoder.Core
         }
 
         public bool MetVeronika { get; set; }
+        public bool TriedLobbyLift { get; internal set; }
+
+        // The stairs work even if a returning player walks past the broken lift.
+        // Position, not a mandatory trigger chain, also recovers old saves.
+        public enum Arrival { Lobby, FindStairs, Climb, Reception, Finished }
+        public Arrival ArrivalStage
+        {
+            get
+            {
+                if (CurrentFloor != 1 || MetVeronika || ElevatorRepaired || IsFloor2Unlocked)
+                    return Arrival.Finished;
+                var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
+                if (!player) return Arrival.Reception;
+                var feet = player.transform.position;
+                if (feet.y >= -.34f) return Arrival.Reception;
+                if (feet.z > .48f || feet.y > -3.48f) return Arrival.Climb;
+                return TriedLobbyLift ? Arrival.FindStairs : Arrival.Lobby;
+            }
+        }
         public int SlackingCount { get; set; }
         public int TotalEarned { get; private set; }
 
@@ -1071,6 +1091,7 @@ namespace HowToVibeCoder.Core
                 int grant = CurrentFloor <= 1
                     ? EconomyProgressionConfig.MicroGrantFloor1Amount
                     : EconomyProgressionConfig.MicroGrantUpperFloorAmount;
+                if (CurrentFloor == 1) CurrentShopGrant = grant;
                 ChangeCash(grant, LocalizationDB.T("Аварийный микро-грант HR", "HR Emergency Micro-Grant", "人事部应急小额补贴"), earned: false);
             }
         }
@@ -1084,7 +1105,8 @@ namespace HowToVibeCoder.Core
             if (!force && CurrentScreen == next) return;
             if (CurrentScreen != next) PreviousScreen = CurrentScreen;
             CurrentScreen = next;
-            if (next == GameScreen.Shop && CurrentFloor == 1) TryIssueMicroGrant();
+            if (next != GameScreen.Shop) CurrentShopGrant = 0;
+            else if (CurrentFloor == 1) TryIssueMicroGrant();
             ScreenChangedFrame = Time.frameCount;
 
             bool lockCursor = next == GameScreen.Playing && !DeveloperConsoleController.IsOpen;
@@ -1273,9 +1295,9 @@ namespace HowToVibeCoder.Core
             if (CurrentFloor <= 1)
             {
                 TryTriggerStoryBeat(1 << 0, LocalizationDB.T(
-                    "Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
-                    "Hero: Nice, caught a chunky bug-frog! Jumping like a Friday prod bug — turning it in at the Bug Tracker for cash!",
-                    "主角：哈，抓到一只肥蛤蟆！蹦得像周五生产环境的 Bug——拿到前台 Bug 追踪器换现金！"), 4.0f, queue: false);
+                    "Петрович: А ну-ка… Jabba-98. Моя пайка! Я ж им сам эти лапы приделал.",
+                    "Petrovich: Hang on… Jabba-98. That’s my soldering! I put those legs on myself.",
+                    "彼得罗维奇：等等……Jabba-98。这焊点是我的！这几条腿还是我亲手装的。"), 4.0f, queue: false);
             }
             OnEconomyChanged?.Invoke();
         }
@@ -1389,10 +1411,24 @@ namespace HowToVibeCoder.Core
                 return LocalizationDB.T("Отнеси кодера Веронике [E] или посади за свободный стол на западе.",
                     "Bring the coder to Veronika [E] or seat them at a free desk in the west wing.",
                     "把程序员带给维罗妮卡 [E]，或安排到西翼的空工位上。");
-            if (!MetVeronika)
-                return LocalizationDB.T("Поднимись по технической лестнице. Поговори с Вероникой на ресепшене [E].",
-                    "Take the service stairs up. Talk to Veronika at reception [E].",
-                    "走员工楼梯上楼，在前台和维罗妮卡交谈 [E]。");
+            switch (ArrivalStage)
+            {
+                case Arrival.Lobby:
+                    return LocalizationDB.T("Подойди к лифту и вызови его.",
+                        "Walk up to the lift and call it.", "走到电梯前，按呼叫键。");
+                case Arrival.FindStairs:
+                    return LocalizationDB.T("Вернись к лестнице у входа.",
+                        "Take the stairs by the entrance.", "回到入口旁的楼梯。");
+                case Arrival.Climb:
+                    return LocalizationDB.T("Поднимись в холл первого этажа.",
+                        "Go up to the first-floor lobby.", "沿楼梯上到一楼大厅。");
+                case Arrival.Reception:
+                    return LocalizationDB.T("Найди Веронику за стойкой отдела кадров.",
+                        "Find Veronika at the HR desk.", "去人事部前台找维罗妮卡。");
+            }
+            if (VeronikaBoothController.Instance && VeronikaBoothController.Instance.ExplainingLift)
+                return LocalizationDB.T("Узнай у Вероники, как попасть наверх.",
+                    "Ask Veronika how to get upstairs.", "问问维罗妮卡怎么上楼。");
             if (NorthUnlocked)
                 return LocalizationDB.T("У северного лифта открой щиток [E] и припаяй четыре контакта.",
                     "Open the panel at the north lift [E] and solder all four pins.",
@@ -1401,8 +1437,8 @@ namespace HowToVibeCoder.Core
                 return LocalizationDB.T("Устрани аварию P1 в Баг-трекере у ресепшена [E].",
                     "Fix the P1 outage at the Bug Tracker by reception [E].", "在前台旁的漏洞追踪器修复 P1 故障 [E]。");
             if (PocketFrogCount > 0)
-                return LocalizationDB.T("Сдай жабычей в Баг-трекер у ресепшена [E].",
-                    "Deposit bug-frogs at the Bug Tracker by reception [E].", "把漏洞蛙交给前台旁的漏洞追踪器 [E]。");
+                return LocalizationDB.T("Сдай улов [E] в баг-трекер слева от стойки, рядом с доской.",
+                    "Deposit the catch [E] by the board to the left of the HR desk.", "在前台左侧白板旁的追踪器提交漏洞蛙 [E]。");
 
             bool handled = TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;
             if (!HasElevatorKeycard && Cash >= CurrentKeycardPrice)
@@ -1440,6 +1476,9 @@ namespace HowToVibeCoder.Core
                 if (Onboarding >= OnboardingStep.BuyNet && _microGrantCooldown <= 0f)
                     return LocalizationDB.T("Открой магазин у Вероники [E]. Гранта HR хватит на сачок.",
                         "Open Veronika’s shop [E]. The HR grant covers a net.", "打开维罗妮卡的商店 [E]。人事补贴足够买捕网。");
+                if (BugFrogManager.Instance && BugFrogManager.Instance.HasDeskFrog)
+                    return LocalizationDB.T("Наведи прицел на жабыча на стойке и нажми [E].",
+                        "Aim at the bug-frog on the HR counter and press [E].", "瞄准前台柜台上的漏洞蛙，按 [E] 抓住。");
                 if (!BugFrogManager.Instance || BugFrogManager.Instance.UncaughtOnFloor > 0)
                     return LocalizationDB.T("Поймай жабыча у ресепшена [E]. Сачок пока не нужен.",
                         "Catch a bug-frog near reception [E]. No net needed yet.", "在前台附近抓一只漏洞蛙 [E]，暂时不需要网。");
