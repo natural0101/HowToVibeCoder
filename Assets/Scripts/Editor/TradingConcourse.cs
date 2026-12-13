@@ -84,24 +84,32 @@ namespace HowToVibeCoder.Editor
 
         // The tall plants define the ends of the paired desks, leaving the
         // access gaps to the exchange, both outer aisles and the rack door clear.
-        static void TradingGarden(Transform architecture)
+        internal static void TradingGarden(Transform architecture)
         {
-            if (architecture.Find("Desk gardens")) return;
-            var root = new GameObject("Desk gardens").transform;
-            root.SetParent(architecture, false);
-            var finishes = new Floor2PlantDiversityBuilder.PlantFinishes();
+            var root = architecture.Find("Desk gardens");
+            bool existing = root;
+            if (!root)
+            {
+                root = new GameObject("Desk gardens").transform;
+                root.SetParent(architecture, false);
+            }
+            var finishes = existing ? null : new Floor2PlantDiversityBuilder.PlantFinishes();
             void Pot(float x, float z, float height, float turn)
             {
                 string key = height > 1.25f ? "pachira_aquatica_01" : "calathea_orbifolia_01";
-                var plant = Floor2PlantDiversityBuilder.Plant(root, key, new Vector3(x, 0, z), height, turn, finishes);
-                var pot = plant.AddComponent<CapsuleCollider>();
-                float scale = 1f / plant.transform.localScale.x;
-                pot.radius = .205f * scale;
-                pot.height = .66f * scale;
-                pot.center = Vector3.up * (.33f * scale);
+                var location = new Vector3(x, 0, z);
+                var plant = existing ? root.Cast<Transform>().Single(t => t.name == key &&
+                    new Vector2(t.position.x, t.position.z) == new Vector2(x, z)) :
+                    Floor2PlantDiversityBuilder.Plant(root, key, location, height, turn, finishes).transform;
+                if (!plant.TryGetComponent<CapsuleCollider>(out var pot)) pot = plant.gameObject.AddComponent<CapsuleCollider>();
+                var bowl = plant.GetComponent<LODGroup>().GetLODs()[0].renderers.Single(r => r.name == "CeramicPlanter");
+                pot.height = bowl.bounds.size.y / plant.lossyScale.y;
+                pot.radius = Mathf.Min(.49f * pot.height, bowl.localBounds.extents.x * bowl.transform.lossyScale.x / plant.lossyScale.x);
+                pot.center = plant.InverseTransformPoint(bowl.bounds.center);
             }
-            Pot(-7.93f, 12.30f, 1.82f, 44);
-            Pot(-7.91f, 11.57f, .98f, 122);
+            // Frame the archive rather than blocking the quote terminal's only approach.
+            Pot(-7.54f, 21.77f, 1.82f, 44);
+            Pot(-8.27f, 21.34f, .98f, 122);
             Pot(-7.86f, 6.32f, 1.12f, 12);
             Pot(-7.94f, .22f, 1.69f, 196);
             Pot(-12.28f, 13.42f, 1.64f, 82);

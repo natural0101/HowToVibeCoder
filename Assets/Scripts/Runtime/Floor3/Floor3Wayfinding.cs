@@ -8,11 +8,12 @@ namespace HowToVibeCoder.Floor3
     // reverse the arrows, not the lettering. No screen-space beacons or colliders.
     public sealed class Floor3Wayfinding : OfficeDirectory<Floor3Wayfinding.Stop>
     {
-        public enum Stop { None, Exchange, A, B, C, Power, Farm, TradingWing, ServerWing }
+        public enum Stop { None, Exchange, A, B, C, Power, Farm, TradingWing, ServerWing, Quotes, Start }
         private Floor3Director _floor;
         protected override bool PointsTo(Stop sign, Stop next) => sign switch
         {
-            Stop.TradingWing => next is Stop.Exchange or Stop.A or Stop.B,
+            Stop.TradingWing => next is Stop.Exchange or Stop.A or Stop.B or Stop.Quotes,
+            Stop.Farm => next is Stop.Farm or Stop.Start,
             Stop.ServerWing => next is Stop.C or Stop.Power,
             _ => base.PointsTo(sign, next)
         };
@@ -51,7 +52,8 @@ namespace HowToVibeCoder.Floor3
             if (_floor.Finished || _floor.BossActive || (_floor.Boss && _floor.Boss.Defeated)) return Stop.None;
             if (!_floor.PowerOnline)
                 return _floor.Briefed || _floor.FuseMask != 0 ? NextCabinet(_floor.FuseMask) : Stop.Exchange;
-            return _floor.CoolingMask == 7 && !_floor.FeedOnline ? Stop.Exchange : Stop.Farm;
+            if (!_floor.PlantOnline) return Stop.Farm;
+            return _floor.ReadyForBoss ? Stop.Start : Stop.Quotes;
         }
 
         private void Build()
@@ -76,14 +78,17 @@ namespace HowToVibeCoder.Floor3
                 foreach (int dir in new[] { -1, 1 })
                     Plate(side, new Vector3(.35f * dir, 0, 0), .009f, .32f, .003f, _trim);
             }
-            Inlay();
+            Inlay(false);
+            Inlay(true);
             LightTradingRows();
 
             // The staff-facing half and the quotation socket are separate interaction
             // volumes on opposite sides of this desk. Keep both names readable.
             var desk = Pendant("Exchange counter", new Vector3(-8, 2.67f, 15.32f), 231, 2.48f, .42f, 4.13f);
             Letter(Face(desk, 0, .079f), 0, 2.19f, .29f, Stop.Exchange, "КРИСТИНА", "KRISTINA", "克里斯蒂娜");
-            Letter(Face(desk, 1, .079f), 0, 2.19f, .29f, Stop.Exchange, "КОТИРОВКИ", "QUOTES", "行情");
+            Letter(Face(desk, 1, .079f), 0, 2.19f, .29f, Stop.Exchange, "КРИСТИНА", "KRISTINA", "克里斯蒂娜");
+            var quotes = Pendant("Exchange feed", new Vector3(-7.74f, 2.31f, 13.42f), -24, 2.13f, .37f, 4.13f);
+            Letter(Face(quotes, 0, .079f), 0, 1.94f, .24f, Stop.Quotes, "КОТИРОВКИ", "QUOTES", "行情");
             Plate(desk, new Vector3(0, -.214f, 0), 2.28f, .016f, .085f, Finish(Amber, false));
             var light = Node(desk, "Counter wash", new Vector3(0, -.23f, 0)).gameObject.AddComponent<Light>();
             light.transform.LookAt(new Vector3(-8, 1.05f, 15.6f));
@@ -97,12 +102,21 @@ namespace HowToVibeCoder.Floor3
             // Stand clear of the gates and their motors. The farm doors are 3.60 m high.
             var farm = Pendant("Farm entrance", new Vector3(0, 3.94f, -3.32f), 180, 3.24f, .43f, 4.65f);
             Letter(Face(farm, 0, .079f), 0, 2.85f, .31f, Stop.Farm, "ФЕРМА", "FARM", "矿场");
-            Letter(Face(farm, 1, .079f), 0, 2.85f, .31f, Stop.Exchange, "БИРЖА", "EXCHANGE", "交易区");
+            Letter(Face(farm, 1, .079f), 0, 2.85f, .31f, Stop.Quotes, "БИРЖА", "EXCHANGE", "交易区");
 
             foreach (var station in FindObjectsByType<Floor3Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (station.gameObject.scene != gameObject.scene) continue;
-                if (station.Kind == Floor3StationKind.GpuFuse)
+                if (station.Kind == Floor3StationKind.BossStart)
+                {
+                    // Fixed to the centre monitor, not a second overhead navigation board.
+                    var tag = Node(transform, "Start console", station.transform.position + new Vector3(0, 1.62f, -.662f), 180);
+                    Plate(tag, Vector3.down * .112f, .54f, .05f, .056f, _trim);
+                    Plate(tag, Vector3.zero, .82f, .196f, .081f, _shell);
+                    Plate(tag, Vector3.back * .041f, .80f, .176f, .006f, _ink);
+                    Letter(Face(tag, 0, .045f), 0, .71f, .14f, Stop.Start, "ПУСК", "START", "启动");
+                }
+                else if (station.Kind == Floor3StationKind.GpuFuse)
                 {
                     var stop = station.Index switch { 0 => Stop.A, 2 => Stop.B, _ => Stop.C };
                     Cabinet(station.transform.position + Vector3.back * .3f, stop);
@@ -259,9 +273,9 @@ namespace HowToVibeCoder.Floor3
             _lastBus = state;
         }
 
-        // A flush insert sweeps off the centre runner BEFORE the copper pipe
-        // ends. It stops on the employee side, not at the quotation terminal.
-        private void Inlay()
+        // Separate approaches from lift and farm. The return route crosses the
+        // aisle beyond the coolant bend and stops at the keyboard, not the NPC.
+        private void Inlay(bool quotes)
         {
             var points = new List<Vector3>();
             var faces = new List<int>();
@@ -273,25 +287,39 @@ namespace HowToVibeCoder.Floor3
                 if (i > 0) faces.AddRange(new[] { i - 2, i, i + 1, i - 2, i + 1, i - 1 });
             }
             const float half = .044f;
-            Pair(-.82f, 19.98f, -half, 0);
+            float flow = quotes ? 1 : -1;
+            float turnZ = quotes ? 9.52f : 17.35f;
+            Pair(-.82f, quotes ? -2.2f : 19.98f, half * flow, 0);
             for (int i = 0; i <= 20; i++)
             {
                 float a = i * Mathf.PI / 40;
                 float c = Mathf.Cos(a), s = Mathf.Sin(a);
-                Pair(-2.02f + 1.2f * c, 17.35f - 1.2f * s, -half * c, half * s);
+                Pair(-2.02f + 1.2f * c, turnZ + flow * 1.2f * s, half * flow * c, half * s);
             }
-            Pair(-6.48f, 16.15f, 0, half);
-            var inlay = new Mesh { name = "Exchange inlay" };
+            if (quotes)
+            {
+                for (int i = 0; i <= 20; i++)
+                {
+                    float a = i * Mathf.PI / 40;
+                    float c = Mathf.Cos(a), s = Mathf.Sin(a);
+                    Pair(-6.74f - 1.14f * s, 11.86f - 1.14f * c, half * s, half * c);
+                }
+                Pair(-7.88f, 12.35f, half, 0);
+            }
+            else Pair(-6.48f, 16.15f, 0, half);
+            var inlay = new Mesh { name = quotes ? "Quote inlay" : "Exchange inlay" };
             inlay.SetVertices(points);
             inlay.SetTriangles(faces, 0);
             inlay.RecalculateNormals();
             _owned.Add(inlay);
-            var root = Node(transform, "Exchange inlay", Vector3.zero);
-            var guide = RouteInk(Stop.Exchange, new Color32(99, 103, 106, 255));
+            var root = Node(transform, inlay.name, Vector3.zero);
+            var guide = RouteInk(quotes ? Stop.Quotes : Stop.Exchange, new Color32(99, 103, 106, 255));
             Render(root, inlay, guide);
+            var head = Node(root, "Pointer", quotes ? new Vector3(-7.88f, .012f, 12.23f)
+                : new Vector3(-6.36f, .012f, 16.15f), quotes ? 90 : 0);
             for (int side = -1; side <= 1; side += 2)
             {
-                var joint = Plate(root, new Vector3(-6.36f, .012f, 16.15f + side * .136f), .46f, .09f, .007f, guide);
+                var joint = Plate(head, new Vector3(0, 0, side * .136f), .46f, .09f, .007f, guide);
                 joint.localRotation = Quaternion.Euler(0, -side * 45, 0) * Quaternion.Euler(90, 0, 0);
             }
         }

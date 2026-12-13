@@ -343,7 +343,9 @@ namespace HowToVibeCoder.Editor
             foreach(float x in new[]{9f,25f})foreach(float z in new[]{11f,8f,2f,-1f,-7f})Place("f3_server_cage",new Vector3(x,0,z),90,collision:true);
             foreach(float x in new[]{10.5f,13.5f,16.5f,19.5f,22.5f})Place("f3_server_cage",new Vector3(x,0,14),0,collision:true);
             foreach(float x in new[]{10.5f,13.5f,19.5f,22.5f})Place("f3_server_cage",new Vector3(x,0,-10),0,collision:true);
-            for(int z=-20;z<=12;z+=4)foreach(int side in new[]{-1,1})Place("f3_copper_trunk",new Vector3(side*7,0,z),0,parent:_root);
+            for(int z=-20;z<=8;z+=4)foreach(int side in new[]{-1,1})Place("f3_copper_trunk",new Vector3(side*7,0,z),0,parent:_root);
+            Place("f3_copper_trunk",new Vector3(7,0,12),parent:_root);
+            TradingDesk.FitReturns(_root);
             foreach(float x in new[]{-22f,-18f,-14f,14f,18f,22f})Place("f3_coolant_tank",new Vector3(x,0,-18),0,collision:true);
             for(int i=0;i<4;i++)Place("f3_gpu_rack",new Vector3(-2.8f+i*1.85f,-2.4f,-17),0);
             // Service equipment follows the rear wall, preserving the arena and valve approaches.
@@ -479,8 +481,8 @@ namespace HowToVibeCoder.Editor
         {
             Character("f3_hr_kristina",new Vector3(-8,0,16),86,1.74f);
             S3(Floor3StationKind.Briefing,"Briefing",new Vector3(-8,0,15.75f),size:new Vector3(.86f,1.8f,1.24f));
-            Place("f3_trading_terminal_1",new Vector3(-8,0,14),0,collision:true);
-            S3(Floor3StationKind.ExchangeFeed,"ExchangeFeed",new Vector3(-8,0,12.9f));
+            Place("f3_trading_terminal_1",TradingDesk.QuoteDesk,180,collision:true);
+            TradingDesk.FitControls(S3(Floor3StationKind.ExchangeFeed,"ExchangeFeed",TradingDesk.QuoteDesk), -1);
             var fuses=new[]{new Vector3(-17,0,9),new Vector3(13,0,3.7f),new Vector3(-18,0,-7)};
             for(int i=0;i<3;i++)
             {
@@ -501,7 +503,8 @@ namespace HowToVibeCoder.Editor
             }
             Hazard3(Floor3HazardKind.LiveCable,0,new Vector3(12,.1f,8),new Vector3(3,.3f,1));
             Hazard3(Floor3HazardKind.LiveCable,1,new Vector3(-12,.1f,-5),new Vector3(3,.3f,1));
-            Place("f3_trading_terminal_0",new Vector3(0,0,-7),0,collision:true);S3(Floor3StationKind.BossStart,"BossStart",new Vector3(0,0,-6));
+            Place("f3_trading_terminal_0",TradingDesk.StartDesk,0,collision:true);
+            TradingDesk.FitControls(S3(Floor3StationKind.BossStart,"BossStart",TradingDesk.StartDesk), 1);
             var arsenal = Place("upgrade_terminal",new Vector3(-22,0,-1),0,collision:true,folder:"Assets/Models/Upper_CAD/");
             S3(Floor3StationKind.UpgradeTerminal, "UpgradeTerminal", arsenal.transform.TransformPoint(Vector3.forward * .3f),
                 size: new Vector3(.6f, 1.67f, .36f));

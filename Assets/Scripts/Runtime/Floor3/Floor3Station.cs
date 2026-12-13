@@ -95,20 +95,26 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.Briefing => LocalizationDB.T("[E] Кристина: состояние GPU-фермы", "[E] Kristina: GPU farm status"),
             Floor3StationKind.ExchangeFeed when Floor3Director.Instance.FeedOnline =>
                 LocalizationDB.T("[E] Сверить котировку с фиксированным курсом", "[E] Compare the live quote with the fixed rate", "[E] 比较实时汇率与固定汇率"),
-            Floor3StationKind.ExchangeFeed => LocalizationDB.T("[E] Подтвердить синхронизацию котировок", "[E] Confirm quote synchronization", "[E] 确认行情同步"),
+            Floor3StationKind.ExchangeFeed when !Floor3Director.Instance.PlantOnline =>
+                LocalizationDB.T("[E] Проверить связь с биржей", "[E] Check exchange connection", "[E] 检查行情连接"),
+            Floor3StationKind.ExchangeFeed => LocalizationDB.T("[E] Подтвердить котировки", "[E] Confirm quotes", "[E] 确认行情"),
             Floor3StationKind.RackDiagnostics => LocalizationDB.T("[E] Снять показания стойки GPU", "[E] Read GPU rack telemetry", "[E] 读取 GPU 机架遥测数据"),
             Floor3StationKind.GpuFuse => LocalizationDB.T("[E] Забрать GPU-предохранитель", "[E] Take GPU fuse"),
             Floor3StationKind.PowerPanel when Floor3Director.Instance.PowerOnline => LocalizationDB.T("[E] Проверить порядок открытия клапанов", "[E] Check the valve sequence", "[E] 查看阀门开启顺序"),
-            Floor3StationKind.PowerPanel => LocalizationDB.T("[E] Восстановить питание фермы", "[E] Restore farm power"),
-            Floor3StationKind.CryoValve when Floor3Director.Instance.BossActive => string.Format(LocalizationDB.T("[E] Стравить тепло через клапан {0}", "[E] Vent heat through valve {0}", "[E] 通过阀门 {0} 散热"), Index + 1),
+            Floor3StationKind.PowerPanel when Floor3Director.Instance.FuseMask != 7 =>
+                LocalizationDB.T("[E] Проверить предохранители", "[E] Check fuses", "[E] 检查保险丝"),
+            Floor3StationKind.PowerPanel => LocalizationDB.T("[E] Восстановить питание фермы", "[E] Restore farm power", "[E] 恢复矿场供电"),
+            Floor3StationKind.CryoValve when Floor3Director.Instance.BossActive => string.Format(LocalizationDB.T("[E] Стравить тепло через клапан {0}", "[E] Vent heat through valve {0}", "[E] 通过阀门 {0} 散热"), Floor3Director.ValveMark(Index)),
             Floor3StationKind.CryoValve when Floor3Director.Instance.CoolingMask == 7 =>
-                string.Format(LocalizationDB.T("[E] Проверить ход клапана {0}", "[E] Test valve {0}", "[E] 测试阀门 {0}"), Index + 1),
-            Floor3StationKind.CryoValve => string.Format(LocalizationDB.T("[E] Открыть криоклапан {0}", "[E] Open cryo valve {0}", "[E] 打开冷却阀 {0}"), Index + 1),
+                string.Format(LocalizationDB.T("[E] Проверить ход клапана {0}", "[E] Test valve {0}", "[E] 测试阀门 {0}"), Floor3Director.ValveMark(Index)),
+            Floor3StationKind.CryoValve => string.Format(LocalizationDB.T("[E] Открыть криоклапан {0}", "[E] Open cryo valve {0}", "[E] 打开冷却阀 {0}"), Floor3Director.ValveMark(Index)),
             Floor3StationKind.Coffee when Floor3Director.Instance.BossActive => LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
             Floor3StationKind.Coffee => LocalizationDB.T("[E] Выпить кофе и пополнить запас", "[E] Drink coffee and restock", "[E] 喝咖啡并补充库存"),
             Floor3StationKind.ToolSupply when GameStateManager.Instance.HasSolderingIron => LocalizationDB.T("[E] Проверить запас инструментов", "[E] Check tool supply", "[E] 查看工具库存"),
             Floor3StationKind.ToolSupply => LocalizationDB.T("[E] Взять сервисный паяльник", "[E] Take service soldering iron"),
-            Floor3StationKind.BossStart => LocalizationDB.T("[E] Запустить ферму", "[E] Start the farm"),
+            Floor3StationKind.BossStart when !Floor3Director.Instance.ReadyForBoss =>
+                LocalizationDB.T("[E] Проверить блокировку запуска", "[E] Check startup lock", "[E] 检查启动锁定状态"),
+            Floor3StationKind.BossStart => LocalizationDB.T("[E] Запустить ферму", "[E] Start the farm", "[E] 启动矿场"),
             Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket when Floor3Director.Instance.Verdict != 0 =>
                 LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
             Floor3StationKind.SettlementFixed => string.Format(LocalizationDB.T(
@@ -131,7 +137,7 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.GpuFuse => (director.FuseMask & (1 << Index)) == 0,
             Floor3StationKind.PowerPanel => director.FuseMask == 7 && !director.PowerOnline,
             Floor3StationKind.CryoValve => director.PowerOnline && director.CoolingMask != 7 && !director.BossActive,
-            Floor3StationKind.ExchangeFeed => director.PowerOnline && director.CoolingMask == 7 && !director.FeedOnline,
+            Floor3StationKind.ExchangeFeed => director.PlantOnline && !director.FeedOnline,
             _ => false
         };
 
@@ -207,7 +213,7 @@ namespace HowToVibeCoder.Floor3
             }
             if (d.CoolingMask != 7)
                 return string.Format(LocalizationDB.T("Питание есть, охлаждение не замкнуто. Следующий клапан: {0}.",
-                    "Power online; cooling loop incomplete. Next valve: {0}.", "供电正常，冷却回路未闭合。下一阀门：{0}。"), d.NextCoolingValve + 1);
+                    "Power online; cooling loop incomplete. Next valve: {0}.", "供电正常，冷却回路未闭合。下一阀门：{0}。"), Floor3Director.ValveMark(d.NextCoolingValve));
             return LocalizationDB.T("Питание штатное. Все три ветки охлаждения открыты.",
                 "Power nominal. All three coolant branches are open.", "供电正常。三个冷却支路均已开启。");
         }

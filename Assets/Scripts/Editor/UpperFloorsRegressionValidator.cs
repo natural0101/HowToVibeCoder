@@ -92,6 +92,9 @@ namespace HowToVibeCoder.Editor
                     Check(G.CurrentFloor == 3 && F3 && F3.Boss && ReferenceEquals(CampaignProgress.Active, F3), "Floor 3 scene connects director, boss and campaign progress");
                     Check(P.transform.position.y > -.5f && P.transform.position.z > 15, "Floor 3 starts at its entrance, not the basement");
                     F3.BeginBoss(); Check(!F3.Boss.Active, "Incomplete farm cannot start boss");
+                    string startLocked = Station3(Floor3StationKind.BossStart).GetPromptText();
+                    string feedLocked = Station3(Floor3StationKind.ExchangeFeed).GetPromptText();
+                    Check(startLocked.Length > 0 && feedLocked.Length > 0, "Offline consoles offer a diagnostic action");
                     Check(!GameSaveSystem.QueueTravelToFloor(4), "Unfinished floor 3 cannot travel to floor 4");
                     Station3(Floor3StationKind.Briefing).Interact(P.gameObject);
                     Station3(Floor3StationKind.PowerPanel).Interact(P.gameObject);
@@ -106,13 +109,20 @@ namespace HowToVibeCoder.Editor
                     Station3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject);
                     Check(F3.PowerOnline && F3.CoolingMask == 0 && !F3.FeedOnline, "Wrong valve resets only the sequence and leaves the exchange locked");
                     foreach (int i in new[] { 1, 2, 0 }) Station3(Floor3StationKind.CryoValve, i).Interact(P.gameObject);
+                    string confirm = Station3(Floor3StationKind.ExchangeFeed).GetPromptText();
+                    Check(confirm.Length > 0 && confirm != feedLocked && startLocked == Station3(Floor3StationKind.BossStart).GetPromptText(),
+                        "Cooling opens quote confirmation but not the start console");
                     Station3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject);
                     Check(F3.FeedOnline, "Exchange confirms the synchronized power and cooling circuits");
                     Check(F3.ReadyForBoss, "Three independent farm objectives unlock encounter");
+                    string startReady = Station3(Floor3StationKind.BossStart).GetPromptText();
+                    Check(startReady.Length > 0 && startReady != startLocked && Station3(Floor3StationKind.ExchangeFeed).GetPromptText() != confirm,
+                        "Synchronized quotes enable startup and replace confirmation with comparison");
                     int cash = G.Cash; F3.SubmitFrogs(); F3.RepairPower(); F3.RegisterCooling(2);
                     Check(G.Cash == cash, "Repeated farm nodes cannot pay twice");
                     G.SetScreen(GameScreen.Pause); await Reload();
                     Check(F3.ReadyForBoss && F3.FuseMask == 7 && G.Cash == cash, "Farm objectives and cash survive reload");
+                    Check(startReady == Station3(Floor3StationKind.BossStart).GetPromptText(), "Start prompt survives reload");
                     Check(!Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None).Any(s => s.Kind == Floor3StationKind.GpuFuse), "Collected GPU fuses stay consumed");
                     P.Health = 21; G.CoffeeCharges = 0; Station3(Floor3StationKind.Coffee).Interact(P.gameObject);
                     Check(P.Health == P.MaxHealth && G.CoffeeCharges == G.MaxCoffeeCharges, "Farm supplies restore health and coffee without money");

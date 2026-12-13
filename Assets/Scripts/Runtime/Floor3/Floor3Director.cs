@@ -81,7 +81,9 @@ namespace HowToVibeCoder.Floor3
         public int FloorIndex => 3;
         public bool FloorFinished => Finished;
         public Vector3 RespawnPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0, .05f, 20);
-        public bool ReadyForBoss => FeedOnline && PowerOnline && (CoolingMask & 7) == 7;
+        internal bool PlantOnline => PowerOnline && (CoolingMask & 7) == 7;
+        public bool ReadyForBoss => FeedOnline && PlantOnline;
+        internal static string ValveMark(int index) => index switch { 0 => "I", 1 => "II", 2 => "III", _ => "?" };
         public float TokenRate => MarketRateAt(Elapsed);
         private static float MarketRateAt(float time) => 1f + Mathf.Sin(time * .13f) * .32f;
         private const float VentHeat = 75f;
@@ -92,8 +94,8 @@ namespace HowToVibeCoder.Floor3
             : BossActive ? BossHint
             : !Briefed && FuseMask == 0 && !PowerOnline ? LocalizationDB.T("От лифта направо по золотой линии. Поговори с Кристиной.", "Follow the gold line right from the lift. Talk to Kristina.", "出电梯沿金线右转，与克里斯蒂娜交谈。")
             : ReadyForBoss ? LocalizationDB.T("Войди в стеклянный зал «Ферма». Запусти ферму на центральном пульте.", "Enter the glass hall marked FARM. Start the farm at the central console.", "进入标有“矿场”的玻璃大厅，在中央控制台启动矿场。")
-            : !PowerOnline || CoolingMask != 7 ? ProgressObjective()
-            : LocalizationDB.T("Вернись на биржу к Кристине. Подтверди котировки с обратной стороны стола.", "Return to Kristina at the exchange. Confirm the feed on the far side of her desk.", "回到交易区克里斯蒂娜的桌子另一侧，确认行情。");
+            : !PlantOnline ? ProgressObjective()
+            : LocalizationDB.T("Иди по золотой линии к пульту «Котировки» и подтверди курс [E].", "Follow the gold line to the QUOTES desk. Confirm the feed [E].", "沿金线前往行情终端，确认行情 [E]。");
         internal string HostSettlementHint => GameSaveSystem.DetachedGuest ? GameSaveSystem.DisconnectedHint : Verdict == 0
             ? LocalizationDB.T("Расчёт выбирает ведущий. Встречайтесь у северного лифта.",
                 "The host chooses the payout. Meet at the north lift.", "由房主选择结算方式。请在北侧电梯集合。")
@@ -413,8 +415,7 @@ namespace HowToVibeCoder.Floor3
         public void ConfirmMarketFeed()
         {
             if (FeedOnline) { Banner("Биржевая линия уже синхронизирована.", "The exchange feed is already synchronized.", "行情数据已同步。"); return; }
-            if (!PowerOnline || CoolingMask != 7)
-            { Banner("Сначала подай питание и открой охлаждение II → III → I. Иначе котировки теряются при перегреве.", "Restore power and open cooling II → III → I first. Overheating would otherwise drop the quotes.", "先接通电源，再按 II → III → I 开启冷却，否则过热会导致行情丢失。"); return; }
+            if (!PlantOnline) { GameStateManager.Instance?.RequestBanner(ProgressObjective(), 4f); return; }
             FeedOnline = true; Reward();
             PreviewQuoteHistory();
             Banner("Котировки синхронизированы. Ферма готова к запуску.", "Quotes synchronized. The farm is ready to start.", "行情同步完成。矿场可以启动。");
@@ -459,7 +460,7 @@ namespace HowToVibeCoder.Floor3
             else
             {
                 var gsm = GameStateManager.Instance;
-                if (gsm) gsm.RequestBanner(string.Format(LocalizationDB.T("Контур принят. Следующий клапан: {0}.", "Circuit accepted. Next valve: {0}.", "回路已确认。下一个阀门：{0}。"), NextCoolingValve + 1), 4f);
+                if (gsm) gsm.RequestBanner(string.Format(LocalizationDB.T("Контур принят. Следующий клапан: {0}.", "Circuit accepted. Next valve: {0}.", "回路已确认。下一个阀门：{0}。"), ValveMark(NextCoolingValve)), 4f);
             }
             return true;
         }
@@ -467,7 +468,7 @@ namespace HowToVibeCoder.Floor3
             Banner("Давление сброшено. Начни заново: II → III → I.", "Pressure released. Start again: II → III → I.", "压力已释放。请重新按 II → III → I 操作。");
         public void BeginBoss()
         {
-            if (!ReadyForBoss) { Banner("Нужны питание, биржевая линия и три ветки охлаждения.", "Restore power, the exchange feed and all three cooling loops."); return; }
+            if (!ReadyForBoss) { GameStateManager.Instance?.RequestBanner(ObjectiveText, 4f); return; }
             if (Boss) { ApplyBossCoopScaling(); if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); }
         }
         public void BossCompleted()
