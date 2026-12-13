@@ -64,10 +64,10 @@ namespace HowToVibeCoder.Player
         private static readonly NetGrip[] NetGrips =
         {
             // Upright at the shoulder, low scoop, choked up under the hoop, backhand.
-            new(new Vector3(.293f, -.108f, .601f), new Vector3(-53f, 9f, -18f), 48f, .021f),
-            new(new Vector3(.286f, -.119f, .580f), new Vector3(-24f, -18f, -29f), -11f, .022f),
-            new(new Vector3(.260f, -.125f, .577f), new Vector3(-46f, -8f, -57f), 14f, .006f),
-            new(new Vector3(.249f, -.114f, .594f), new Vector3(-37f, -14f, 47f), 1f, .012f)
+            new(new Vector3(.348f, -.095f, .585f), new Vector3(-53f, -5f, 9f), 24f, .021f),
+            new(new Vector3(.347f, -.082f, .603f), new Vector3(-31f, -16f, 10f), 8f, .021f),
+            new(new Vector3(.32f, -.093f, .565f), new Vector3(-51f, -7f, 42f), 18f, .006f),
+            new(new Vector3(.32f, -.09f, .592f), new Vector3(-51f, 3f, 111f), 12f, .021f)
         };
 
         private const string NetGripPreference = "HTVC_NetGrip";
@@ -89,6 +89,7 @@ namespace HowToVibeCoder.Player
             }
         }
         private Transform _netHands, _netBody, _netFreeHand;
+        private float _netAside;
         private Transform _solderTipAnchor;
         private SolderContactVFX _solderSmoke;
         private Component _solderContactTarget;
@@ -2312,6 +2313,15 @@ namespace HowToVibeCoder.Player
             // Keep the wrist behind the knuckles on extension. The scoop turns
             // towards the crosshair rather than dragging the net over the HUD.
             var angles = Vector3.Lerp(grip.Angles, new Vector3(-29f, -34f, grip.Angles.z * .72f), cast);
+            // Let the player read a desk or speak to someone without looking
+            // through the mesh. Rotate around the grip, never move the hoop alone.
+            float aside = Mathf.SmoothStep(0f, 1f, _netAside) * (1f - cast);
+            palm = Vector3.Lerp(palm, new Vector3(.37f, -.083f, .57f), aside);
+            angles.x = Mathf.Lerp(angles.x, -40f, aside);
+            angles.y = Mathf.Lerp(angles.y, 39f, aside);
+            // Unwind the backhand as the elbow opens. Keeping its full twist
+            // during the outward turn swings the sleeve across the camera.
+            angles.z = Mathf.Lerp(angles.z, Mathf.Min(angles.z, 65f), aside);
             var orientation = Quaternion.Euler(angles + Vector3.right * (2f * settle));
             var position = palm - orientation * NetPalm;
             _netHands.SetLocalPositionAndRotation(position, orientation);
@@ -2359,6 +2369,9 @@ namespace HowToVibeCoder.Player
         private void UpdateViewmodelPose(float dt)
         {
             if (ViewmodelAnchor == null) return;
+            bool reading = EquippedWeapon == WeaponType.CaptureNet && Player &&
+                Player.CurrentInteractable != null && !string.IsNullOrEmpty(Player.CurrentPromptText);
+            _netAside = Mathf.MoveTowards(_netAside, reading ? 1f : 0f, dt / (reading ? .28f : .42f));
             _drawAnimT = Mathf.MoveTowards(_drawAnimT, 0f, dt / DrawDuration);
             if (_visibleWeapon != EquippedWeapon)
             {

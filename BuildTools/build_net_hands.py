@@ -14,6 +14,7 @@ import numpy as np
 MODELS = Path(__file__).resolve().parents[1] / "Assets/Models/Weapons"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Development"))
 from net_grip import curl, nail_plates
+from net_signet import signet
 MIRROR = np.array([-1., 1., 1.])
 PALM = np.array([.18, -.15, .62])
 
@@ -33,7 +34,7 @@ def smooth(a, b, x):
 def conform(p):
     # The donor thumb and pads already oppose one another along Z.
     # Close the open palm against the 13.2 mm wrap, without pinching
-    # the thumb web or crushing the ring against the fingers.
+    # the thumb web. Fit the signet only after the final curl.
     delta = p - PALM
     r = np.linalg.norm(delta[:, :2], axis=1)
     ray = delta[:, :2] / r[:, None]
@@ -128,7 +129,7 @@ def build():
             return np.ndarray((view["byteLength"] // np.dtype(dtype).itemsize // 3, 3),
                               dtype=dtype, buffer=blob, offset=view["byteOffset"])
 
-        skin = None
+        skin = jewellery = None
         for part in mesh["primitives"]:
             mat = doc["materials"][part["material"]].copy()
             name = mat["name"]
@@ -136,9 +137,20 @@ def build():
             part["material"] = len(out["materials"])
             out["materials"].append(mat)
             attrs = part["attributes"]
-            if hand == "Right" and name == "nail":
+            if hand == "Right" and name in ("nail", "gold", "onyx"):
                 assert skin is not None
-                verts, norms, uv, faces = nail_plates(*skin)
+                if name == "nail":
+                    verts, norms, uv, faces = nail_plates(*skin)
+                else:
+                    if jewellery is None:
+                        jewellery = signet(*skin)
+                    verts, norms, uv, faces = jewellery[name]
+                    # Do not sample the old skin atlas on the new metal / stone UVs.
+                    mat.pop("normalTexture", None)
+                    gold = name == "gold"
+                    mat["pbrMetallicRoughness"] = dict(
+                        baseColorFactor=[1., .54, .12, 1.] if gold else [.015, .034, .043, 1.],
+                        metallicFactor=.75 if gold else .05, roughnessFactor=.28 if gold else .17)
                 q = PALM + verts*.001
                 verify(q, q, faces)
                 assert doc["accessors"][part["indices"]]["componentType"] == 5123
@@ -152,11 +164,10 @@ def build():
 
             if hand == "Right":
                 p = data(attrs["POSITION"]) * MIRROR
-                flesh = name in ("fps_skin", "gold", "onyx")
-                shape = grip if name == "fps_skin" else conform
+                flesh = name == "fps_skin"
                 # Bring the full tailoring assembly up the forearm, leaving
                 # the polished buttons, cuff and lapel in their source frame.
-                q = shape(p) if flesh else p + np.array([-.01178, .01348, .01373])
+                q = grip(p) if flesh else p + np.array([-.01178, .01348, .01373])
                 if name == "fps_skin":
                     skin = (q-PALM)*1000, data(part["indices"]).copy()
                 verify(p, q, data(part["indices"]))
@@ -171,7 +182,7 @@ def build():
                 # Inverse transpose of the local deformation, retaining the
                 # donor's baked hard edges and smooth normals across UV seams.
                 eps = 1e-6
-                jac = np.stack([(shape(p+e)-shape(p-e))/(2*eps) for e in np.eye(3)*eps], axis=1)
+                jac = np.stack([(grip(p+e)-grip(p-e))/(2*eps) for e in np.eye(3)*eps], axis=1)
                 assert np.all(np.linalg.det(jac) > 0)
                 n = np.linalg.solve(jac, (data(attrs["NORMAL"])*MIRROR)[:, :, None])[:, :, 0]
                 data(attrs["NORMAL"])[:] = MIRROR * n / np.linalg.norm(n, axis=1, keepdims=True)
