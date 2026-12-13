@@ -61,7 +61,7 @@ namespace HowToVibeCoder.Editor
             if(prior)Object.DestroyImmediate(prior);
             return "Four ficus, eight clustered floor plants in ribbed ceramic and two desktop haworthia; three LOD levels per new plant";
         }
-        static GameObject Plant(Transform staging,string species,Vector3 position,float height,float yaw,PlantFinishes finishes)
+        internal static GameObject Plant(Transform staging,string species,Vector3 position,float height,float yaw,PlantFinishes finishes)
         {
             var go=new GameObject(species);
             go.transform.SetParent(staging,false);
@@ -148,7 +148,7 @@ namespace HowToVibeCoder.Editor
         }
 
         // Build-local shared resources: saved with the scene, never written into imported GLBs.
-        sealed class PlantFinishes
+        internal sealed class PlantFinishes
         {
             readonly Dictionary<(Material, int), Material> leafMaterials = new Dictionary<(Material, int), Material>();
             readonly Dictionary<Mesh, Mesh> leafMeshes = new Dictionary<Mesh, Mesh>();

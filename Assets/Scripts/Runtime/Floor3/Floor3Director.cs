@@ -90,10 +90,10 @@ namespace HowToVibeCoder.Floor3
             : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostSettlementHint
             : Boss && Boss.Defeated ? (Verdict == 0 ? SettlementObjective : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift."))
             : BossActive ? BossHint
-            : !Briefed && FuseMask == 0 && !PowerOnline ? LocalizationDB.T("Найди Кристину у биржевого терминала.", "Find Kristina by the exchange terminal.")
-            : ReadyForBoss ? LocalizationDB.T("Питание, данные и охлаждение готовы. Запусти ферму.", "Power, data and cooling are ready. Start the farm.")
+            : !Briefed && FuseMask == 0 && !PowerOnline ? LocalizationDB.T("От лифта направо по золотой линии. Поговори с Кристиной.", "Follow the gold line right from the lift. Talk to Kristina.", "出电梯沿金线右转，与克里斯蒂娜交谈。")
+            : ReadyForBoss ? LocalizationDB.T("Войди в стеклянный зал «Ферма». Запусти ферму на центральном пульте.", "Enter the glass hall marked FARM. Start the farm at the central console.", "进入标有“矿场”的玻璃大厅，在中央控制台启动矿场。")
             : !PowerOnline || CoolingMask != 7 ? ProgressObjective()
-            : LocalizationDB.T("Контуры синхронизированы. Подтверди биржевую линию у Кристины.", "Circuits synchronized. Confirm the exchange feed at Kristina's terminal.", "回路已同步。前往克里斯蒂娜的终端确认行情数据。" );
+            : LocalizationDB.T("Вернись на биржу к Кристине. Подтверди котировки с обратной стороны стола.", "Return to Kristina at the exchange. Confirm the feed on the far side of her desk.", "回到交易区克里斯蒂娜的桌子另一侧，确认行情。");
         internal string HostSettlementHint => GameSaveSystem.DetachedGuest ? GameSaveSystem.DisconnectedHint : Verdict == 0
             ? LocalizationDB.T("Расчёт выбирает ведущий. Встречайтесь у северного лифта.",
                 "The host chooses the payout. Meet at the north lift.", "由房主选择结算方式。请在北侧电梯集合。")
@@ -114,19 +114,22 @@ namespace HowToVibeCoder.Floor3
         public float BossMaxHp => Boss ? Boss.MaxHealth : 1;
         public float BossShield => Boss && !Boss.CoreExposed ? Boss.Heat : 0;
         public float BossMaxShield => 100f;
-        private (string language, bool cooling, int count, string text) _progressObjective;
+        private (string language, bool cooling, int mask, string text) _progressObjective;
         private (string language, int value, string text) _bossPhase, _bossHint;
 
         private string ProgressObjective()
         {
             string language = LocalizationDB.CurrentLanguage;
-            int count = Count(PowerOnline ? CoolingMask : FuseMask);
-            if (_progressObjective.language != language || _progressObjective.cooling != PowerOnline || _progressObjective.count != count)
+            int mask = PowerOnline ? CoolingMask : FuseMask;
+            if (_progressObjective.language != language || _progressObjective.cooling != PowerOnline || _progressObjective.mask != mask)
             {
-                string text = PowerOnline
-                    ? string.Format(LocalizationDB.T("Охлаждение {0}/3. Порядок II → III → I. Следующий клапан: {1}.", "Cooling {0}/3. Order II → III → I. Next valve: {1}.", "冷却回路 {0}/3。顺序 II → III → I。下一个阀门：{1}。"), count, NextCoolingValve + 1)
-                    : string.Format(LocalizationDB.T("Собери предохранители {0}/3 и включи питание у сервисной панели.", "Collect fuses {0}/3 and restore power at the service panel.", "收集保险丝 {0}/3，然后在检修面板接通电源。"), count);
-                _progressObjective = (language, PowerOnline, count, text);
+                string text = PowerOnline ? NextCoolingValve switch
+                {
+                    1 => LocalizationDB.T("Охлаждение 0/3. Войди в зал «Ферма». Клапан II слева от шахты [E].", "Cooling 0/3. Enter the FARM hall. Open valve II left of the shaft [E].", "冷却 0/3。进入矿场，打开竖井左侧的阀门 II [E]。"),
+                    2 => LocalizationDB.T("Охлаждение 1/3. Клапан III за шахтой у северного лифта [E].", "Cooling 1/3. Valve III is past the shaft by the north lift [E].", "冷却 1/3。竖井后方靠近北侧电梯处，打开阀门 III [E]。"),
+                    _ => LocalizationDB.T("Охлаждение 2/3. Клапан I со стороны биржи, у края шахты [E].", "Cooling 2/3. Valve I is on the exchange side of the shaft [E].", "冷却 2/3。竖井靠近交易区一侧，打开阀门 I [E]。")
+                } : Floor3Wayfinding.FuseObjective(mask, Count(mask));
+                _progressObjective = (language, PowerOnline, mask, text);
             }
             return _progressObjective.text;
         }
@@ -171,6 +174,8 @@ namespace HowToVibeCoder.Floor3
             if (!EntryAnchor) EntryAnchor = GameObject.Find("F3_Entry")?.transform;
             if (!Boss) Boss = FindFirstObjectByType<MinerLeviathanBoss>();
             BindTradingFloor();
+            Floor3TradingStaff.Install(this);
+            Floor3Wayfinding.Install(this);
             RefreshCircuitSignals(snap: true);
             var gsm = GameStateManager.Instance;
             if (!gsm) return;
@@ -396,9 +401,9 @@ namespace HowToVibeCoder.Floor3
         }
         internal static void ShowBriefing()
         {
-            Banner("Кристина: Верни три GPU-предохранителя и подай питание. Затем открой охлаждение в порядке II, III, I: сначала обратка, потом насос, затем серверы. Подтверди синхронизацию у биржевого терминала. Курс живой — момент расчёта выбираешь сам.",
-                "Kristina: Recover three GPU fuses and restore power. Open cooling in order II, III, I: return line, pump, then servers. Confirm synchronization at the exchange terminal. The token rate is live — you choose when to settle.",
-                "克里斯蒂娜：找回三枚 GPU 保险丝并接通电源。按 II、III、I 的顺序开启冷却：回流、泵、服务器。然后在行情终端确认同步。汇率实时变化，结算时机由你决定。");
+            Banner("Кристина: Два предохранителя здесь, у трейдеров. Третий в серверной. Когда вернёшь питание и охлаждение, подтверди котировки за моим столом.",
+                "Kristina: Two fuses are here among the trading desks. The third is in the server room. Restore power and cooling, then confirm the quotes at my desk.",
+                "克里斯蒂娜：交易区有两枚保险丝，机房里还有一枚。恢复供电和冷却后，回我的办公桌确认行情。");
         }
         // Compatibility entry point for older scene bindings. No frog consumption.
         public void SubmitFrogs() => ConfirmMarketFeed();
@@ -424,7 +429,7 @@ namespace HowToVibeCoder.Floor3
         public void RepairPower()
         {
             if (PowerOnline) { CoolingInstructions(); return; }
-            if ((FuseMask & 7) != 7) { Banner("Не хватает GPU-предохранителей: ищи их у серверных клеток.", "GPU fuses are missing. Search the server cages."); return; }
+            if ((FuseMask & 7) != 7) { GameStateManager.Instance?.RequestBanner(Floor3Wayfinding.FuseObjective(FuseMask, Count(FuseMask)), 4f); return; }
             if (GameStateManager.Instance == null || !GameStateManager.Instance.HasSolderingIron) { Banner("Паяльник лежит у сервисной стойки.", "A soldering iron is available at the service counter."); return; }
             PowerOnline = true; Reward(); CoolingInstructions();
             HowToVibeCoder.Narrative.LunNarrative.AfterPowerRestored();

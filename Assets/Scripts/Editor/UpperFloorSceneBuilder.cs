@@ -473,11 +473,11 @@ namespace HowToVibeCoder.Editor
         }
         static void Gameplay3(Transform entry,Transform shaftCover)
         {
-            Character("f3_hr_kristina",new Vector3(-8,0,16),180,1.74f);
-            S3(Floor3StationKind.Briefing,"Briefing",new Vector3(-8,0,15));
+            Character("f3_hr_kristina",new Vector3(-8,0,16),86,1.74f);
+            S3(Floor3StationKind.Briefing,"Briefing",new Vector3(-8,0,15.75f),size:new Vector3(.86f,1.8f,1.24f));
             Place("f3_trading_terminal_1",new Vector3(-8,0,14),0,collision:true);
             S3(Floor3StationKind.ExchangeFeed,"ExchangeFeed",new Vector3(-8,0,12.9f));
-            var fuses=new[]{new Vector3(-17,0,9),new Vector3(15,0,4),new Vector3(-18,0,-7)};
+            var fuses=new[]{new Vector3(-17,0,9),new Vector3(13,0,3.7f),new Vector3(-18,0,-7)};
             for(int i=0;i<3;i++)
             {
                 Place("f3_power_cabinet",fuses[i]+Vector3.back*.3f,collision:true);

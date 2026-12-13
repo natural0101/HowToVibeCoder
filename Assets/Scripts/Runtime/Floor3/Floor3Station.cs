@@ -105,7 +105,7 @@ namespace HowToVibeCoder.Floor3
                 string.Format(LocalizationDB.T("[E] Проверить ход клапана {0}", "[E] Test valve {0}", "[E] 测试阀门 {0}"), Index + 1),
             Floor3StationKind.CryoValve => string.Format(LocalizationDB.T("[E] Открыть криоклапан {0}", "[E] Open cryo valve {0}", "[E] 打开冷却阀 {0}"), Index + 1),
             Floor3StationKind.Coffee when Floor3Director.Instance.BossActive => LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
-            Floor3StationKind.Coffee => LocalizationDB.T("[E] Энергетик: здоровье и кофе", "[E] Energy drink: health and coffee"),
+            Floor3StationKind.Coffee => LocalizationDB.T("[E] Выпить кофе и пополнить запас", "[E] Drink coffee and restock", "[E] 喝咖啡并补充库存"),
             Floor3StationKind.ToolSupply when GameStateManager.Instance.HasSolderingIron => LocalizationDB.T("[E] Проверить запас инструментов", "[E] Check tool supply", "[E] 查看工具库存"),
             Floor3StationKind.ToolSupply => LocalizationDB.T("[E] Взять сервисный паяльник", "[E] Take service soldering iron"),
             Floor3StationKind.BossStart => LocalizationDB.T("[E] Запустить ферму", "[E] Start the farm"),

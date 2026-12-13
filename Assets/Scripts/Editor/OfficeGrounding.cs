@@ -55,6 +55,18 @@ namespace HowToVibeCoder.Editor
                     case "f4_archive_cabinet" when floor == 4 && t.position.x < -17:
                         Patch(t, 0, 1.76f, 1.16f);
                         break;
+                    case "f1_desk_empty" when floor == 3:
+                        Patch(t, -.74f, .74f, 1.36f);
+                        Patch(t, .74f, .74f, 1.36f); break;
+                    case "f2_credenza" when floor == 3: Patch(t, 0, 3.34f, 1.36f); break;
+                    case "prop_server_cart" when floor == 3: Patch(t, 0, 1.43f, 1.24f); break;
+                    case "f1_ergo_chair" when floor == 3:
+                        Patch(t, 0, 1.62f, 1.48f, 0, .1f); break;
+                    case "pachira_aquatica_01" when floor == 3:
+                    case "calathea_orbifolia_01" when floor == 3:
+                        Patch(t, 0, 1.08f, 1.03f); break;
+                    case "f3_hr_kristina" when floor == 3:
+                        Patch(t, 0, .94f, .84f); break;
                     case "f3_gpu_rack": Patch(t, 0, 3.32f, 3.08f); break;
                     case "f3_power_cabinet": Patch(t, 0, 2.8f, 1.65f); break;
                     case "f3_trading_terminal_0":
