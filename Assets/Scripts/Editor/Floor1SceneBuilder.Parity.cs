@@ -1124,7 +1124,7 @@ namespace HowToVibeCoder.Editor
             ArchPlaque(
                 "WestOfficeWingPlaque",
                 "arch_entropic_office_w",
-                "ОФИС «ЭНТРОПИК»",
+                "ЗАПАДНОЕ КРЫЛО",
                 new Vector3(-9.60f, 3.55f, 8.05f),
                 -90f,
                 1.65f,
@@ -1135,7 +1135,7 @@ namespace HowToVibeCoder.Editor
             ArchPlaque(
                 "EastOfficeWingPlaque",
                 "arch_entropic_office_e",
-                "ОФИС «ЭНТРОПИК»",
+                "ВОСТОЧНОЕ КРЫЛО",
                 new Vector3(9.60f, 3.55f, 8.05f),
                 90f,
                 1.65f,

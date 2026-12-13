@@ -10,7 +10,8 @@ namespace HowToVibeCoder.Editor
 {
     internal static class LobbyFitout
     {
-        internal const float TrackerYaw = 155f;
+        internal const float TrackerYaw = 180f;
+        internal static readonly Vector3 Tracker = new(-4.78f, 0, 13.445f);
         internal static readonly Vector3 Coffee = new(-4.42f, 0f, 5.75f);
         const string Alcove = "f1_coffee_alcove";
 
@@ -21,7 +22,7 @@ namespace HowToVibeCoder.Editor
             Transform One(string n) => root.GetComponentsInChildren<Transform>(true).Single(t => t.name == n);
             var machine = One("Coffee_Machine_Station");
             machine.SetPositionAndRotation(Coffee, Quaternion.identity);
-            One("Bug_Tracker_Terminal").rotation = Quaternion.Euler(0, TrackerYaw, 0);
+            FitExchange(root);
             var bin = One("Prop_9_TrashBin");
             bin.position = new Vector3(Coffee.x - .98f, bin.position.y, Coffee.z);
             var frame = root.Find(Alcove);
@@ -53,6 +54,47 @@ namespace HowToVibeCoder.Editor
             strip.spotAngle = 104f;
             strip.innerSpotAngle = 58f;
             strip.shadows = LightShadows.None;
+            LobbyFixturePhysics.Fit(root);
+        }
+
+        internal static void FitExchange(Transform root)
+        {
+            const string model = "f1_exchange_bay";
+            var terminal = root.Find("Bug_Tracker_Terminal");
+            var lamp = root.Find("ArchitecturalAccentLights/Accent_BugTrackerMonitor");
+            if (!terminal || !lamp) throw new InvalidDataException("Lobby terminal or light missing.");
+            terminal.SetPositionAndRotation(Tracker, Quaternion.Euler(0, TrackerYaw, 0));
+            lamp.position = Tracker + new Vector3(0, 1.29f, -.29f);
+            var glow = lamp.GetComponent<Light>();
+            glow.range = 1.17f;
+            glow.intensity = .32f;
+            if (PrefabUtility.IsPartOfPrefabInstance(terminal)) PrefabUtility.RecordPrefabInstancePropertyModifications(terminal);
+            var bay = root.Find(model);
+            if (!bay)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Environment/" + model + ".glb");
+                if (!asset) throw new FileNotFoundException(model);
+                bay = ((GameObject)PrefabUtility.InstantiatePrefab(asset, root)).transform;
+            }
+            bay.SetPositionAndRotation(terminal.position, terminal.rotation);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(bay);
+            // Same station from the price plate to the hopper; no duplicate save keys.
+            var face = terminal.Find("Tracker sign");
+            if (!face)
+            {
+                face = new GameObject("Tracker sign", typeof(BoxCollider)).transform;
+                face.SetParent(terminal, false);
+            }
+            face.localPosition = new Vector3(0, 1.787f, -.221f);
+            face.GetComponent<BoxCollider>().size = new Vector3(1.09f, .502f, .042f);
+            face.GetComponent<BoxCollider>().isTrigger = true;
+            foreach (var label in root.GetComponentsInChildren<TMPro.TextMeshPro>(true))
+            {
+                if (label.name == "arch_entropic_office_wInscription") label.text = "ЗАПАДНОЕ КРЫЛО";
+                else if (label.name == "arch_entropic_office_eInscription") label.text = "ВОСТОЧНОЕ КРЫЛО";
+                else continue;
+                label.ForceMeshUpdate();
+            }
         }
 
         public static void Refresh()

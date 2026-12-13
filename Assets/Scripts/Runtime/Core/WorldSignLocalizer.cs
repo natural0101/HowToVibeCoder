@@ -206,6 +206,8 @@ namespace HowToVibeCoder.Core
             { "ДОСТУП В ТЕХ. ЧАСТЬ ОТКРЫТ", ("TECH SECTION UNLOCKED", "技术区已解锁") },
             { "ТЕХНИЧЕСКАЯ ЧАСТЬ", ("TECHNICAL SECTION", "技术区") },
             { "ОФИС «ЭНТРОПИК»", ("«ENTROPIC» OFFICE", "「熵能」办公区") },
+            { "ЗАПАДНОЕ КРЫЛО", ("WEST WING", "西翼") },
+            { "ВОСТОЧНОЕ КРЫЛО", ("EAST WING", "东翼") },
             { "ЗАКРЫТО: КАРАНТИН", ("TECHNICAL SECTION / SEC PASS", "技术区 / 安保门禁") },
             { "КАРАНТИН СНЯТ", ("TECH SECTION UNLOCKED", "技术区已解锁") },
             { "СЕРВЕРНАЯ", ("SERVER ROOM", "服务器机房") },

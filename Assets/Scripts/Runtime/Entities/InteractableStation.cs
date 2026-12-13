@@ -303,7 +303,7 @@ namespace HowToVibeCoder.Entities
                 StationKind.ServerRack => LocalizationDB.T("[E] Серверная: всё в норме (проверить статус)", "[E] Server Room: all systems nominal (check status)"),
                 StationKind.BugTerminal => TrackerPrompt(gsm),
                 StationKind.CoffeeMachine => LocalizationDB.T("[E] Заварить эспрессо (полный запас)", "[E] Brew Espresso (full refill)"),
-                StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить бесплатный Wi-Fi на ЯблоБуке", "[E] Activate Free Wi-Fi Bait on MacBook"),
+                StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить бесплатный Wi-Fi на ЯблоБуке", "[E] Turn on free Wi-Fi at the laptop", "[E] 用笔记本电脑开启免费 Wi-Fi"),
                 StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер (лужа для перегрева/тока)", "[E] Kick Water Cooler (puddle for stun/shock)"),
                 StationKind.GalleyWorkstation => (gsm.CarriedCoder as VibeCoderNPC) != null
                     ? LocalizationDB.T("[E] Посадить кадра в Опенспейс (+$75 и +10% к выплатам)", "[E] Seat Coder at Open-Space (+$75 & +10% payouts)", "[E] 安排进开放办公区（+$75 与 +10% 收益）")

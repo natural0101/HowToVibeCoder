@@ -1447,8 +1447,8 @@ namespace HowToVibeCoder.Core
             if (!available)
             {
                 if (WestUnlocked)
-                    return LocalizationDB.T("Включи бесплатный Wi-Fi на ЯблоБуке в западном крыле [E].",
-                        "Turn on free Wi-Fi at the laptop in the west wing [E].", "在西翼的笔记本电脑上开启免费 Wi-Fi [E]。");
+                    return LocalizationDB.T("Мимо кофе в западное крыло.\nВключи Wi-Fi на ЯблоБуке [E].",
+                        "Past the coffee bar to the west wing.\nTurn on Wi-Fi at the laptop [E].", "经过咖啡机前往西翼。\n用笔记本电脑开启 Wi-Fi [E]。");
                 return BaitStock > 0
                     ? LocalizationDB.T("Размести приманку с Wi-Fi [G] в холле на первом этаже.",
                         "Place Wi-Fi bait in the Floor 1 lobby [G].", "在一楼大厅放置 Wi-Fi 诱饵 [G]。")

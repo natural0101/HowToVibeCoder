@@ -96,6 +96,7 @@ namespace HowToVibeCoder.Entities
         private void Start()
         {
             HowToVibeCoder.Narrative.FloorOneShiftNote.Bind(gameObject.scene);
+            LobbyDirectory.Install(gameObject.scene);
             if (LevelDesignStageConfig.HideAllCharacters)
             {
                 HideVeronikaCharacterMeshes();
