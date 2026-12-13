@@ -71,8 +71,12 @@ namespace HowToVibeCoder.Editor
                 if (report.errors.Count < 30) report.errors.Add(message+"\\n"+stack);
         }
 
-        public static void RunFullCampaignSimulation()
+        public static async void RunFullCampaignSimulation()
         {
+            BatchPlayModeLoop.SilenceAudio();
+            // Return from -executeMethod before pumping ticks. On the pinned Windows
+            // editor this continuation runs in ExecutePendingTasks during batch shutdown.
+            await System.Threading.Tasks.Task.Yield();
             if (!Application.isBatchMode || !Environment.GetCommandLineArgs().Contains("-quit") || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("Requires GPU-backed -batchmode -quit.");
             check = null;
@@ -357,12 +361,23 @@ namespace HowToVibeCoder.Editor
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));Frames(1);
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());Frames(1);
         }
+        // The medical clipboard now waits for an explicit input; more frames do not dismiss it.
+        static void ResumeFromClipboard()
+        {
+            if (G.CurrentScreen != GameScreen.Knockout) return;
+            Keypress(Key.Space);
+            if (G.CurrentScreen != GameScreen.Playing || P.Health <= 0f)
+                throw new InvalidOperationException("Space did not resume the shift after a knockout.");
+            if (G.MetVeronika && Vector3.Distance(P.transform.position, PlayerFPSController.ReceptionRecovery) > .6f)
+                throw new InvalidOperationException("The HR checkpoint returned a signed-in visitor to the wrong floor.");
+        }
+
         // A medical clipboard pauses the economy; measure working time, not menu frames.
         static void WorkFrames(int count)
         {
             for(int frame=0;frame<count;frame++)
             {
-                if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
+                ResumeFromClipboard();
                 if(G.CurrentScreen!=GameScreen.Playing) throw new InvalidOperationException("Unexpected screen during shift: "+G.CurrentScreen);
                 Frames(1);
             }
@@ -431,9 +446,13 @@ namespace HowToVibeCoder.Editor
         }
         static void WalkTo(Component target,float reach=2.82f,List<Vector3> rejected=null)
         {
-            var controller=P.GetComponent<CharacterController>();
             if(P.transform.position.y < -2.8f) ClimbStairs(false);
-            var path=FloorRoutePilot.Plan(target,reach,rejected);
+            Follow(target,FloorRoutePilot.Plan(target,reach,rejected),reach);
+        }
+
+        static void Follow(Component target,List<Vector3> path,float reach)
+        {
+            var controller=P.GetComponent<CharacterController>();
             for (int i=1;i<path.Count;i++)
             {
                 if(!target || G.CurrentScreen!=GameScreen.Playing) return;
@@ -450,8 +469,9 @@ namespace HowToVibeCoder.Editor
             }
             Physics.SyncTransforms();
         }
-        static void Use(Component obj)
+        static bool Use(Component obj)
         {
+            bool delivery = obj is VeronikaBoothController && G.CarriedCoder;
             var rejected=new List<Vector3>();
             for(int tryAim=0;tryAim<12;tryAim++)
             {
@@ -459,12 +479,16 @@ namespace HowToVibeCoder.Editor
                 Frames(2);
                 if (G.CurrentScreen == GameScreen.Knockout)
                 {
-                    Until(() => G.CurrentScreen == GameScreen.Playing, 55, "medical recovery on route to " + obj.name);
+                    ResumeFromClipboard();
+                    // A knockout drops the recruit. E at the empty-handed
+                    // checkpoint would now open the store instead of paying HR.
+                    if (delivery && !G.CarriedCoder) return false;
                     rejected.Clear();
                     continue;
                 }
                 Aim((obj.GetComponent<Collider>() ?? obj.GetComponentInChildren<Collider>()).bounds.center);
                 Frames(1);
+                if (delivery && !G.CarriedCoder) return false;
                 if (!ReferenceEquals(P.CurrentInteractable,obj))
                 {
                     rejected.Add(P.transform.position);
@@ -483,13 +507,13 @@ namespace HowToVibeCoder.Editor
                 }
                 if (obj is VeronikaBoothController && !G.MetVeronika)
                     throw new InvalidOperationException($"Reception: target={P.CurrentPromptText}, screen={G.CurrentScreen}, keyDevice={keyboard.enabled}, camera={P.PlayerCamera.transform.position} at {P.PlayerCamera.transform.forward}");
-                return;
+                return true;
             }
             throw new InvalidOperationException("E target unavailable: "+obj.name+" actual="+P.CurrentPromptText+" screen="+G.CurrentScreen+" can="+((IInteractable)obj).CanInteract()+" carried="+G.CarriedCoder+" from="+P.PlayerCamera.transform.position+" dir="+P.PlayerCamera.transform.forward+" target="+obj.transform.position);
         }
         static void Hit(VibeCoderNPC npc)
         {
-            if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
+            ResumeFromClipboard();
             if(P.Health<65 && G.CoffeeCharges>0) Keypress(Key.H);
             if (W.EquippedWeapon!=WeaponType.Belt) Keypress(Key.Digit2);
             WalkTo(npc);
@@ -501,8 +525,11 @@ namespace HowToVibeCoder.Editor
         }
         static VibeCoderNPC Recruit(bool lured)
         {
+            // Just leaving the bait running beside the desk cannot spawn staff.
+            // A portable bait can be at reception itself. Use actual world distance.
             for (int attempt=0;attempt<50;attempt++)
             {
+                ResumeFromClipboard();
                 var candidates=All<VibeCoderNPC>().Where(n=>!n.IsGuru && !n.IsEnforcer && n.State!=CoderAIState.SeatedAtDesk &&
                     (!lured || n.State==CoderAIState.LuredAtBait)).OrderBy(n=>(n.transform.position-P.transform.position).sqrMagnitude);
                 foreach(var npc in candidates)
@@ -510,9 +537,29 @@ namespace HowToVibeCoder.Editor
                     try { FloorRoutePilot.Plan(npc);return npc; }
                     catch(InvalidOperationException) { /* A moving recruit may be behind another door. */ }
                 }
+                // Bait can expire during the retreat or before the next 6.5s wave.
+                // Only renew if the search for an existing candidate came up empty.
+                if (!G.FreeWifiBaitActive) RefreshFieldBait();
+                if (G.FreeWifiBaitActive && VibeCoderManager.RetreatRemaining(P.transform.position, G.ActiveBaitPosition) > 0f)
+                    Follow(P,FloorRoutePilot.Retreat(G.ActiveBaitPosition),0f);
                 Frames(10);
             }
-            throw new InvalidOperationException("No reachable recruit in the lobby.");
+            throw new InvalidOperationException($"No reachable recruit from {P.transform.position} near bait {G.ActiveBaitPosition} timer={G.FreeWifiBaitTimer} screen={G.CurrentScreen}: " +
+                string.Join(", ", All<VibeCoderNPC>().Select(n=>$"{n.name} {n.State} {n.transform.position}")));
+        }
+
+        // Use the portable bait in the field. Walking back to the same laptop
+        // through a queue of recruits every six swings was not a human route.
+        static void RefreshFieldBait()
+        {
+            ResumeFromClipboard();
+            if (G.BaitStock > 0)
+            {
+                var stock = G.BaitStock;
+                Keypress(Key.G);
+                if (G.BaitStock < stock && G.FreeWifiBaitActive) return;
+            }
+            Use(Station(StationKind.MacBookBaitDesk));
         }
 
         static VibeCoderNPC Capture(VibeCoderNPC npc)
@@ -520,7 +567,7 @@ namespace HowToVibeCoder.Editor
             W.Equip(WeaponType.Belt);
             for(int i=0;i<20 && npc.State!=CoderAIState.Subdued;i++)
             {
-                if (i>0 && i%6==0) Use(Station(StationKind.MacBookBaitDesk));
+                if (i>0 && i%6==0 && G.FreeWifiBaitTimer < 8f) RefreshFieldBait();
                 Hit(npc);
             }
             if(npc.State!=CoderAIState.Subdued) throw new InvalidOperationException("Belt did not subdue "+npc.name+": "+npc.State+" HP "+npc.Health+" ego "+npc.Ego+" distance "+Vector3.Distance(P.transform.position,npc.transform.position)+" screen "+G.CurrentScreen);
@@ -546,8 +593,8 @@ namespace HowToVibeCoder.Editor
         {
             for(int attempt=0;attempt<4 && G.CurrentScreen!=GameScreen.Shop;attempt++)
             {
-                if(G.CurrentScreen==GameScreen.Knockout) Until(()=>G.CurrentScreen==GameScreen.Playing,60,"shopping recovery");
-                Use(Station(StationKind.ArsenalCounter));
+                ResumeFromClipboard();
+                Use(VeronikaBoothController.Instance);
             }
             Verify(G.CurrentScreen==GameScreen.Shop,"Arsenal opened for item "+item);
             Click("CatalogItem_"+item);Click("Purchase");Keypress(Key.Escape);
@@ -649,9 +696,14 @@ namespace HowToVibeCoder.Editor
         static void Campaign()
         {
             Begin(1);
-            Verify(P.transform.position.y < -3f,"Ground hall spawn");
+            Verify(P.transform.position.y < -3f && G.ArrivalStage == GameStateManager.Arrival.Lobby &&
+                !G.TriedLobbyLift && !G.MetVeronika, "Fresh visitor in the ground hall");
             Shot("pt_ground_hall",P.PlayerCamera.transform.position,new Vector3(-5.9f,-2,.5f));
             ClimbStairs(true);
+            Verify(VibeCoderManager.OverStairwell(new Vector3(-5.62f,.01f,3.86f)) &&
+                !VibeCoderManager.OverStairwell(P.transform.position), "Office navigation excludes the unsupported flight but accepts the exit");
+            Verify(G.ArrivalStage == GameStateManager.Arrival.Reception && !G.TriedLobbyLift,
+                "The stairs lead to HR without requiring or inventing a failed lift call");
             var gates = Gates;
             Verify(!G.WestUnlocked && !G.EastUnlocked && !G.NorthUnlocked, "All three interlocks start locked");
             foreach (QuarantineZone zone in Enum.GetValues(typeof(QuarantineZone)))
@@ -674,9 +726,29 @@ namespace HowToVibeCoder.Editor
             Pass();
 
             Begin(2);
-            Use(VeronikaBoothController.Instance); Verify(G.MetVeronika,"Veronika greeting");
-            Shot("pt_reception",P.PlayerCamera.transform.position,VeronikaBoothController.Instance.transform.position+Vector3.up);
-            Until(()=>All<BugFrogNPC>().Length>=3,600,"frog spawn");
+            var booth = VeronikaBoothController.Instance;
+            Use(booth);
+            Verify(G.MetVeronika && G.ArrivalStage == GameStateManager.Arrival.Finished &&
+                G.Onboarding == OnboardingStep.CatchFrogs && !G.TriedLobbyLift, "First meeting after direct ascent");
+            Shot("pt_reception",P.PlayerCamera.transform.position,booth.transform.position+Vector3.up);
+            string next = LocalizationDB.T("[E] Дальше", "[E] Next", "[E] 继续");
+            for (int line = 1; line <= 4; line++)
+            {
+                Verify(ReferenceEquals(P.CurrentInteractable, booth) && booth.GetPromptText() == next,
+                    "Advance the reception briefing by E: " + line);
+                Keypress(Key.E);
+            }
+            Verify(G.CurrentScreen == GameScreen.Playing && booth.GetPromptText() ==
+                LocalizationDB.T("[E] Магазин Вероники", "[E] Veronika’s shop", "[E] 维罗妮卡的商店"),
+                "Last answer offers the shop but does not open it");
+            // Match the live counter prompt, not FindObjectsByType's arbitrary first actor.
+            string catchPrompt = LocalizationDB.T("[E] Поймать жабыча", "[E] Catch bug-frog", "[E] 抓住漏洞蛙");
+            var demo = All<BugFrogNPC>().SingleOrDefault(frog => frog.GetPromptText() == catchPrompt);
+            Verify(demo && demo.DollarValue == 1, "One visible $1 demonstration frog on the counter");
+            Use(demo);
+            Verify(G.PocketFrogCount == 1 && G.PocketFrogPayout == 1 && G.Onboarding == OnboardingStep.DepositFrogs,
+                "E on the shelf catches the frog without reopening the shop");
+            Until(()=>All<BugFrogNPC>().Length + G.PocketFrogCount >= 3,600,"frog spawn");
             for(int attempt=0;attempt<20 && G.PocketFrogCount<3;attempt++)
             {
                 var frogsOnFloor=All<BugFrogNPC>();
@@ -698,7 +770,7 @@ namespace HowToVibeCoder.Editor
             Until(() => westGate && westGate.IsOpen, 80, "west gate open");
             Use(Station(StationKind.MacBookBaitDesk));Frames(3);
             var first=Recruit(true);
-            first=Capture(first);bool roll=first.IsShiny || first.Species.Rarity>=VibeCoderRarity.Rare;int before=G.Cash;Use(VeronikaBoothController.Instance);
+            first=Capture(first);bool roll=first.IsShiny;int before=G.Cash;Use(VeronikaBoothController.Instance);
             Verify(G.TotalCodersSoldToHr==1 && G.Cash>before && G.LastTarotVerdict.Length>0 && G.Slot.Active==roll,"HR bounty, "+G.LastTarotVerdict);
             CloseSlot();
             var second=Recruit(false);
@@ -717,7 +789,7 @@ namespace HowToVibeCoder.Editor
                 G.GetEffectivePrice(GameStateManager.WeaponCatalog[3]) + (G.HasElevatorKeycard ? 0 : G.CurrentKeycardPrice);
             for(int trip=0;trip<60 && G.Cash<loadoutCost;trip++)
             {
-                if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
+                ResumeFromClipboard();
                 W.Equip(WeaponType.CaptureNet);
                 for(int i=0;i<3 && G.PocketFrogCount<3 && BugFrogManager.Instance.UncaughtOnFloor>0;i++)
                 {
@@ -734,13 +806,14 @@ namespace HowToVibeCoder.Editor
                 {
                     // The initial ten catches are finite and worth only $10.
                     // Continue earning through the repeatable HR loop.
-                    if(!G.FreeWifiBaitActive) Use(Station(StationKind.MacBookBaitDesk));
                     Capture(Recruit(false));
-                    Use(VeronikaBoothController.Instance);
+                    if (!Use(VeronikaBoothController.Instance)) continue;
                     CloseSlot();
                 }
             }
             Verify(G.Cash >= loadoutCost, "Earned loadout and pass: $" + loadoutCost);
+            Verify(!All<VibeCoderNPC>().Any(n=>n.State != CoderAIState.Carried && !n.IsThrown &&
+                VibeCoderManager.OverStairwell(n.transform.position)), "No grounded office NPC hung above the stairs");
             Buy(2);Buy(3);if(!G.HasElevatorKeycard) Buy(GameStateManager.WeaponCatalog.Length);
             Verify(G.NorthUnlocked && G.HasWeapon(WeaponType.MicroUzi),"Loadout and access");
             Pass(); Begin(6); Frames(20);
@@ -770,7 +843,7 @@ namespace HowToVibeCoder.Editor
             var controller=P.GetComponent<CharacterController>();
             WalkTo(Station(StationKind.NorthElevatorCabinEscape));
             float dodgeUntil=0, dodgeX=0, previousBossY=B.transform.position.y;
-            for(int frame=0;frame<6000 && B.IsInCombat && (!escape || B.Hp>B.MaxHp*.35f);frame++)
+            for(int frame=0;frame<6000 && B.IsInCombat && (!escape || !B.AtEscapeThreshold);frame++)
             {
                 if(P.Health<65 && G.CoffeeCharges>0) Keypress(Key.H);
                 var warning=GameObject.Find("Missile lock");
@@ -891,7 +964,7 @@ namespace HowToVibeCoder.Editor
 
         static void ServiceLine()
         {
-            if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
+            ResumeFromClipboard();
             if(G.InOutage) Use(Station(StationKind.BugTerminal));
             if(!D.Commissioned && D.CanCommission(D.NextStation)) Use(D.NextStation);
         }
@@ -901,7 +974,7 @@ namespace HowToVibeCoder.Editor
             // Keep the galley working, handle P1 incidents, travel to the live cabinets.
             for(int tick=0;tick<24000 && !D.Commissioned;tick+=10)
             {
-                if(G.CurrentScreen==GameScreen.Knockout){Frames(52);continue;}
+                if(G.CurrentScreen==GameScreen.Knockout){ResumeFromClipboard();continue;}
                 if(D.RaidCount>0) Keypress(Key.P);
                 if(G.InOutage) Use(Station(StationKind.BugTerminal));
                 if(D.CanCommission(D.NextStation)) Use(D.NextStation);

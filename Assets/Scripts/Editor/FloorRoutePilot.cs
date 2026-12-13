@@ -22,7 +22,7 @@ namespace HowToVibeCoder.Editor
 
         private static bool Standable(Vector3 p,PlayerFPSController player)
         {
-            if (p.x > -6.8f && p.x < -3.2f && p.z > .6f && p.z < 4.8f) return false;
+            if (VibeCoderManager.OverStairwell(p)) return false;
             int n;
             while ((n=Physics.OverlapCapsuleNonAlloc(p+Vector3.up*.66f,p+Vector3.up*1.40f,
                 .33f,solids,~0,QueryTriggerInteraction.Ignore))==solids.Length)
@@ -49,6 +49,26 @@ namespace HowToVibeCoder.Editor
             Physics.SyncTransforms();
             Vector3 focus=col.bounds.center;
             bool cabin=target is InteractableStation station && station.Kind==StationKind.NorthElevatorCabinEscape;
+            return Search(player, foot =>
+            {
+                var eye = foot + Vector3.up * player.StandEyeY;
+                var to = focus - eye;
+                return (!cabin || InteractableStation.InsideNorthCabin(foot)) && to.sqrMagnitude<=reach*reach && to.sqrMagnitude>.55f &&
+                    (rejected==null || !rejected.Exists(p=>(p-foot).sqrMagnitude<.32f)) && player.WorldRay(new Ray(eye,to.normalized),reach+.55f,out var hit)
+                    && hit.transform.IsChildOf(target.transform);
+            }, target.name+" at "+target.transform.position);
+        }
+
+        internal static List<Vector3> Retreat(Vector3 bait)
+        {
+            Physics.SyncTransforms();
+            // Leave room for the controller's stop tolerance and the nearest grid point.
+            return Search(PlayerFPSController.Instance, p =>
+                VibeCoderManager.RetreatRemaining(Vector3.MoveTowards(p, bait, .45f), bait) <= 0f, "safe distance from "+bait);
+        }
+
+        private static List<Vector3> Search(PlayerFPSController player, Func<Vector3,bool> reached, string destination)
+        {
             Vector2Int start=Grid(player.transform.position);
             var parents=new Dictionary<Vector2Int,Vector2Int>{{start,start}};
             var open=new Queue<Vector2Int>();open.Enqueue(start);
@@ -56,11 +76,7 @@ namespace HowToVibeCoder.Editor
             while(open.Count>0)
             {
                 var here=open.Dequeue();Vector3 foot=World(here);
-                Vector3 eye=foot+Vector3.up*player.StandEyeY;
-                Vector3 to=focus-eye;
-                if((!cabin || InteractableStation.InsideNorthCabin(foot)) && to.sqrMagnitude<=reach*reach && to.sqrMagnitude>.55f &&
-                    (rejected==null || !rejected.Exists(p=>(p-foot).sqrMagnitude<.32f)) && player.WorldRay(new Ray(eye,to.normalized),reach+.55f,out var hit)
-                    && hit.transform.IsChildOf(target.transform))
+                if(reached(foot))
                 {
                     var path=new List<Vector3>{foot};
                     while(here!=start){here=parents[here];path.Add(World(here));}
@@ -76,7 +92,7 @@ namespace HowToVibeCoder.Editor
                     parents.Add(next,here);open.Enqueue(next);
                 }
             }
-            throw new InvalidOperationException("No physical walking route to "+target.name+" at "+target.transform.position+" from "+player.transform.position+" accessible cells="+parents.Count+" barriers="+string.Join(",",Array.ConvertAll(solids,c=>c?c.name:"")));
+            throw new InvalidOperationException("No physical walking route to "+destination+" from "+player.transform.position+" accessible cells="+parents.Count+" barriers="+string.Join(",",Array.ConvertAll(solids,c=>c?c.name:"")));
         }
     }
 }

@@ -268,6 +268,7 @@ namespace HowToVibeCoder.Entities
             {
                 Vector3 candidate = spawnPos + Quaternion.Euler(0,i*45f,0)*Vector3.forward*(i/8*.52f);
                 candidate.y = .02f;
+                if (VibeCoderManager.OverStairwell(candidate) && GameStateManager.Instance?.CurrentFloor == 1) continue;
                 if (Physics.CheckCapsule(candidate+Vector3.up*.48f,candidate+Vector3.up*1.4f,.42f,~0,QueryTriggerInteraction.Ignore)) continue;
                 transform.position = candidate;
                 break;
@@ -2133,6 +2134,7 @@ namespace HowToVibeCoder.Entities
 
         private static bool IsPointBlockedByBounds(Vector3 p, GameStateManager gsm)
         {
+            if (VibeCoderManager.OverStairwell(p) && gsm && gsm.CurrentFloor == 1) return true;
             if (p.x < -33.6f || p.x > 33.6f || p.z < -33.6f || p.z > 17.6f) return true;
             if (gsm != null && !gsm.WestUnlocked && (Mathf.Abs(p.x) > 8.95f || p.z > 15.62f || p.z < 1.25f)) return true;
             return false;
@@ -2154,6 +2156,7 @@ namespace HowToVibeCoder.Entities
             }
             Vector3 next = p + direction * distance;
             var gsm = GameStateManager.Instance;
+            if (VibeCoderManager.OverStairwell(next) && gsm && gsm.CurrentFloor == 1) return false;
             if (gsm != null && !gsm.WestUnlocked && (Mathf.Abs(next.x) > 8.95f || next.z > 15.62f || next.z < 1.25f))
                 return false;
             int overlaps = Physics.OverlapCapsuleNonAlloc(next + Vector3.up * 0.47f, next + Vector3.up * 1.38f, 0.35f, _movementHits, ~0, QueryTriggerInteraction.Ignore);
@@ -2334,7 +2337,7 @@ namespace HowToVibeCoder.Entities
             _throwWindupTimer = 0f;
             State = CoderAIState.Subdued;
             _knockbackVel = Vector3.zero;
-            transform.position = new Vector3(worldPos.x, Mathf.Max(0f, worldPos.y), worldPos.z);
+            transform.position = VibeCoderManager.SupportedPosition(new Vector3(worldPos.x, Mathf.Max(0f, worldPos.y), worldPos.z));
             Vector3 euler = transform.eulerAngles;
             transform.rotation = Quaternion.Euler(0f, euler.y, 0f);
             if (VisualRoot != null)
@@ -2463,7 +2466,7 @@ namespace HowToVibeCoder.Entities
             _thrownVelocity = Vector3.zero;
             State = CoderAIState.Subdued;
 
-            transform.position = new Vector3(landPos.x, Mathf.Max(0.01f, landPos.y), landPos.z);
+            transform.position = VibeCoderManager.SupportedPosition(new Vector3(landPos.x, Mathf.Max(0.01f, landPos.y), landPos.z));
             transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
 
             if (VisualRoot != null)

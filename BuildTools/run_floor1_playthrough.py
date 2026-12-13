@@ -51,6 +51,7 @@ def main():
         "HowToVibeCoder.Editor.PlaythroughValidator.RunFullCampaignSimulation",
         "-logFile", str(log)])
     env = os.environ.copy()
+    env["HTVC_AGENT_REVIEW"] = "1"
     env.setdefault("VIBE_PLAYTHROUGH_PROOF_DIR", str(Path.home() / ".gemini/antigravity/brain" /
                                                      "50fc13b9-24ea-4541-8bcc-1ae74f353f5a"))
     process, thread, pid, _ = win32process.CreateProcess(
@@ -60,11 +61,11 @@ def main():
     samples = 0
     parent = psutil.Process(pid)
     try:
-        deadline = time.monotonic() + 600
+        deadline = time.monotonic() + 180
         while True:
             if time.monotonic() >= deadline:
                 parent.kill()
-                raise TimeoutError('Floor 1 validator exceeded 600 seconds')
+                raise TimeoutError('Floor 1 validator exceeded 180 seconds')
             samples += 1
             try:
                 children = parent.children(recursive=True)

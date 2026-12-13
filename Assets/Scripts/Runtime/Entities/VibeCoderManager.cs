@@ -129,8 +129,10 @@ namespace HowToVibeCoder.Entities
             {
                 if (data == null) continue;
                 var npc = new GameObject(data.BossRogue ? "RogueCoder" : "VibeCoder_Restored").AddComponent<VibeCoderNPC>();
-                npc.Initialize(data.SpeciesIndex, data.Position, data.Guru, data.Enforcer, data.Shiny);
-                npc.transform.SetPositionAndRotation(data.Position, data.Rotation);
+                var location = data.State == CoderAIState.Carried || data.State == CoderAIState.SeatedAtDesk
+                    ? data.Position : SupportedPosition(data.Position);
+                npc.Initialize(data.SpeciesIndex, location, data.Guru, data.Enforcer, data.Shiny);
+                npc.transform.SetPositionAndRotation(location, data.Rotation);
                 FloorThreatDirector.InitializeThreatHealth(npc);
                 npc.Health = Mathf.Clamp(data.Health, 1f, npc.MaxHealth);
                 npc.Ego = Mathf.Clamp(data.Ego, 0f, 100f);
@@ -382,6 +384,20 @@ namespace HowToVibeCoder.Entities
             }
         }
 
+        // The F1 slab is split around the two flights. Office AI walks on a
+        // horizontal plane and cannot use the player's descending ramp.
+        public static bool OverStairwell(Vector3 p) =>
+            p.x > -6.8f && p.x < -3.2f && p.z > .6f && p.z < 4.8f;
+
+        internal static Vector3 SupportedPosition(Vector3 p)
+        {
+            if (!OverStairwell(p) || GameStateManager.Instance?.CurrentFloor != 1) return p;
+            // A dropped passenger (or an old save) belongs at the top exit,
+            // not over the lower flight or on the other side of a guard rail.
+            Vector3 exit = new Vector3(-2.65f, .01f, 1.47f);
+            return TryFindSpawnPosition(exit, out var clear) ? clear : exit;
+        }
+
         internal static bool TryFindSpawnPosition(Vector3 origin, out Vector3 position)
         {
             // Same footprint as VibeCoderNPC.Initialize. Return failure rather than forcing an occupied spawn.
@@ -393,6 +409,7 @@ namespace HowToVibeCoder.Entities
                 {
                     Vector3 direction = Quaternion.Euler(0f, step * 45f, 0f) * Vector3.forward;
                     position = origin + direction * (ring * .52f);
+                    if (OverStairwell(position) && GameStateManager.Instance?.CurrentFloor == 1) continue;
                     if (!Physics.CheckCapsule(position + Vector3.up * .48f, position + Vector3.up * 1.4f,
                         .42f, ~0, QueryTriggerInteraction.Ignore) &&
                         Physics.Raycast(position + Vector3.up * .08f, Vector3.down, .16f, ~0, QueryTriggerInteraction.Ignore))
