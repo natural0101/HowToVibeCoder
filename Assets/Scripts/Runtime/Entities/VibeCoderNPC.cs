@@ -2241,7 +2241,13 @@ namespace HowToVibeCoder.Entities
             // The learner must still aim and connect every swing.
             bool tangled = info.Kind == DamageKind.Net && Species.Archetype == CoderArchetype.JuniorPrompter &&
                 GameStateManager.Instance && GameStateManager.Instance.TeachingDeskCatch;
-            if (tangled) _juniorStumbleTimer = .85f;
+            if (tangled)
+            {
+                _juniorStumbleTimer = .85f;
+                // Waiting at the laptop drains the panic cooldown. A successful
+                // teaching swing must not trigger a throw while the arm is caught.
+                _abilityCooldown = Mathf.Max(_abilityCooldown, _juniorStumbleTimer);
+            }
             float egoDamage = info.Amount * Mathf.Max(1f, info.EgoBreakMultiplier);
             // Keep BareHands punch exact 1.00 damage (ArmorPiercing >= 0.99f bypasses 0.65 multiplier)
             float hpLoss = info.ArmorPiercing >= 0.99f ? info.Amount : info.Amount * 0.65f;

@@ -274,11 +274,17 @@ namespace HowToVibeCoder.Entities
             }
         }
 
+        internal const int SeatingBonus = 75;
+
         public bool CanInteract()
         {
             var gsm = GameStateManager.Instance;
             if (!isActiveAndEnabled || gsm == null || gsm.CurrentScreen != GameScreen.Playing) return false;
             if (Kind == StationKind.WaterCooler && IsEmpty) return false;
+            // Do not invite a second E while teaching the retreat. A player who
+            // used their portable stock can still refill it immediately.
+            if (Kind == StationKind.MacBookBaitDesk && gsm.TeachingDeskCatch &&
+                gsm.FreeWifiBaitTimer > 10f && gsm.BaitStock >= 2) return false;
             if (Kind == StationKind.GalleyWorkstation && IsOccupied) return false;
             if (Kind == StationKind.NorthElevatorCabinEscape)
             {
@@ -316,7 +322,7 @@ namespace HowToVibeCoder.Entities
                 StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить бесплатный Wi-Fi на ЯблоБуке", "[E] Turn on free Wi-Fi at the laptop", "[E] 用笔记本电脑开启免费 Wi-Fi"),
                 StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер", "[E] Tip over the water cooler", "[E] 推倒饮水机"),
                 StationKind.GalleyWorkstation => (gsm.CarriedCoder as VibeCoderNPC) != null
-                    ? LocalizationDB.T("[E] Посадить за стол: +$75, +10% к выплатам, растёт техдолг", "[E] Seat coder: +$75, +10% payouts, tech debt rises", "[E] 安排就座：+$75，报酬 +10%，技术债务增加")
+                    ? string.Format(LocalizationDB.T("[E] Посадить за стол: +${0}, +10% к выплатам, растёт техдолг", "[E] Seat coder: +${0}, +10% payouts, tech debt rises", "[E] 安排就座：+${0}，报酬 +10%，技术债务增加"), SeatingBonus)
                     : LocalizationDB.T("[E] Свободное место в Опенспейсе (принеси кадра)", "[E] Empty Open-Space Desk (bring a coder)", "[E] 空闲工位（带程序员来）"),
                 StationKind.ArsenalCounter => LocalizationDB.T("[E] Открыть Арсенал Вероники", "[E] Open Veronika's Arsenal"),
                 StationKind.ContractBoard => LocalizationDB.T("[E] Доска контрактов этажа", "[E] Floor Contract Board"),
@@ -438,7 +444,7 @@ namespace HowToVibeCoder.Entities
                         SeatCoder(coder);
                         gsm.SeatedCodersCount++;
                         gsm.OnCoderHandled(coder.Species, false);
-                        gsm.AddCash(75, LocalizationDB.FormatT("Кадр в Опенспейсе (+10% к выплатам, всего +{0}%)", "Coder seated in Open-Space (+10% payouts, total +{0}%)", gsm.SeatedCodersCount * 10));
+                        gsm.AddCash(SeatingBonus, LocalizationDB.FormatT("Кадр в Опенспейсе (+10% к выплатам, всего +{0}%)", "Coder seated in Open-Space (+10% payouts, total +{0}%)", gsm.SeatedCodersCount * 10));
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.8f);
                         if (gsm.Onboarding == OnboardingStep.SeatFirstGalley) gsm.AdvanceOnboarding(OnboardingStep.Done);
                     }

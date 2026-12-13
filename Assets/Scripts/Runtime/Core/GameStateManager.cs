@@ -512,6 +512,24 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        // Quote the live HR payout without turning in a coder, advancing a contract
+        // or rolling the shiny bonus. Keep the same rounding points at both ends.
+        internal int HrOffer(VibeCoderNPC coder)
+        {
+            var spec = coder.Species;
+            int bounty = spec.Bounty;
+            if (coder.IsShiny)
+                bounty = Mathf.RoundToInt(bounty * EconomyProgressionConfig.ShinyBountyMultiplier);
+            if (HasUpgrade(Sidegrade.NetPro90s))
+                bounty = Mathf.RoundToInt(bounty * 1.35f);
+            if (spec.Rarity == VibeCoderRarity.Common)
+            {
+                var stats = WeaponProgressionState.EnsureInstance().GetAggregatedPassiveStats();
+                bounty = Mathf.Max(1, Mathf.RoundToInt(bounty * stats.CommonCoderCashMultiplier));
+            }
+            return ComputeActivePayout(bounty, includeOpenSpace: true);
+        }
+
         public int ComputeActivePayout(int baseAmount, bool includeOpenSpace = true, bool isCommonCoder = false)
         {
             if (baseAmount <= 0) return 0;
@@ -1531,11 +1549,14 @@ namespace HowToVibeCoder.Core
                 if (ActiveContractIndex == 0 && SeatedCodersCount < 2 && InteractableStation.HasVacantDesk)
                     return LocalizationDB.T("Для MVP нужны двое за работой.\nПосади кодера за стол на западе [E].",
                         "The MVP needs two coders at work.\nSeat this one at a west desk [E].", "MVP 需要两人上岗。\n把程序员安置在西翼空位 [E]。");
-                string hr = CarriedCoder is VibeCoderNPC hire && hire.IsShiny
-                    ? LocalizationDB.T("К Веронике [E]: деньги и крутилка.", "Veronika [E]: cash and a spin.", "送到维罗妮卡处 [E]：现金和转盘机会。")
-                    : LocalizationDB.T("К Веронике [E]: разовая выплата.", "Veronika [E]: one-time payout.", "送到维罗妮卡处 [E]：一次性报酬。");
+                var hire = CarriedCoder as VibeCoderNPC;
+                string hr = hire ? string.Format(hire.IsShiny
+                    ? LocalizationDB.T("Вероника [E]: ${0} и крутилка.", "Veronika [E]: ${0} and a spin.", "维罗妮卡 [E]：${0} 和转盘机会。")
+                    : LocalizationDB.T("Вероника [E]: сейчас ${0}.", "Veronika [E]: ${0} now.", "维罗妮卡 [E]：现在可得 ${0}。"), HrOffer(hire))
+                    : LocalizationDB.T("К Веронике [E].", "Go to Veronika [E].", "找维罗妮卡 [E]。");
                 return hr + "\n" + (InteractableStation.HasVacantDesk
-                    ? LocalizationDB.T("За стол на западе [E]: +$75 и доход.", "West desk [E]: +$75 and steady income.", "西翼工位 [E]：+$75 和持续收入。")
+                    ? string.Format(LocalizationDB.T("Стол [E]: ${0}, доход и техдолг.", "Desk [E]: ${0}, income and tech debt.",
+                        "西翼工位 [E]：${0}、持续收入和技术债务。"), InteractableStation.SeatingBonus)
                     : LocalizationDB.T("На западе все места заняты.", "All west desks are taken.", "西翼已无空位。"));
             }
             switch (ArrivalStage)
@@ -1581,7 +1602,7 @@ namespace HowToVibeCoder.Core
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             bool available = false;
             bool subdued = false;
-            bool nearLaptop = false;
+            bool nearLaptop = false, approachingLaptop = false;
             for (int i = 0; coders != null && i < coders.Count; i++)
             {
                 var coder = coders[i];
@@ -1594,8 +1615,11 @@ namespace HowToVibeCoder.Core
                     subdued = true;
                 }
                 available = true;
-                if (coder.State == CoderAIState.LuredAtBait &&
-                    (coder.transform.position - ActiveBaitPosition).sqrMagnitude <= 9f) nearLaptop = true;
+                if (coder.State == CoderAIState.LuredAtBait)
+                {
+                    if ((coder.transform.position - ActiveBaitPosition).sqrMagnitude <= 9f) nearLaptop = true;
+                    else approachingLaptop = true;
+                }
             }
             if (subdued)
                 return LocalizationDB.T("Подойди к оглушённому кодеру и возьми его [E].",
@@ -1603,6 +1627,9 @@ namespace HowToVibeCoder.Core
             if (CanSuggestBoard)
                 return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПодработка на доске слева от HR [E].",
                     "You need ${0} more for the pass.\nOptional jobs left of HR [E].", "通行证还差 ${0}。\n人事部左侧的公告板上有兼职 [E]。"), CurrentKeycardPrice - Cash);
+            if (TeachingDeskCatch && approachingLaptop && !nearLaptop)
+                return LocalizationDB.T("Следи за ЯблоБуком.\nДай кодеру подойти к нему.",
+                    "Watch the laptop.\nLet the coder come to it.", "看着笔记本电脑。\n等程序员走过去。");
             if (!available && FreeWifiBaitActive)
             {
                 var player = HowToVibeCoder.Player.PlayerFPSController.Instance;

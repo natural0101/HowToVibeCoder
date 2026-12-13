@@ -37,6 +37,8 @@ namespace HowToVibeCoder.Entities
         private bool _yieldToCatch;
         private (string text, float duration)[] _briefing;
         private float _gesture, _gestureVelocity, _salute, _northCue, _replyElapsed;
+        private float _westCue, _westSeconds;
+        private GameStateManager _shift;
         private readonly System.Collections.Generic.List<(Transform joint, Quaternion open, bool right)> _fingers = new(30);
         private int BriefingLine
         {
@@ -103,6 +105,7 @@ namespace HowToVibeCoder.Entities
 
         private void OnDestroy()
         {
+            if (_shift) _shift.OnWeaponUnlocked -= OnPurchase;
             if (Instance == this) Instance = null;
         }
 
@@ -112,8 +115,17 @@ namespace HowToVibeCoder.Entities
             _readyGlow = 0f;
         }
 
+        private void OnPurchase(WeaponType item)
+        {
+            if (item == WeaponType.CaptureNet && _shift.CurrentFloor == 1 && !_shift.EastUnlocked &&
+                _shift.CurrentScreen == GameScreen.Shop)
+                _westSeconds = 1.65f;
+        }
+
         private void Start()
         {
+            _shift = GameStateManager.Instance;
+            if (_shift) _shift.OnWeaponUnlocked += OnPurchase;
             HowToVibeCoder.Narrative.FloorOneShiftNote.Bind(gameObject.scene);
             LobbyDirectory.Install(gameObject.scene);
             if (LevelDesignStageConfig.HideAllCharacters)
@@ -259,6 +271,12 @@ namespace HowToVibeCoder.Entities
             _replyElapsed = line == 1 ? _replyElapsed + dt : 0f;
             bool indicateNorth = _replyElapsed >= 2.24f && _replyElapsed < 3.38f;
             _northCue = Mathf.MoveTowards(_northCue, indicateNorth ? 1f : 0f, dt * (indicateNorth ? 2.1f : 1.65f));
+            // Wait for the shop to close before indicating the way past the coffee bar.
+            if (_westSeconds > 0f && gsm && gsm.CurrentScreen != GameScreen.Shop)
+                _westSeconds = gsm.CurrentScreen == GameScreen.Playing && _visitorAtCounter && line < 0
+                    ? Mathf.Max(0f, _westSeconds - dt) : 0f;
+            bool west = _westSeconds > 0f && gsm && gsm.CurrentScreen == GameScreen.Playing;
+            _westCue = Mathf.MoveTowards(_westCue, west ? 1f : 0f, dt * (west ? 2.45f : 1.6f));
             _gesture = Mathf.SmoothDamp(_gesture, line == 3 ? 1f : 0f, ref _gestureVelocity,
                 line == 3 ? .22f : .32f, Mathf.Infinity, dt);
             if (line != 3 && _gesture < .002f) _gesture = _gestureVelocity = 0f;
@@ -287,6 +305,8 @@ namespace HowToVibeCoder.Entities
                 yaw = Mathf.Lerp(yaw, 38f, _gesture);
                 pitch = Mathf.Lerp(pitch, showFrog ? 23f : 12f, _gesture);
             }
+            yaw = Mathf.Lerp(yaw, 49f, _westCue);
+            pitch = Mathf.Lerp(pitch, -2f, _westCue);
             // Look up first; the shoulders follow without pivoting the feet behind the desk.
             float gazeBlend = 1f - Mathf.Exp(-8f * dt);
             _gazeYaw = Mathf.Lerp(_gazeYaw, yaw, gazeBlend);
@@ -294,7 +314,7 @@ namespace HowToVibeCoder.Entities
             _torsoYaw = Mathf.Lerp(_torsoYaw, yaw * 0.4f, 1f - Mathf.Exp(-3f * dt));
             bool speaking = LipSync != null && LipSync.IsSpeaking;
             // A short bout at the physical keyboard between longer waits at the counter.
-            bool typing = counterOpen && !_visitorAtCounter && !speaking && line < 0 && _gesture == 0 && _salute == 0 && KeyboardAtCounter
+            bool typing = counterOpen && !_visitorAtCounter && !speaking && line < 0 && _gesture == 0 && _salute == 0 && _westCue == 0 && KeyboardAtCounter
                 && _leftHand != null && _rightHand != null && _leftIndexTip != null && _rightIndexTip != null
                 && Mathf.Repeat(_crystalPhase, 13.7f) < 4.2f;
             _typingWeight = Mathf.MoveTowards(_typingWeight, typing ? 1f : 0f, dt * (typing ? 0.9f : 1.8f));
@@ -303,7 +323,7 @@ namespace HowToVibeCoder.Entities
             string clip = _visitorAtCounter || _typingWeight > 0f ? ReadyIdleClip : "idle_foldarms";
             // The authored talking clip alternates open hands and closed fists. Keep a
             // stable base under the offer, including its release after the voice stops.
-            if (line >= 0 || _northCue > 0f || _gesture > 0f || _salute > 0f) clip = ReadyIdleClip;
+            if (line >= 0 || _westSeconds > 0f || _westCue > 0f || _northCue > 0f || _gesture > 0f || _salute > 0f) clip = ReadyIdleClip;
             else if (speaking) clip = "idle_talking";
             if (_receptionClip == clip) return;
 
@@ -351,7 +371,9 @@ namespace HowToVibeCoder.Entities
             }
             float wave = Mathf.SmoothStep(0f, 1f, _salute);
             float north = Mathf.SmoothStep(0f, 1f, _northCue);
-            float reach = Mathf.Clamp01(_gesture + wave + north) * (1f - _typingWeight);
+            float west = Mathf.SmoothStep(0f, 1f, _westCue);
+            float total = _gesture + wave + north + west;
+            float reach = Mathf.Clamp01(total) * (1f - _typingWeight);
             float relax = .54f * _counterGlow * (1f - _typingWeight);
             foreach (var finger in _fingers)
             {
@@ -359,7 +381,7 @@ namespace HowToVibeCoder.Entities
                 finger.joint.localRotation = Quaternion.Slerp(finger.joint.localRotation, finger.open, open);
             }
             if (reach > 0f && _rightHand && _rightIndexTip)
-                PresentAtDesk(reach, wave / (_gesture + wave + north), north / (_gesture + wave + north), breath);
+                PresentAtDesk(reach, wave / total, north / total, west / total, breath);
             if (_typingWeight <= 0f || !KeyboardAtCounter) return;
             ReachKeyboard(_leftHand, _leftIndexTip, keyColumn, Mathf.Max(0f, Mathf.Sin(t * 15f)));
             ReachKeyboard(_rightHand, _rightIndexTip, keyColumn, Mathf.Max(0f, Mathf.Sin(t * 17f + 1.6f)));
@@ -389,7 +411,7 @@ namespace HowToVibeCoder.Entities
             Finger("thumb", Quaternion.Euler(-21f, 167.5f * mirror, 31.6f * mirror), 5f, 12f);
         }
 
-        private void PresentAtDesk(float weight, float wave, float north, float breath)
+        private void PresentAtDesk(float weight, float wave, float north, float west, float breath)
         {
             var elbow = _rightHand.parent;
             var shoulder = elbow.parent;
@@ -398,18 +420,18 @@ namespace HowToVibeCoder.Entities
             Vector3 offer = new Vector3(.27f, -.18f + .012f * breath, .31f);
             Vector3 hello = new Vector3(.24f + .035f * Mathf.Sin(_crystalPhase * 5f), .026f, .29f);
             Vector3 direct = new Vector3(.26f, .052f + .012f * breath, .366f);
-            Vector3 Pose(Vector3 low, Vector3 raised, Vector3 across) =>
-                transform.TransformDirection(low + (raised - low) * wave + (across - low) * north);
-            Vector3 wrist = shoulder.position + Pose(offer, hello, direct);
+            Vector3 Pose(Vector3 low, Vector3 raised, Vector3 across, Vector3 left) =>
+                transform.TransformDirection(low + (raised - low) * wave + (across - low) * north + (left - low) * west);
+            Vector3 wrist = shoulder.position + Pose(offer, hello, direct, new Vector3(.43f, -.06f + .012f * breath, .145f));
             if (!DeskReach.PlaceWrist(_rightHand, wrist, transform.right, 1f, 1f)) return;
 
             // Solve the whole pose first; blending a partially solved elbow can whip
             // the wrist back through the torso as the subtitle closes.
             Vector3 axis = (_rightHand.position - elbow.position).normalized;
             Vector3 point = Pose(new Vector3(.82f, -.24f, .55f), new Vector3(.30f, .82f, .22f),
-                new Vector3(.24f, .29f, .93f));
+                new Vector3(.24f, .29f, .93f), new Vector3(.95f, .1f, .23f));
             Vector3 fingers = Vector3.RotateTowards(axis, point.normalized, 28f * Mathf.Deg2Rad, 0f);
-            Vector3 palm = Pose(Vector3.forward + Vector3.up, Vector3.forward, new Vector3(-.72f, .86f, .1f));
+            Vector3 palm = Pose(Vector3.forward + Vector3.up, Vector3.forward, new Vector3(-.72f, .86f, .1f), Vector3.up + .45f * Vector3.forward);
             // Right hand: local +X faces out of the palm, +Y runs through the fingers.
             // Carry supination in the sleeve instead of twisting the wrist at its seam.
             float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(elbow.right, axis),
@@ -440,9 +462,10 @@ namespace HowToVibeCoder.Entities
         public string GetPromptText()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm != null && gsm.CarriedCoder != null)
+            if (gsm != null && gsm.CarriedCoder is VibeCoderNPC hire)
             {
-                return LocalizationDB.T("[E] Сдать вайб-кодера Веронике на Вайб-Чек", "[E] Turn in Vibe Coder to Veronika for Vibe Check");
+                return string.Format(LocalizationDB.T("[E] Вайб-чек у Вероники: +${0}", "[E] Veronika’s vibe check: +${0}",
+                    "[E] 维罗妮卡的风格鉴定：+${0}"), gsm.HrOffer(hire));
             }
             if (gsm != null && !gsm.MetVeronika)
                 return LocalizationDB.T("[E] Поговорить с Вероникой", "[E] Talk to Veronika", "[E] 与维罗妮卡交谈");
@@ -557,23 +580,8 @@ namespace HowToVibeCoder.Entities
             gsm.NotifyPlayerActivity();
             var spec = coder.Species;
             bool isShiny = coder.IsShiny;
-            int bounty = spec.Bounty;
-            if (isShiny)
-            {
-                bounty = Mathf.RoundToInt(bounty * EconomyProgressionConfig.ShinyBountyMultiplier);
-                gsm.ShinyCodersCaught++;
-            }
-            if (gsm.HasUpgrade(Sidegrade.NetPro90s))
-            {
-                bounty = Mathf.RoundToInt(bounty * 1.35f);
-            }
-            var passiveStats = WeaponProgressionState.EnsureInstance().GetAggregatedPassiveStats();
-            if (spec.Rarity == VibeCoderRarity.Common)
-            {
-                bounty = Mathf.Max(1, Mathf.RoundToInt(bounty * passiveStats.CommonCoderCashMultiplier));
-            }
-            // Applies StyleMultiplier (0.85x..1.60x) + additive OpenSpace cap + P1 outage floor
-            bounty = gsm.ComputeActivePayout(bounty, includeOpenSpace: true);
+            int bounty = gsm.HrOffer(coder);
+            if (isShiny) gsm.ShinyCodersCaught++;
 
             string tarotCard = spec.Archetype switch
             {
@@ -614,7 +622,7 @@ namespace HowToVibeCoder.Entities
                     ? VibeCoderRarity.Rare
                     : spec.Rarity;
                 gsm.Slot.StartRoll(gsm, rollRarity);
-                if ((passiveStats.BadgeFlags & BadgeSpecialFlags.Lucky777DoubleChance) != 0)
+                if ((WeaponProgressionState.EnsureInstance().GetAggregatedPassiveStats().BadgeFlags & BadgeSpecialFlags.Lucky777DoubleChance) != 0)
                 {
                     if (UnityEngine.Random.value < 0.25f)
                     {
