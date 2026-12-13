@@ -135,6 +135,7 @@ namespace HowToVibeCoder.Editor
             }
             DressCountertops(root, finishes, counter, eastCounter, espresso);
             BuildDispenserTrim(root, finishes, dispenser);
+            TaxelleKitchenRefit.Apply(zone);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new IOException("Could not save kitchen visuals in " + ScenePath);
