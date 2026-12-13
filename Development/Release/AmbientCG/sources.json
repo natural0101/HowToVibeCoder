@@ -1,0 +1,182 @@
+{
+  "checked": "2026-12-13",
+  "license": "CC0-1.0",
+  "publisher_license": "https://docs.ambientcg.com/license/",
+  "publisher_license_page_sha256": "86d690c1384e979c84fcb607c66dcd4802ff75f917a2fbef1658add632d1b11b",
+  "packs": [
+    {
+      "id": "Carpet016",
+      "asset": "https://ambientcg.com/a/Carpet016",
+      "download": "https://ambientcg.com/get?file=Carpet016_2K-JPG.zip",
+      "bytes": 31205527,
+      "sha256": "a57bceafe6f2e37ed931b02f7310f6df1f7bbef5653cc5811e04f57048bc533f",
+      "files": [
+        {
+          "original": "Carpet016_2K-JPG_AmbientOcclusion.jpg",
+          "path": "Assets/Textures/PBR_2026/OfficeCarpet/OfficeCarpet_AO.jpg",
+          "bytes": 2841478,
+          "sha256": "cefb82c369d7abca801b2836bf0d4be1965606b21d916d24dd1efd20e7bf36a0"
+        },
+        {
+          "original": "Carpet016_2K-JPG_Color.jpg",
+          "path": "Assets/Textures/PBR_2026/OfficeCarpet/OfficeCarpet_Color.jpg",
+          "bytes": 4452422,
+          "sha256": "3b22ad51cc1d4a081959e71f50b53f1a353a48252cbd6e3a7461b7a30fec001e"
+        },
+        {
+          "original": "Carpet016_2K-JPG_NormalGL.jpg",
+          "path": "Assets/Textures/PBR_2026/OfficeCarpet/OfficeCarpet_NormalGL.jpg",
+          "bytes": 8658884,
+          "sha256": "03d722fdddeec83dfd53c9d5df5a6ba83a11d406dec38c6bcbd856e840e86b8c"
+        },
+        {
+          "original": "Carpet016_2K-JPG_Roughness.jpg",
+          "path": "Assets/Textures/PBR_2026/OfficeCarpet/OfficeCarpet_Roughness.jpg",
+          "bytes": 2492596,
+          "sha256": "90e161ca5512cff21caea08e891f242feb926ec82a0e38f3f176aa49d63ed31a"
+        }
+      ]
+    },
+    {
+      "id": "Concrete034",
+      "asset": "https://ambientcg.com/a/Concrete034",
+      "download": "https://ambientcg.com/get?file=Concrete034_2K-JPG.zip",
+      "bytes": 10598720,
+      "sha256": "fafd7cd3aee2b703abbb12b7810ef565ab76ac7ea3b1ea9a73b088e423e670b3",
+      "files": [
+        {
+          "original": "Concrete034_2K-JPG_Color.jpg",
+          "path": "Assets/Textures/PBR_2026/WallPlaster/WallPlaster_Color.jpg",
+          "bytes": 1156573,
+          "sha256": "fa27982687596d7aa080db1e9b88c30f48a3c32eb3e50b27a2ea27c431e4cde9"
+        },
+        {
+          "original": "Concrete034_2K-JPG_NormalGL.jpg",
+          "path": "Assets/Textures/PBR_2026/WallPlaster/WallPlaster_NormalGL.jpg",
+          "bytes": 3325261,
+          "sha256": "b077dfe6b3b8fbe794d82b9014d030fa01984a25ab67d2e21310995e6ea5b881"
+        },
+        {
+          "original": "Concrete034_2K-JPG_Roughness.jpg",
+          "path": "Assets/Textures/PBR_2026/WallPlaster/WallPlaster_Roughness.jpg",
+          "bytes": 879275,
+          "sha256": "fd39973b8ef8212d1c99d18b6665595db3ab96f1c124e062fea52b9bda4ffa63"
+        }
+      ]
+    },
+    {
+      "id": "Metal064",
+      "asset": "https://ambientcg.com/a/Metal064",
+      "download": "https://ambientcg.com/get?file=Metal064_2K-JPG.zip",
+      "bytes": 24034978,
+      "sha256": "f15fdf4fc0e2c99f0c0f009b3e017928f7a9707d533419f967a8654a8c38ed57",
+      "files": [
+        {
+          "original": "Metal064_2K-JPG_Color.jpg",
+          "path": "Assets/Textures/PBR_2026/BrushedMetal/BrushedMetal_Color.jpg",
+          "bytes": 5528832,
+          "sha256": "9421da91aae705e263c0db5a0be427710610a60a384799ea077a7cfd85553b13"
+        },
+        {
+          "original": "Metal064_2K-JPG_NormalGL.jpg",
+          "path": "Assets/Textures/PBR_2026/BrushedMetal/BrushedMetal_NormalGL.jpg",
+          "bytes": 3552538,
+          "sha256": "fa83b360a0c7819a6580ec5112244bb4ea162334b35f749ceb9b91565a163b4c"
+        },
+        {
+          "original": "Metal064_2K-JPG_Roughness.jpg",
+          "path": "Assets/Textures/PBR_2026/BrushedMetal/BrushedMetal_Roughness.jpg",
+          "bytes": 3384788,
+          "sha256": "13b50b5cd275a59be1eb1e716fb689014e349ddd48e69d3794689aefa483d9ea"
+        }
+      ]
+    },
+    {
+      "id": "OfficeCeiling001",
+      "asset": "https://ambientcg.com/a/OfficeCeiling001",
+      "download": "https://ambientcg.com/get?file=OfficeCeiling001_2K-JPG.zip",
+      "bytes": 26204610,
+      "sha256": "c28085beb79758a5364a72a0b2e3270836eaaf73fc7ed60b7f1f1212eb5c2653",
+      "files": [
+        {
+          "original": "OfficeCeiling001_2K-JPG_AmbientOcclusion.jpg",
+          "path": "Assets/Textures/PBR_2026/OfficeCeiling/OfficeCeiling_AO.jpg",
+          "bytes": 3545410,
+          "sha256": "8cf41c07f5811ef243860d40a30c4284c9a5f3ef2a7185fd796aaa0a0c783f60"
+        },
+        {
+          "original": "OfficeCeiling001_2K-JPG_Color.jpg",
+          "path": "Assets/Textures/PBR_2026/OfficeCeiling/OfficeCeiling_Color.jpg",
+          "bytes": 405322,
+          "sha256": "4c91beabdc532fa6c334be3093f8116a91b907425ae967558fea7a96de5cc05e"
+        },
+        {
+          "original": "OfficeCeiling001_2K-JPG_NormalGL.jpg",
+          "path": "Assets/Textures/PBR_2026/OfficeCeiling/OfficeCeiling_NormalGL.jpg",
+          "bytes": 8380590,
+          "sha256": "ca6ee1ca416dbc1b594292a5c29b975c84180fe70838c909c776440139960d6f"
+        },
+        {
+          "original": "OfficeCeiling001_2K-JPG_Roughness.jpg",
+          "path": "Assets/Textures/PBR_2026/OfficeCeiling/OfficeCeiling_Roughness.jpg",
+          "bytes": 1048224,
+          "sha256": "b52a4f3af0ebe4a2e94e261ffbd32b83ff331b31214d1a700eb1439ede849723"
+        }
+      ]
+    },
+    {
+      "id": "Tiles141",
+      "asset": "https://ambientcg.com/a/Tiles141",
+      "download": "https://ambientcg.com/get?file=Tiles141_2K-JPG.zip",
+      "bytes": 16859961,
+      "sha256": "aa746dab97b16147d29e39113ed4d8788f165b659c79ee6a585afc721d64c068",
+      "files": [
+        {
+          "original": "Tiles141_2K-JPG_Color.jpg",
+          "path": "Assets/Textures/PBR_2026/FloorTile/FloorTile_Color.jpg",
+          "bytes": 4702545,
+          "sha256": "db48502f11c793bb47798273f38e48211f38b0e6c730980b030b5364b0315c6c"
+        },
+        {
+          "original": "Tiles141_2K-JPG_NormalGL.jpg",
+          "path": "Assets/Textures/PBR_2026/FloorTile/FloorTile_NormalGL.jpg",
+          "bytes": 3616167,
+          "sha256": "e07e652683e5db1c5369af74251fd72937fbe0cd584e5e8d58f86dffb31db8c2"
+        },
+        {
+          "original": "Tiles141_2K-JPG_Roughness.jpg",
+          "path": "Assets/Textures/PBR_2026/FloorTile/FloorTile_Roughness.jpg",
+          "bytes": 2415771,
+          "sha256": "2db6a7228d15f2e56f7db6d957aacf4518c41d17440afe6e0b1bf195a2776a4e"
+        }
+      ]
+    },
+    {
+      "id": "Wood099",
+      "asset": "https://ambientcg.com/a/Wood099",
+      "download": "https://ambientcg.com/get?file=Wood099_2K-JPG.zip",
+      "bytes": 7562357,
+      "sha256": "40c086a0d7e6a4aef366bb1c8146cac72dd8cc196a945099f935b509c8434d95",
+      "files": [
+        {
+          "original": "Wood099_2K-JPG_Color.jpg",
+          "path": "Assets/Textures/PBR_2026/WalnutWood/WalnutWood_Color.jpg",
+          "bytes": 1644712,
+          "sha256": "61cc296ca4f1c81348d6cdd780d49c32c498a5ab80683a50daa8243aec928259"
+        },
+        {
+          "original": "Wood099_2K-JPG_NormalGL.jpg",
+          "path": "Assets/Textures/PBR_2026/WalnutWood/WalnutWood_NormalGL.jpg",
+          "bytes": 1229633,
+          "sha256": "5f952d270a0bc0fdd2fea928cecfafc40d1a5b0e6e33c5c98994caa03bd918b6"
+        },
+        {
+          "original": "Wood099_2K-JPG_Roughness.jpg",
+          "path": "Assets/Textures/PBR_2026/WalnutWood/WalnutWood_Roughness.jpg",
+          "bytes": 935399,
+          "sha256": "5d94fdbe92f70f8f21fe1d657e4f7c108a663359b88959ec6441edcead420b73"
+        }
+      ]
+    }
+  ]
+}
