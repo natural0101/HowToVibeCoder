@@ -31,8 +31,8 @@ namespace HowToVibeCoder.Floor2
         private GameObject _worldShadowGo;
         private Material _contactShadowMat;
         private readonly List<Material> _heldMaterials = new List<Material>();
-        private Vector3 _heldBaseLocalPos = new Vector3(0f, -0.107f, -0.175f);
-        private Quaternion _heldBaseLocalRot = Quaternion.identity;
+        private static readonly Vector3 HeldOrigin = new Vector3(0f, -0.107f, -0.175f);
+        private static readonly Vector3 RightPalm = new Vector3(.188f, -.068f, .532f);
         private readonly StationPromptRing _promptRing = new StationPromptRing();
         private bool _consumed;
         private float _bobTime;
@@ -275,6 +275,7 @@ namespace HowToVibeCoder.Floor2
                     Vector3 bob = new Vector3(Mathf.Sin(t * 2.1f) * 0.0045f, Mathf.Cos(t * 4.2f) * 0.0025f, 0f);
                     Vector3 thrustPos = Vector3.zero;
                     Quaternion thrustRot = Quaternion.identity;
+                    float jab = 0f;
 
                     if (_drawAnimT > 0f)
                     {
@@ -286,7 +287,7 @@ namespace HowToVibeCoder.Floor2
                     if (_thrustTimer > 0f)
                     {
                         float u = 1f - (_thrustTimer / 0.34f);
-                        float jab = u < 0.30f
+                        jab = u < 0.30f
                             ? Mathf.SmoothStep(0f, 1f, u / 0.30f)
                             : Mathf.SmoothStep(1f, 0f, (u - 0.30f) / 0.70f);
                         thrustPos += new Vector3(-0.04f * jab, -0.05f * jab, 0.28f * jab);
@@ -300,8 +301,13 @@ namespace HowToVibeCoder.Floor2
                         thrustRot *= Quaternion.Euler(Mathf.Sin(f * 0.9f) * 6f, Mathf.Cos(f * 1.1f) * 7f, Mathf.Sin(f) * 8f);
                     }
 
-                    _heldViewProp.transform.localPosition = _heldBaseLocalPos + bob + thrustPos;
-                    _heldViewProp.transform.localRotation = _heldBaseLocalRot * thrustRot;
+                    // Clear the sightline at rest. The shaft and fingers rotate
+                    // together about the palm; keep the original contact pose.
+                    float rest = 1f - jab;
+                    var turn = Quaternion.Euler(-3f * rest, 16f * rest, 0f);
+                    Vector3 grip = RightPalm - turn * RightPalm + Vector3.right * (.02f * rest);
+                    _heldViewProp.transform.localPosition = HeldOrigin + bob + thrustPos + thrustRot * grip;
+                    _heldViewProp.transform.localRotation = thrustRot * turn;
                 }
             }
         }
@@ -516,8 +522,8 @@ namespace HowToVibeCoder.Floor2
 
             _heldViewProp = new GameObject("FirstPersonPlunger");
             _heldViewProp.transform.SetParent(anchorParent, false);
-            _heldViewProp.transform.localPosition = _heldBaseLocalPos;
-            _heldViewProp.transform.localRotation = _heldBaseLocalRot;
+            _heldViewProp.transform.localPosition = HeldOrigin;
+            _heldViewProp.transform.localRotation = Quaternion.identity;
 
             // Real sculpted right-hand closed-fist model (`fps_hands_solder`) aligned cleanly in WeaponSystem palm space
             ClearHeldMaterials();
@@ -555,13 +561,12 @@ namespace HowToVibeCoder.Floor2
             var model = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "prop_plunger_90s", _heldViewProp.transform);
             if (model != null)
             {
-                Vector3 rightPalm = new Vector3(0.188f, -0.068f, 0.532f);
                 Quaternion plungerRot = Quaternion.Euler(-15f, -24f, 0f) * Quaternion.Euler(-90f, 0f, 0f);
                 const float plungerScale = 0.78f;
                 Vector3 gripHandleLocal = new Vector3(0f, 0.44f, 0f) * plungerScale;
                 model.transform.localRotation = plungerRot;
                 model.transform.localScale = Vector3.one * plungerScale;
-                model.transform.localPosition = rightPalm - plungerRot * gripHandleLocal;
+                model.transform.localPosition = RightPalm - plungerRot * gripHandleLocal;
             }
 
             if (vmLayer >= 0)
