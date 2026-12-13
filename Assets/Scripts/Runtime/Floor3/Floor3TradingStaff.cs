@@ -4,9 +4,8 @@ using UnityEngine;
 
 namespace HowToVibeCoder.Floor3
 {
-    // Visual occupants, not capture targets. A chair and a keyboard are both
-    // required: no employees floating in an aisle if the floor is rearranged.
-    public sealed class Floor3TradingStaff : MonoBehaviour
+    // Visual occupants, not capture targets. Each role needs its assigned work area.
+    public sealed partial class Floor3TradingStaff : MonoBehaviour
     {
         private Transform _spine, _neck;
         private Quaternion _spineRest, _neckRest;
@@ -26,6 +25,7 @@ namespace HowToVibeCoder.Floor3
             Seat(-10, 13, true, 1.72f, 4.7f, new Color32(245, 220, 178, 255));
             Seat(-15, 13, false, 1.82f, 7.3f, new Color32(226, 189, 176, 255));
             Seat(-10, 1, true, 1.79f, 2.4f, new Color32(172, 213, 203, 255));
+            InstallClerk(director, props.Find("f3_hr_kristina"));
 
             void Seat(float x, float z, bool glasses, float stature, float phase, Color tint, bool paired = false)
             {
@@ -70,7 +70,9 @@ namespace HowToVibeCoder.Floor3
             string key = glasses ? "f1_char_vibecoder_v2" : "f1_char_vibecoder";
             GameObject rig = RuntimeModelLoader.TryInstantiateModel("Floor1_AAA", key, transform);
             if (!rig) return false;
-            AaaGlbMeshFixer.SampleAnimationForShowcase(rig, "idle_loop", _phase * .29f);
+            // The authored idle is braced for action. Start the standing host
+            // from neutral hips, clavicles and level shoulders instead.
+            if (!_clerk) AaaGlbMeshFixer.SampleAnimationForShowcase(rig, "idle_loop", _phase * .29f);
             var anim = rig.GetComponentInChildren<Animation>();
             if (anim) anim.enabled = false;
             if (!AaaGlbMeshFixer.NormalizeSkinnedHeightAndGround(rig, height)) return false;
@@ -100,13 +102,14 @@ namespace HowToVibeCoder.Floor3
                         skin.SetPropertyBlock(block, i);
             }
 
-            if (_lead)
+            if (_lead || _clerk)
             {
                 // Inside the footprint of this desk bay, clear of the main aisle.
                 var body = gameObject.AddComponent<CapsuleCollider>();
                 body.radius = .21f;
                 body.height = 1.75f;
                 body.center = new Vector3(0f, .875f, 0f);
+                if (_clerk) return PrepareSheet(Bone("Head"));
                 _keys = desk.TransformPoint(.88f, 1.23f, .09f);
             }
             else
@@ -142,7 +145,8 @@ namespace HowToVibeCoder.Floor3
         {
             var game = GameStateManager.Instance;
             if (!_floor || !game || game.CurrentScreen != GameScreen.Playing) return;
-            Pose(_floor.Elapsed + _phase);
+            if (_clerk) ReviewSheet();
+            else Pose(_floor.Elapsed + _phase);
         }
 
         private void Pose(float t)
@@ -196,12 +200,39 @@ namespace HowToVibeCoder.Floor3
                 _elbowRest = hand ? hand.parent.localRotation : Quaternion.identity;
                 _handRest = hand ? hand.localRotation : Quaternion.identity;
             }
-            public void Reach(Vector3 key, Transform body, float side, float slope)
+            private void Reset()
             {
                 _hand.parent.parent.localRotation = _shoulderRest;
                 _hand.parent.localRotation = _elbowRest;
                 _hand.localRotation = _handRest;
+            }
+
+            public void Reach(Vector3 key, Transform body, float side, float slope)
+            {
+                Reset();
                 DeskReach.Place(_hand, _tip, key, body.forward, body.right, side, 1f, slope, _pinky);
+            }
+
+            // Target the underside with the palm, or a single row with the index.
+            // The elbow pole follows the body, even as the hand turns palm-up.
+            public void Present(Vector3 target, Quaternion basis, Vector3 right, float side, bool support)
+            {
+                Reset();
+                var axis = (_tip.position - _hand.position).normalized;
+                var across = Vector3.ProjectOnPlane(_tip.position - _pinky.position, axis).normalized;
+                var turn = basis * Quaternion.Inverse(Quaternion.LookRotation(axis, Vector3.Cross(axis, across)));
+                var contact = support ? Vector3.Lerp(_hand.position, (_tip.position + _pinky.position) * .5f, .8f) : _tip.position;
+                var wrist = target - turn * (contact - _hand.position);
+                var orientation = turn * _hand.rotation;
+                if (!DeskReach.PlaceWrist(_hand, wrist, right, side, 1f)) return;
+                var forearm = _hand.parent;
+                var axisOfRoll = _hand.position - forearm.position;
+                var span = _tip.position - _pinky.position;
+                var desired = orientation * _hand.InverseTransformDirection(span);
+                float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(span, axisOfRoll),
+                    Vector3.ProjectOnPlane(desired, axisOfRoll), axisOfRoll);
+                forearm.rotation = Quaternion.AngleAxis(roll * .75f, axisOfRoll) * forearm.rotation;
+                _hand.rotation = orientation;
             }
         }
     }

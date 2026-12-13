@@ -47,6 +47,25 @@ namespace HowToVibeCoder.Editor
             key.color = new Color(.94f, .97f, 1);
             key.spotAngle = 85;
             key.innerSpotAngle = 36;
+            // Cross-light the register from the arrival bay, not from behind
+            // the employee. Keep the four shadow maps on Kristina and the desks.
+            var register = root.Find("RegisterWash");
+            if (!register)
+            {
+                register = new GameObject("RegisterWash").transform;
+                register.SetParent(root, false);
+                register.gameObject.AddComponent<Light>();
+            }
+            register.position = new Vector3(-3.9f, 3.98f, 16.78f);
+            register.LookAt(new Vector3(-5f, 1.3f, 14.4f));
+            var wash = register.GetComponent<Light>();
+            wash.type = LightType.Spot;
+            wash.shadows = LightShadows.None;
+            wash.color = new Color(1f, .88f, .72f);
+            wash.spotAngle = 49;
+            wash.innerSpotAngle = 27;
+            wash.range = 6.9f;
+            wash.intensity = 22;
             foreach (float z in Centres)
             {
                 int bay = (int)(z + 2) / 4;
@@ -267,9 +286,9 @@ namespace HowToVibeCoder.Editor
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException(ScenePath);
             scene = EditorSceneManager.OpenScene(ScenePath);
             Transform hall = Architecture().Find(Group);
-            if (hall.childCount != Centres.Length * 3 + 1 || hall.GetComponentsInChildren<Collider>().Length != 0 ||
+            if (hall.childCount != Centres.Length * 3 + 2 || hall.GetComponentsInChildren<Collider>().Length != 0 ||
                 hall.GetComponentsInChildren<MeshRenderer>().Length != Centres.Length * 2 ||
-                hall.GetComponentsInChildren<Light>().Length != Centres.Length + 1)
+                hall.GetComponentsInChildren<Light>().Length != Centres.Length + 2)
                 throw new InvalidDataException("Concourse verification failed.");
             Debug.Log("[Concourse] Six illuminated bays verified");
         }

@@ -8,13 +8,28 @@ namespace HowToVibeCoder.Entities
         public static void Place(Transform hand, Transform fingertip, Vector3 key, Vector3 forward,
             Vector3 right, float side, float weight, float slope = 1f, Transform pinky = null)
         {
+            Vector3 wrist = key - (forward - Vector3.up * slope).normalized * Vector3.Distance(hand.position, fingertip.position);
+            if (!PlaceWrist(hand, wrist, right, side, weight)) return;
+            Quaternion handTurn = Quaternion.FromToRotation(fingertip.position - hand.position, key - hand.position);
+            hand.rotation = Quaternion.Slerp(Quaternion.identity, handTurn, weight) * hand.rotation;
+            if (pinky)
+            {
+                // Roll about the index finger, keeping its tip on the key and both thumbs inward.
+                var finger = (fingertip.position - hand.position).normalized;
+                var across = Vector3.ProjectOnPlane(fingertip.position - pinky.position, finger);
+                var inward = Vector3.ProjectOnPlane(-side * right, finger);
+                hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(across, inward, finger), finger) * hand.rotation;
+            }
+        }
+
+        internal static bool PlaceWrist(Transform hand, Vector3 wrist, Vector3 right, float side, float weight)
+        {
             Transform elbow = hand.parent;
             Transform shoulder = elbow.parent;
-            Vector3 wrist = key - (forward - Vector3.up * slope).normalized * Vector3.Distance(hand.position, fingertip.position);
             Vector3 reach = wrist - shoulder.position;
             float upper = Vector3.Distance(shoulder.position, elbow.position);
             float lower = Vector3.Distance(elbow.position, hand.position);
-            if (upper < 0.01f || lower < 0.01f || reach.sqrMagnitude < 0.0001f) return;
+            if (upper < 0.01f || lower < 0.01f || reach.sqrMagnitude < 0.0001f) return false;
 
             // Keep a soft elbow when the far keys fall outside the arm span.
             float length = Mathf.Clamp(reach.magnitude, Mathf.Abs(upper - lower) + 0.001f, upper + lower - 0.008f);
@@ -27,16 +42,7 @@ namespace HowToVibeCoder.Entities
             Vector3 reachableWrist = shoulder.position + axis * length;
             Quaternion elbowTurn = Quaternion.FromToRotation(hand.position - elbow.position, reachableWrist - elbow.position);
             elbow.rotation = Quaternion.Slerp(Quaternion.identity, elbowTurn, weight) * elbow.rotation;
-            Quaternion handTurn = Quaternion.FromToRotation(fingertip.position - hand.position, key - hand.position);
-            hand.rotation = Quaternion.Slerp(Quaternion.identity, handTurn, weight) * hand.rotation;
-            if (pinky)
-            {
-                // Roll about the index finger, keeping its tip on the key and both thumbs inward.
-                var finger = (fingertip.position - hand.position).normalized;
-                var across = Vector3.ProjectOnPlane(fingertip.position - pinky.position, finger);
-                var inward = Vector3.ProjectOnPlane(-side * right, finger);
-                hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(across, inward, finger), finger) * hand.rotation;
-            }
+            return true;
         }
     }
 }
