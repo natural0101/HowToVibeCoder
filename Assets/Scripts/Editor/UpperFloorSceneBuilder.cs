@@ -497,8 +497,9 @@ namespace HowToVibeCoder.Editor
             Hazard3(Floor3HazardKind.LiveCable,0,new Vector3(12,.1f,8),new Vector3(3,.3f,1));
             Hazard3(Floor3HazardKind.LiveCable,1,new Vector3(-12,.1f,-5),new Vector3(3,.3f,1));
             Place("f3_trading_terminal_0",new Vector3(0,0,-7),0,collision:true);S3(Floor3StationKind.BossStart,"BossStart",new Vector3(0,0,-6));
-            Place("upgrade_terminal",new Vector3(-22,0,-1),0,collision:true,folder:"Assets/Models/Upper_CAD/");
-            S3(Floor3StationKind.UpgradeTerminal,"UpgradeTerminal",new Vector3(-22,0,-.5f));
+            var arsenal = Place("upgrade_terminal",new Vector3(-22,0,-1),0,collision:true,folder:"Assets/Models/Upper_CAD/");
+            S3(Floor3StationKind.UpgradeTerminal, "UpgradeTerminal", arsenal.transform.TransformPoint(Vector3.forward * .3f),
+                size: new Vector3(.6f, 1.67f, .36f));
             Supply3(new Vector3(-22,0,-4),Floor3StationKind.Coffee,"КОФЕ / ПЕРЕРЫВ");
             Supply3(new Vector3(-22,0,-9),Floor3StationKind.ToolSupply,"ПАЯЛЬНИК / СЕРВИС");
             foreach(int side in new[]{-1,1})
@@ -709,8 +710,9 @@ namespace HowToVibeCoder.Editor
             S4(Floor4StationKind.Coffee,"Coffee",new Vector3(19.5f,0,-2.3f));S4(Floor4StationKind.ToolSupply,"ToolSupply",new Vector3(20.5f,0,-2.3f));
             DeskLabel("F4_SupplyCoffee","КОФЕ / ПЕРЕРЫВ",new Vector3(19.5f,.76f,-2.75f),180,.64f,.14f);
             DeskLabel("F4_SupplyToolSupply","ПАЯЛЬНИК / СЕРВИС",new Vector3(20.5f,.76f,-2.75f),180,.64f,.14f);
-            Place("upgrade_terminal",new Vector3(22,0,-3),0,collision:true,folder:"Assets/Models/Upper_CAD/");
-            S4(Floor4StationKind.UpgradeTerminal,"UpgradeTerminal",new Vector3(22,0,-2.5f));
+            var arsenal = Place("upgrade_terminal",new Vector3(22,0,-3),0,collision:true,folder:"Assets/Models/Upper_CAD/");
+            S4(Floor4StationKind.UpgradeTerminal, "UpgradeTerminal", arsenal.transform.TransformPoint(Vector3.forward * .3f),
+                size: new Vector3(.6f, 1.67f, .36f));
             var exitStation=S4(Floor4StationKind.Exit,"ExitStation",new Vector3(0,0,-22),size:new Vector3(1.8f,2,.7f));
             exitStation.ExitPresentation=_lunExit;
             var boss=Anchor("F4_NDAWarden",new Vector3(0,0,-15)).gameObject.AddComponent<NDAWardenBoss>();
