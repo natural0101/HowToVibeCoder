@@ -27,9 +27,9 @@ namespace HowToVibeCoder.Core
                     break;
                 case 4:
                     line = LocalizationDB.T(
-                        "Герой: Виктория у биометрического шлюза. Наш вахтёр меня в лицо знал. Даже без интернета.",
-                        "Hero: Viktoria’s at the biometric checkpoint. Our old guard knew my face. Worked offline, too.",
-                        "主角：维多利亚在生物识别关卡那儿。以前看门的大爷认得我这张脸。断网也认得。");
+                        "Герой: Бюро допуска справа. Наш вахтёр меня в лицо знал. Даже без интернета.",
+                        "Hero: Reception’s on the right. Our old guard knew my face. Worked offline, too.",
+                        "主角：接待处在右边。以前看门的大爷认得我这张脸。断网也认得。");
                     break;
                 default:
                     return false;

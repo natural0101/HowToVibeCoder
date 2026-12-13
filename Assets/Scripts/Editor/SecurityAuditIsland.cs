@@ -103,8 +103,43 @@ namespace HowToVibeCoder.Editor
                 new Color(1f, .86f, .68f), 24, 7.4f, 108);
             Pool("WaitingTable", new Vector3(-20.5f, 2.15f, 18.9f), new Vector3(-20.5f, .42f, 19.7f),
                 new Color(1f, .86f, .68f), 8f, 4.8f, 116);
+            FitRelief(parent);
             SecurityCameraSupports.Apply(architecture);
             OfficeGrounding.Bake(architecture.gameObject.scene, 4);
+        }
+
+        // Keep the artwork independent of the interactive desks. Its folded edges
+        // overlap the structural panel face without penetrating the metal dado.
+        static void FitRelief(Transform island)
+        {
+            const string id = "WestAcousticRelief";
+            var old = island.Find(id);
+            if (old) RemoveTrim(old);
+            var wall = new GameObject(id).transform;
+            wall.SetParent(island, false);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor4_CAD/f4_wave_relief.glb");
+            Check(prefab && !prefab.GetComponentInChildren<Collider>(true), "relief CAD");
+            var part = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, wall)).transform;
+            part.SetPositionAndRotation(new Vector3(-25.836f, 2.88f, 11.6f), Quaternion.Euler(0, 90, 0));
+            PrefabUtility.RecordPrefabInstancePropertyModifications(part);
+            var mesh = part.GetComponentsInChildren<MeshRenderer>().Single();
+            mesh.shadowCastingMode = ShadowCastingMode.Off;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(mesh);
+            foreach (float z in new[] { 7.48f, 11.6f, 15.72f })
+            {
+                var socket = new GameObject("Relief grazer").transform;
+                socket.SetParent(wall, false);
+                socket.SetPositionAndRotation(new Vector3(-24.68f, 4.62f, z),
+                    Quaternion.LookRotation(new Vector3(-1.04f, -1.83f, -.34f)));
+                var light = socket.gameObject.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.spotAngle = 110;
+                light.innerSpotAngle = 60;
+                light.color = new Color(1f, .84f, .68f);
+                light.shadows = LightShadows.None;
+                light.range = 4.4f;
+                light.intensity = 11;
+            }
         }
 
         static string[] Volumes(Scene scene) => scene.GetRootGameObjects()
@@ -118,6 +153,9 @@ namespace HowToVibeCoder.Editor
             Check(island && !island.GetComponentInChildren<Collider>(true) &&
                 island.GetComponentsInChildren<Light>().All(l => l.shadows == LightShadows.None), "clearance");
             var bodies = island.GetComponentsInChildren<MeshRenderer>();
+            var relief = bodies.Single(b => b.name == "f4_wave_relief").bounds;
+            Check(Mathf.Abs(relief.min.x + 25.84f) < .02f && relief.max.x > -25.62f &&
+                  relief.max.x < -25.55f && relief.min.y > 1.25f && relief.max.y < 4.50f, "relief wall clearance");
             var canopy = bodies.Single(b => b.name == "f4_audit_cloud").bounds;
             var pendants = bodies.Single(b => b.name == "f4_waiting_pendants").bounds;
             Check(Mathf.Abs(pendants.max.y - 7.14f) < .002f && pendants.min.y > 2.12f, "pendants");
@@ -134,7 +172,10 @@ namespace HowToVibeCoder.Editor
             Check(Volumes(scene).SequenceEqual(volumes), "gameplay volumes changed");
         }
 
-        public static void Refresh()
+        public static void Refresh() => Refresh(false);
+        public static void RefreshRelief() => Refresh(true);
+
+        static void Refresh(bool reliefOnly)
         {
             Check(Application.isBatchMode && !Application.isPlaying &&
                 Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1", "muted batch session required");
@@ -143,10 +184,15 @@ namespace HowToVibeCoder.Editor
                 Check(!SceneManager.GetSceneAt(i).isDirty, "unsaved editor scene");
             var scene = EditorSceneManager.OpenScene(Path);
             var volumes = Volumes(scene);
-            var props = Root(scene, "Floor4_Props");
-            foreach (string name in Choices) RemoveTrim(props.Find(name));
-            UpperFloorSceneBuilder.AuditLabels(props);
-            Apply(Root(scene, "Floor4_Architecture"));
+            var architecture = Root(scene, "Floor4_Architecture");
+            if (reliefOnly) FitRelief(architecture.Find(Group));
+            else
+            {
+                var props = Root(scene, "Floor4_Props");
+                foreach (string name in Choices) RemoveTrim(props.Find(name));
+                UpperFloorSceneBuilder.AuditLabels(props);
+                Apply(architecture);
+            }
             Verify(scene, volumes);
             EditorSceneManager.MarkSceneDirty(scene);
             Check(EditorSceneManager.SaveScene(scene), "could not save");

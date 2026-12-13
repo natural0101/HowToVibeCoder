@@ -54,12 +54,30 @@ namespace HowToVibeCoder.Floor4
             : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostExitHint
             : Boss && Boss.Defeated ? (Verdict == 0 ? VerdictObjective : LocalizationDB.T("Акт подписан. Открой аварийный выход у северного лифта.", "Report signed. Open the emergency exit by the north lift.", "报告已签署。打开北侧电梯旁的紧急出口。"))
             : BossActive ? Boss.Hint
-            : !Briefed && !LeaksSealed ? LocalizationDB.T("Найди Викторию у биометрического шлюза.", "Find Viktoria by the biometric checkpoint.")
-            : ReadyForBoss ? LocalizationDB.T("Утечки закрыты, личность подтверждена, сеть отключена. Открой архив NDA.", "Leaks sealed, identity verified, network disabled. Open the NDA archive.")
-            : !LeaksSealed ? FormatObjective(LocalizationDB.T("Журналы аудита {0}/3. Сравни улики и выбери причину утечки у Виктории.", "Audit logs {0}/3. Compare the evidence and identify the leak at Viktoria's desk.", "审计日志 {0}/3。比较证据，在维多利亚的桌旁判断泄漏原因。"), AuditCount)
+            : !Briefed && !LeaksSealed ? LocalizationDB.T("От лифта сразу направо. Поговори с Викторией в бюро допуска.", "Turn right out of the lift. Talk to Viktoria at reception.", "出电梯后立即右转。到接待处找维多利亚。")
+            : ReadyForBoss ? LocalizationDB.T("Вернись в главный коридор. Открой архив NDA на центральной стойке.", "Return to the main hall. Open the NDA archive at the centre stand.", "回到主走廊。在中央操作台打开保密档案室。")
+            : !LeaksSealed ? AuditObjective()
             : IdentityVerified ? LaserObjective()
-            : (KeyMask & 3) == 3 ? LocalizationDB.T("Оба биоключа у тебя. Пройди полиграф.", "You have both biometric keys. Complete the polygraph.", "你已拿到两枚生物密钥。去完成测谎测试。")
-            : FormatObjective(LocalizationDB.T("Биоключи: {0}/2   Лазерные узлы: {1}/3", "Biometric keys: {0}/2   Laser nodes: {1}/3", "生物密钥：{0}/2   激光节点：{1}/3"), (KeyMask & 1) + ((KeyMask >> 1) & 1), DisabledLaserCount);
+            : (KeyMask & 3) == 3 ? LocalizationDB.T("Оба биоключа у тебя. Пройди полиграф в стеклянной комнате за бюро.", "Both keys collected. Take the polygraph in the glass room past reception.", "两枚密钥已收集。到接待处后方的玻璃房做测谎测试。")
+            : (KeyMask & 1) == 0 ? LocalizationDB.T("Забери биоключ 1 за стойками аудита в бюро допуска.", "Take key 1 behind the audit stands at reception.", "到接待处审计台后方拿取密钥 1。")
+            : LocalizationDB.T("Биоключ 2 у журнала 3, рядом со шкафами архива.", "Key 2 is by log 3, near the archive cabinets.", "密钥 2 在日志 3 旁边，靠近档案柜。");
+
+        private string AuditObjective()
+        {
+            string instruction = SecurityDirectory.NextLog(AuditMask) switch
+            {
+                SecurityDirectory.Stop.Log1 => LocalizationDB.T("Журналы {0}/3. №1 у дальней стены за полиграфом, со стороны бюро.",
+                    "Logs {0}/3. No. 1 is by the far wall past the polygraph, on the reception side.", "日志 {0}/3。1 号在接待处这侧，测谎室后面的远墙边。"),
+                SecurityDirectory.Stop.Log2 => LocalizationDB.T("Журналы {0}/3. №2 у рабочих мест на другой стороне коридора.",
+                    "Logs {0}/3. No. 2 is by the desks across the main hall.", "日志 {0}/3。2 号在主走廊对面的办公桌旁。"),
+                SecurityDirectory.Stop.Log3 => LocalizationDB.T("Журналы {0}/3. №3 у белых шкафов, рядом с лестницей.",
+                    "Logs {0}/3. No. 3 is by the white cabinets near the stairs.", "日志 {0}/3。3 号在楼梯附近的白色档案柜旁。"),
+                _ => LocalizationDB.T("Журналы {0}/3. Выбери причину утечки на одной из двух стоек у Виктории.",
+                    "Logs {0}/3. Identify the leak at one of the two stands by Viktoria.", "日志 {0}/3。到维多利亚旁的两个审计台选择泄漏原因。")
+            };
+            return FormatObjective(instruction, AuditCount);
+        }
+
         private int DisabledLaserCount => (LaserMask & 1) + ((LaserMask >> 1) & 1) + ((LaserMask >> 2) & 1);
         private string LaserObjective()
         {
@@ -116,6 +134,8 @@ namespace HowToVibeCoder.Floor4
             }
             if (!Boss) Boss = FindFirstObjectByType<NDAWardenBoss>();
             _securityPanel.Bind(this);
+            SecurityDirectory.Install(this);
+            ViktoriaBriefingPose.Install(this);
             var g = GameStateManager.Instance;
             if (!g) return;
             g.CurrentFloor = 4; g.HasStartedShift = true;

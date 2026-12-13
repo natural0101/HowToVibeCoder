@@ -59,6 +59,7 @@ namespace HowToVibeCoder.Editor
             SecurityPassageBuilder.Apply(_root);
             SecurityCeiling.Apply(_root);
             SecurityAuditIsland.Apply(_root);
+            SecurityServiceBench.Apply(_root);
             Save(Floor4Path);
         }
 
@@ -574,7 +575,10 @@ namespace HowToVibeCoder.Editor
             BuildEastSkyline();
             // Controlled entry and two side corridors, with four-metre thresholds.
             foreach(float z in new[]{16f,8f,0f,-8f})Place("f4_portal_rib",new Vector3(0,0,z),parent:_root);
-            foreach(float x in new[]{-7f,7f})foreach(float z in new[]{18f,14f,6f,2f,-6f})Place("f4_wall",new Vector3(x,0,z),90,collision:true,parent:_root);
+            // The first western bay opens onto Viktoria from the lift, not behind the player.
+            foreach (float x in new[] { -7f, 7f })
+                foreach (float z in new[] { x < 0 ? 22f : 18f, 14f, 6f, 2f, -6f })
+                    Place("f4_wall",new Vector3(x,0,z),90,collision:true,parent:_root);
             // Two independent stairs climb toward the balcony. Every tread receives its own physical contact surface.
             foreach(int side in new[]{-1,1})
             {
@@ -688,9 +692,9 @@ namespace HowToVibeCoder.Editor
 
         static void Gameplay4(Transform entry)
         {
-            Character("f4_hr_viktoria",new Vector3(-13,0,15),180,1.76f);
+            Character("f4_hr_viktoria",new Vector3(-13,0,15),69,1.76f);
             Place("f4_contract_lectern",new Vector3(-13,0,13.6f),180,collision:true);
-            S4(Floor4StationKind.Briefing,"Briefing",new Vector3(-13,0,14.6f));
+            S4(Floor4StationKind.Briefing,"Briefing",new Vector3(-13,0,15),size:new Vector3(.86f,1.8f,.86f));
             Place("f4_contract_lectern",new Vector3(-14.4f,0,12.7f),0,collision:true);
             Place("f4_contract_lectern",new Vector3(-11.6f,0,12.7f),0,collision:true);
             S4(Floor4StationKind.LeakIntake,"LeakIntake",new Vector3(-14.4f,0,12.7f));
