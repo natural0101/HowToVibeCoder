@@ -61,6 +61,22 @@ def build():
         length('green',x-42,x+42,[(0,-256),(68,-256),(68,324),(63,328),(0,328)])
     length('green',-3152,3152,[(0,268),(86,268),(86,280),(81,285),(0,285)])
 
+    # The backs face a public aisle. Return the oak around a recessed acoustic
+    # lining, rather than exposing the unfinished dark faces of the four cases.
+    # Maximum 24 mm proud, within the reveal of the carpet behind the case.
+    length('green',-3230,3230,[(30,-268),(2326,-268),(2326,-260),(30,-260)])
+    for i in range(8):
+        x = (i-3.5)*798
+        length('felt',x-393,x+393,[(112,-272),(2198,-272),(2201,-269),
+                                   (2201,-268),(109,-268),(109,-269)])
+    for i in range(9):
+        x = (i-4)*798
+        loft('oak', [[(x+a,y,z) for a,z in [(-16,-268),(-16,-280),(-12,-284),
+                      (12,-284),(16,-280),(16,-268)]] for y in (90,2220)])
+    for y,h in ((66,48),(2220,104)):
+        length('oak',-3208,3208,[(y,-278),(y+4,-282),(y+h-4,-282),
+                                  (y+h,-278),(y+h,-268),(y,-268)])
+
     # Continuous under-cornice optic and rolled shield. Two broad end washes
     # supplement the original centre key in Unity, not one bulb per shelf.
     length('bronze',-3050,3050,[(2254,493),(2254,588),(2233,588),
@@ -98,7 +114,8 @@ def export():
         'oak':j.finish("Filing pale European oak",(.515,.361,.178),.48),
         'green':j.finish("Filing eucalyptus",(.019,.066,.049),.93),
         'brass':j.metal, 'bronze':j.dark,
-        'opal':j.finish("Filing opal wash",(.94,.84,.71),.37,glow=(1,.76,.48))
+        'opal':j.finish("Filing opal wash",(.94,.84,.71),.37,glow=(1,.76,.48)),
+        'felt':j.finish("Filing sage felt",(.15,.206,.175),.96)
     }
     parts = build()
     for key, mat in finishes.items():

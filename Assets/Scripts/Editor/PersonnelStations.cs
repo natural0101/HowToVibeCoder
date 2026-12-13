@@ -108,6 +108,7 @@ namespace HowToVibeCoder.Editor
             Wash(kiosk, "Entry downlight", new(0, 2.64f, .60f), new(0, .85f, 0), 2f);
 
             var frame = Mount(props, Case, Bank, Quaternion.identity);
+            ArchiveRug.Fit(frame);
             for (int i = 0; i < 2; i++)
             {
                 int side = 2 * i - 1;

@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
-    // East partitions have long, double-sided shells and shared plaster, trim and baseboard UVs.
+    // Both wings have long, double-sided shells and shared plaster, trim and baseboard UVs.
     // Sample the occupied room, not the centre of a solid wall.
     public static class InterviewLighting
     {
@@ -22,9 +22,12 @@ namespace HowToVibeCoder.Editor
         {
             var shell = scene.GetRootGameObjects().Single(r => r.name == "Floor2_HR_Architecture");
             var walls = shell.GetComponentsInChildren<MeshRenderer>().Where(r =>
-                r.name == "f2_wall_panel" && r.bounds.size.x > r.bounds.size.z && r.bounds.min.x > 3.9f &&
-                (Mathf.Abs(r.transform.position.z + 10) < .01f || Mathf.Abs(r.transform.position.z - 2) < .01f)).ToArray();
-            if (walls.Length != 4) throw new InvalidDataException("East partition count: " + walls.Length);
+                r.name == "f2_wall_panel" && r.bounds.size.x > r.bounds.size.z &&
+                ((r.bounds.min.x > 3.9f && (Mathf.Abs(r.transform.position.z + 10) < .01f ||
+                                           Mathf.Abs(r.transform.position.z - 2) < .01f)) ||
+                 (r.bounds.max.x < -3.9f && Mathf.Abs(r.transform.position.z - 4) < .01f))).ToArray();
+            if (walls.Length != 6 || walls.Count(r => r.bounds.center.x < 0) != 2)
+                throw new InvalidDataException("Unexpected interview and archive partition layout");
             return walls;
         }
 
@@ -40,7 +43,8 @@ namespace HowToVibeCoder.Editor
                     anchor = new GameObject(Sample).transform;
                     anchor.SetParent(panel, false);
                 }
-                anchor.position = new Vector3(original.bounds.center.x, 1.85f, panel.position.z < 0 ? -8.8f : .8f);
+                float roomZ = panel.position.z + (panel.position.z < 0 ? 1.2f : -1.2f);
+                anchor.position = new Vector3(original.bounds.center.x, 1.85f, roomZ);
                 var renderer = original;
                 // Existing lighting data binds by renderer ID on reopen. Replacing only the
                 // stale binding leaves the imported mesh, finishes and collision object intact.
