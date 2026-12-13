@@ -8,9 +8,14 @@ namespace HowToVibeCoder.Floor3
     // reverse the arrows, not the lettering. No screen-space beacons or colliders.
     public sealed class Floor3Wayfinding : OfficeDirectory<Floor3Wayfinding.Stop>
     {
-        public enum Stop { None, Exchange, A, B, C, Power, Farm }
+        public enum Stop { None, Exchange, A, B, C, Power, Farm, TradingWing, ServerWing }
         private Floor3Director _floor;
-        private Material _gold, _white;
+        protected override bool PointsTo(Stop sign, Stop next) => sign switch
+        {
+            Stop.TradingWing => next is Stop.Exchange or Stop.A or Stop.B,
+            Stop.ServerWing => next is Stop.C or Stop.Power,
+            _ => base.PointsTo(sign, next)
+        };
         // Walk down the trading aisles first, then cross to the server room once.
         // Cabinet indices are save identifiers: A=0, B=2, C=1, not alphabetical.
         private static Stop NextCabinet(int mask) =>
@@ -55,18 +60,18 @@ namespace HowToVibeCoder.Floor3
             _shell = Finish(new Color32(62, 70, 77, 255), true);
             _trim = Finish(new Color32(196, 159, 103, 255), true);
             _ink = Finish(new Color32(25, 33, 38, 255), false);
-            _gold = Finish(Amber, false);
-            _white = Finish(Ivory, false);
+            var toTrading = RouteInk(Stop.TradingWing, Ivory);
+            var toServers = RouteInk(Stop.ServerWing, Ivory);
 
             var junction = Pendant("Exchange directory", new Vector3(0, 3.04f, 14), 180, 5.86f, .58f, 4.65f);
             for (int face = 0; face < 2; face++)
             {
                 var side = Face(junction, face, .079f);
                 int right = face == 0 ? 1 : -1;
-                Arrow(side, right, _gold);
-                Arrow(side, -right, _white);
-                Letter(side, -1.40f * right, 1.90f, .29f, Stop.C, "СЕРВЕРНАЯ", "SERVERS", "机房");
-                Letter(side, 1.40f * right, 1.90f, .29f, Stop.Exchange, "БИРЖА", "EXCHANGE", "交易区");
+                Arrow(side, right, toTrading);
+                Arrow(side, -right, toServers);
+                Letter(side, -1.40f * right, 1.90f, .29f, Stop.ServerWing, "СЕРВЕРНАЯ", "SERVERS", "机房");
+                Letter(side, 1.40f * right, 1.90f, .29f, Stop.TradingWing, "БИРЖА", "EXCHANGE", "交易区");
                 Letter(side, 0, .54f, .39f, Stop.None, "03");
                 foreach (int dir in new[] { -1, 1 })
                     Plate(side, new Vector3(.35f * dir, 0, 0), .009f, .32f, .003f, _trim);
@@ -79,7 +84,7 @@ namespace HowToVibeCoder.Floor3
             var desk = Pendant("Exchange counter", new Vector3(-8, 2.67f, 15.32f), 231, 2.48f, .42f, 4.13f);
             Letter(Face(desk, 0, .079f), 0, 2.19f, .29f, Stop.Exchange, "КРИСТИНА", "KRISTINA", "克里斯蒂娜");
             Letter(Face(desk, 1, .079f), 0, 2.19f, .29f, Stop.Exchange, "КОТИРОВКИ", "QUOTES", "行情");
-            Plate(desk, new Vector3(0, -.214f, 0), 2.28f, .016f, .085f, _gold);
+            Plate(desk, new Vector3(0, -.214f, 0), 2.28f, .016f, .085f, Finish(Amber, false));
             var light = Node(desk, "Counter wash", new Vector3(0, -.23f, 0)).gameObject.AddComponent<Light>();
             light.transform.LookAt(new Vector3(-8, 1.05f, 15.6f));
             light.type = LightType.Spot;
@@ -103,7 +108,11 @@ namespace HowToVibeCoder.Floor3
                     Cabinet(station.transform.position + Vector3.back * .3f, stop);
                 }
                 else if (station.Kind == Floor3StationKind.PowerPanel)
-                    Cabinet(station.transform.position + Vector3.forward * .5f, Stop.Power);
+                {
+                    var centre = station.transform.position + Vector3.forward * .5f;
+                    Cabinet(centre, Stop.Power);
+                    PowerReadout(centre);
+                }
             }
         }
 
@@ -156,6 +165,98 @@ namespace HowToVibeCoder.Floor3
                 if (stop == Stop.Power) Letter(side, 0, .72f, .18f, stop, "ПИТАНИЕ", "POWER", "配电");
                 else Letter(side, 0, .72f, .22f, stop, "GPU " + stop);
             }
+            if (stop == Stop.Power) return;
+            // End-on approach along the desks. Mount the letter below the
+            // cap on the side of the cabinet, clear of the ceiling rail.
+            foreach (int dir in new[] { -1, 1 })
+            {
+                var cheek = Node(cap, "Aisle tag", new Vector3(.43f * dir, -.43f, 0), -90f * dir);
+                Plate(cheek, Vector3.zero, .30f, .31f, .016f, _trim);
+                Plate(cheek, Vector3.back * .009f, .28f, .29f, .005f, _ink);
+                Letter(Face(cheek, 0, .013f), 0, .21f, .23f, stop, stop.ToString());
+            }
+        }
+
+        private readonly Transform[] _latches = new Transform[3];
+        private readonly float[] _latchAngles = new float[3];
+        private bool _moving;
+        private readonly Material[] _lenses = new Material[3];
+        private MaterialPropertyBlock _interlockBlock;
+        private Renderer _interlock;
+        private int _interlockSlot, _lastBus = -1;
+        private static readonly int[] CabinetOrder = { 0, 2, 1 };
+
+        private void PowerReadout(Vector3 centre)
+        {
+            var bank = Node(transform, "Power panel readout", centre);
+            for (int i = 0; i < CabinetOrder.Length; i++)
+            {
+                int circuit = CabinetOrder[i];
+                float x = (i - 1) * .22f;
+                var mark = Node(bank, "Circuit", new Vector3(x, 1.481f, -.24f));
+                Letter(mark, 0, .115f, .053f, Stop.None, ((char)('A' + i)).ToString());
+                var latch = _latches[circuit] = Node(bank, "Rocker", new Vector3(x, 1.387f, -.277f));
+                Plate(latch, Vector3.zero, .104f, .069f, .042f, _shell);
+                _lenses[circuit] = Finish(Ivory, false);
+                Plate(latch, new Vector3(0, .008f, -.022f), .076f, .021f, .005f, _lenses[circuit]);
+            }
+            // Bind the unique master insert, not the identical red isolators
+            // on the pickup cabinets and the background service row.
+            var props = _floor.EntryAnchor ? _floor.EntryAnchor.parent : null;
+            if (props) BindInterlock(props);
+            UpdatePowerReadout(true);
+        }
+
+        private void BindInterlock(Transform props)
+        {
+            foreach (Transform prop in props)
+            {
+                if (prop.name != "f3_power_cabinet" || !prop.Find("f3_switch_bank") ||
+                    !prop.TryGetComponent<MeshRenderer>(out var shell)) continue;
+                var finishes = shell.sharedMaterials;
+                for (int i = 0; i < finishes.Length; i++)
+                {
+                    if (!finishes[i] || !finishes[i].name.StartsWith("Security interlock", System.StringComparison.Ordinal)) continue;
+                    _interlock = shell;
+                    _interlockBlock = new MaterialPropertyBlock();
+                    _interlockSlot = i;
+                    break;
+                }
+                break;
+            }
+        }
+
+        private void Update()
+        {
+            if (_floor && _latches[0]) UpdatePowerReadout(false);
+        }
+
+        private void UpdatePowerReadout(bool snap)
+        {
+            int state = (_floor.FuseMask & 7) | (_floor.PowerOnline ? 8 : 0);
+            bool changed = state != _lastBus;
+            if (!changed && !_moving && !snap) return;
+            _moving = false;
+            if (changed && _interlock)
+            {
+                var signal = _floor.PowerOnline ? new Color(.05f, 1.3f, 1.55f)
+                    : state == 7 ? new Color(1.7f, .72f, .065f) : new Color(1.1f, .06f, .022f);
+                Floor3Director.WriteCircuitSignal(_interlockBlock, _interlock, _interlockSlot, signal);
+            }
+            for (int i = 0; i < _latches.Length; i++)
+            {
+                bool seated = (state & (1 << i)) != 0;
+                if (changed)
+                    _lenses[i].SetColor("_BaseColor", !seated ? new Color(.16f, .19f, .21f) :
+                        _floor.PowerOnline ? new Color(.07f, 1.2f, 1.48f) : (Color)Amber);
+                float target = seated ? -23f : 23f;
+                if (_latchAngles[i] == target) continue;
+                float angle = snap ? target : Mathf.MoveTowards(_latchAngles[i], target, 300f * Time.deltaTime);
+                _latchAngles[i] = angle;
+                _latches[i].localRotation = Quaternion.Euler(angle, 0, 0);
+                _moving |= angle != target;
+            }
+            _lastBus = state;
         }
 
         // A flush insert sweeps off the centre runner BEFORE the copper pipe
@@ -186,10 +287,11 @@ namespace HowToVibeCoder.Floor3
             inlay.RecalculateNormals();
             _owned.Add(inlay);
             var root = Node(transform, "Exchange inlay", Vector3.zero);
-            Render(root, inlay, _gold);
+            var guide = RouteInk(Stop.Exchange, new Color32(99, 103, 106, 255));
+            Render(root, inlay, guide);
             for (int side = -1; side <= 1; side += 2)
             {
-                var joint = Plate(root, new Vector3(-6.36f, .012f, 16.15f + side * .136f), .46f, .09f, .007f, _gold);
+                var joint = Plate(root, new Vector3(-6.36f, .012f, 16.15f + side * .136f), .46f, .09f, .007f, guide);
                 joint.localRotation = Quaternion.Euler(0, -side * 45, 0) * Quaternion.Euler(90, 0, 0);
             }
         }

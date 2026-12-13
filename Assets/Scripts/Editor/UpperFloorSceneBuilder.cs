@@ -35,6 +35,7 @@ namespace HowToVibeCoder.Editor
             var entry=Begin(3);
             var shaftCover=Architecture3();
             Gameplay3(entry,shaftCover);
+            TradingSwitchgear.Fit(_props);
             DepartmentEnvironmentFitoutBuilder.Build(3,_props);
             FinishTradingDisplays();
             Systems();

@@ -160,6 +160,7 @@ namespace HowToVibeCoder.Floor3
                 return _bossHint.text;
             }
         }
+        private KristinaBriefingPose _kristina;
         private void Awake() { Instance = this; CampaignHud.Source = this; CampaignProgress.Active = this; }
         private void OnDestroy()
         {
@@ -175,6 +176,7 @@ namespace HowToVibeCoder.Floor3
             if (!Boss) Boss = FindFirstObjectByType<MinerLeviathanBoss>();
             BindTradingFloor();
             Floor3TradingStaff.Install(this);
+            _kristina = KristinaBriefingPose.Install(this);
             Floor3Wayfinding.Install(this);
             RefreshCircuitSignals(snap: true);
             var gsm = GameStateManager.Instance;
@@ -401,6 +403,7 @@ namespace HowToVibeCoder.Floor3
         }
         internal static void ShowBriefing()
         {
+            if (Instance && Instance._kristina) Instance._kristina.Explain();
             Banner("Кристина: Два предохранителя здесь, у трейдеров. Третий в серверной. Когда вернёшь питание и охлаждение, подтверди котировки за моим столом.",
                 "Kristina: Two fuses are here among the trading desks. The third is in the server room. Restore power and cooling, then confirm the quotes at my desk.",
                 "克里斯蒂娜：交易区有两枚保险丝，机房里还有一枚。恢复供电和冷却后，回我的办公桌确认行情。");

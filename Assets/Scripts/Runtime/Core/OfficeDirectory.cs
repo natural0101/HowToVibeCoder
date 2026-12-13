@@ -9,6 +9,7 @@ namespace HowToVibeCoder.Core
     public abstract class OfficeDirectory<TStop> : MonoBehaviour where TStop : struct, System.Enum
     {
         private readonly List<(TextMeshPro label, string ru, string en, string zh, TStop stop)> _labels = new();
+        private readonly List<(Material ink, TStop stop, Color idle)> _accents = new();
         protected readonly List<Object> _owned = new();
         protected TMP_FontAsset _latin;
         private TMP_FontAsset _chinese;
@@ -19,6 +20,16 @@ namespace HowToVibeCoder.Core
         private string _language;
 
         protected abstract TStop Destination();
+
+        protected virtual bool PointsTo(TStop sign, TStop next) =>
+            !EqualityComparer<TStop>.Default.Equals(sign, default) && EqualityComparer<TStop>.Default.Equals(sign, next);
+
+        protected Material RouteInk(TStop stop, Color idle)
+        {
+            var ink = Finish(idle, false);
+            _accents.Add((ink, stop, idle));
+            return ink;
+        }
 
         protected void LateUpdate() => Refresh();
 
@@ -35,8 +46,10 @@ namespace HowToVibeCoder.Core
                     item.label.font = LocalizationDB.IsZh ? _chinese : _latin;
                     item.label.text = LocalizationDB.T(item.ru, item.en, item.zh);
                 }
-                item.label.color = !EqualityComparer<TStop>.Default.Equals(item.stop, default) && EqualityComparer<TStop>.Default.Equals(item.stop, next) ? Amber : Ivory;
+                item.label.color = PointsTo(item.stop, next) ? Amber : Ivory;
             }
+            foreach (var accent in _accents)
+                accent.ink.SetColor("_BaseColor", PointsTo(accent.stop, next) ? (Color)Amber : accent.idle);
             _next = next;
             _language = language;
         }
