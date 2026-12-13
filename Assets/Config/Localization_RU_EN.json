@@ -1748,7 +1748,7 @@
     "[E] Опечатать архив и подписать акт": "[E] Seal the archive and sign the report",
     "[E] Передать архив на внутренний аудит": "[E] Release archive for internal audit",
     "[E] Забрать пропуск: завершить этаж 4": "[E] Collect pass: complete floor 4",
-    "ЧЕТЫРЕ КАМЕРЫ ДЕРЖАТ ЩИТ. ПОДНИМИСЬ НА БАЛКОН И РАЗБЕЙ ИХ!": "FOUR CAMERAS HOLD THE SHIELD. USE THE BALCONY AND DESTROY THEM!",
+    "КАМЕРЫ ЩИТА: {0}/4. ПОДНИМИСЬ НА БАЛКОН И РАЗБЕЙ ИХ!": "SHIELD CAMERAS LEFT: {0}/4. DESTROY THEM FROM THE BALCONY!",
     "КАМЕРЫ ОСЛЕПЛИ. ХРАНИТЕЛЬ СПУСКАЕТСЯ!": "CAMERAS BLINDED. THE WARDEN IS DESCENDING!",
     "ПРОТОКОЛ ЛИКВИДАЦИИ! УКЛОНИСЬ ОТ РЫВКА И БЕЙ В ПАУЗЕ!": "PURGE PROTOCOL! DODGE THE CHARGE AND STRIKE DURING RECOVERY!",
     "ЩИТ СНЯТ. ПЕРЕПРЫГНИ УДАР И АТАКУЙ ХРАНИТЕЛЯ!": "SHIELD DOWN. JUMP THE SLAM AND ATTACK THE WARDEN!",

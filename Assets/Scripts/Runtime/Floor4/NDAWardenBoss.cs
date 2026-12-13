@@ -23,7 +23,19 @@ namespace HowToVibeCoder.Floor4
         public float RemainingDroneHealth { get { float sum = 0; foreach (float hp in _droneHealth) sum += hp; return sum; } }
         public int Phase => RemainingDroneHealth > 0 ? 1 : Health > MaxHealth * .33f ? 2 : 3;
         public bool Grounded => Active && RemainingDroneHealth <= 0 && _landing <= 0;
-        public string Hint => Phase == 1 ? LocalizationDB.T("ЧЕТЫРЕ КАМЕРЫ ДЕРЖАТ ЩИТ. ПОДНИМИСЬ НА БАЛКОН И РАЗБЕЙ ИХ!", "FOUR CAMERAS HOLD THE SHIELD. USE THE BALCONY AND DESTROY THEM!")
+        private (string language, int count, string text) _cameraHint;
+
+        private string CameraHint()
+        {
+            int count = 0;
+            foreach (float hp in _droneHealth) if (hp > 0) count++;
+            string language = LocalizationDB.CurrentLanguage;
+            if (_cameraHint.language != language || _cameraHint.count != count)
+                _cameraHint = (language, count, LocalizationDB.FormatT("КАМЕРЫ ЩИТА: {0}/4. ПОДНИМИСЬ НА БАЛКОН И РАЗБЕЙ ИХ!", "SHIELD CAMERAS LEFT: {0}/4. DESTROY THEM FROM THE BALCONY!", count));
+            return _cameraHint.text;
+        }
+
+        public string Hint => Phase == 1 ? CameraHint()
             : _landing > 0 ? LocalizationDB.T("КАМЕРЫ ОСЛЕПЛИ. ХРАНИТЕЛЬ СПУСКАЕТСЯ!", "CAMERAS BLINDED. THE WARDEN IS DESCENDING!")
             : Phase == 3 ? LocalizationDB.T("ПРОТОКОЛ ЛИКВИДАЦИИ! УКЛОНИСЬ ОТ РЫВКА И БЕЙ В ПАУЗЕ!", "PURGE PROTOCOL! DODGE THE CHARGE AND STRIKE DURING RECOVERY!")
             : LocalizationDB.T("ЩИТ СНЯТ. ПЕРЕПРЫГИВАЙ КРУГ, УХОДИ В СТОРОНУ ОТ РЫВКА!", "SHIELD DOWN. JUMP THE RING, SIDESTEP THE CHARGE!", "护盾已破。跳过冲击环，向侧面躲开冲锋！");

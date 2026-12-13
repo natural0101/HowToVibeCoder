@@ -159,7 +159,14 @@ namespace HowToVibeCoder.Editor
                     P.RecoverFromKnockout(); Check(Vector3.Distance(P.transform.position, F4.RespawnPosition) < .5f, "Floor 4 knockout returns to security checkpoint");
                     Check(F4.Boss.RemainingDroneHealth == F4.Boss.DroneMaxHealth * 4, "Retry restores all four cameras");
                     await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), F4.Arena, Station4(Floor4StationKind.BossStart), () => F4.Boss.Active);
-                    await loop.Frames(65); for (int i = 0; i < 4; i++) F4.Boss.DamageDrone(i, Hit(10000)); await loop.Frames(45);
+                    await loop.Frames(65);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        Check(F4.BossHint.Contains($"{4 - i}/4"), $"Warden hint counts {4 - i} surviving cameras");
+                        F4.Boss.DamageDrone(i, Hit(10000));
+                    }
+                    Check(!F4.BossHint.Contains("/4"), "Camera count disappears during landing");
+                    await loop.Frames(45);
                     Check(F4.Boss.Grounded && F4.Boss.Phase == 2, "Destroying four cameras brings Warden to lower arena");
                     for (int i = 0; i < 50 && F4.Boss.Phase == 2; i++)
                         F4.Boss.ApplyDamage(Hit(F4.Boss.MaxHealth * .02f));

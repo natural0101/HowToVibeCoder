@@ -674,7 +674,6 @@ namespace HowToVibeCoder.UI
                     break;
                 case GameScreen.Playing:
                     UpdatePlayingHud();
-                    UpdateBossBar();
                     break;
                 case GameScreen.Wardrobe:
                     if (_wardrobeRandomButton && _wardrobeRandomButton.isActiveAndEnabled &&
@@ -2419,6 +2418,14 @@ namespace HowToVibeCoder.UI
                 var downedRect = (RectTransform)_hudDownedBannerObj.transform;
                 downedRect.anchoredPosition = new Vector2(0f, Mathf.Max(242f, top + HudDownedGap));
             }
+        }
+
+        private void LateUpdate()
+        {
+            // Damage and phase callouts can arrive after this HUD's Update.
+            // Sample the bar only once, after all gameplay Updates, before canvas rendering.
+            var game = GameStateManager.Instance;
+            if (game && game.CurrentScreen == GameScreen.Playing) UpdateBossBar();
         }
 
         private void UpdateBossBar()
