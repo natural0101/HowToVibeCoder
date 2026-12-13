@@ -43,6 +43,8 @@ namespace HowToVibeCoder.Editor
             DepartmentSpatialDepthBuilder.Build(3);
             UpperFloorTaskLightingBuilder.PolishReadability(3);
             TradingConcourse.Apply(_root);
+            TradingArchive.Fit(_root);
+            TradingRackService.Fit(_props);
             Save(Floor3Path);
         }
         [MenuItem("HowToVibeCoder/Build Floor 4 Security Scene")]
