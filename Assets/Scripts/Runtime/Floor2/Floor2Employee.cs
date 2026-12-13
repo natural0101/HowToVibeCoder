@@ -213,7 +213,12 @@ namespace HowToVibeCoder.Floor2
             if (delta.sqrMagnitude < .04f) return;
             Floor2Movement.Move(transform, delta.normalized * Mathf.Min(speed * dt, delta.magnitude), .35f, 1.7f);
         }
-        private bool ClearSight(Vector3 point, Transform player)
+        // Cast back from eye level: the operator may stand in front of the
+        // controls, but glass and walls must still separate the two rooms.
+        internal bool CanSeeLamp(Transform pivot) =>
+            ClearSight(pivot.position, pivot, PlayerFPSController.Instance ? PlayerFPSController.Instance.transform : null);
+
+        private bool ClearSight(Vector3 point, Transform target, Transform operatorRoot = null)
         {
             var origin = transform.position + Vector3.up * 1.35f;
             var ray = point - origin; float length = ray.magnitude;
@@ -223,7 +228,8 @@ namespace HowToVibeCoder.Floor2
             for (int i = 0; i < count; i++)
             {
                 var hit = _sightHits[i].collider;
-                if (!hit || hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(player)) continue;
+                if (!hit || hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(target) ||
+                    (operatorRoot && hit.transform.IsChildOf(operatorRoot))) continue;
                 return false; // Physical glass is a barrier, regardless of its visual transparency.
             }
             return true;

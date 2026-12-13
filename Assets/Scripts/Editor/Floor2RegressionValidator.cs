@@ -236,7 +236,17 @@ namespace HowToVibeCoder.Editor
                     Check(!remote.ApplyDamage(Hit(300)) && remote.Ego == ego, "Camera-off remote worker resists unrevealed attacks");
                     remote.ApplyCounter(Floor2Counter.Blanket, remote.transform.position);
                     Check(remote.CameraHidden && !remote.CanInteract() && remote.Ego == ego, "Blanket cannot bypass the camera");
-                    remote.ApplyCounter(Floor2Counter.Light, remote.transform.position); Check(!remote.CameraHidden && remote.CanSign, "Ring-light counter reveals remote worker");
+                    var rings = Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsSortMode.None)
+                        .Where(s => s.Kind == Floor2StationKind.RingLight).ToArray();
+                    Check(rings.Length == 2 && rings.All(s => s.Lamp && s.Lamp.isActiveAndEnabled), "Both ring lights emit");
+                    var arenaRing = rings.Single(s => s.StationId == "arena_light");
+                    var interviewRing = rings.Single(s => s.StationId == "interview_light");
+                    float rest = interviewRing.Lamp.intensity;
+                    arenaRing.Flash();
+                    Check(remote.CameraHidden && !remote.CanSign, "Pitch ring cannot reveal an employee through a partition");
+                    interviewRing.Flash();
+                    Check(interviewRing.Lamp.intensity > rest && !remote.CameraHidden && remote.CanSign,
+                        "Interview lamp actually flashes and reveals the remote worker");
                     remote.ApplyDamage(Hit(300)); remote.Interact(P.gameObject); Check(D.InterviewVerified && D.SubmitInterview(), "Revealed remote worker completes interview branch");
                     var cat = Employee(Floor2EmployeeRole.CatTeamLead);
                     for (int i = 0; i < 3; i++) cat.LureTo(cat.transform.position, 12);

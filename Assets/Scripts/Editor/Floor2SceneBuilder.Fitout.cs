@@ -10,6 +10,29 @@ namespace HowToVibeCoder.Editor
 {
     public static partial class Floor2SceneBuilder
     {
+        static Vector3 PitchBenchPosition(float side) => new Vector3(side * 4.88f, 0f, -17.27f);
+
+        internal static void FitPitchBenches(Scene scene)
+        {
+            var architecture = scene.GetRootGameObjects().Single(root => root.name == "Floor2_HR_Architecture");
+            var benches = architecture.transform.Cast<Transform>().Where(t => t.name == "f2_pitch_bench")
+                .OrderBy(t => t.position.x).ToArray();
+            if (benches.Length != 2 || benches.Any(t => !t.GetComponent<BoxCollider>() ||
+                PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t) != Models + "f2_pitch_bench.glb"))
+                throw new System.InvalidOperationException("Expected two pitch bench prefabs with local box colliders.");
+
+            // Keep the seat height and fit even the outer box corners inside the curved glass.
+            for (int i = 0; i < benches.Length; i++)
+            {
+                var bench = benches[i];
+                int side = i == 0 ? -1 : 1;
+                bench.SetPositionAndRotation(PitchBenchPosition(side), Quaternion.Euler(0f, side * 115f, 0f));
+                bench.localScale = new Vector3(.60f, 1f, .63f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(bench);
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+        }
+
         static void BuildArchitectureRenovated()
         {
             Place("f2_floor_field",Vector3.zero,parent:_architecture);
@@ -72,8 +95,9 @@ namespace HowToVibeCoder.Editor
                 var radial=Quaternion.Euler(0,angle,0)*Vector3.forward*6;
                 var c=PhysicsBoxObject("PitchGlazingCollision",new Vector3(0,1.575f,-15)+radial,new Vector3(2.08f,3.15f,.08f));c.transform.rotation=Quaternion.Euler(0,angle,0);
             }
-            Place("f2_pitch_bench",new Vector3(-4.8f,0,-17.50f),-90f,Vector3.one,true,_architecture);
-            Place("f2_pitch_bench",new Vector3(4.8f,0,-15f),90f,Vector3.one,true,_architecture);
+            foreach (int side in new[] { -1, 1 })
+                Place("f2_pitch_bench",PitchBenchPosition(side),collision:true,parent:_architecture);
+            FitPitchBenches(_architecture.gameObject.scene);
             var entryPortal=Place("elevator_lobby_facade_floor2",new Vector3(0,0,22.7f),180,parent:_architecture,folder:"Assets/Models/Environment/");
             var exitPortal=Place("elevator_lobby_facade_floor2",new Vector3(0,0,-23),0,parent:_architecture,folder:"Assets/Models/Environment/");
             UpperLiftCabinBuilder.Attach(entryPortal);UpperLiftCabinBuilder.Attach(exitPortal);

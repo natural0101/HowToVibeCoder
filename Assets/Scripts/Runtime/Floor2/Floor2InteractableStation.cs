@@ -407,16 +407,19 @@ namespace HowToVibeCoder.Floor2
             if (boss && boss.Active) _aimBeforeEncounter ??= pivot.localRotation;
             Vector3 target = boss && boss.Active ? boss.transform.position + Vector3.up * 1.8f : pivot.position + pivot.forward * 7f;
             float closest = 16f;
+            var employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None);
             if (!boss || !boss.Active)
-                foreach (var employee in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
+                foreach (var employee in employees)
                 {
                     float distance = Vector3.Distance(employee.transform.position, pivot.position);
-                    if (!employee.Resolved && distance < closest && employee.Role == Floor2EmployeeRole.CameraOffRemote)
+                    if (!employee.Resolved && distance < closest && employee.Role == Floor2EmployeeRole.CameraOffRemote
+                        && employee.CanSeeLamp(pivot))
                     { closest = distance; target = employee.transform.position + Vector3.up * 1.3f; }
                 }
             if ((target - pivot.position).sqrMagnitude > .01f) pivot.rotation = Quaternion.LookRotation(target - pivot.position);
-            foreach (var employee in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
-                if (InFlashCone(pivot, employee.transform.position + Vector3.up)) employee.ApplyCounter(Floor2Counter.Light, pivot.position);
+            foreach (var employee in employees)
+                if (InFlashCone(pivot, employee.transform.position + Vector3.up) && employee.CanSeeLamp(pivot))
+                    employee.ApplyCounter(Floor2Counter.Light, pivot.position);
             if (boss && boss.Active && InFlashCone(pivot, boss.transform.position + Vector3.up * 1.8f)) boss.Flash(6f);
             _flashRemaining = .2f; _cooldown = 3f;
             if (Lamp) Lamp.intensity = _lampRest + 20f;

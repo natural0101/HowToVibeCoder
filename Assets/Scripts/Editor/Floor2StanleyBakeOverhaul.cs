@@ -1098,6 +1098,7 @@ namespace HowToVibeCoder.Editor
         {
             ClearPitchArenaRestroomIntrusions();
             var zone = RequireDetailObject("Zone_02_RestroomWC").transform;
+            Floor2SceneBuilder.FitPitchBenches(zone.gameObject.scene);
             var baffleTrim = zone.Find("WC_PrivacyBaffleTrim");
             if (baffleTrim != null) UnityEngine.Object.DestroyImmediate(baffleTrim.gameObject);
             ApplyVanityFinishes(zone);
@@ -1128,11 +1129,6 @@ namespace HowToVibeCoder.Editor
                         }
                     }
                     if (hits) toDestroy.Add(t.gameObject);
-                }
-                else if (n.StartsWith("f2_pitch_bench", StringComparison.Ordinal) && t.position.x < -3.8f && t.position.z > -17.3f)
-                {
-                    t.position = new Vector3(-4.8f, 0f, -17.50f);
-                    EditorUtility.SetDirty(t);
                 }
             }
             foreach (var go in toDestroy)
@@ -2520,7 +2516,7 @@ namespace HowToVibeCoder.Editor
             // Disable any leftover stray unshadowed interior PointLights on the ceiling
             foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
             {
-                if (l == null || l.type == LightType.Directional) continue;
+                if (l == null || l.type == LightType.Directional || PitchTrack.IsPractical(l)) continue;
                 l.gameObject.SetActive(false);
             }
 
