@@ -405,6 +405,7 @@ namespace HowToVibeCoder.Editor
                 string pn = r.transform.parent != null ? r.transform.parent.name.ToLowerInvariant() : "";
                 string combined = nm + " " + pn;
 
+                if (combined.Contains("f2_arena_oak_floor")) continue; // Dedicated full-size plank layout, not a tiled wall veneer.
                 if (combined.Contains("glass") || combined.Contains("window") || combined.Contains("light") ||
                     combined.Contains("elevator") || combined.Contains("skyline") || combined.Contains("moss") ||
                     combined.Contains("hatch_lid") || combined.Contains("sign") || combined.Contains("bench"))

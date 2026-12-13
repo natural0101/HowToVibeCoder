@@ -108,7 +108,7 @@ namespace HowToVibeCoder.Editor
             // Reception is actively used: paperwork and a real desk lamp sit on the counter.
             Place("intake_folders",new Vector3(-12.72f,1.095f,9.58f),20,folder:"Assets/Models/Floor1_AAA/Arch_Detail/");
             Place("f1_cad_desk_lamp",new Vector3(-11.25f,1.095f,9.85f),0,folder:"Assets/Models/Floor1_AAA/Arch_Detail/");
-            foreach(int side in new[]{-1,1})Place("f2_product_board",new Vector3(side*6.2f,0,-21.7f),0,collision:true);
+            foreach(int side in new[]{-1,1})Place("f2_product_board",PitchTrack.BoardPosition(side),0,collision:true);
             Place("upgrade_terminal",new Vector3(-18,0,6.5f),0,collision:true,folder:"Assets/Models/Upper_CAD/");
             Station(Floor2StationKind.UpgradeTerminal,"UpgradeTerminal",new Vector3(-18,0,7.0f),new Vector3(.65f,1.6f,.5f));
             Label("F2_EntranceTitle","02  ДИЗАЙН И ПРОДУКТ",entryPortal.transform.TransformPoint(new Vector3(0,3.20f,.84f)),0,2.15f,.28f);

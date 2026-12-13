@@ -24,6 +24,64 @@ namespace HowToVibeCoder.Editor
                    (lamp.transform.parent && lamp.transform.parent.name == Rig);
         }
 
+        // The glTF packs the 12.2 m top into one quadrant alongside the side
+        // strips. Read the actual UV bounds rather than stretching one walnut knot.
+        private static void FitOak(Transform room)
+        {
+            var platform = room.Find("f2_arena_oak_floor").GetComponentInChildren<MeshRenderer>();
+            var mesh = platform.GetComponent<MeshFilter>().sharedMesh;
+            var uv = mesh.uv;
+            var vertices = mesh.vertices;
+            var min = Vector2.one;
+            var max = Vector2.zero;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                if (vertices[i].y < mesh.bounds.max.y - .0001f) continue;
+                min = Vector2.Min(min, uv[i]);
+                max = Vector2.Max(max, uv[i]);
+            }
+            Vector2 size = max - min;
+            if (Mathf.Abs(size.x - .48f) > .001f || Mathf.Abs(size.y - .48f) > .001f)
+                throw new InvalidDataException("Platform UV bounds: " + min + " / " + max);
+
+            Texture2D Load(string name, bool normal)
+            {
+                string src = "Assets/Textures/Floor2/" + name + ".png";
+                var importer = (TextureImporter)AssetImporter.GetAtPath(src);
+                var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                if (importer.textureType != type || importer.anisoLevel != 8 || importer.wrapMode != TextureWrapMode.Clamp)
+                {
+                    importer.textureType = type;
+                    importer.sRGBTexture = !normal;
+                    importer.anisoLevel = 8;
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    importer.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(src);
+            }
+            var albedo = Load("PitchOak", false);
+            var normalMap = Load("PitchOakNormal", true);
+            const string asset = "Assets/Materials/Generated/PitchOak.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(asset);
+            if (!mat)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "PitchOak" };
+                AssetDatabase.CreateAsset(mat, asset);
+            }
+            Vector2 scale = new Vector2(1f / size.x, 1f / size.y);
+            mat.SetTexture("_BaseMap", albedo);
+            mat.SetTextureScale("_BaseMap", scale);
+            mat.SetTextureOffset("_BaseMap", -Vector2.Scale(min, scale));
+            mat.SetTexture("_BumpMap", normalMap);
+            mat.EnableKeyword("_NORMALMAP");
+            mat.SetFloat("_BumpScale", .76f);
+            mat.SetFloat("_Smoothness", .34f);
+            EditorUtility.SetDirty(mat);
+            AssetDatabase.SaveAssetIfDirty(mat);
+            platform.sharedMaterial = mat;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(platform);
+        }
+
         internal static void Fit(Scene scene)
         {
             var roots = scene.GetRootGameObjects();
@@ -93,15 +151,62 @@ namespace HowToVibeCoder.Editor
             }
             Beam("Hatch bounce", centre + Vector3.up * 2.8f, centre + Vector3.up * 4.32f,
                 pearl, 1.45f, 6.6f, 158f);
+            FitSurfaces(scene);
         }
 
-        public static void Refresh()
+        // Two wheeled boards sit in front of the planters, outside the sliding
+        // door pockets. Their printed UVs overlap and are not lightmap UVs.
+        internal static Vector3 BoardPosition(int side) => new Vector3(side * 5.79f, 0, -21.28f);
+
+        private static void FitSurfaces(Scene scene)
+        {
+            var roots = scene.GetRootGameObjects();
+            var room = roots.Single(o => o.name == "Floor2_HR_Architecture").transform;
+            FitOak(room);
+            var track = room.Find(Rig);
+            var boards = roots.Single(o => o.name == "Floor2_HR_Props")
+                .GetComponentsInChildren<MeshRenderer>().Where(r => r.name == "f2_product_board").ToArray();
+            if (boards.Length != 2) throw new InvalidDataException("Expected two pitch workboards");
+            foreach (int side in new[] { -1, 1 })
+            {
+                var board = boards.Single(r => r.transform.position.x * side > 0);
+                board.transform.position = BoardPosition(side);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(board.transform);
+                Floor2StanleyBakeOverhaul.UseBakedProbes(board);
+
+                // Reuse the rear crosslight sockets; feather the pool just beyond the print.
+                string label = "Sprint wash " + side;
+                var prior = track.Find(label);
+                var light = prior ? prior.GetComponent<Light>() : new GameObject(label).AddComponent<Light>();
+                light.transform.SetParent(track, false);
+                light.transform.position = track.GetComponentsInChildren<Light>()
+                    .Single(l => l.name == "Stage crosslight " + side + "/-1").transform.position;
+                light.transform.forward = board.bounds.center + Vector3.up * .39f - light.transform.position;
+                light.type = LightType.Spot;
+                light.spotAngle = 46f;
+                light.innerSpotAngle = 22f;
+                light.range = 6.9f;
+                light.intensity = 36f;
+                light.color = new Color(1f, .96f, .90f);
+                light.shadows = LightShadows.None;
+            }
+        }
+
+        public static void RefreshSurfaces() => RefreshScene(false);
+        public static void Refresh() => RefreshScene(true);
+
+        private static void RefreshScene(bool rebuildTrack)
         {
             var scene = EditorSceneManager.OpenScene(Floor2SceneBuilder.ScenePath);
             int Count() => scene.GetRootGameObjects().Sum(r => r.GetComponentsInChildren<Collider>(true).Length);
             int before = Count();
-            Floor2SceneBuilder.FitPitchBenches(scene);
-            Fit(scene);
+            if (rebuildTrack)
+            {
+                Floor2SceneBuilder.FitPitchBenches(scene);
+                Fit(scene);
+            }
+            else FitSurfaces(scene);
+            OfficeGrounding.Bake(scene, 2);
             if (before != Count() || !EditorSceneManager.SaveScene(scene)) throw new IOException("Pitch geometry");
             Debug.Log("PITCH_TRACK_OK " + before);
         }

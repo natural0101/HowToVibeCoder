@@ -23,9 +23,9 @@ namespace HowToVibeCoder.Editor
             var vertices = new List<Vector3>();
             var uv = new List<Vector2>();
             var indices = new List<int>();
-            void Patch(Transform t, float x, float width, float depth, float floorHeight = 0f)
+            void Patch(Transform t, float x, float width, float depth, float floorHeight = 0f, float z = 0f)
             {
-                var origin = t.TransformPoint(x, 0, 0);
+                var origin = t.TransformPoint(x, 0, z);
                 if (Mathf.Abs(origin.y) > .04f) return;
                 origin.y = floorHeight + .005f;
                 Vector3 side = t.right * (width * .5f), front = t.forward * (depth * .5f);
@@ -61,6 +61,23 @@ namespace HowToVibeCoder.Editor
                     case "f3_trading_terminal_1":
                         Patch(t, -1.2f, .86f, 2.1f);
                         Patch(t,  1.2f, .86f, 2.1f);
+                        break;
+                    case "f2_product_board" when floor == 2:
+                        Patch(t, -.62f, .46f, .94f, 0, -.05f);
+                        Patch(t,  .62f, .46f, .94f, 0, -.05f);
+                        break;
+                    case "f2_pitch_bench" when floor == 2:
+                        // Five steel feet along the curved seat. The oak is 15 mm above the slab.
+                        Patch(t, 0, .92f, .97f, .015f);
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            Patch(t, side * 1.33f, .92f, .95f, .015f, -.17f);
+                            Patch(t, side * 2.54f, .92f, .95f, .015f, -.715f);
+                        }
+                        break;
+                    case "f1_desk_empty" when floor == 2 && Mathf.Abs(t.position.z + 20) < .02f && Mathf.Abs(t.position.x) < 3:
+                        Patch(t, -.74f, .7f, 1.38f, .015f);
+                        Patch(t,  .74f, .7f, 1.38f, .015f);
                         break;
                     case "f2_beanbag": Patch(t, 0, 1.94f, 1.65f, .02f); break;
                     case "f2_linen_console": Patch(t, 0, 2.45f, .94f, .02f); break;
