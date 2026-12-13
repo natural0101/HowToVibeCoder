@@ -297,6 +297,31 @@ namespace HowToVibeCoder.Editor
             }
         }
 
+        // The intro now renders a chat. These exact panels and retired UI sprites
+        // stay editable in Assets, but must not enter the player via Resources.
+        private static readonly HashSet<string> SourceOnlyArt = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Assets/TextMesh Pro/Sprites/EmojiOne.png",
+            "Assets/TextMesh Pro/Sprites/Sprite Assets/EmojiOne.asset",
+            "Assets/Art/Comic/comic_p1.png",
+            "Assets/Art/Comic/comic_p2.png",
+            "Assets/Art/Comic/comic_p3.png",
+            "Assets/Art/Comic/comic_p4.png",
+            "Assets/Art/Comic/comic_p5.png",
+            "Assets/Art/Comic/comic_p6.png",
+            "Assets/Art/Comic/comic_p7.png",
+            "Assets/Art/Comic/comic_p8.png",
+            "Assets/Art/UI/app_icon.png",
+            "Assets/Art/UI/fx_explosion_burst.png",
+            "Assets/Art/UI/fx_fire_flames.png",
+            "Assets/Art/UI/menu_banner.png",
+            "Assets/Art/UI/title_logo_htvc.png",
+            "Assets/Art/UI/ui_manila_dossier_bg.png",
+            "Assets/Art/UI/ui_walnut_panel_9slice.png",
+        };
+
+        internal static bool IsSourceOnlyArt(string unityPath) => SourceOnlyArt.Contains(unityPath);
+
         private static void PopulateTextures(GameAssetRegistry registry)
         {
             var seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -334,6 +359,7 @@ namespace HowToVibeCoder.Editor
                 if (IsExcludedTexture(logicalSubFolder, baseName)) continue;
 
                 string unityPath = ToUnityAssetPath(file);
+                if (IsSourceOnlyArt(unityPath)) continue;
                 if (configureVfxImport)
                 {
                     EnsureVfxTextureImportSettings(unityPath, baseName);
@@ -382,7 +408,7 @@ namespace HowToVibeCoder.Editor
                 return true;
             }
 
-            // Art/UI/comic_p1..8 are stale duplicates of the canonical Art/Comic/comic_p1..8 panels.
+            // The legacy UI copies must not reintroduce the retired comic through their short keys.
             if (string.Equals(logicalSubFolder, "UI", StringComparison.OrdinalIgnoreCase)
                 && baseName.StartsWith("comic_p", StringComparison.OrdinalIgnoreCase))
             {

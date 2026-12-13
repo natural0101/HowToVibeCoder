@@ -118,6 +118,9 @@ namespace HowToVibeCoder.Editor
                 if (contents == null) throw new BuildFailedException("Incomplete packed asset entry in Windows build report.");
                 foreach (var asset in contents) packedPaths.Add(asset.sourceAssetPath);
             }
+            foreach (string path in packedPaths)
+                if (GameAssetRegistryBuilder.IsSourceOnlyArt(path))
+                    throw new BuildFailedException($"Retired artwork found in player data: {path}");
             foreach (var track in new[] { "music_main_menu", "music_office_90s", "music_boss_fight", "music_lift_radio" })
             {
                 string source = $"Assets/Audio/Music/{track}.wav";

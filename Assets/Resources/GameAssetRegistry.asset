@@ -1134,74 +1134,6 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: fe5cb9359ae05c6db29aa7dca492eb42, type: 3}
   - Key: xerox_printed_pass_zh
     Texture: {fileID: 2800000, guid: fe5cb9359ae05c6db29aa7dca492eb42, type: 3}
-  - Key: Comic/comic_p1
-    Texture: {fileID: 2800000, guid: 97edee48f4858bd42aa2db2f6ffb5b52, type: 3}
-  - Key: comic_p1
-    Texture: {fileID: 2800000, guid: 97edee48f4858bd42aa2db2f6ffb5b52, type: 3}
-  - Key: Comic/comic_panel_01
-    Texture: {fileID: 2800000, guid: 97edee48f4858bd42aa2db2f6ffb5b52, type: 3}
-  - Key: comic_panel_01
-    Texture: {fileID: 2800000, guid: 97edee48f4858bd42aa2db2f6ffb5b52, type: 3}
-  - Key: Comic/comic_p2
-    Texture: {fileID: 2800000, guid: 61b7a2d86abcf134098c172a099af293, type: 3}
-  - Key: comic_p2
-    Texture: {fileID: 2800000, guid: 61b7a2d86abcf134098c172a099af293, type: 3}
-  - Key: Comic/comic_panel_02
-    Texture: {fileID: 2800000, guid: 61b7a2d86abcf134098c172a099af293, type: 3}
-  - Key: comic_panel_02
-    Texture: {fileID: 2800000, guid: 61b7a2d86abcf134098c172a099af293, type: 3}
-  - Key: Comic/comic_p3
-    Texture: {fileID: 2800000, guid: 1e60ec14900ba8244a69846475fe7317, type: 3}
-  - Key: comic_p3
-    Texture: {fileID: 2800000, guid: 1e60ec14900ba8244a69846475fe7317, type: 3}
-  - Key: Comic/comic_panel_03
-    Texture: {fileID: 2800000, guid: 1e60ec14900ba8244a69846475fe7317, type: 3}
-  - Key: comic_panel_03
-    Texture: {fileID: 2800000, guid: 1e60ec14900ba8244a69846475fe7317, type: 3}
-  - Key: Comic/comic_p4
-    Texture: {fileID: 2800000, guid: ec8a77858aed2974e8b47d59d55afca7, type: 3}
-  - Key: comic_p4
-    Texture: {fileID: 2800000, guid: ec8a77858aed2974e8b47d59d55afca7, type: 3}
-  - Key: Comic/comic_panel_04
-    Texture: {fileID: 2800000, guid: ec8a77858aed2974e8b47d59d55afca7, type: 3}
-  - Key: comic_panel_04
-    Texture: {fileID: 2800000, guid: ec8a77858aed2974e8b47d59d55afca7, type: 3}
-  - Key: Comic/comic_p5
-    Texture: {fileID: 2800000, guid: ce22f1674a78b7d4e921908b8f3a6b1d, type: 3}
-  - Key: comic_p5
-    Texture: {fileID: 2800000, guid: ce22f1674a78b7d4e921908b8f3a6b1d, type: 3}
-  - Key: Comic/comic_panel_05
-    Texture: {fileID: 2800000, guid: ce22f1674a78b7d4e921908b8f3a6b1d, type: 3}
-  - Key: comic_panel_05
-    Texture: {fileID: 2800000, guid: ce22f1674a78b7d4e921908b8f3a6b1d, type: 3}
-  - Key: Comic/comic_p6
-    Texture: {fileID: 2800000, guid: 685a2f273078e4647adddbc1940daaa8, type: 3}
-  - Key: comic_p6
-    Texture: {fileID: 2800000, guid: 685a2f273078e4647adddbc1940daaa8, type: 3}
-  - Key: Comic/comic_panel_06
-    Texture: {fileID: 2800000, guid: 685a2f273078e4647adddbc1940daaa8, type: 3}
-  - Key: comic_panel_06
-    Texture: {fileID: 2800000, guid: 685a2f273078e4647adddbc1940daaa8, type: 3}
-  - Key: Comic/comic_p7
-    Texture: {fileID: 2800000, guid: 2de8fe851b736b642a5ffbb5e42a64c0, type: 3}
-  - Key: comic_p7
-    Texture: {fileID: 2800000, guid: 2de8fe851b736b642a5ffbb5e42a64c0, type: 3}
-  - Key: Comic/comic_panel_07
-    Texture: {fileID: 2800000, guid: 2de8fe851b736b642a5ffbb5e42a64c0, type: 3}
-  - Key: comic_panel_07
-    Texture: {fileID: 2800000, guid: 2de8fe851b736b642a5ffbb5e42a64c0, type: 3}
-  - Key: Comic/comic_p8
-    Texture: {fileID: 2800000, guid: fcd84cfa88d3d3441980cacebfc1e3ba, type: 3}
-  - Key: comic_p8
-    Texture: {fileID: 2800000, guid: fcd84cfa88d3d3441980cacebfc1e3ba, type: 3}
-  - Key: Comic/comic_panel_08
-    Texture: {fileID: 2800000, guid: fcd84cfa88d3d3441980cacebfc1e3ba, type: 3}
-  - Key: comic_panel_08
-    Texture: {fileID: 2800000, guid: fcd84cfa88d3d3441980cacebfc1e3ba, type: 3}
-  - Key: UI/app_icon
-    Texture: {fileID: 2800000, guid: 43d14301df939e34d9b21f84fd913e41, type: 3}
-  - Key: app_icon
-    Texture: {fileID: 2800000, guid: 43d14301df939e34d9b21f84fd913e41, type: 3}
   - Key: UI/archive
     Texture: {fileID: 2800000, guid: 52de2f675e135a44e9de1d91452eb308, type: 3}
   - Key: archive
@@ -1230,14 +1162,6 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: c26e80fcb1118e74d9e4b974f212dce0, type: 3}
   - Key: ending_floor1_poster
     Texture: {fileID: 2800000, guid: c26e80fcb1118e74d9e4b974f212dce0, type: 3}
-  - Key: UI/fx_explosion_burst
-    Texture: {fileID: 2800000, guid: a6ba858756ba93346a9b4cbde198c263, type: 3}
-  - Key: fx_explosion_burst
-    Texture: {fileID: 2800000, guid: a6ba858756ba93346a9b4cbde198c263, type: 3}
-  - Key: UI/fx_fire_flames
-    Texture: {fileID: 2800000, guid: a0b1499534c00334ca37c0ba05a864e0, type: 3}
-  - Key: fx_fire_flames
-    Texture: {fileID: 2800000, guid: a0b1499534c00334ca37c0ba05a864e0, type: 3}
   - Key: UI/fx_smoke_puff
     Texture: {fileID: 2800000, guid: 92853726702235b4991043a9560e7a2a, type: 3}
   - Key: fx_smoke_puff
@@ -1374,10 +1298,6 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: a548cb9625eb0c74eb4d4eb4e5a84c50, type: 3}
   - Key: knockout_clipboard_bg
     Texture: {fileID: 2800000, guid: a548cb9625eb0c74eb4d4eb4e5a84c50, type: 3}
-  - Key: UI/menu_banner
-    Texture: {fileID: 2800000, guid: eb1d48704e7098b47af932845206d341, type: 3}
-  - Key: menu_banner
-    Texture: {fileID: 2800000, guid: eb1d48704e7098b47af932845206d341, type: 3}
   - Key: UI/session_01_card
     Texture: {fileID: 2800000, guid: b07624851fdc05142aa1af2b52238777, type: 3}
   - Key: session_01_card
@@ -1406,22 +1326,10 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 9af5109acb52e4248a8ff0a136ef3b7d, type: 3}
   - Key: soldering_iron_sprite
     Texture: {fileID: 2800000, guid: 9af5109acb52e4248a8ff0a136ef3b7d, type: 3}
-  - Key: UI/title_logo_htvc
-    Texture: {fileID: 2800000, guid: 1ded44f411b860c47bdc2279ccf323bd, type: 3}
-  - Key: title_logo_htvc
-    Texture: {fileID: 2800000, guid: 1ded44f411b860c47bdc2279ccf323bd, type: 3}
   - Key: UI/ui_app_icon_512
     Texture: {fileID: 2800000, guid: 2b017a0da908d8044a6eb362c00f247d, type: 3}
   - Key: ui_app_icon_512
     Texture: {fileID: 2800000, guid: 2b017a0da908d8044a6eb362c00f247d, type: 3}
-  - Key: UI/ui_manila_dossier_bg
-    Texture: {fileID: 2800000, guid: da258b58018478b4bb140169b3e05a03, type: 3}
-  - Key: ui_manila_dossier_bg
-    Texture: {fileID: 2800000, guid: da258b58018478b4bb140169b3e05a03, type: 3}
-  - Key: UI/ui_walnut_panel_9slice
-    Texture: {fileID: 2800000, guid: f2d30305b89805443bb91ef3fb2051e0, type: 3}
-  - Key: ui_walnut_panel_9slice
-    Texture: {fileID: 2800000, guid: f2d30305b89805443bb91ef3fb2051e0, type: 3}
   - Key: VFX/vfx_explosion_smoke_4x4
     Texture: {fileID: 2800000, guid: 0704c0ecc1a928044af87c56e4987483, type: 3}
   - Key: vfx_explosion_smoke_4x4
