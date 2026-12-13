@@ -498,8 +498,48 @@ namespace HowToVibeCoder.Editor
                 Box("SafetyBand",leaf,new Vector3(0,.15f-height*.5f,-outward*.09f),new Vector3(half-.16f,.06f,.025f),accent,false);
                 gates.Add(gate);
             }
-            Box("PairedSlidingTrack",pivot,new Vector3(0,height+.16f,depth),new Vector3(width+travel*2+.28f,.18f,.22f),metal,true);
-            Box("SlidingMotor",pivot,new Vector3(0,height+.33f,depth),new Vector3(.65f,.14f,.28f),metal,true);
+            Box("PairedSlidingTrack",pivot,Vector3.zero,new Vector3(1,.18f,.22f),metal,true);
+            Box("SlidingMotor",pivot,Vector3.zero,new Vector3(.65f,.14f,.28f),metal,true);
+            FitPitchHeader(pivot);
+        }
+
+        // Derive the head and the two moving carriages from the actual door geometry.
+        // Leave the central sight line to the nameplate and lift dial free of the motor.
+        internal static void FitPitchHeader(Transform pivot)
+        {
+            var rail = pivot.Find("PairedSlidingTrack");
+            var motor = pivot.Find("SlidingMotor");
+            var finish = rail.GetComponent<MeshRenderer>().sharedMaterial;
+            var posts = pivot.Cast<Transform>().Where(t => t.name == "PocketEndSupport").ToArray();
+            if (posts.Length != 2) throw new InvalidDataException("Expected two pitch gate jambs");
+            var left = pivot.Find("MovingLeafLeft");
+            float top = left.GetComponent<BoxCollider>().size.y;
+            const float hanger = .14f;
+            float depth = left.localPosition.z;
+            float span = posts.Max(t => Mathf.Abs(t.localPosition.x) + t.localScale.x * .5f) + .01f;
+            foreach (var post in posts)
+            {
+                var size = post.localScale;
+                size.y = top + hanger;
+                post.localScale = size;
+                post.localPosition = new Vector3(post.localPosition.x, size.y * .5f, depth);
+            }
+            rail.localScale = new Vector3(2 * span, .18f, .22f);
+            rail.localPosition = new Vector3(0, top + hanger + rail.localScale.y * .5f, depth);
+            motor.localPosition = new Vector3(.64f - span, top + hanger + rail.localScale.y + motor.localScale.y * .5f, depth);
+
+            foreach (var leaf in new[] { left, pivot.Find("MovingLeafRight") })
+            {
+                float offset = leaf.GetComponent<BoxCollider>().size.x * .5f - .22f;
+                foreach (int side in new[] { -1, 1 })
+                {
+                    string label = side < 0 ? "CarriageLeft" : "CarriageRight";
+                    var position = new Vector3(side * offset, (top + hanger) * .5f, 0);
+                    var part = leaf.Find(label);
+                    if (part) part.localPosition = position;
+                    else Box(label, leaf, position, new Vector3(.13f, hanger, .085f), finish, false);
+                }
+            }
         }
 
         static Transform Pane(string name,Transform parent,Vector3 at,float width,float height,Material surface,bool solid)

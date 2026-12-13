@@ -167,6 +167,9 @@ namespace HowToVibeCoder.Editor
             var boards = roots.Single(o => o.name == "Floor2_HR_Props")
                 .GetComponentsInChildren<MeshRenderer>().Where(r => r.name == "f2_product_board").ToArray();
             if (boards.Length != 2) throw new InvalidDataException("Expected two pitch workboards");
+            var trim = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/DepartmentArenas/ArenaFrame_F2.mat");
+            var lens = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/CeilingCoveWarmGlow.mat");
+            if (!trim || !lens) throw new InvalidDataException("Missing downlight finish");
             foreach (int side in new[] { -1, 1 })
             {
                 var board = boards.Single(r => r.transform.position.x * side > 0);
@@ -174,21 +177,39 @@ namespace HowToVibeCoder.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(board.transform);
                 Floor2StanleyBakeOverhaul.UseBakedProbes(board);
 
-                // Reuse the rear crosslight sockets; feather the pool just beyond the print.
+                // Aiming across the glass from inside the ring leaves two bright discs on
+                // the panes. Fit a recessed downlight outside the glazing on either side.
                 string label = "Sprint wash " + side;
                 var prior = track.Find(label);
                 var light = prior ? prior.GetComponent<Light>() : new GameObject(label).AddComponent<Light>();
                 light.transform.SetParent(track, false);
-                light.transform.position = track.GetComponentsInChildren<Light>()
-                    .Single(l => l.name == "Stage crosslight " + side + "/-1").transform.position;
-                light.transform.forward = board.bounds.center + Vector3.up * .39f - light.transform.position;
+                light.transform.position = new Vector3(5.5f * side, 4.24f, -19.5f);
+                light.transform.forward = board.bounds.center + Vector3.up * .46f - light.transform.position;
                 light.type = LightType.Spot;
-                light.spotAngle = 46f;
-                light.innerSpotAngle = 22f;
-                light.range = 6.9f;
-                light.intensity = 36f;
+                light.spotAngle = 53f;
+                light.innerSpotAngle = 23f;
+                light.range = 5.75f;
+                light.intensity = 18f;
                 light.color = new Color(1f, .96f, .90f);
                 light.shadows = LightShadows.None;
+                void Disc(string suffix, float y, float diameter, float height, Material finish)
+                {
+                    var existing = track.Find(label + suffix);
+                    var disc = existing ? existing.gameObject : GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    if (!existing)
+                    {
+                        disc.name = label + suffix;
+                        Object.DestroyImmediate(disc.GetComponent<Collider>());
+                        disc.transform.SetParent(track, false);
+                    }
+                    disc.transform.position = new Vector3(light.transform.position.x, y, light.transform.position.z);
+                    disc.transform.localScale = new Vector3(diameter, height * .5f, diameter);
+                    var renderer = disc.GetComponent<MeshRenderer>();
+                    renderer.sharedMaterial = finish;
+                    renderer.shadowCastingMode = ShadowCastingMode.Off;
+                }
+                Disc(" bezel", 4.278f, .19f, .034f, trim);
+                Disc(" lens", 4.260f, .125f, .005f, lens);
             }
         }
 
@@ -206,6 +227,10 @@ namespace HowToVibeCoder.Editor
                 Fit(scene);
             }
             else FitSurfaces(scene);
+            var gates = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<Transform>())
+                .Where(t => t.name == "PitchEntry" || t.name == "PitchExit").ToArray();
+            if (gates.Length != 2) throw new InvalidDataException("Expected both pitch gates");
+            foreach (var gate in gates) DepartmentArenaBuilder.FitPitchHeader(gate);
             OfficeGrounding.Bake(scene, 2);
             if (before != Count() || !EditorSceneManager.SaveScene(scene)) throw new IOException("Pitch geometry");
             Debug.Log("PITCH_TRACK_OK " + before);
