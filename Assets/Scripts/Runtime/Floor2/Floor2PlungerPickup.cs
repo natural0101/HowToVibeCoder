@@ -93,7 +93,7 @@ namespace HowToVibeCoder.Floor2
             WeaponSystem.Instance?.SyncPlungerVisibility();
         }
 
-        public static void RestoreSavedState(bool hasPlunger, bool crabDefeated)
+        public static void RestoreSavedState(bool hasPlunger)
         {
             EnsureInFloor2Restroom();
             if (hasPlunger && Instance != null)
@@ -113,14 +113,6 @@ namespace HowToVibeCoder.Floor2
                 PlayerHasPlunger = false;
                 IsPlungerEquipped = false;
                 if (Instance != null) Instance.RestorePickup();
-            }
-
-            var bowl1 = GameObject.Find("WC_ToiletBowl_1");
-            var ct1 = bowl1 != null ? bowl1.GetComponent<Floor2ClaudeCrabToilet>() : null;
-            if (ct1 != null)
-            {
-                if (crabDefeated) ct1.ApplySavedClearedState(true);
-                else ct1.ResetEncounter();
             }
 
             WeaponSystem.Instance?.SyncPlungerVisibility();

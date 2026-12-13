@@ -517,10 +517,17 @@ namespace HowToVibeCoder.Core
             if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders, data.Floor1Arrivals);
             if (data.Stations == null) RestoreLegacySeats(stations, gsm.SeatedCodersCount);
             if (ElevatorBossController.Instance) ElevatorBossController.Instance.RestoreState(data.Boss);
-            if (Floor2Director.Instance) Floor2Director.Instance.RestoreState(data.Floor2);
-            HowToVibeCoder.Floor2.Floor2PlungerPickup.RestoreSavedState(
-                data.HasFloor2Plunger || (data.Floor2 != null && data.Floor2.HasPlunger),
-                data.Floor2 != null && data.Floor2.CrabDefeated);
+            if (Floor2Director.Instance)
+            {
+                // Older saves can carry only the top-level pickup flag. Restore the
+                // inventory once, before the department reconstructs its encounters.
+                if (data.Floor2 == null) Floor2PlungerPickup.RestoreSavedState(data.HasFloor2Plunger);
+                else
+                {
+                    data.Floor2.HasPlunger |= data.HasFloor2Plunger;
+                    Floor2Director.Instance.RestoreState(data.Floor2);
+                }
+            }
             if (CampaignProgress.Active != null && CampaignProgress.Active.FloorIndex == gsm.CurrentFloor)
                 CampaignProgress.Active.RestoreProgressJson(data.UpperFloorProgress);
             var progression = WeaponProgressionState.EnsureInstance();

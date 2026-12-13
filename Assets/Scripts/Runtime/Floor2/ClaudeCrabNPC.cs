@@ -17,7 +17,8 @@ namespace HowToVibeCoder.Floor2
     {
         public event Action OnDefeated;
 
-        public int Health { get; private set; } = 3;
+        private const int FullHealth = 3;
+        public int Health { get; private set; } = FullHealth;
         public bool IsDefeated { get; private set; }
         public bool HasLanded { get; private set; }
 
@@ -70,11 +71,60 @@ namespace HowToVibeCoder.Floor2
             ("Я НЕ БАГ — Я КЛОД-КРАБ!", "NOT A BUG — I'M CLAUDE-CRAB!", "我不是 Bug —— 我是克劳德蟹！"),
         };
 
-        public static ClaudeCrabNPC SpawnFromBowl(Vector3 bowlRimPos, Vector3 landingFloorPos)
+        [Serializable]
+        public sealed class Snapshot
+        {
+            public int Health;
+            public Vector3 Position, LungeDirection, Knockback;
+            public float Yaw, LaunchTime, StrafeDirection, StrafeTime, HitCooldown, FlashTime;
+            public float LungeCooldown, Windup, ActiveTime;
+            public bool Landed, LungeHitApplied;
+        }
+
+        internal Snapshot CaptureState() => new Snapshot
+        {
+            Health = Health, Position = transform.position, Yaw = transform.eulerAngles.y,
+            LaunchTime = _launchTimer, Landed = HasLanded,
+            StrafeDirection = _strafeDir, StrafeTime = _strafeTimer,
+            HitCooldown = _hitCooldown, FlashTime = _flashTimer, Knockback = _knockVel,
+            LungeCooldown = _lungeCooldown, Windup = _lungeWindup, ActiveTime = _lungeActive,
+            LungeDirection = _lungeDir, LungeHitApplied = _lungeHitApplied
+        };
+
+        private static ClaudeCrabNPC Create(Vector3 position)
         {
             var go = new GameObject("Floor2_ClaudeCrabNPC");
-            go.transform.position = bowlRimPos;
-            var npc = go.AddComponent<ClaudeCrabNPC>();
+            go.transform.position = position;
+            return go.AddComponent<ClaudeCrabNPC>();
+        }
+
+        internal static ClaudeCrabNPC Resume(Snapshot saved, Vector3 launch, Vector3 landing)
+        {
+            // Build the live actor, not a second eruption. In flight, Update will
+            // continue the same parabola. A lunge that already hit cannot hit twice.
+            var npc = Create(saved.Landed ? FloorPosition(saved.Position) : saved.Position);
+            npc.transform.rotation = Quaternion.Euler(0, saved.Yaw, 0);
+            npc.Health = Mathf.Clamp(saved.Health, 1, FullHealth);
+            npc.HasLanded = saved.Landed;
+            npc._launchStart = launch;
+            npc._launchLand = landing;
+            npc._launchTimer = Mathf.Clamp(saved.LaunchTime, 0f, LaunchDuration);
+            npc._strafeDir = saved.StrafeDirection < 0f ? -1f : 1f;
+            npc._strafeTimer = saved.StrafeTime;
+            npc._hitCooldown = saved.HitCooldown;
+            npc._flashTimer = saved.FlashTime;
+            npc._knockVel = saved.Knockback;
+            npc._lungeCooldown = saved.LungeCooldown;
+            npc._lungeWindup = saved.Windup;
+            npc._lungeActive = saved.ActiveTime;
+            npc._lungeDir = saved.LungeDirection;
+            npc._lungeHitApplied = saved.LungeHitApplied;
+            return npc;
+        }
+
+        public static ClaudeCrabNPC SpawnFromBowl(Vector3 bowlRimPos, Vector3 landingFloorPos)
+        {
+            var npc = Create(bowlRimPos);
             npc.BeginEruption(bowlRimPos, landingFloorPos);
             return npc;
         }
@@ -340,10 +390,7 @@ namespace HowToVibeCoder.Floor2
             _knockVel = Vector3.MoveTowards(_knockVel, Vector3.zero, dt * 8f);
 
             // Clamp safely inside open Floor 2 restroom tile area (well clear of stall doors/dividers)
-            nextPos.x = Mathf.Clamp(nextPos.x, -9.45f, -6.25f);
-            nextPos.z = Mathf.Clamp(nextPos.z, -13.25f, -7.45f);
-            nextPos.y = 0.01f;
-            transform.position = nextPos;
+            transform.position = FloorPosition(nextPos);
 
             if (_bubbleCooldown > 0f)
             {
@@ -358,6 +405,9 @@ namespace HowToVibeCoder.Floor2
 
             AnimateLimbs(_scuttleTime, furious: false);
         }
+
+        private static Vector3 FloorPosition(Vector3 p) =>
+            new Vector3(Mathf.Clamp(p.x, -9.45f, -6.25f), .01f, Mathf.Clamp(p.z, -13.25f, -7.45f));
 
         private void AnimateLimbs(float t, bool furious)
         {

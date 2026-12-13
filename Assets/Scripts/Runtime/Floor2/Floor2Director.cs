@@ -461,6 +461,9 @@ namespace HowToVibeCoder.Floor2
         {
             public bool Briefed, Finished, InterviewVerified, CatRecruited;
             public bool HasPlunger, CrabDefeated;
+            public int PlungeStage, LeftPlunges, RightPlunges;
+            public float ClawPinchTime;
+            public ClaudeCrabNPC.Snapshot Crab;
             public int CompletedNodes, EmployeeRecords, FrogsDelivered, Verdict;
             public float Elapsed;
             public HRDirectorBoss.Snapshot Boss;
@@ -468,14 +471,19 @@ namespace HowToVibeCoder.Floor2
         }
         public Snapshot CaptureState()
         {
-            var bowl1 = GameObject.Find("WC_ToiletBowl_1");
-            var ct1 = bowl1 ? bowl1.GetComponent<Floor2ClaudeCrabToilet>() : null;
+            var bowl = Floor2ClaudeCrabToilet.Stall(1);
             return new Snapshot
             {
                 Briefed = Briefed, Finished = Finished,
                 InterviewVerified = InterviewVerified, CatRecruited = CatRecruited,
                 HasPlunger = Floor2PlungerPickup.PlayerHasPlunger,
-                CrabDefeated = ct1 != null && ct1.IsEncounterCleared,
+                CrabDefeated = bowl && bowl.IsEncounterCleared,
+                PlungeStage = bowl ? bowl.PlungeStage : 0,
+                ClawPinchTime = bowl ? bowl.ClawPinchTime : 0f,
+                Crab = bowl && bowl.SpawnedCrab && !bowl.SpawnedCrab.IsDefeated
+                    ? bowl.SpawnedCrab.CaptureState() : null,
+                LeftPlunges = Floor2ClaudeCrabToilet.Stall(0)?.ClearPlungeCount ?? 0,
+                RightPlunges = Floor2ClaudeCrabToilet.Stall(2)?.ClearPlungeCount ?? 0,
                 CompletedNodes = CompletedNodes,
                 EmployeeRecords = EmployeeRecords, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed,
                 Boss = Boss ? Boss.CaptureState() : null,
@@ -489,7 +497,8 @@ namespace HowToVibeCoder.Floor2
             CatRecruited = saved.CatRecruited; CompletedNodes = saved.CompletedNodes & 7;
             EmployeeRecords = saved.EmployeeRecords & 7; FrogsDelivered = Mathf.Clamp(saved.FrogsDelivered, 0, 3);
             Verdict = Mathf.Clamp(saved.Verdict, 0, 2); Elapsed = Mathf.Max(0f, saved.Elapsed);
-            Floor2PlungerPickup.RestoreSavedState(saved.HasPlunger, saved.CrabDefeated);
+            Floor2PlungerPickup.RestoreSavedState(saved.HasPlunger);
+            Floor2ClaudeCrabToilet.RestoreStalls(saved);
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
             if (Boss) Boss.RestoreState(saved.Boss);
             if (Arena) Arena.RestoreAfterLoad();

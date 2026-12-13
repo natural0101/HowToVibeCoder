@@ -177,6 +177,55 @@ namespace HowToVibeCoder.Editor
             ArchOverhaulQA.ValidateFloor2Mirrors(zone.transform);
             Passed("Both restroom mirrors have active planar reflections");
         }
+        private static async Task CheckCrabCheckpoint()
+        {
+            static Floor2ClaudeCrabToilet Stall(int index) =>
+                GameObject.Find($"WC_ToiletBowl_{index}").GetComponent<Floor2ClaudeCrabToilet>();
+            static Floor2ToiletFlush Flush(int index) => Stall(index).GetComponent<Floor2ToiletFlush>();
+            static void Use(int index) => Flush(index).Interact(P.gameObject);
+
+            int frogs = G.PocketFrogCount, cash = G.Cash;
+            Floor2PlungerPickup.Instance.Interact(P.gameObject);
+            Check(Floor2PlungerPickup.PlayerHasPlunger, "Restroom pickup available before checkpoint");
+            var rest = Stall(1).transform.position;
+            Use(0); Use(2); Use(1);
+            await loop.Frames(12);
+            Use(1); await loop.Frames(2);
+            Check(Stall(1).PlungeStage == 2, "Two strokes reveal the claws");
+            G.SetScreen(GameScreen.Pause); await Reload();
+            Check(Floor2PlungerPickup.PlayerHasPlunger && !Floor2PlungerPickup.IsPlungerEquipped &&
+                Stall(0).ClearPlungeCount == 1 && Stall(2).ClearPlungeCount == 1 &&
+                Stall(1).PlungeStage == 2 && GameObject.Find("ClaudeCrabBowlClawsPeek"),
+                "Both side stalls and middle claw reveal survive loading with the plunger stowed");
+
+            Check(Vector3.Distance(Stall(1).transform.position, rest) < .001f, "Loading mid-rattle restores the bowl to rest");
+            Use(1);
+            Check(!Stall(1).IsEncounterCleared && Stall(1).SpawnedCrab && !Stall(1).SpawnedCrab.HasLanded, "Third stroke starts one eruption");
+            Use(0); Use(2);
+            Check(Floor2PlungerPickup.IsPlungerEquipped && Flush(0).FlushCount == 1 && Flush(2).FlushCount == 1,
+                "Both cleared side stalls flush rather than plunging again with the tool equipped");
+            G.SetScreen(GameScreen.Pause); await Reload();
+            await loop.Frames(12);
+            var crab = Stall(1).SpawnedCrab;
+            Check(crab && crab.HasLanded && crab.ApplyDamage(Hit(1)) && crab.Health == 2,
+                "Loading in flight finishes the eruption and leaves a live crab");
+            G.SetScreen(GameScreen.Pause); await Reload();
+            crab = Stall(1).SpawnedCrab;
+            Check(crab && crab.HasLanded && crab.Health == 2 && !Stall(1).IsEncounterCleared &&
+                Object.FindObjectsByType<ClaudeCrabNPC>(FindObjectsSortMode.None).Length == 1 &&
+                G.PocketFrogCount == frogs,
+                "Damaged crab resumes exactly once without an early reward");
+
+            await loop.Frames(6);
+            Check(crab.ApplyDamage(Hit(1)), "Resumed crab accepts the next hit");
+            await loop.Frames(6);
+            Check(crab.ApplyDamage(Hit(1)) && crab.IsDefeated, "Resumed encounter finishes normally");
+            G.SetScreen(GameScreen.Pause); await Reload();
+            Check(Stall(1).IsEncounterCleared && !Stall(1).SpawnedCrab &&
+                G.PocketFrogCount == frogs + 1 && G.Cash == cash,
+                "Loading during defeat preserves exactly one frog and no cash reward");
+        }
+
         public static async void Run()
         {
             BatchPlayModeLoop.SilenceAudio();
@@ -328,6 +377,7 @@ namespace HowToVibeCoder.Editor
                     cash = G.Cash;
                     Station(Floor2StationKind.VerdictContain).Interact(P.gameObject);
                     Check(D.Verdict == 2 && G.Cash == cash, "The other station cannot overwrite or pay the signed verdict again");
+                    await CheckCrabCheckpoint();
                     Check(D.CompleteFloor(), "Signed report completes Floor 2"); G.SetScreen(GameScreen.Pause); await Reload();
                     Check(D.Finished && D.Verdict == 2 && B.Defeated && G.Cash == cash, "Completed Floor 2 and its reward survive load");
                     Check(!GameSaveSystem.CanTravelToFloor(4, out _), "Lift rejects skipping directly from Floor 2 to Floor 4");

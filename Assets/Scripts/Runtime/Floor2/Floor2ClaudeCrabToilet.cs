@@ -36,10 +36,19 @@ namespace HowToVibeCoder.Floor2
         private bool _clawsVisible;
         private float _clawAnimTime;
         private float _peekPinchTimer;
+        internal float ClawPinchTime => _peekPinchTimer;
         private Vector3 _bowlRestLocalPos;
         private Vector3 _waterWorldPos;
 
-        public bool IsEncounterCleared => IsCrabStall && PlungeStage >= 3 && (SpawnedCrab == null || SpawnedCrab.IsDefeated);
+        public bool IsEncounterCleared { get; private set; }
+
+        private void TrackCrab(ClaudeCrabNPC crab)
+        {
+            SpawnedCrab = crab;
+            crab.OnDefeated += MarkCleared;
+        }
+
+        private void MarkCleared() => IsEncounterCleared = true;
 
         public bool IsEncounterOwningToilet() =>
             Floor2PlungerPickup.PlayerHasPlunger
@@ -61,28 +70,68 @@ namespace HowToVibeCoder.Floor2
             UpdateClogFoam();
         }
 
-        public void ApplySavedClearedState(bool crabDefeated)
+        private static readonly Vector3 CrabLanding = new Vector3(-8.55f, .01f, -12.15f);
+        private Vector3 CrabLaunch => _waterWorldPos + new Vector3(.32f, .04f, 0f);
+
+        internal static Floor2ClaudeCrabToilet Stall(int index) =>
+            GameObject.Find($"WC_ToiletBowl_{index}")?.GetComponent<Floor2ClaudeCrabToilet>();
+
+        internal static void RestoreStalls(Floor2Director.Snapshot saved)
         {
-            if (!IsCrabStall || !crabDefeated) return;
-            PlungeStage = 3;
-            _animating = false;
-            _clawsVisible = false;
-            if (_peekClawsGo != null) Destroy(_peekClawsGo);
-            if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
-            if (SpawnedCrab != null) { Destroy(SpawnedCrab.gameObject); SpawnedCrab = null; }
-            UpdateClogFoam();
+            var left = Stall(0);
+            var right = Stall(2);
+            if (left) { left.ResetEncounter(); left.ClearPlungeCount = Mathf.Max(0, saved.LeftPlunges); }
+            if (right) { right.ResetEncounter(); right.ClearPlungeCount = Mathf.Max(0, saved.RightPlunges); }
+
+            var middle = Stall(1);
+            if (!middle || !middle.IsCrabStall) return;
+            middle.ResetEncounter();
+            // The cleared flag also covers old saves and the final defeat animation.
+            // Never replay the third stroke or defeat logic: both have one-shot effects.
+            if (saved.CrabDefeated)
+            {
+                middle.PlungeStage = 3;
+                middle.MarkCleared();
+            }
+            else if (saved.PlungeStage > 0)
+            {
+                middle._waterWorldPos = middle.WaterPosition();
+                if (saved.PlungeStage == 3 && saved.Crab != null && saved.Crab.Health > 0)
+                {
+                    middle.PlungeStage = 3;
+                    middle.TrackCrab(ClaudeCrabNPC.Resume(saved.Crab, middle.CrabLaunch, CrabLanding));
+                }
+                else
+                {
+                    middle.PlungeStage = Mathf.Min(2, saved.PlungeStage);
+                    if (middle.PlungeStage == 2)
+                    {
+                        middle.EnsureClawPeekRig();
+                        middle._clawsVisible = true;
+                        middle._clawAnimTime = .25f;
+                        middle._peekPinchTimer = Mathf.Max(0f, saved.ClawPinchTime);
+                    }
+                }
+            }
+            middle.UpdateClogFoam();
         }
 
         public void ResetEncounter()
         {
+            transform.localPosition = _bowlRestLocalPos;
+            IsEncounterCleared = false;
             PlungeStage = 0;
             ClearPlungeCount = 0;
             _animating = false;
             _clawsVisible = false;
             _peekPinchTimer = 0f;
-            if (_peekClawsGo != null) Destroy(_peekClawsGo);
+            if (_peekClawsGo != null) { Destroy(_peekClawsGo); _peekClawsGo = null; }
             if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
-            if (SpawnedCrab != null) Destroy(SpawnedCrab.gameObject);
+            if (SpawnedCrab != null)
+            {
+                SpawnedCrab.OnDefeated -= MarkCleared;
+                Destroy(SpawnedCrab.gameObject);
+            }
             SpawnedCrab = null;
             UpdateClogFoam();
         }
@@ -117,13 +166,18 @@ namespace HowToVibeCoder.Floor2
             };
         }
 
+        private Vector3 WaterPosition(bool findDisc = true)
+        {
+            var waterDisc = findDisc ? FindWaterDisc() : null;
+            return waterDisc != null
+                ? waterDisc.position + Vector3.up * 0.14f
+                : transform.position + Vector3.up * 0.24f;
+        }
+
         public void TriggerPlungeHit(Floor2ToiletFlush flush)
         {
             if (!Floor2PlungerPickup.PlayerHasPlunger) return;
-            Transform waterDisc = flush != null ? FindWaterDisc() : null;
-            _waterWorldPos = waterDisc != null
-                ? waterDisc.position + Vector3.up * 0.14f
-                : transform.position + Vector3.up * 0.24f;
+            _waterWorldPos = WaterPosition(flush != null);
 
             if (!Floor2PlungerPickup.IsPlungerEquipped)
                 Floor2PlungerPickup.SetPlungerEquipped(true);
@@ -213,9 +267,7 @@ namespace HowToVibeCoder.Floor2
                 StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.88f, 1.02f);
                 PlayerFPSController.Instance?.AddCameraShake(0.38f);
 
-                SpawnedCrab = ClaudeCrabNPC.SpawnFromBowl(
-                    _waterWorldPos + new Vector3(0.32f, 0.04f, 0f),
-                    new Vector3(-8.55f, 0.01f, -12.15f));
+                TrackCrab(ClaudeCrabNPC.SpawnFromBowl(CrabLaunch, CrabLanding));
                 GameStateManager.Instance?.RequestBanner(
                     LocalizationDB.T(
                         "КРАБ ВЫРВАЛСЯ! Бей вантузом (ЛКМ) или оружием (1–5)!",
