@@ -254,7 +254,7 @@ namespace HowToVibeCoder.Floor2
 
             Vector3 splashPos = waterDisc != null ? waterDisc.position : transform.position + splashOffset;
             StudioAudioSystem.Instance?.PlaySfx("toilet_flush", 0.9f);
-            CombatJuiceVFX.Instance?.SpawnWaterSplash(splashPos, Vector3.up);
+            CombatJuiceVFX.Instance?.SpawnBowlSpray(splashPos, .62f);
 
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T(

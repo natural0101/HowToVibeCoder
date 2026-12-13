@@ -85,6 +85,9 @@ namespace HowToVibeCoder.VFX
         private ParticleSystem _steamWisps;
         private ParticleSystem _hitSparks;
         private ParticleSystem _catchGlints;
+        private ParticleSystem _spray;
+        private Texture2D _dropTexture;
+        private Material _dropMaterial;
         private const int MaxSparkContactsPerFrame = 8;
         private readonly List<Vector3> _weakpointContacts = new List<Vector3>(MaxSparkContactsPerFrame);
         private readonly List<Vector3> _armorContacts = new List<Vector3>(MaxSparkContactsPerFrame);
@@ -168,6 +171,9 @@ namespace HowToVibeCoder.VFX
             SafeDestroy(_darkSmokePlumeMat);
             SafeDestroy(_realisticFireMat);
             SafeDestroy(_smokeWispMat);
+            if (_spray) SafeDestroy(_spray.gameObject);
+            SafeDestroy(_dropMaterial);
+            SafeDestroy(_dropTexture);
             SafeDestroy(_sparkMat);
             SafeDestroy(_tintedGlowMat);
             SafeDestroy(_muzzleFlashMat);
@@ -2028,6 +2034,84 @@ namespace HowToVibeCoder.VFX
 
             puddle.AddComponent<WaterPuddleShimmer>();
             return puddle;
+        }
+
+        // White porcelain needs a refracted dark edge, not the additive mist used by coolers.
+        private static Texture2D CreateDropTexture()
+        {
+            const int side = 48;
+            var tex = new Texture2D(side, side, TextureFormat.RGBA32, true)
+            {
+                name = "Water meniscus", wrapMode = TextureWrapMode.Clamp
+            };
+            for (int y = 0; y < side; y++)
+            for (int x = 0; x < side; x++)
+            {
+                Vector2 uv = new Vector2(x + .5f, y + .5f) * (2f / side) - Vector2.one;
+                float r = uv.magnitude;
+                float rim = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.46f, .9f, r));
+                Color tint = Color.Lerp(new Color(.49f, .81f, .88f, .38f), new Color(.09f, .37f, .49f, .85f), rim);
+                float glint = (uv - new Vector2(-.28f, .4f)).sqrMagnitude;
+                float bounce = Mathf.Clamp01(-uv.y * 1.8f - .4f) * rim;
+                tint = Color.Lerp(tint, Color.white, Mathf.Max(Mathf.Exp(-glint * 14f), bounce));
+                tint.a *= Mathf.Clamp01((.96f - r) * 9f);
+                tex.SetPixel(x, y, tint);
+            }
+            tex.Apply(true, true);
+            return tex;
+        }
+
+        internal void SpawnBowlSpray(Vector3 origin, float strength)
+        {
+            EnsureInitialized();
+            if (!_spray)
+            {
+                _dropTexture = CreateDropTexture();
+                _dropMaterial = CreateAlphaParticleMat(Color.white, _dropTexture, 3030);
+                _spray = CreateParticleChild(transform, "Porcelain splash", _dropMaterial);
+                var main = _spray.main;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.maxParticles = 160;
+                main.gravityModifier = 1f;
+                main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+                var emission = _spray.emission;
+                emission.enabled = false;
+                var size = _spray.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                    new Keyframe(0f, 1f), new Keyframe(.58f, .78f), new Keyframe(1f, 0f)));
+                var renderer = _spray.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.lengthScale = 1f;
+                renderer.velocityScale = .014f;
+                renderer.freeformStretching = true;
+                _spray.Play(false);
+            }
+
+            // Crown breaks into uneven groups. Each bead completes its own ballistic arc.
+            // No gameplay RNG is consumed when a second splash overlaps the first.
+            float phase = Time.time * 2.4f;
+            int jets = Mathf.RoundToInt(11f * strength);
+            for (int i = 0; i < jets; i++)
+            {
+                float a = phase + 2.4f * i;
+                Vector3 radial = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                float outward = .72f + .29f * Mathf.Cos(a * 2.7f);
+                float lift = strength * (2.65f + .76f * Mathf.Sin(a * 4.1f));
+                for (int j = 0; j < 4; j++)
+                {
+                    float vy = lift * (.66f + j * .15f);
+                    var bead = new ParticleSystem.EmitParams
+                    {
+                        position = origin + radial * (.09f + .014f * j),
+                        velocity = radial * (outward + .08f * j) + Vector3.up * vy,
+                        startSize = (.048f - .009f * j) * Mathf.Sqrt(strength),
+                        startLifetime = 2f * vy / 9.81f,
+                        startColor = Color.white
+                    };
+                    _spray.Emit(bead, 1);
+                }
+            }
         }
 
         public void SpawnWaterSplash(Vector3 worldPos, Vector3 forward)

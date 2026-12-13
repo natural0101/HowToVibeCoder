@@ -36,6 +36,11 @@ namespace HowToVibeCoder.Floor2
         private readonly List<Renderer> _renderers = new List<Renderer>();
         private MaterialPropertyBlock _flashBlock;
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        private static readonly int ContactTint = Shader.PropertyToID("_BaseColor");
+        private MeshRenderer _contactShadow;
+        private MaterialPropertyBlock _contactBlock;
+        private float _contactY, _contactOpacity = -1f;
+        private CharacterController _playerCapsule;
 
         private Vector3 _launchStart, _launchLand;
         private float _launchTimer = -1f;
@@ -62,7 +67,7 @@ namespace HowToVibeCoder.Floor2
         {
             ("НЕ СМЫВАЙ! Я ПОЧИНЮ ПРОД!", "DON'T FLUSH! I'LL FIX PROD!", "别冲我！我还能修线上问题！"),
             ("429: СЛИШКОМ МНОГО ВАНТУЗА!", "429: TOO MANY PLUNGERS!", "429：皮搋子请求过多！"),
-            ("Я НЕ БАГ — Я КЛАУД-КРАБ!", "NOT A BUG — I'M CLAUDE-CRAB!", "我不是 Bug —— 我是克劳德蟹！"),
+            ("Я НЕ БАГ — Я КЛОД-КРАБ!", "NOT A BUG — I'M CLAUDE-CRAB!", "我不是 Bug —— 我是克劳德蟹！"),
         };
 
         public static ClaudeCrabNPC SpawnFromBowl(Vector3 bowlRimPos, Vector3 landingFloorPos)
@@ -83,6 +88,52 @@ namespace HowToVibeCoder.Floor2
             _hitCollider.isTrigger = false;
 
             BuildVisualRig();
+            BuildContactShadow();
+        }
+
+        private void BuildContactShadow()
+        {
+            // The authored tile surface sits above the gameplay floor and has no collider.
+            var tile = GameObject.Find("WC_FloorTile")?.GetComponent<MeshRenderer>();
+            var contacts = GameObject.Find("Floor2FixtureContacts")?.GetComponent<MeshRenderer>();
+            if (!tile || !contacts || !contacts.sharedMaterial) return;
+            var quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            if (!quad) return;
+
+            _contactY = tile.bounds.max.y + 0.0025f;
+            var shadow = new GameObject("CrabContactShadow", typeof(MeshFilter), typeof(MeshRenderer));
+            shadow.transform.SetParent(transform, false);
+            shadow.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            shadow.GetComponent<MeshFilter>().sharedMesh = quad;
+            _contactShadow = shadow.GetComponent<MeshRenderer>();
+            _contactShadow.sharedMaterial = contacts.sharedMaterial;
+            _contactShadow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _contactShadow.receiveShadows = false;
+            _contactShadow.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            _contactShadow.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            _contactShadow.enabled = false;
+            _contactBlock = new MaterialPropertyBlock();
+        }
+
+        private void LateUpdate()
+        {
+            if (!_contactShadow || !_visualRoot) return;
+            Vector3 p = _visualRoot.position;
+            float lift = Mathf.Max(0f, p.y - _launchLand.y);
+            float opacity = Mathf.SmoothStep(0.84f, 0f, (transform.position.y - _launchLand.y) / 0.65f);
+            if (!HasLanded && _launchTimer < LaunchDuration * 0.5f) opacity = 0f;
+            if (IsDefeated) opacity *= Mathf.SmoothStep(1f, 0f, _defeatSpinTimer / 0.9f);
+            _contactShadow.enabled = opacity > 0.001f;
+            if (!_contactShadow.enabled) return;
+
+            p.y = _contactY;
+            _contactShadow.transform.position = p;
+            float spread = 1f + lift * 0.35f;
+            _contactShadow.transform.localScale = new Vector3(1.45f * spread, 1.08f * spread, 1f);
+            if (Mathf.Approximately(_contactOpacity, opacity)) return;
+            _contactOpacity = opacity;
+            _contactBlock.SetColor(ContactTint, new Color(1f, 1f, 1f, opacity));
+            _contactShadow.SetPropertyBlock(_contactBlock);
         }
 
         private void BuildVisualRig()
@@ -165,7 +216,7 @@ namespace HowToVibeCoder.Floor2
                     transform.rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
             }
 
-            CombatJuiceVFX.Instance?.SpawnWaterSplash(bowlRimPos, Vector3.up);
+            CombatJuiceVFX.Instance?.SpawnBowlSpray(bowlRimPos, 1.32f);
             StudioAudioSystem.Instance?.PlaySfx("toilet_flush", 0.9f, 1.12f);
         }
 
@@ -208,7 +259,7 @@ namespace HowToVibeCoder.Floor2
                 {
                     HasLanded = true;
                     transform.position = _launchLand;
-                    CombatJuiceVFX.Instance?.SpawnWaterSplash(_launchLand + Vector3.up * 0.1f, Vector3.up);
+                    CombatJuiceVFX.Instance?.SpawnBowlSpray(_launchLand + Vector3.up * .05f, .85f);
                     StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.82f, 0.95f);
                     _bubbleIndex = 1;
                     EmitBark(_bubbleIndex);
@@ -278,6 +329,7 @@ namespace HowToVibeCoder.Floor2
                         moveVec += (fwd * chaseSpeed + transform.right * (_strafeDir * 1.25f)) * dt;
                     }
                 }
+                moveVec = LimitApproach(player, moveVec, fwd, dist);
             }
             else
             {
@@ -362,6 +414,23 @@ namespace HowToVibeCoder.Floor2
             ClearActiveBubble();
         }
 
+        // Transform-driven lunges bypass the controller's collision solver. Clip
+        // inward travel at contact, keeping sidesteps, knockback and jumps intact.
+        private Vector3 LimitApproach(PlayerFPSController player, Vector3 step, Vector3 direction, float distance)
+        {
+            if (!_playerCapsule || _playerCapsule.transform != player.transform)
+                _playerCapsule = player.GetComponent<CharacterController>();
+            if (!_playerCapsule || !_playerCapsule.enabled) return step;
+
+            float lowerCap = player.transform.position.y + _playerCapsule.center.y
+                - _playerCapsule.height * .5f + _playerCapsule.radius;
+            float gap = Mathf.Max(0f, lowerCap - (transform.position.y + _hitCollider.center.y));
+            float radius = _playerCapsule.radius + _hitCollider.radius;
+            if (gap >= radius) return step;
+            float room = Mathf.Max(0f, distance - Mathf.Sqrt(radius * radius - gap * gap));
+            return step - direction * Mathf.Max(0f, Vector3.Dot(step, direction) - room);
+        }
+
         private void EmitBark(int idx)
         {
             ClearActiveBubble();
@@ -434,10 +503,10 @@ namespace HowToVibeCoder.Floor2
                 defeatFx.SetFollowTarget(transform, Vector3.up * 1.32f);
             }
             gsm?.RequestBanner(
-                LocalizationDB.T(
-                    "Клауд-Краб пойман! +1 редкий жабыч в карман — сдай на стойке онбординга.",
-                    "Claude-Crab caught! +1 rare bug-frog in pocket — turn in at Onboarding.",
-                    "抓到克劳德蟹！口袋+1稀有漏洞蛙——交给入职台。"),
+                string.Format(LocalizationDB.T(
+                    "Клод-Краб пойман! Сдай редкого жабыча на стойке онбординга за ${0}.",
+                    "Claude-Crab caught! Turn in your rare bug-frog at Onboarding for ${0}.",
+                    "抓到克劳德蟹！将稀有漏洞蛙交给入职台，获得 ${0}。"), EconomyProgressionConfig.FrogUnitValue),
                 3.4f);
 
             OnDefeated?.Invoke();

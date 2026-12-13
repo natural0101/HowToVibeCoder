@@ -29,7 +29,7 @@ namespace HowToVibeCoder.QA
         private int _frameIndex;
         private bool _recordingFrames;
         private bool _done;
-        private float _recordStartTime;
+        private const int CaptureFps = 30;
         private Texture2D _readTex;
 #if ENABLE_INPUT_SYSTEM
         private InputSettings.BackgroundBehavior _prevBgBehavior;
@@ -185,19 +185,21 @@ namespace HowToVibeCoder.QA
                 InputSystem.QueueStateEvent(kb, new KeyboardState());
                 InputSystem.QueueStateEvent(mouse, new MouseState());
             }
-            IEnumerator ClickBeltLmb()
+            IEnumerator ClickPrimary(string hitTag = null)
             {
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 yield return null;
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left, true));
+                if (hitTag != null) LogEvent(hitTag, 1);
                 yield return null;
                 InputSystem.QueueStateEvent(mouse, new MouseState());
             }
 #else
             void ReleaseInputs() { }
-            IEnumerator ClickBeltLmb()
+            IEnumerator ClickPrimary(string hitTag = null)
             {
                 var m = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(GameStateManager) }, null);
+                if (hitTag != null) LogEvent(hitTag);
                 m?.Invoke(weaponSys, new object[] { gsm });
                 yield return null;
             }
@@ -209,8 +211,7 @@ namespace HowToVibeCoder.QA
             yield return null;
 
             // Begin deterministic 30fps frame recording
-            Time.captureFramerate = 30;
-            _recordStartTime = Time.time;
+            Time.captureFramerate = CaptureFps;
             _recordingFrames = true;
             _events.Add(("start", 0f));
 
@@ -227,13 +228,16 @@ namespace HowToVibeCoder.QA
             LogEvent("plunger_pickup");
             yield return WaitSimSeconds(0.55f);
 
+            // Keep the entire lateral move in the aisle. Both doors swing into the stalls;
+            // this line clears the pilasters and preserves a direct ray through each opening.
+            float aisleX = stallPivot.transform.position.x + .73f;
             // Phase 1b: Briefly check clear Stall 0 with [E] ("Труба чиста! Засор булькает в средней кабинке.")
             if (bowl0 != null && flush0 != null)
             {
                 var bowl0Col = bowl0.GetComponentInChildren<Collider>();
                 Vector3 bowl0Aim = bowl0Col != null ? bowl0Col.bounds.center : bowl0.transform.position + Vector3.up * 0.30f;
-                Vector3 stall0Cam = new Vector3(bowl0Aim.x + 1.45f, 0.05f, bowl0Aim.z);
-                yield return GlideLook(player, player.transform.position, stall0Cam, pickupAim, bowl0Aim, 0.85f);
+                Vector3 stall0Cam = new Vector3(aisleX, 0.05f, bowl0Aim.z);
+                yield return GlideLook(player, player.transform.position, stall0Cam, pickupAim, bowl0Aim, 1.75f);
                 bool plunged0 = false;
                 yield return InteractViaRaycast(player, flush0, "stall0_plunge", ok => plunged0 = ok);
                 if (!plunged0) { ReleaseInputs(); yield break; }
@@ -243,15 +247,15 @@ namespace HowToVibeCoder.QA
             }
 
             // Phase 2: Carry 1P 3D Plunger (closed right fist!) into open middle stall -> Pump 1 via REAL InputSystem LMB thrust!
-            Vector3 stallCamGround = new Vector3(-9.52f, 0.05f, -11.32f);
+            Vector3 stallCamGround = new Vector3(aisleX, 0.05f, bowlAim.z);
             yield return GlideLook(player, player.transform.position, stallCamGround, pickupAim, bowlAim, 1.15f);
-            yield return ClickBeltLmb();
+            yield return ClickPrimary();
             if (crabToilet.PlungeStage < 1) { ReleaseInputs(); Abort("LMB Plunger thrust failed Pump 1"); yield break; }
             LogEvent("pump_1");
             yield return WaitSimSeconds(0.80f);
 
             // Phase 3: Pump 2 via REAL InputSystem LMB thrust -> claws & holo-bubble burst out + tug-of-war rattle!
-            yield return ClickBeltLmb();
+            yield return ClickPrimary();
             if (crabToilet.PlungeStage < 2) { ReleaseInputs(); Abort("LMB Plunger thrust failed Pump 2"); yield break; }
             LogEvent("pump_2_claws");
             yield return WaitSimSeconds(1.30f);
@@ -259,7 +263,7 @@ namespace HowToVibeCoder.QA
             // Phase 4: Pump 3 yank via REAL InputSystem LMB -> step back to watch leap & aggressive chase/lunge while keeping 3D Plunger in hand!
             Vector3 yankGround = new Vector3(-8.85f, 0.05f, -11.25f);
             yield return GlideLook(player, player.transform.position, yankGround, bowlAim, bowlAim, 0.48f);
-            yield return ClickBeltLmb();
+            yield return ClickPrimary();
             if (crabToilet.PlungeStage < 3) { ReleaseInputs(); Abort("LMB Plunger thrust failed Pump 3"); yield break; }
             LogEvent("pump_3_erupt");
 
@@ -317,7 +321,7 @@ namespace HowToVibeCoder.QA
             yield return GlideLook(player, player.transform.position, closePlunger,
                 crab.transform.position + Vector3.up * 0.32f, crab.transform.position + Vector3.up * 0.32f, 0.30f);
             int hpBefore1 = crab.Health;
-            yield return ClickBeltLmb();
+            yield return ClickPrimary("crab_hit_1");
             yield return WaitSimSeconds(0.36f);
             if (crab.Health >= hpBefore1)
             {
@@ -325,7 +329,6 @@ namespace HowToVibeCoder.QA
                 Abort($"Plunger LMB Hit 1 did not damage ClaudeCrab (hp={crab.Health})");
                 yield break;
             }
-            LogEvent("crab_hit_1");
 
             // Show [2] Belt -> [B] back to Plunger -> [3] Soldering Iron + LeftCtrl crouched tick!
             if (!crab.IsDefeated)
@@ -348,12 +351,18 @@ namespace HowToVibeCoder.QA
                 weaponSys.Equip(WeaponType.SolderingIron);
 #endif
                 yield return WaitSimSeconds(0.24f);
-                Vector3 closeSolder = OffsetFromCrab(crab.transform.position, player.transform.position, 0.72f);
+                Vector3 closeSolder = OffsetFromCrab(crab.transform.position, player.transform.position, 1.03f);
+                // Relocate does not read held input. Preserve the stance entered via Ctrl
+                // while sampling the dolly; otherwise every pose snaps the eye back to standing.
+                bool previousCrouch = player.ReviewForceCrouch;
+                player.ReviewForceCrouch = player.IsCrouching;
                 yield return GlideLook(player, player.transform.position, closeSolder,
                     crab.transform.position + Vector3.up * 0.30f, crab.transform.position + Vector3.up * 0.30f, 0.24f);
+                player.ReviewForceCrouch = previousCrouch;
                 int hpBefore2 = crab.Health;
 #if ENABLE_INPUT_SYSTEM
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left, true));
+                LogEvent("crab_hit_2_solder", 1);
 #endif
                 float sWait = 0f;
                 while (!crab.IsDefeated && crab.Health >= hpBefore2 && sWait < 0.70f)
@@ -368,7 +377,6 @@ namespace HowToVibeCoder.QA
                     Abort($"Crouched SolderingIron Hit 2 did not damage ClaudeCrab (hp={crab.Health})");
                     yield break;
                 }
-                LogEvent("crab_hit_2_solder");
             }
 
             // Hit 3: Capture Net [1] finale (+1 rare bug-frog into pocket, +15 HP heal, ZERO fake cash!)
@@ -388,7 +396,7 @@ namespace HowToVibeCoder.QA
 
                 int cashBefore = gsm.Cash;
                 int frogsBefore = gsm.PocketFrogCount;
-                yield return ClickBeltLmb();
+                yield return ClickPrimary();
                 float hit3Wait = 0f;
                 while (!crab.IsDefeated && hit3Wait < 0.55f)
                 {
@@ -427,7 +435,8 @@ namespace HowToVibeCoder.QA
             LogEvent("post_defeat_flush");
             yield return WaitSimSeconds(0.75f);
 
-            // Phase 7: Re-equip 3D Plunger [B] and walk into Floor 2 corridor to show persistence outside restroom
+            // Phase 7: match cut on the equipped plunger. The WC partition and the
+            // glazed meeting room rule out a straight dolly into the central corridor.
 #if ENABLE_INPUT_SYSTEM
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.B));
             yield return null;
@@ -435,9 +444,10 @@ namespace HowToVibeCoder.QA
 #else
             Floor2PlungerPickup.SetPlungerEquipped(true);
 #endif
-            yield return GlideLook(player, player.transform.position, new Vector3(-2.6f, 0.05f, -9.8f), bowlAim, new Vector3(0.5f, 1.25f, -9.8f), 0.75f);
+            yield return WaitSimSeconds(0.35f);
+            MovePlayerLookAt(player, new Vector3(.35f, .05f, -7.25f), new Vector3(-.25f, 1.43f, 5.5f));
             LogEvent("corridor_exit");
-            yield return WaitSimSeconds(0.45f);
+            yield return WaitSimSeconds(1.35f);
 
             ReleaseInputs();
             _recordingFrames = false;
@@ -454,6 +464,7 @@ namespace HowToVibeCoder.QA
             while (_recordingFrames && !_done)
             {
                 yield return new WaitForEndOfFrame();
+                if (!_recordingFrames || _done) yield break;
                 int w = Screen.width;
                 int h = Screen.height;
                 if (_readTex == null || _readTex.width != w || _readTex.height != h)
@@ -470,15 +481,17 @@ namespace HowToVibeCoder.QA
             }
         }
 
-        private void LogEvent(string tag)
+        // _frameIndex is the next PNG written at end of frame. Queued device input
+        // is consumed in the following update, independently of hit stop / time scale.
+        private void LogEvent(string tag, int frameOffset = 0)
         {
-            _events.Add((tag, Mathf.Max(0f, Time.time - _recordStartTime)));
+            _events.Add((tag, (_frameIndex + frameOffset) / (float)CaptureFps));
         }
 
         private void WriteEventsJson()
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append("{\n  \"fps\": 30,\n  \"frames\": ").Append(_frameIndex).Append(",\n  \"events\": [\n");
+            sb.Append("{\n  \"fps\": ").Append(CaptureFps).Append(",\n  \"frames\": ").Append(_frameIndex).Append(",\n  \"events\": [\n");
             for (int i = 0; i < _events.Count; i++)
             {
                 var (tag, sec) = _events[i];
@@ -525,8 +538,8 @@ namespace HowToVibeCoder.QA
             if (away.sqrMagnitude < 0.01f) away = Vector3.right;
             Vector3 pos = crabPos + away.normalized * dist;
             pos.y = 0.05f;
-            pos.x = Mathf.Clamp(pos.x, -10.0f, -7.15f);
-            pos.z = Mathf.Clamp(pos.z, -12.6f, -8.3f);
+            pos.x = Mathf.Clamp(pos.x, -9.34f, -6.25f);
+            pos.z = Mathf.Clamp(pos.z, -13.35f, -8.3f);
             return pos;
         }
 

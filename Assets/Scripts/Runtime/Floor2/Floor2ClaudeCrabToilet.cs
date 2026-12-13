@@ -136,7 +136,7 @@ namespace HowToVibeCoder.Floor2
                 _animating = true;
                 _animTime = 0f;
                 _animDuration = 0.28f;
-                CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
+                CombatJuiceVFX.Instance?.SpawnBowlSpray(_waterWorldPos - Vector3.up * .09f, .8f);
                 StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.72f, 1.06f);
                 GameStateManager.Instance?.RequestBanner(
                     LocalizationDB.T(
@@ -154,7 +154,7 @@ namespace HowToVibeCoder.Floor2
                     _animating = true;
                     _animTime = 0f;
                     _animDuration = 0.26f;
-                    CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
+                    CombatJuiceVFX.Instance?.SpawnBowlSpray(_waterWorldPos - Vector3.up * .09f, .7f);
                     StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.70f, 1.08f);
                     GameStateManager.Instance?.RequestBanner(
                         LocalizationDB.T(
@@ -175,7 +175,7 @@ namespace HowToVibeCoder.Floor2
 
             if (PlungeStage == 1)
             {
-                CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
+                CombatJuiceVFX.Instance?.SpawnBowlSpray(_waterWorldPos - Vector3.up * .09f, 1f);
                 StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.86f, 0.94f);
                 PlayerFPSController.Instance?.AddCameraShake(0.16f);
                 GameStateManager.Instance?.RequestBanner(
@@ -190,8 +190,7 @@ namespace HowToVibeCoder.Floor2
                 _clawAnimTime = 0f;
                 _peekPinchTimer = 0f;
                 Floor2PlungerPickup.Instance?.TriggerTugRattle(0.65f);
-                CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(_waterWorldPos + Vector3.up * 0.22f, Vector3.up, 18, new Color(1f, 0.52f, 0.20f), spawnScorch: false);
+                CombatJuiceVFX.Instance?.SpawnBowlSpray(_waterWorldPos - Vector3.up * .09f, 1.15f);
                 StudioAudioSystem.Instance?.PlaySfx("boss_impact", 0.75f, 1.15f);
                 StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.78f, 1.04f);
                 PlayerFPSController.Instance?.AddCameraShake(0.32f);
@@ -211,9 +210,6 @@ namespace HowToVibeCoder.Floor2
                 if (_peekClawsGo != null) _peekClawsGo.SetActive(false);
                 if (_peekBubble != null) { Destroy(_peekBubble); _peekBubble = null; }
 
-                CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos, Vector3.up);
-                CombatJuiceVFX.Instance?.SpawnWaterSplash(_waterWorldPos + new Vector3(0.14f, 0.08f, 0f), Vector3.up);
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(_waterWorldPos + Vector3.up * 0.25f, Vector3.up, 26, new Color(0.26f, 0.88f, 1f), spawnScorch: false);
                 StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.88f, 1.02f);
                 PlayerFPSController.Instance?.AddCameraShake(0.38f);
 
