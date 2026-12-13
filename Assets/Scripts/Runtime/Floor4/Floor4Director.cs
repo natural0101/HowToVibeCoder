@@ -81,11 +81,15 @@ namespace HowToVibeCoder.Floor4
         private int DisabledLaserCount => (LaserMask & 1) + ((LaserMask >> 1) & 1) + ((LaserMask >> 2) & 1);
         private string LaserObjective()
         {
-            string template = (LaserMask & 1) == 0
-                ? LocalizationDB.T("Лазеры {0}/3. Отключи западный узел у входа на этаж.", "Lasers {0}/3. Disable the west node by the floor entrance.", "激光节点 {0}/3。关闭楼层入口西侧的节点。")
-                : (LaserMask & 2) == 0
-                    ? LocalizationDB.T("Лазеры {0}/3. Отключи восточный узел у входа на этаж.", "Lasers {0}/3. Disable the east node by the floor entrance.", "激光节点 {0}/3。关闭楼层入口东侧的节点。")
-                    : LocalizationDB.T("Лазеры {0}/3. Отключи узел перед архивом NDA.", "Lasers {0}/3. Disable the node at the NDA archive.", "激光节点 {0}/3。关闭 NDA 档案室前的节点。");
+            string template = SecurityDirectory.NextNode(LaserMask) switch
+            {
+                SecurityDirectory.Stop.Node1 => LocalizationDB.T("Лазеры {0}/3. Узел 1 в главном коридоре у входа в бюро.",
+                    "Lasers {0}/3. Node 1 is in the main hall by reception.", "激光节点 {0}/3。1 号在接待处外的主走廊。"),
+                SecurityDirectory.Stop.Node2 => LocalizationDB.T("Лазеры {0}/3. Узел 2 в том же коридоре, напротив бюро.",
+                    "Lasers {0}/3. Node 2 is across the hall from reception.", "激光节点 {0}/3。2 号在主走廊的另一侧，接待处对面。"),
+                _ => LocalizationDB.T("Лазеры {0}/3. Отключи узел 3 у стойки архива NDA.",
+                    "Lasers {0}/3. Disable node 3 by the NDA archive stand.", "激光节点 {0}/3。关闭保密档案室操作台旁的 3 号节点。")
+            };
             return FormatObjective(template, DisabledLaserCount);
         }
         private static string VerdictObjective => GameSaveSystem.HostOwnsCheckpoint ? HostExitHint : LocalizationDB.T("Подпиши акт на одной из двух стоек у аварийного выхода: опечатай архив NDA или передай его на аудит.",

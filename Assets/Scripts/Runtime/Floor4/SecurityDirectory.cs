@@ -7,7 +7,7 @@ namespace HowToVibeCoder.Floor4
     // but no interaction or save depends on following that order.
     public sealed class SecurityDirectory : OfficeDirectory<SecurityDirectory.Stop>
     {
-        public enum Stop { None, Reception, Log1, Log2, Log3, Key1, Key2 }
+        public enum Stop { None, Reception, Log1, Log2, Log3, Key1, Key2, Node1, Node2, Node3, Archive }
         private Floor4Director _floor;
         private Material _signal;
 
@@ -24,10 +24,15 @@ namespace HowToVibeCoder.Floor4
             (mask & 1) == 0 ? Stop.Log1 : (mask & 2) == 0 ? Stop.Log2 :
             (mask & 4) == 0 ? Stop.Log3 : Stop.Reception;
 
+        internal static Stop NextNode(int mask) =>
+            (mask & 1) == 0 ? Stop.Node1 : (mask & 2) == 0 ? Stop.Node2 :
+            (mask & 4) == 0 ? Stop.Node3 : Stop.Archive;
+
         protected override Stop Destination()
         {
-            if (_floor.Finished || _floor.IdentityVerified) return Stop.None;
+            if (_floor.Finished || _floor.BossActive || (_floor.Boss && _floor.Boss.Defeated)) return Stop.None;
             if (!_floor.LeaksSealed) return _floor.Briefed ? NextLog(_floor.AuditMask) : Stop.Reception;
+            if (_floor.IdentityVerified) return NextNode(_floor.LaserMask);
             return (_floor.KeyMask & 1) == 0 ? Stop.Key1 : (_floor.KeyMask & 2) == 0 ? Stop.Key2 : Stop.None;
         }
 
@@ -47,6 +52,9 @@ namespace HowToVibeCoder.Floor4
             var departure = Face(gate, 1, .079f);
             Letter(departure, .20f, 2.27f, .30f, Stop.Reception, "БЮРО ДОПУСКА", "RECEPTION", "访客接待");
             Arrow(departure, -1, _signal, 1.15f);
+
+            var archive = Pendant("Archive access", new Vector3(0, 3.62f, -8), 180, 2.26f, .37f, 4.19f);
+            Letter(Face(archive, 0, .079f), 0, 2.05f, .26f, Stop.Archive, "АРХИВ NDA", "NDA ARCHIVE", "保密档案室");
 
             // Seal both cut ends of the powder-coated wall at the new 4 m opening.
             var frame = Node(transform, "West reveal", new Vector3(-7, 0, 18), 90);
@@ -74,25 +82,39 @@ namespace HowToVibeCoder.Floor4
             foreach (var station in FindObjectsByType<Floor4Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (station.gameObject.scene != gameObject.scene) continue;
-                bool key = station.Kind == Floor4StationKind.BiometricKey;
-                if (!key && station.Kind != Floor4StationKind.AuditTerminal) continue;
+                bool reader = station.Kind is Floor4StationKind.BiometricKey or Floor4StationKind.LaserNode;
+                if (!reader && station.Kind != Floor4StationKind.AuditTerminal) continue;
                 var t = station.transform;
-                var mount = t.position - t.forward * (key ? .30f : .50f);
+                var mount = t.position - t.forward * (reader ? .30f : .50f);
                 var index = station.Index;
-                var stop = key ? (index == 0 ? Stop.Key1 : Stop.Key2) : (Stop)((int)Stop.Log1 + index);
-                Mast(mount, key, stop, index + 1, t.eulerAngles.y);
+                var first = station.Kind switch
+                {
+                    Floor4StationKind.BiometricKey => Stop.Key1,
+                    Floor4StationKind.LaserNode => Stop.Node1,
+                    _ => Stop.Log1
+                };
+                Mast(mount, first, index, t.eulerAngles.y);
             }
         }
 
         // A short double-sided flag grows from the back of each terminal. Its base
         // stays outside the player ray to the screen and contains no colliders.
-        private void Mast(Vector3 mount, bool key, Stop stop, int number, float yaw)
+        private void Mast(Vector3 mount, Stop first, int index, float yaw)
         {
+            bool reader = first != Stop.Log1;
+            var stop = (Stop)((int)first + index);
+            int number = index + 1;
+            var words = first switch
+            {
+                Stop.Key1 => ("КЛЮЧ ", "KEY ", "密钥 "),
+                Stop.Node1 => ("УЗЕЛ ", "NODE ", "节点 "),
+                _ => ("ЖУРНАЛ ", "LOG ", "日志 ")
+            };
             var post = Node(transform, "Audit mast " + stop, mount, yaw + 180f);
-            float top = key ? 1.47f : 1.59f;
-            float offset = key ? .07f : .14f;
-            float mid = key ? 1.84f : 2.09f;
-            float width = key ? .78f : 1.06f;
+            float top = reader ? 1.47f : 1.59f;
+            float offset = reader ? .07f : .14f;
+            float mid = reader ? 1.84f : 2.09f;
+            float width = reader ? .78f : 1.06f;
             Plate(post, new Vector3(0, top, offset), .16f, .035f, .092f, _shell);
             Plate(post, new Vector3(0, (mid + top) * .5f, offset), .045f, mid - top, .04f, _trim);
             var head = Node(post, "Nameplate", new Vector3(0, mid, offset));
@@ -101,8 +123,8 @@ namespace HowToVibeCoder.Floor4
             {
                 var side = Face(head, i, .05f);
                 Plate(side, Vector3.zero, width - .019f, .247f, .005f, _ink);
-                Letter(side, 0, width - .08f, .17f, stop, (key ? "КЛЮЧ " : "ЖУРНАЛ ") + number,
-                    (key ? "KEY " : "LOG ") + number, (key ? "密钥 " : "日志 ") + number);
+                Letter(side, 0, width - .08f, .17f, stop, words.Item1 + number,
+                    words.Item2 + number, words.Item3 + number);
             }
         }
     }

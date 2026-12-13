@@ -152,7 +152,7 @@ namespace HowToVibeCoder.Floor4
             Floor4StationKind.LaserNode => LocalizationDB.T("[E] Обесточить лазерный узел", "[E] Disconnect laser node"),
             Floor4StationKind.Coffee when Floor4Director.Instance.BossActive =>
                 LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
-            Floor4StationKind.Coffee => LocalizationDB.T("[E] Медстанция: здоровье и кофе", "[E] Medical station: health and coffee"),
+            Floor4StationKind.Coffee => LocalizationDB.T("[E] Выпить кофе и пополнить запас", "[E] Drink coffee and restock", "[E] 喝咖啡并补充库存"),
             Floor4StationKind.ToolSupply when GameStateManager.Instance.HasSolderingIron =>
                 LocalizationDB.T("[E] Проверить запас инструментов", "[E] Check tool supply", "[E] 查看工具库存"),
             Floor4StationKind.ToolSupply => LocalizationDB.T("[E] Взять сервисный паяльник", "[E] Take service soldering iron"),
