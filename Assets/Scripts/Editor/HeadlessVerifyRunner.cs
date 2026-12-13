@@ -1593,15 +1593,8 @@ namespace HowToVibeCoder.Editor
             col.center = new Vector3(0f, 1.15f, 0f);
             col.size = new Vector3(3.4f, 2.3f, 1.85f);
 
-            var lightGo = new GameObject("KYC_HologramGlow");
-            lightGo.transform.SetParent(kycGo.transform, false);
-            lightGo.transform.localPosition = new Vector3(0f, 2.25f, 0.35f);
-            var pl = lightGo.AddComponent<Light>();
-            pl.type = LightType.Point;
-            pl.color = new Color(0.22f, 0.85f, 1.0f);
-            pl.intensity = 3.2f;
-            pl.range = 5.5f;
-            pl.shadows = LightShadows.None;
+            SceneShadowBudget.TuneKycHologram(kycGo);
+            Floor1SceneBuilder.AddKycHologramGlow(kycGo.transform);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))

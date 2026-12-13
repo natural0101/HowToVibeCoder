@@ -1260,7 +1260,7 @@ namespace HowToVibeCoder.Editor
                 kycCol.size = new Vector3(3.4f, 2.3f, 1.85f);
                 kycBarricade.AddComponent<EntranceClaudeReaction>();
                 SceneShadowBudget.TuneKycHologram(kycBarricade);
-                CreatePointLight(kycBarricade.transform, "KYC_HologramGlow", new Vector3(0f, 2.25f, 0.35f), new Color(0.22f, 0.85f, 1.0f), 1.5f, 5.5f, scaleForScene: false);
+                AddKycHologramGlow(kycBarricade.transform);
                 if (LevelDesignStageConfig.HideAllCharacters)
                 {
                     kycBarricade.SetActive(false);
@@ -2373,6 +2373,13 @@ namespace HowToVibeCoder.Editor
             }
             return count;
         }
+
+        // The hologram faces local +Z at z = -0.04. A point on the viewer side
+        // puts a white specular spot across the lettering. Light the spill behind
+        // the display and let its localized emissive layer carry the words.
+        internal static void AddKycHologramGlow(Transform parent) =>
+            CreatePointLight(parent, "KYC_HologramGlow", new Vector3(0f, 1.98f, -0.35f),
+                new Color(0.22f, 0.85f, 1f), 0.20f, 1.65f, scaleForScene: false);
 
         private static Light CreatePointLight(Transform parent, string name, Vector3 localPos, Color col, float intensity, float range, float kelvin = 0f, bool scaleForScene = true)
         {

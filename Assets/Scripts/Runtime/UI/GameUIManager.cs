@@ -724,10 +724,18 @@ namespace HowToVibeCoder.UI
             _menuOrbitAngle += HowToVibeCoder.Core.GameStateManager.UnscaledStep;
             float t = .5f - .5f * Mathf.Cos(_menuOrbitAngle * Mathf.PI / 22f);
             var cam = player.PlayerCamera;
-            // Clear of south elevator core (Z>=1.90) and stairwell (X>=-2.50): clean travertine behind top-left logo, full «ЭНТРОПИК — ОФИС» + both Claudes on the right!
-            cam.transform.position = Vector3.Lerp(new Vector3(-2.35f, 1.78f, 1.90f), new Vector3(-2.05f, 1.80f, 2.05f), t);
-            cam.transform.LookAt(Vector3.Lerp(new Vector3(-0.65f, 1.62f, 5.10f), new Vector3(-0.35f, 1.62f, 5.10f), t));
-            cam.fieldOfView = 64f;
+            // Keep both guards and the full hologram inside the right edge throughout
+            // the dolly. The sconce on the left must stay clear of the Play button.
+            cam.transform.SetPositionAndRotation(
+                Vector3.Lerp(new Vector3(-2.35f, 1.78f, 1.90f), new Vector3(-2.23f, 1.788f, 1.96f), t),
+                Quaternion.Euler(3.2f, Mathf.Lerp(31.25f, 31.55f, t), 0f));
+
+            // Match the menu canvas's Expand policy: reveal more above and below
+            // on narrow monitors rather than cropping the entrance.
+            const float referenceAspect = 16f / 9f, verticalFov = 74f;
+            cam.fieldOfView = cam.aspect < referenceAspect
+                ? Camera.HorizontalToVerticalFieldOfView(Camera.VerticalToHorizontalFieldOfView(verticalFov, referenceAspect), cam.aspect)
+                : verticalFov;
         }
 
         // ============================================================
