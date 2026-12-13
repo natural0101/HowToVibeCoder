@@ -7,7 +7,7 @@ namespace HowToVibeCoder.Entities
     // One sign on the cabinet, another on the wall visible when leaving HR.
     public sealed class LobbyDirectory : OfficeDirectory<LobbyDirectory.Stop>
     {
-        public enum Stop { None, Deposit, Wireless, Stairs }
+        public enum Stop { None, Deposit, Wireless, Stairs, Contracts }
 
         internal static void Install(Scene scene)
         {
@@ -28,8 +28,51 @@ namespace HowToVibeCoder.Entities
             if (!game || game.CurrentFloor != 1) return Stop.None;
             if (game.ArrivalStage == GameStateManager.Arrival.FindStairs) return Stop.Stairs;
             if (game.PocketFrogCount > 0 || game.InOutage) return Stop.Deposit;
+            if (game.TotalCodersSoldToHr + game.SeatedCodersCount > 0 && game.ActiveContractIndex < 0 &&
+                game.CompletedMask == 0 && !game.HasElevatorKeycard && game.Cash < game.CurrentKeycardPrice)
+                return Stop.Contracts;
             return game.WestUnlocked && !game.FreeWifiBaitActive && game.Onboarding <= OnboardingStep.ActivateBait
                 ? Stop.Wireless : Stop.None;
+        }
+
+        // A print belongs to the archive, never to the active route. Use the same
+        // dynamic font atlases and language refresh as the hall, with dark ink on paper.
+        private void PrintDispatch(Transform hall)
+        {
+            var archive = hall.Find("StairHallFinish/ShiftCorkboard/Dispatch");
+            if (!archive) return;
+            var chat = archive.Find("Chat");
+            var ticket = archive.Find("Ticket");
+
+            void Row(Transform sheet, float left, float y, float width, float height, string ru,
+                string en = null, string zh = null, bool stamp = false)
+            {
+                string color = stamp ? "#71331E" : "#182532";
+                string Ink(string text) => "<align=left><color=" + color + ">" + text + "</color></align>";
+                // Letter places its face at -5 mm. The print surface is at -1 to -2 mm.
+                var line = Node(sheet, "Print", new Vector3(left + width / 2f, y, .0015f));
+                Letter(line, 0, width, height, Stop.None, Ink(ru), Ink(en ?? ru), Ink(zh ?? ru));
+            }
+
+            // The first message and the badge fields match the chat opened with E.
+            Row(chat, -.125f, .188f, .191f, .026f, "ЭНТРОПИК", "ENTROPIC", "熵能");
+            Row(chat, .092f, .188f, .082f, .025f, "09:00");
+            Row(chat, -.174f, .098f, .348f, .060f, "ЧАТ СМЕНЫ", "SHIFT CHAT", "班次群聊");
+            Row(chat, -.174f, .035f, .348f, .032f, "Вероника, HR", "Veronika, HR", "维罗妮卡，人力资源", true);
+            Row(chat, -.174f, -.018f, .348f, .040f, "Петрович, нашла", "Petrovich, I found", "彼得罗维奇，");
+            Row(chat, -.174f, -.066f, .348f, .040f, "ваш пропуск.", "your badge.", "找到您的工牌了。");
+            Row(chat, -.164f, -.171f, .086f, .036f, "1998", stamp: true);
+            Row(chat, -.057f, -.151f, .220f, .025f, "Завод электроники", "Electronics factory", "电子厂");
+            Row(chat, -.057f, -.191f, .220f, .025f, "Совладелец", "Co-owner", "股东");
+
+            // Same ticket as the call panel and the six copies at the office printer.
+            // Neither the fault nor the alternate route is disclosed at the entrance.
+            Row(ticket, -.140f, .120f, .280f, .029f, "ДИСПЕТЧЕРСКАЯ", "FACILITIES", "物业服务台", true);
+            Row(ticket, -.140f, .032f, .171f, .035f, "ЗАЯВКА", "TICKET", "工单");
+            Row(ticket, .049f, .032f, .091f, .073f, "17");
+            Row(ticket, -.140f, -.040f, .280f, .036f, "Входной холл", "Entrance hall", "入口大厅");
+            Row(ticket, -.140f, -.116f, .100f, .025f, "08:42");
+            Row(ticket, -.015f, -.116f, .160f, .025f, "КОПИЯ 1/6", "COPY 1/6", "副本 1/6", true);
         }
 
         private void Build()
@@ -48,9 +91,26 @@ namespace HowToVibeCoder.Entities
             _shell = Finish(new Color32(41, 28, 21, 255), true);
             _trim = Finish(new Color32(201, 152, 81, 255), true);
             _ink = Finish(new Color32(32, 27, 21, 255), false);
-            if (transform.Find("Floor1_GroundHallAndTechStairs"))
+            // A two-clip header belongs only to the live jobs board at reception.
+            // Other dry-erase boards share the same GLB and keep their original print.
+            var jobs = transform.Find("Contract_Board");
+            if (jobs)
             {
-                // A perpendicular blade at the stair opening reads from both approaches.
+                var header = Node(jobs, "Contracts header", new Vector3(0, 2.033f, .013f), 180f);
+                for (int i = -1; i <= 1; i += 2)
+                    Plate(header, new Vector3(i * .49f, -.133f, .016f), .047f, .117f, .033f, _trim);
+                Plate(header, Vector3.zero, 1.41f, .255f, .044f, _trim);
+                Plate(header, Vector3.back * .023f, 1.38f, .227f, .008f, _ink);
+                Letter(Face(header, 0, .027f), 0, 1.223f, .177f, Stop.Contracts,
+                    "КОНТРАКТЫ", "CONTRACTS", "合约");
+                var target = header.gameObject.AddComponent<BoxCollider>();
+                target.isTrigger = true;
+                target.size = new Vector3(1.41f, .255f, .055f);
+            }
+            var hall = transform.Find("Floor1_GroundHallAndTechStairs");
+            if (hall)
+            {
+                PrintDispatch(hall);
                 var pendant = Pendant("Stair return", new Vector3(-5.89f, -1.16f, -.57f), -90f, 1.64f, .35f, -.42f);
                 var stair = Face(pendant, 0, .079f);
                 Letter(stair, -.17f, 1.19f, .217f, Stop.Stairs, "ЛЕСТНИЦА", "STAIRS", "楼梯");

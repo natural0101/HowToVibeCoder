@@ -15,7 +15,7 @@ namespace HowToVibeCoder.Entities
         private Vector3 pressPoint;
         private Light relay;
         private float timeLeft;
-        private bool tripped;
+        private bool tripped, firstCall;
         private const float Cycle = 1.25f;
         public bool FaultVisible => timeLeft > 0f ? tripped : GameStateManager.Instance && GameStateManager.Instance.TriedLobbyLift;
 
@@ -85,11 +85,8 @@ namespace HowToVibeCoder.Entities
             tripped = false;
             StudioAudioSystem.Instance?.PlaySfxAtPoint("ui_click", pressPoint, .72f, .66f);
             var g = GameStateManager.Instance;
-            bool first = !g.TriedLobbyLift;
+            firstCall = !g.TriedLobbyLift;
             g.TriedLobbyLift = true;
-            if (first && !g.MetVeronika)
-                g.RequestBanner(LocalizationDB.T("Петрович: Пешком так пешком.",
-                    "Petrovich: Stairs it is.", "彼得罗维奇：那就走楼梯吧。"), 2.4f);
         }
 
         private void Update()
@@ -106,6 +103,10 @@ namespace HowToVibeCoder.Entities
                     StudioAudioSystem.Instance?.PlaySfxAtPoint("radio_chirp", pressPoint, .68f, .62f);
                     CombatJuiceVFX.Instance?.SpawnImpactSparks(pressPoint + Vector3.left * .04f,
                         Vector3.left + Vector3.down * .6f, 9, new Color(1f, .57f, .14f));
+                    var g = GameStateManager.Instance;
+                    if (firstCall && !g.MetVeronika)
+                        g.RequestBanner(LocalizationDB.T("Петрович: Пешком так пешком.",
+                            "Petrovich: Stairs it is.", "彼得罗维奇：那就走楼梯吧。"), 2.4f);
                 }
             }
             ShowLamp();
@@ -119,7 +120,9 @@ namespace HowToVibeCoder.Entities
             if (!relay.enabled) return;
             bool failed = FaultVisible;
             relay.color = failed ? new Color(1f, .08f, .014f) : new Color(1f, .68f, .29f);
-            relay.intensity = timeLeft > 0f ? Mathf.Lerp(.14f, .52f, timeLeft / Cycle) : failed ? .075f : .12f;
+            // Only the relay click flashes. Once the fault appears, keep the
+            // illuminated cross legible against the brushed metal.
+            relay.intensity = failed ? .034f : timeLeft > 0f ? .24f : .10f;
         }
     }
 }

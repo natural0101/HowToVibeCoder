@@ -430,7 +430,6 @@ namespace HowToVibeCoder.Editor
         {
             DressReception(scene);
             PolishCorridorAndStairwell(scene);
-            Floor1StairLanding.Fit(scene);
 
             // Reuse the installed fixtures. Short pools leave a dark return between wall bays;
             // neither exposure nor the sign materials need to change to bring out the metal.
@@ -471,16 +470,9 @@ namespace HowToVibeCoder.Editor
                     case "StreetGlazingFill":
                         SetFixtureLight(light, .95f, 3.8f, 6100f);
                         break;
-                    case "LiftPortalFill":
-                        // Rake across the steel leaves below the indicator, away from the call plate.
-                        SetFixtureLight(light, .86f, 2.9f, 5300f);
-                        light.spotAngle = 64f;
-                        light.innerSpotAngle = 32f;
-                        var leafTarget = new Vector3(2.02f, -2.55f, -1.68f);
-                        light.transform.localRotation = Quaternion.LookRotation(leafTarget - light.transform.localPosition);
-                        break;
                 }
             }
+            Floor1StairLanding.Fit(scene);
         }
 
         private static void SetFixtureLight(Light light, float intensity, float range, float kelvin)
@@ -499,51 +491,10 @@ namespace HowToVibeCoder.Editor
             FitStairGuardCapJoints(hall);
             var brass = LobbyFinish("SatinBrass");
             var steel = LobbyFinish("BrushedMetal");
-            var rubber = RequireChild(hall, "MaintenanceMat").GetComponent<Renderer>().sharedMaterial;
-            Mesh stripeMesh = null;
             foreach (Transform item in hall)
             {
                 switch (item.name)
                 {
-                    case "BeltStripe":
-                        // Shear the old rectangular print inside the ribbon height. Both faces
-                        // are inked; the original direct child still disappears on lift repair.
-                        var filter = item.GetComponent<MeshFilter>();
-                        if (!filter.sharedMesh.name.StartsWith("BiasCutTapeStripe", StringComparison.Ordinal))
-                        {
-                            if (!stripeMesh)
-                            {
-                                stripeMesh = UnityEngine.Object.Instantiate(filter.sharedMesh);
-                                stripeMesh.name = "BiasCutTapeStripe";
-                                var vertices = stripeMesh.vertices;
-                                for (int i = 0; i < vertices.Length; i++)
-                                    vertices[i].z += vertices[i].y * .70f;
-                                stripeMesh.vertices = vertices;
-                                stripeMesh.RecalculateNormals();
-                                stripeMesh.RecalculateBounds();
-                            }
-                            filter.sharedMesh = stripeMesh;
-                        }
-                        var position = item.localPosition;
-                        position.x = .46f;
-                        item.localPosition = position;
-                        item.localScale = new Vector3(.015f, .074f, .065f);
-                        break;
-                    case "f1_prop_safety_cone":
-                        // Molded traction pads sit on the square foot, inside the GLB bounds.
-                        if (!item.Find("TreadPad"))
-                            foreach (float x in new[] { -.10f, .10f })
-                                foreach (float z in new[] { -.10f, .10f })
-                                    FixtureBox(item, "TreadPad", new Vector3(x, .033f, z),
-                                        new Vector3(.048f, .004f, .014f), rubber);
-                        break;
-                    case "f1_prop_aframe_repair":
-                        // Paired folding stays, below the imported caution pictograms.
-                        if (!item.Find("FoldingStay"))
-                            foreach (float x in new[] { -.128f, .128f })
-                                FixtureBox(item, "FoldingStay", new Vector3(x, .18f, 0f),
-                                    new Vector3(.012f, .014f, .276f), steel);
-                        break;
                     case "prop_ficus_tree":
                         if (!item.Find("WaterGaugeTube"))
                         {
@@ -640,24 +591,7 @@ namespace HowToVibeCoder.Editor
             FixtureBox(board, "CorkInfill", new Vector3(0f, 0f, .044f),
                 new Vector3(.95f, .62f, .014f), cork);
 
-            var paper = LobbyFinish("A4Paper");
-            var ink = LobbyFinish("BookNavy");
-            var stickyPaper = LobbyFinish("BookOchre");
-            var roster = FixtureRoot(board, "ShiftRoster", board.TransformPoint(new Vector3(-.20f, .005f, .053f)), board.forward);
-            roster.localRotation = Quaternion.Euler(0, 0, 3f);
-            FixtureBox(roster, "RosterSheet", Vector3.zero, new Vector3(.24f, .34f, .002f), paper);
-            FixtureBox(roster, "Header", new Vector3(-.027f, .11f, .002f), new Vector3(.14f, .014f, .001f), ink);
-            for (int i = 0; i < 4; i++)
-                FixtureBox(roster, "ShiftRow", new Vector3(0f, .055f - i * .041f, .002f),
-                    new Vector3(.19f, .004f, .001f), ink);
-            FixtureBox(roster, "CurrentShiftTab", new Vector3(.105f, .014f, .003f), new Vector3(.052f, .025f, .0015f), stickyPaper);
-            FixtureBox(roster, "PaperClip", new Vector3(.048f, .16f, .005f), new Vector3(.034f, .021f, .008f), brass);
-            var workOrder = FixtureRoot(board, "WorkOrder", board.TransformPoint(new Vector3(.132f, .052f, .054f)), board.forward);
-            workOrder.localRotation = Quaternion.Euler(0, 0, -4f);
-            FixtureBox(workOrder, "MemoSheet", Vector3.zero, new Vector3(.23f, .16f, .002f), paper);
-            FixtureBox(workOrder, "MemoClip", new Vector3(-.056f, .071f, .005f), new Vector3(.031f, .018f, .008f), brass);
-            FixtureBox(workOrder, "FollowUpSticky", new Vector3(.085f, -.076f, .003f),
-                new Vector3(.084f, .085f, .003f), stickyPaper);
+            DressShiftBoard(board, brass);
         }
 
         internal static void BuildGroundHallAndTechStairs(Transform parent, Dictionary<string, Material> mats)
@@ -695,8 +629,6 @@ namespace HowToVibeCoder.Editor
             Material concrete = mats["concrete_boardformed"];
             Material steel = mats["brushed_steel"];
             Material travertine = mats["travertine_honed"];
-            Material hazardYellow = SaveGeneratedMat("GroundHazardYellow",
-                RuntimeModelLoader.CreateUrpLitMaterial(new Color32(235, 178, 28, 255), 0.1f, 0.35f, new Color(0.18f, 0.12f, 0.01f)));
             Material bronze = mats["architectural_bronze"];
             Material graphite = mats["plaque"];
             var terrazzo = RuntimeModelLoader.CreateUrpLitMaterial(Color.white,.06f,.38f);
@@ -768,32 +700,9 @@ namespace HowToVibeCoder.Editor
                 Piece("LiftLeaf",2.08f,1.22f,z,.08f,2.39f,1.28f,steel);
             Piece("CallStation",1.83f,1.24f,-3.78f,.06f,.43f,.27f,graphite);
             Piece("CallButton",1.791f,1.15f,-3.78f,.018f,.052f,.052f,steel);
-            ArchPlate(root,"ServiceNotice","РЕМОНТ",new Vector3(1.82f,gy+1.62f,-3.78f),90,.34f,.13f,mats);
+            ArchPlate(root,"ServiceNotice","ЗАЯВКА 17",new Vector3(1.82f,gy+1.62f,-3.78f),90,.34f,.13f,mats);
             Piece("ReaderGlass",1.791f,1.37f,-3.78f,.015f,.085f,.13f,graphite);
             Piece("FaultIndicator",1.793f,1.25f,-3.78f,.014f,.016f,.15f,alarmRed);
-            foreach (float z in new[] { -3.48f, -.52f })
-                PlaceStageProp(root, "stanchion_belt", new Vector3(.46f, gy, z));
-            Piece("CautionBelt",.46f,.91f,-2,.012f,.075f,2.9f,hazardYellow);
-            for (int i=0;i<18;i++)
-                Piece("BeltStripe",.452f,.91f,-3.36f+i*.16f,.003f,.075f,.065f,graphite);
-            PlaceStageProp(root, "aframe_repair", new Vector3(-.04f, gy, -3.30f), -90f);
-            PlaceStageProp(root, "toolbox", new Vector3(1.12f, gy, -3.06f), -90f);
-            foreach (float z in new[] { -1.66f, -.99f })
-                PlaceStageProp(root, "safety_cone", new Vector3(1.27f, gy, z));
-            // Constant-section spiral laid flat beside the case.
-            var cable = new GameObject("CoiledServiceLead").AddComponent<LineRenderer>();
-            cable.transform.SetParent(root,false);
-            cable.sharedMaterial = stepStrip;
-            cable.useWorldSpace = false;
-            cable.alignment = LineAlignment.TransformZ;
-            cable.transform.SetPositionAndRotation(new Vector3(1.19f,gy+.009f,-2.34f),Quaternion.Euler(90,0,0));
-            cable.startWidth = cable.endWidth = .018f;
-            cable.positionCount = 121;
-            for(int i=0;i<cable.positionCount;i++)
-            {
-                float t=i/120f, angle=t*8*Mathf.PI, radius=.115f+.09f*t;
-                cable.SetPosition(i,new Vector3(radius*Mathf.Cos(angle),radius*Mathf.Sin(angle),0));
-            }
             PlaceModel(root,"lift_indicator_err",new Vector3(1.826f,gy+2.96f,-2),-90,"Floor1_AAA/Arch_Detail");
             Piece("MaintenanceMat",1.02f,.006f,-2,.86f,.012f,2.8f,stepStrip);
             for (int i=0;i<7;i++) Piece("LiftWallInlay",1.852f,1.74f,-.35f+i*.81f,.015f,3.48f,.018f,bronze);
@@ -805,7 +714,7 @@ namespace HowToVibeCoder.Editor
             CreateBoxMesh(root, "StairwellDown_WallSouth", new Vector3(-5.00f, gy + hallH * 0.5f, 4.88f), new Vector3(3.96f, hallH, 0.24f), concrete, true);
             CreateBoxMesh(root, "StairwellDown_DoorDivider", new Vector3(-4.10f, gy + hallH * 0.5f, 0.60f), new Vector3(2.00f, hallH, 0.24f), concrete, true);
             CreateBoxMesh(root, "StairwellDown_DoorHeader", new Vector3(-5.90f, gy + 2.98f, 0.60f), new Vector3(1.85f, 1.00f, 0.24f), concrete, false);
-            ArchPlate(root,"StairLintel","ЛЕСТНИЦА",new Vector3(-5.9f,gy+2.77f,.425f),0,1.43f,.24f,mats);
+
             foreach(float z in new[]{-5.24f,5.24f})
             {
                 Piece("PerimeterSkirt",-4.04f,.079f,z,11.8f,.158f,.04f,graphite);
@@ -850,9 +759,10 @@ namespace HowToVibeCoder.Editor
             Piece("ReaderPost",-9.22f,.52f,-3.35f,.15f,.98f,.13f,steel);
             Piece("BadgeReader",-9.22f,1.04f,-3.35f,.20f,.12f,.16f,graphite);
             Piece("BadgeReaderLED",-9.22f,1.106f,-3.35f,.11f,.008f,.024f,coldLedMat);
-            foreach(float x in new[]{-4.81f,-4.39f})
-                Tube("ExitDropRod",new Vector3(x,gy+2.76f,-.08f),new Vector3(x,gy+3.46f,-.08f),.015f,steel);
-            ArchPlate(root,"ExitBlade","ВЫХОД",new Vector3(-4.60f,gy+2.66f,-.09f),0,.55f,.20f,mats);
+            // Hang from the second walnut blade, centred on the street door handles.
+            foreach (float z in new[] { -2.21f, -1.79f })
+                Tube("ExitDropRod",new Vector3(-9.32f,gy+2.76f,z),new Vector3(-9.32f,gy+3.46f,z),.015f,steel);
+            ArchPlate(root,"ExitBlade","ВЫХОД",new Vector3(-9.31f,gy+2.66f,-2f),-90,.55f,.20f,mats);
             foreach(float x in new[]{-6.59f,-6.29f}) Piece("TrayRail",x,3.14f,2.18f,.027f,.068f,2.95f,graphite);
             for(int i=0;i<10;i++) Piece("TrayRung",-6.44f,3.12f,.78f+.30f*i,.30f,.022f,.035f,graphite);
             CreatePointLight(root,"StreetGlazingFill",new Vector3(-9.55f,gy+2.42f,2.63f),new Color(.42f,.62f,1),4,5.2f);
@@ -1307,7 +1217,10 @@ namespace HowToVibeCoder.Editor
         }
 
         internal static void FinishArchHardware(Dictionary<string,Material> mats=null)
-            => FinishArchHardware(mats, LoadFloor1Layout());
+        {
+            FinishArchHardware(mats, LoadFloor1Layout());
+            Floor1LobbyPortal.Fit(GameObject.Find("Floor1_GroundHallAndTechStairs").transform);
+        }
 
         private static void FinishArchHardware(Dictionary<string,Material> mats, Floor1LayoutDto layout)
         {
@@ -1388,18 +1301,10 @@ namespace HowToVibeCoder.Editor
             var steel=RuntimeModelLoader.CreateUrpLitMaterial(Color.white,.78f,.47f);
             steel.SetTexture("_BaseMap",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/Architecture/lift_satin_grain.png"));
             var stainless=SaveGeneratedMat("LiftSatinStainless",steel);
-            foreach(Transform part in hall)
-                if((part.name=="LiftLeaf" || part.name=="LiftHead" || part.name=="LiftJamb") &&
-                    part.TryGetComponent<Renderer>(out var liftSurface))
-                    liftSurface.sharedMaterial=stainless;
-            if(!hall.Find("LiftReveal"))
+            if (!hall.Find("LiftPortalFill"))
+                CreatePointLight(hall, "LiftPortalFill", Vector3.zero, Color.white, 0, 3);
+            if (!hall.Find("TactileFloorBar"))
             {
-                foreach(float z in new[]{-3.55f,-.45f})
-                    CreateBoxMesh(hall,"LiftReveal",new Vector3(1.827f,-2.45f,z),new Vector3(.087f,2.70f,.085f),mats["travertine_honed"],false);
-                CreateBoxMesh(hall,"LiftReveal",new Vector3(1.827f,-1.068f,-2),new Vector3(.087f,.064f,3.19f),mats["travertine_honed"],false);
-                var cool=CreatePointLight(hall,"LiftPortalFill",new Vector3(.76f,-1.83f,-2.65f),new Color(.60f,.76f,1),2.3f,3);
-                cool.type=LightType.Spot;cool.spotAngle=96;cool.innerSpotAngle=52;
-                cool.transform.rotation=Quaternion.LookRotation(new Vector3(1,-.23f,.32f));
                 for(int tile=0;tile<6;tile++) for(int ridge=0;ridge<4;ridge++)
                     CreateBoxMesh(hall,"TactileFloorBar",new Vector3(-5.89f+(ridge-1.5f)*.048f,-3.7975f,-1.45f+tile*.31f),
                         new Vector3(.022f,.005f,.24f),stainless,false);
@@ -1582,7 +1487,11 @@ namespace HowToVibeCoder.Editor
                     face=new Vector3(side*9.60f,3.55f,8.05f)-text.transform.forward*.128f;
                 }
                 if(old.name=="StairDirectory"){w=.52f;h=.45f;face=new Vector3(-4.68f,-3.8f+1.72f,.413f);}
-                if(old.name=="ExitBlade")face=new Vector3(-4.60f,-3.8f+2.66f,-.09f);
+                if (old.name == "ExitBlade")
+                {
+                    face = new Vector3(-9.31f, -3.8f + 2.66f, -2f);
+                    rotation = Quaternion.Euler(0, -90, 0);
+                }
                 records.Add((old.gameObject,old.parent,old.name,CleanOfficeCaption(text.text),face,rotation,w,h));
             }
             foreach(var record in records)
@@ -1600,11 +1509,11 @@ namespace HowToVibeCoder.Editor
                 if(obsolete || framed)UnityEngine.Object.DestroyImmediate(node.gameObject);
             }
             var exitRods=UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
-                .Where(rod=>rod.name=="ExitDropRod").OrderBy(rod=>rod.position.x).ToArray();
+                .Where(rod=>rod.name=="ExitDropRod").OrderBy(rod=>rod.position.z).ToArray();
             for(int i=0;i<exitRods.Length;i++)
             {
                 var rod=exitRods[i];
-                var p=rod.position;p.x=i==0 ? -4.81f : -4.39f;p.z=-.08f;p.y=-3.8f+(2.76f+3.46f)*.5f;rod.position=p;
+                rod.position = new Vector3(-9.32f, -3.8f + (2.76f + 3.46f) * .5f, i == 0 ? -2.21f : -1.79f);
                 var scale=rod.localScale;scale.y=.35f;rod.localScale=scale;
             }
             var sanctuary=GameObject.Find("HR_Veronika_SanctuaryArchitecture");

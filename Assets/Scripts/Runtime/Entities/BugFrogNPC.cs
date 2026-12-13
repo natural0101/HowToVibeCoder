@@ -3,6 +3,7 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.VFX;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace HowToVibeCoder.Entities
 {
@@ -41,6 +42,45 @@ namespace HowToVibeCoder.Entities
             var hit = GetComponent<SphereCollider>();
             hit.center = Vector3.up * .136f;
             hit.radius = .226f;
+            FinishDisplayToy();
+        }
+
+        private void FinishDisplayToy()
+        {
+            // The right candle passes within 6 cm of the eye. Link only this receiver
+            // to the much softer centre key and the room sun. The rest of the desk
+            // keeps all its lamps. Layer 7 belongs to the first-person view model.
+            const uint displayLayer = 1u << 6;
+            var booth = VeronikaBoothController.Instance;
+            if (booth && booth.CrystalBallLight && UniversalRenderPipeline.asset is { useRenderingLayers: true })
+            {
+                void Include(Light light)
+                {
+                    var data = light.GetUniversalAdditionalLightData();
+                    data.renderingLayers = (uint)data.renderingLayers | displayLayer;
+                }
+                Include(booth.CrystalBallLight);
+                if (RenderSettings.sun) Include(RenderSettings.sun);
+                foreach (var renderer in _visualRoot.GetComponentsInChildren<Renderer>(true))
+                    renderer.renderingLayerMask = displayLayer;
+            }
+
+            // Only the private copies made for this instance. Never repaint the shared
+            // pupils, LEDs or brass key, and keep the PCB and belly distinct from the shell.
+            foreach (var m in _ownedMaterials)
+            {
+                string name = m.name.ToLowerInvariant();
+                Color paint;
+                if (name.Contains("frog_shell")) paint = new Color32(89, 190, 85, 255);
+                else if (name.Contains("frog_belly")) paint = new Color32(227, 213, 155, 255);
+                else if (name.Contains("frog_metal")) paint = new Color32(42, 48, 56, 255);
+                else if (name.Contains("frog_pcb")) paint = new Color32(16, 86, 45, 255);
+                else continue;
+                if (m.HasProperty("baseColorFactor")) m.SetVector("baseColorFactor", paint);
+                if (m.HasProperty("diffuseFactor")) m.SetVector("diffuseFactor", paint);
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", paint);
+                if (m.HasProperty("_Color")) m.SetColor("_Color", paint);
+            }
         }
 
         internal void WindUp()
@@ -278,7 +318,7 @@ namespace HowToVibeCoder.Entities
                     idleSquash = Mathf.Lerp(Mathf.Lerp(idleSquash, 1.09f, rise), 0.67f, crouch);
                     float coilRock = Mathf.Sin(windup * Mathf.PI * 3f) * crouch;
                     _visualRoot.localRotation = Quaternion.Euler(Mathf.Lerp(-5f * rise, 9f, crouch), 0f, 2.4f * coilRock);
-                    SetWindupGlint(crouch * (0.76f + 0.24f * coilRock));
+                    SetWindupGlint(crouch * (0.76f + 0.24f * coilRock) * (_onCounter ? .35f : 1f));
                     idleSquash = Mathf.Lerp(idleSquash, 0.84f, _landingTimeLeft / LandingSettle);
                     _visualRoot.localScale = new Vector3(1f / Mathf.Sqrt(idleSquash), idleSquash, 1f / Mathf.Sqrt(idleSquash));
                 }

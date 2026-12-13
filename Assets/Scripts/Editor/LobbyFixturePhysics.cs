@@ -19,6 +19,7 @@ namespace HowToVibeCoder.Editor
         const string Path = "Assets/Scenes/Floor1_Entropic.unity";
         const string Desk = "MacBook_WiFi_BaitDesk";
         const string Sofa = "OfficeProps_347/Prop_0_LeatherSofa";
+        const string Planter = "OfficeProps_347/Prop_1_PottedFicus";
         const string Display = "YabloBook screen";
         const string Back = "Sofa backrest", Left = "Sofa left arm", Right = "Sofa right arm";
 
@@ -95,6 +96,17 @@ namespace HowToVibeCoder.Editor
             Part(sofa, Back, new Vector3(0, .615f, .347f), new Vector3(2.38f, .52f, .378f));
             Part(sofa, Left, new Vector3(-1.09f, .4875f, -.187f), new Vector3(.28f, .265f, .69f));
             Part(sofa, Right, new Vector3(1.09f, .4875f, -.187f), new Vector3(.28f, .265f, .69f));
+
+            // End the coffee run against the south wall. The old tree sat exactly on
+            // the line of sight from reception to the west door, with no solid pot.
+            var plant = root.Find(Planter);
+            Check(plant && plant.GetComponent<MeshFilter>(), "missing coffee planter");
+            plant.localScale = Vector3.one * .86f;
+            plant.position = new Vector3(-6.48f, 0f, 6.01f);
+            if (PrefabUtility.IsPartOfPrefabInstance(plant))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(plant);
+            if (!plant.TryGetComponent<BoxCollider>(out var pot)) pot = plant.gameObject.AddComponent<BoxCollider>();
+            Box(pot, new Vector3(0, .2825f, 0), new Vector3(.69f, .565f, .69f));
         }
 
         static Transform Props(Scene scene) => scene.GetRootGameObjects()
@@ -201,8 +213,14 @@ namespace HowToVibeCoder.Editor
                     }
                 }
             }
-            Walk(new(0, 7.05f), new(-3.3f, 6.94f), new(-5.65f, 6.58f), new(-8.2f, 6.24f),
+            var tree = Fixture(root, Planter);
+            var foliage = tree.GetComponent<Renderer>().bounds;
+            Check(foliage.min.z > 5.34f && foliage.max.z < 6.88f &&
+                  Mathf.Abs(foliage.min.y) < .02f, "planter penetrates wall, floor or sightline: " + foliage);
+            Walk(new(0, 7.05f), new(-3.3f, 6.94f), new(-5.65f, 7.15f), new(-8.2f, 7.15f),
                 new(-10.36f, 6.24f), new(-12.34f, 6.20f));
+            Walk(new(-4.47f, 8.13f), new(-5.83f, 7.66f), new(-7.36f, 7.65f),
+                new(-8.67f, 7.05f), new(-8.8f, 6.38f), new(-10.36f, 6.24f));
             Walk(new(-10.36f, 6.24f), new(-10.36f, 9.35f), new(-12.34f, 9.35f));
         }
 

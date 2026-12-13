@@ -196,6 +196,7 @@ namespace HowToVibeCoder.Core
             { "ЛЕСТНИЦА", ("STAIRS", "楼梯") },
             { "<size=150%>↑ 01</size>\nЛЕСТНИЦА", ("<size=150%>↑ 01</size>\nSTAIRS", "<size=150%>↑ 01</size>\n楼梯") },
             { "РЕМОНТ", ("REPAIR", "检修") },
+            { "ЗАЯВКА 17", ("TICKET 17", "工单 17") },
             { "HR  ВЕРОНИКА", ("HR  VERONIKA", "人事  维罗妮卡") },
             { "ТЕХ. ЧАСТЬ\nДОСТУП СБ", ("TECH AREA\nSEC PASS", "技术区\n安保门禁") },
             { "ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» →", ("FLOOR 1   /   ENTROPIC OFFICE →", "1楼   /   熵能办公区 →") },

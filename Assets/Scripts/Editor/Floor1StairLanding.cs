@@ -178,12 +178,59 @@ namespace HowToVibeCoder.Editor
             }
         }
 
+        // The first flight is behind the lintel. Its five physical wall lamps
+        // throw shallow pools onto the treads, not into the visitor's eyes.
+        internal static void LightApproach(Transform hall)
+        {
+            foreach (Transform fixture in hall)
+            {
+                if (fixture.name == "StepMarker")
+                {
+                    if (!fixture.TryGetComponent<Light>(out var lamp))
+                        lamp = fixture.gameObject.AddComponent<Light>();
+                    lamp.type = LightType.Point;
+                    lamp.lightmapBakeType = LightmapBakeType.Realtime;
+                    lamp.shadows = LightShadows.None;
+                    lamp.intensity = .115f;
+                    lamp.range = 1.24f;
+                    lamp.useColorTemperature = true;
+                    lamp.colorTemperature = 3750f;
+                }
+                else if (fixture.name == "RecessedDownlight" &&
+                    Mathf.Abs(fixture.localPosition.x + 5.94f) < .02f && fixture.localPosition.z > -1f)
+                {
+                    var lamp = fixture.GetComponent<Light>();
+                    fixture.LookAt(hall.TransformPoint(-5.45f, -3.1f, 1.06f));
+                    lamp.spotAngle = 84f;
+                    lamp.innerSpotAngle = 55f;
+                    lamp.intensity = 4.65f;
+                    lamp.range = 5.1f;
+                }
+            }
+        }
+
         internal static void Fit(Scene scene)
         {
             var hall = Hall(scene);
+            // Migrate old generated scenes in place. The call now fails on
+            // demand, so its public entrance must be clear before the attempt.
+            foreach (var t in hall.Cast<Transform>().ToArray())
+            {
+                switch (t.name)
+                {
+                    case "f1_prop_stanchion_belt": case "f1_prop_safety_cone":
+                    case "f1_prop_aframe_repair": case "f1_prop_toolbox":
+                    case "CautionBelt": case "BeltStripe": case "CoiledServiceLead": case "StairLintel":
+                        UnityEngine.Object.DestroyImmediate(t.gameObject);
+                        break;
+                }
+            }
+            Floor1LobbyPortal.Fit(hall);
             FitPortal(Core(scene));
             FitRun(hall);
             FitRails(hall);
+            LightApproach(hall);
+            Floor1SceneBuilder.FitShiftBoard(hall);
             Floor1SceneBuilder.FitReceptionCounter(scene.GetRootGameObjects().Single(o => o.name == "HR_Veronika_TarotBooth"));
             Verify(scene);
         }
@@ -191,6 +238,8 @@ namespace HowToVibeCoder.Editor
         static void Verify(Scene scene)
         {
             var h = Hall(scene);
+            Floor1LobbyPortal.Verify(h);
+            Floor1SceneBuilder.VerifyShiftBoard(h);
             var core = Core(scene);
             var landing = h.Find("Flight2_Step_9");
             var ramp = h.Find("Flight2_SmoothRampCollider").GetComponent<BoxCollider>();
@@ -223,7 +272,7 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, PathF1)) throw new IOException(PathF1);
             Verify(EditorSceneManager.OpenScene(PathF1));
-            Debug.Log("[F1] Stair landing and south facade fitted, saved and read back.");
+            Debug.Log("[F1] Stair landing and south facade fitted, saved and read back. Ground lift and notice board verified.");
         }
     }
 }

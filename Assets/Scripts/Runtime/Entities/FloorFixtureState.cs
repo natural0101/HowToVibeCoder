@@ -22,10 +22,9 @@ namespace HowToVibeCoder.Entities
     }
 
     // The broken lift set is part of the ground hall, not the north cabin assembly.
-    // Cache its exact children once so scattered props and their colliders disappear too.
     public sealed class GroundLiftRepairVisuals : MonoBehaviour
     {
-        private GameObject[] obstacles;
+        private GameObject serviceTicket;
         private GameObject[] faultLeds;
         private GameObject readyDisplay;
         private LobbyLiftCall call;
@@ -38,18 +37,14 @@ namespace HowToVibeCoder.Entities
             if (!hall) { enabled = false; return; }
             LobbyLiftCall.Fit(hall.transform);
             call = hall.GetComponentInChildren<LobbyLiftCall>();
-            var blocked = new System.Collections.Generic.List<GameObject>();
             var leds = new System.Collections.Generic.List<GameObject>();
             Transform indicator = null;
             foreach (Transform child in hall.transform)
             {
                 switch (child.name)
                 {
-                    case "f1_prop_stanchion_belt": case "f1_prop_safety_cone":
-                    case "f1_prop_aframe_repair": case "f1_prop_toolbox":
-                    case "CautionBelt": case "BeltStripe": case "CoiledServiceLead":
-                    case "MaintenanceMat": case "ServiceNotice": case "FaultIndicator":
-                        blocked.Add(child.gameObject); break;
+                    case "ServiceNotice": serviceTicket = child.gameObject; break;
+                    case "FaultIndicator": leds.Add(child.gameObject); break;
                     case "lift_indicator_err": indicator = child; break;
                     case "lift_call_station":
                         foreach (var part in child.GetComponentsInChildren<Transform>(true))
@@ -57,7 +52,6 @@ namespace HowToVibeCoder.Entities
                         break;
                 }
             }
-            obstacles = blocked.ToArray();
             if (indicator)
             {
                 foreach (var t in indicator.GetComponentsInChildren<Transform>(true))
@@ -89,15 +83,15 @@ namespace HowToVibeCoder.Entities
         private void ApplyState()
         {
             var state = GameStateManager.Instance;
-            if (!state || obstacles == null) return;
+            if (!state || faultLeds == null) return;
             bool ready = FloorFixtureState.IsLiftReady(state);
             bool fault = !ready && (!call || call.FaultVisible);
             if (applied && lastReady == ready && lastFault == fault) return;
             applied = true;
             lastReady = ready;
             lastFault = fault;
-            foreach (var item in obstacles) if (item) item.SetActive(!ready);
-            if (faultLeds != null) foreach (var led in faultLeds) if (led) led.SetActive(fault);
+            if (serviceTicket) serviceTicket.SetActive(!ready);
+            foreach (var led in faultLeds) if (led) led.SetActive(fault);
             if (readyDisplay) readyDisplay.SetActive(ready);
         }
     }

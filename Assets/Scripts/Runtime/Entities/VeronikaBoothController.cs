@@ -33,7 +33,8 @@ namespace HowToVibeCoder.Entities
         private bool _welcomed;
         private bool _callingOver;
         private (string text, float duration)[] _briefing;
-        private float _gesture;
+        private float _gesture, _gestureVelocity, _salute;
+        private readonly System.Collections.Generic.List<(Transform joint, Quaternion open, bool right)> _fingers = new(30);
         private int BriefingLine
         {
             get
@@ -85,6 +86,8 @@ namespace HowToVibeCoder.Entities
                     }
                 }
             }
+            BindOpenHand(_leftHand, false);
+            BindOpenHand(_rightHand, true);
             if (LipSync == null) LipSync = GetComponentInChildren<VeronikaAudioLipSync>();
             if (LevelDesignStageConfig.HideAllCharacters)
             {
@@ -243,8 +246,12 @@ namespace HowToVibeCoder.Entities
             bool greeting = _callingOver && gsm && !gsm.MetVeronika && LipSync && LipSync.IsSpeaking;
             int line = BriefingLine;
             if ((line == 1 || line == 3) && LipSync) LipSync.TriggerFallbackSpeech(.09f);
-            float gesture = line == 3 ? 1f : greeting ? .65f : 0f;
-            _gesture = Mathf.MoveTowards(_gesture, gesture, dt * (gesture > _gesture ? 2f : 1.65f));
+            // Keep the offer and the call-over independent. Dismissing a line must not
+            // turn an outgoing wave into a downward reach in the very next frame.
+            _salute = Mathf.MoveTowards(_salute, greeting ? 1f : 0f, dt * (greeting ? 1.9f : 1.4f));
+            _gesture = Mathf.SmoothDamp(_gesture, line == 3 ? 1f : 0f, ref _gestureVelocity,
+                line == 3 ? .22f : .32f, Mathf.Infinity, dt);
+            if (line != 3 && _gesture < .002f) _gesture = _gestureVelocity = 0f;
             if (_visitorAtCounter || (counterOpen && greeting))
             {
                 var eyes = player.PlayerCamera != null ? player.PlayerCamera.transform : player.CameraPivot;
@@ -258,11 +265,11 @@ namespace HowToVibeCoder.Entities
                     pitch = Mathf.Clamp(-Mathf.Atan2(sight.y, horizontal) * Mathf.Rad2Deg, -16f, 20f);
                 }
             }
-            if (line == 3)
+            if (line == 3 || _gesture > 0f)
             {
                 var frogs = BugFrogManager.Instance;
                 bool showFrog = gsm && gsm.PocketFrogCount == 0 && frogs && frogs.HasDeskFrog;
-                if (!_pointedOutFrog && showFrog)
+                if (line == 3 && !_pointedOutFrog && showFrog)
                 {
                     frogs.DeskFrog.WindUp();
                     _pointedOutFrog = true;
@@ -277,14 +284,17 @@ namespace HowToVibeCoder.Entities
             _torsoYaw = Mathf.Lerp(_torsoYaw, yaw * 0.4f, 1f - Mathf.Exp(-3f * dt));
             bool speaking = LipSync != null && LipSync.IsSpeaking;
             // A short bout at the physical keyboard between longer waits at the counter.
-            bool typing = counterOpen && !_visitorAtCounter && !speaking && line < 0 && _gesture == 0 && KeyboardAtCounter
+            bool typing = counterOpen && !_visitorAtCounter && !speaking && line < 0 && _gesture == 0 && _salute == 0 && KeyboardAtCounter
                 && _leftHand != null && _rightHand != null && _leftIndexTip != null && _rightIndexTip != null
                 && Mathf.Repeat(_crystalPhase, 13.7f) < 4.2f;
             _typingWeight = Mathf.MoveTowards(_typingWeight, typing ? 1f : 0f, dt * (typing ? 0.9f : 1.8f));
             if (!counterOpen) return;
 
             string clip = _visitorAtCounter || _typingWeight > 0f ? ReadyIdleClip : "idle_foldarms";
-            if (speaking) clip = "idle_talking";
+            // The authored talking clip alternates open hands and closed fists. Keep a
+            // stable base under the offer, including its release after the voice stops.
+            if (_gesture > 0f || _salute > 0f) clip = ReadyIdleClip;
+            else if (speaking) clip = "idle_talking";
             if (_receptionClip == clip) return;
 
             // Crossfade the authored body clips only. The split-head rig owns its own gestures.
@@ -329,18 +339,72 @@ namespace HowToVibeCoder.Entities
                 float pitch = _gazePitch + 9f * _typingWeight - breath * 0.5f;
                 _head.rotation = Quaternion.AngleAxis(yaw, transform.up) * Quaternion.AngleAxis(pitch, transform.right) * _head.rotation;
             }
-            if (_gesture > 0f && _rightHand && _rightIndexTip)
+            float wave = Mathf.SmoothStep(0f, 1f, _salute);
+            float reach = Mathf.Clamp01(_gesture + wave) * (1f - _typingWeight);
+            float relax = .54f * _counterGlow * (1f - _typingWeight);
+            foreach (var finger in _fingers)
             {
-                Vector3 shoulder = _rightHand.parent.parent.position;
-                float side = Mathf.Sign(Vector3.Dot(shoulder - _receptionBody.position, transform.right));
-                Vector3 direction = transform.forward * .59f + transform.right * (.8f * side);
-                Vector3 goal = shoulder + direction * .59f + Vector3.up * (_callingOver ? .10f : -.21f);
-                DeskReach.Place(_rightHand, _rightIndexTip, goal, direction, transform.right,
-                    side, Mathf.SmoothStep(0f, 1f, _gesture), _callingOver ? -1.7f : .22f);
+                float open = finger.right ? Mathf.Lerp(relax, 1f, reach) : relax;
+                finger.joint.localRotation = Quaternion.Slerp(finger.joint.localRotation, finger.open, open);
             }
+            if (reach > 0f && _rightHand && _rightIndexTip)
+                PresentAtDesk(reach, wave / (_gesture + wave), breath);
             if (_typingWeight <= 0f || !KeyboardAtCounter) return;
             ReachKeyboard(_leftHand, _leftIndexTip, keyColumn, Mathf.Max(0f, Mathf.Sin(t * 15f)));
             ReachKeyboard(_rightHand, _rightIndexTip, keyColumn, Mathf.Max(0f, Mathf.Sin(t * 17f + 1.6f)));
+        }
+
+        // f1_char_veronika: glTFast mirrors X. Finger flexion is local X; the four
+        // knuckle bases face +/-90 about Y. Cache all 15 weighted phalanges per hand.
+        private void BindOpenHand(Transform hand, bool right)
+        {
+            if (!hand) return;
+            float mirror = right ? 1f : -1f;
+            string suffix = right ? "_r" : "_l";
+            void Finger(string name, Quaternion basePose, float middle, float tip)
+            {
+                var a = hand.Find(name + "_01" + suffix);
+                var b = a ? a.Find(name + "_02" + suffix) : null;
+                var c = b ? b.Find(name + "_03" + suffix) : null;
+                if (!c) return;
+                _fingers.Add((a, basePose, right));
+                _fingers.Add((b, Quaternion.Euler(middle, 0f, 0f), right));
+                _fingers.Add((c, Quaternion.Euler(tip, 0f, 0f), right));
+            }
+            Finger("index", Quaternion.Euler(3f, 90f * mirror, 4f * mirror), 6f, 4f);
+            Finger("middle", Quaternion.Euler(6f, 90f * mirror, 0f), 12f, 7f);
+            Finger("ring", Quaternion.Euler(10f, 90f * mirror, -5f * mirror), 18f, 10f);
+            Finger("pinky", Quaternion.Euler(14f, 90f * mirror, -10f * mirror), 22f, 13f);
+            Finger("thumb", Quaternion.Euler(-21f, 167.5f * mirror, 31.6f * mirror), 5f, 12f);
+        }
+
+        private void PresentAtDesk(float weight, float wave, float breath)
+        {
+            var elbow = _rightHand.parent;
+            var shoulder = elbow.parent;
+            Quaternion armPose = shoulder.localRotation, forearmPose = elbow.localRotation, handPose = _rightHand.localRotation;
+            // Relative targets keep a soft elbow. Do not stretch to touch the toy a metre away.
+            Vector3 offer = new Vector3(.27f, -.18f + .012f * breath, .31f);
+            Vector3 hello = new Vector3(.24f + .035f * Mathf.Sin(_crystalPhase * 5f), .026f, .29f);
+            Vector3 wrist = shoulder.position + transform.TransformDirection(Vector3.Lerp(offer, hello, wave));
+            if (!DeskReach.PlaceWrist(_rightHand, wrist, transform.right, 1f, 1f)) return;
+
+            // Solve the whole pose first; blending a partially solved elbow can whip
+            // the wrist back through the torso as the subtitle closes.
+            Vector3 axis = (_rightHand.position - elbow.position).normalized;
+            Vector3 point = transform.TransformDirection(Vector3.Lerp(
+                new Vector3(.82f, -.24f, .55f), new Vector3(.30f, .82f, .22f), wave));
+            Vector3 fingers = Vector3.RotateTowards(axis, point.normalized, 28f * Mathf.Deg2Rad, 0f);
+            Vector3 palm = transform.forward + transform.up * (1f - wave);
+            // Right hand: local +X faces out of the palm, +Y runs through the fingers.
+            // Carry supination in the sleeve instead of twisting the wrist at its seam.
+            float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(elbow.right, axis),
+                Vector3.ProjectOnPlane(palm, axis), axis);
+            elbow.rotation = Quaternion.AngleAxis(roll * .8f, axis) * elbow.rotation;
+            _rightHand.rotation = Quaternion.LookRotation(Vector3.Cross(palm, fingers), fingers);
+            shoulder.localRotation = Quaternion.Slerp(armPose, shoulder.localRotation, weight);
+            elbow.localRotation = Quaternion.Slerp(forearmPose, elbow.localRotation, weight);
+            _rightHand.localRotation = Quaternion.Slerp(handPose, _rightHand.localRotation, weight);
         }
 
         private void ReachKeyboard(Transform hand, Transform fingertip, float keyColumn, float keystroke)
