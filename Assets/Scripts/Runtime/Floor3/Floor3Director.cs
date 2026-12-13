@@ -180,6 +180,7 @@ namespace HowToVibeCoder.Floor3
             Floor3TradingStaff.Install(this);
             _kristina = KristinaBriefingPose.Install(this);
             Floor3Wayfinding.Install(this);
+            Floor3QuoteTape.Install(this);
             RefreshCircuitSignals(snap: true);
             var gsm = GameStateManager.Instance;
             if (!gsm) return;
