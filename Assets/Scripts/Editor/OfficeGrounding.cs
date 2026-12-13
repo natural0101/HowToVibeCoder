@@ -41,6 +41,20 @@ namespace HowToVibeCoder.Editor
             {
                 switch (t.name)
                 {
+                    case "f4_contract_lectern" when floor == 4:
+                        bool onIsland = Mathf.Abs(t.position.x + 13f) < 2 && Mathf.Abs(t.position.z - 13.72f) < 2;
+                        Patch(t, 0, 1.14f, 1.05f, onIsland ? .008f : 0f);
+                        break;
+                    case "f2_lounge_sofa" when floor == 4 && t.position.x < -17:
+                        Patch(t, 0, 3.58f, 1.65f, .008f);
+                        break;
+                    case "f2_low_table" when floor == 4 && t.position.x < -17:
+                        Patch(t, -.59f, .67f, 1.06f, .008f);
+                        Patch(t, .59f, .67f, 1.06f, .008f);
+                        break;
+                    case "f4_archive_cabinet" when floor == 4 && t.position.x < -17:
+                        Patch(t, 0, 1.76f, 1.16f);
+                        break;
                     case "f3_gpu_rack": Patch(t, 0, 3.32f, 3.08f); break;
                     case "f3_power_cabinet": Patch(t, 0, 2.8f, 1.65f); break;
                     case "f3_trading_terminal_0":

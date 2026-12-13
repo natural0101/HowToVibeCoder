@@ -75,9 +75,16 @@ namespace HowToVibeCoder.Editor
                     foreach (var renderer in fastener.GetComponentsInChildren<Renderer>()) renderer.sharedMaterial = material;
                 }
             }
+            Inscription(root, name, caption, width, height, Vector3.back * .0037f, Quaternion.identity, ink);
+            return root;
+        }
+
+        static void Inscription(Transform root, string name, string caption, float width, float height,
+            Vector3 position, Quaternion rotation, Color32 ink)
+        {
             var text = new GameObject(name + "Inscription", typeof(RectTransform)).AddComponent<TextMeshPro>();
             text.transform.SetParent(root, false);
-            text.transform.localPosition = Vector3.back * .0037f;
+            text.transform.SetLocalPositionAndRotation(position, rotation);
             text.rectTransform.sizeDelta = new Vector2(width - .06f, height - .024f);
             text.font = LoadUnboundedPlateFont();
             text.text = caption;
@@ -89,7 +96,6 @@ namespace HowToVibeCoder.Editor
             text.fontSizeMax = 9;
             text.color = ink;
             text.ForceMeshUpdate();
-            return root;
         }
 
         internal static Transform StandoffPlate(Transform parent, string name, string caption, Vector3 face,
@@ -157,9 +163,9 @@ namespace HowToVibeCoder.Editor
         }
 
         internal static Transform DeskStand(Transform parent, string name, string caption, Vector3 tablePoint,
-            float yaw, float width, float height, Color32 surface, Color32 ink)
+            float yaw, float width, float height, Color32 surface, Color32 ink,
+            bool doubleSided = false, float tilt = 15f, float footOverhang = .02f)
         {
-            const float tilt = 15f;
             var yawRotation = Quaternion.Euler(0, yaw, 0);
             var rotation = yawRotation * Quaternion.Euler(tilt, 0, 0);
             float uprightHeight = height * Mathf.Cos(tilt * Mathf.Deg2Rad);
@@ -171,10 +177,18 @@ namespace HowToVibeCoder.Editor
             var baseWorld = tablePoint + Vector3.up * .003f + yawRotation * Vector3.forward * (depth * .5f);
             Part(root, name + "DeskFoot", root.InverseTransformPoint(baseWorld),
                 Quaternion.Inverse(rotation) * yawRotation * Quaternion.Euler(90, 0, 0),
-                new Vector3(width + .008f, depth * 2 + .04f, .006f), material);
-            var rearWorld = face + yawRotation * Vector3.forward * depth;
-            Part(root, name + "FoldedRear", root.InverseTransformPoint(rearWorld),
-                Quaternion.Euler(-2 * tilt, 0, 0), new Vector3(width, height, .004f), material);
+                new Vector3(width + .008f, depth * 2 + 2 * footOverhang, .006f), material);
+            const float rearThickness = .004f;
+            var rear = root.InverseTransformPoint(face + yawRotation * Vector3.forward * depth);
+            var fold = Quaternion.Euler(-2 * tilt, 0, 0);
+            Part(root, name + "FoldedRear", rear, fold, new Vector3(width, height, rearThickness), material);
+            if (doubleSided)
+            {
+                // Keep lettering under the unscaled root, not the nonuniformly scaled metal leaf.
+                var inkPosition = rear + fold * Vector3.forward * (rearThickness * .5f + .0007f);
+                Inscription(root, name + "Rear", caption, width, height, inkPosition,
+                    fold * Quaternion.Euler(0, 180, 0), ink);
+            }
             return root;
         }
 

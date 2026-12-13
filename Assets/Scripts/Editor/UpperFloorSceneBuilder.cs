@@ -58,6 +58,7 @@ namespace HowToVibeCoder.Editor
             UpperFloorTaskLightingBuilder.PolishReadability(4);
             SecurityPassageBuilder.Apply(_root);
             SecurityCeiling.Apply(_root);
+            SecurityAuditIsland.Apply(_root);
             Save(Floor4Path);
         }
 
@@ -671,6 +672,20 @@ namespace HowToVibeCoder.Editor
             var station = S4(kind, name, reader.TransformPoint(Vector3.forward * .30f), index);
             station.transform.rotation = reader.rotation;
         }
+        internal static void AuditLabels(Transform parent)
+        {
+            // The folder leaves a clear 95 mm strip at the visitor edge of each lectern.
+            void Stand(string name, string caption, float x)
+            {
+                OfficeSignageBuilder.DeskStand(parent, name, caption, new Vector3(x, 1.11f, 12.46f),
+                    0, .68f, .14f, new Color32(171, 186, 192, 255), new Color32(18, 30, 38, 255),
+                    doubleSided: true, tilt: 10f, footOverhang: .008f);
+            }
+
+            Stand("F4_PersonalKeys", "ЛИЧНЫЕ КЛЮЧИ", -14.4f);
+            Stand("F4_ServiceReplay", "СЕРВИСНЫЙ ТОКЕН", -11.6f);
+        }
+
         static void Gameplay4(Transform entry)
         {
             Character("f4_hr_viktoria",new Vector3(-13,0,15),180,1.76f);
@@ -680,8 +695,7 @@ namespace HowToVibeCoder.Editor
             Place("f4_contract_lectern",new Vector3(-11.6f,0,12.7f),0,collision:true);
             S4(Floor4StationKind.LeakIntake,"LeakIntake",new Vector3(-14.4f,0,12.7f));
             S4(Floor4StationKind.EvidenceReplay,"EvidenceReplay",new Vector3(-11.6f,0,12.7f));
-            DeskLabel("F4_PersonalKeys","ЛИЧНЫЕ КЛЮЧИ",new Vector3(-14.4f,1.11f,12.89f),180,.63f,.12f);
-            DeskLabel("F4_ServiceReplay","СЕРВИСНЫЙ ТОКЕН",new Vector3(-11.6f,1.11f,12.89f),180,.63f,.12f);
+            AuditLabels(_props);
             var auditPositions=new[]{new Vector3(-22.8f,0,-5.3f),new Vector3(21.3f,0,6),new Vector3(15,0,-4)};
             for(int i=0;i<auditPositions.Length;i++)
             {
