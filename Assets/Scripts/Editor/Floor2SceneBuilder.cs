@@ -145,7 +145,7 @@ namespace HowToVibeCoder.Editor
             Place("f2_microwave",new Vector3(17,1.06f,10.9f));
             Place("f2_matcha_set",new Vector3(19,1.06f,11));
             Station(Floor2StationKind.Microwave,"microwave",new Vector3(17,0,10),new Vector3(.8f,1.5f,.7f));
-            Station(Floor2StationKind.FoodBait,"food",new Vector3(17,0,12),new Vector3(.8f,1.4f,.7f));
+            KitchenLunch.Build(_props);
             Anchor("F2_Interview",new Vector3(13,0,-6));
             Partition(new Vector3(10,0,-3),new Vector3(16,0,-3),13,true);
             WallRun(new Vector3(10,0,-8),new Vector3(10,0,-3),true);

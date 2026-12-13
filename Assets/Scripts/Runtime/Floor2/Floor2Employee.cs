@@ -114,6 +114,17 @@ namespace HowToVibeCoder.Floor2
             if (_lureTime > 0)
             {
                 _lureTime -= dt;
+                // A counter is not a walkable destination. Once within sight and reach,
+                // look at the food instead of repeatedly planning a path into the island.
+                const float reach = Floor2OfficeRoute.LureRadius + .12f;
+                if (Point(transform.position).DistanceSquared(Point(_lure)) <= reach * reach &&
+                    ClearSight(_lure + Vector3.up * .25f, null))
+                {
+                    OfficeActivity = "Inspecting bait";
+                    _gesture = OfficeGesture.InspectingBait;
+                    FacePoint(_lure, 4f, dt);
+                    return;
+                }
                 OfficeActivity = "Following bait";
                 FollowOfficeRoute(_lure, Role == Floor2EmployeeRole.CatTeamLead ? 3.8f : 2f, dt, true);
                 return;
@@ -251,7 +262,7 @@ namespace HowToVibeCoder.Floor2
             for (int i = 0; i < count; i++)
             {
                 var hit = _sightHits[i].collider;
-                if (!hit || hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(target) ||
+                if (!hit || hit.transform.IsChildOf(transform) || (target && hit.transform.IsChildOf(target)) ||
                     (operatorRoot && hit.transform.IsChildOf(operatorRoot))) continue;
                 return false; // Physical glass is a barrier, regardless of its visual transparency.
             }
@@ -355,8 +366,8 @@ namespace HowToVibeCoder.Floor2
             {
                 // Returning after an encounter/load may start outside the duty area. Expand only to that saved foot;
                 // a scripted lure is the explicit exception allowed to choose a destination beyond the office.
-                var area = _routine.Area.Include(from); if (scriptedLure) area = area.Include(goal);
-                _route = Floor2OfficeRoute.Find(from, goal, area, ClearFoot, ClearEdge); _routeGoal = goal; _routeStep = 0;
+                var area = _routine.Area.Include(from); if (scriptedLure) area = area.Include(goal, Floor2OfficeRoute.LureRadius);
+                _route = Floor2OfficeRoute.Find(from, goal, area, ClearFoot, ClearEdge, approachBlockedLure: scriptedLure); _routeGoal = goal; _routeStep = 0;
                 _repathWait = 3f;
                 if (_route.Count == 0) { _route = null; OfficeActivity = "Waiting for clear route"; return; }
             }
@@ -479,18 +490,20 @@ namespace HowToVibeCoder.Floor2
         }
         private void PoseOfficeGesture()
         {
-            if (_stun > 0f || Subdued || Resolved || _lureTime > 0f) _gesture = OfficeGesture.None;
+            if (_stun > 0f || Subdued || Resolved || (_lureTime > 0f && _gesture != OfficeGesture.InspectingBait))
+                _gesture = OfficeGesture.None;
             bool sipping = _gesture == OfficeGesture.Coffee && _head && _rightHand && _coffeeCup;
             if (_coffeeCup && _coffeeCup.activeSelf != sipping) _coffeeCup.SetActive(sipping);
             if (_gesture == OfficeGesture.None) { _gestureTime = 0f; return; }
             _gestureTime += Time.deltaTime;
             float blend = Mathf.SmoothStep(0f, 1f, _gestureTime * 3f);
             Vector3 forward = VisualRoot.forward, right = VisualRoot.right;
-            if (_gesture == OfficeGesture.WatchingFrog && _head && _noticedFrog)
+            bool bait = _gesture == OfficeGesture.InspectingBait;
+            if (_head && (bait || (_gesture == OfficeGesture.WatchingFrog && _noticedFrog)))
             {
-                var delta = _noticedFrog.transform.position - _head.position;
+                var delta = (bait ? _lure : _noticedFrog.transform.position) - _head.position;
                 float down = Mathf.Atan2(-delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
-                float tilt = Mathf.Clamp(down, 0f, 27f) * blend * Mathf.SmoothStep(0f, 1f, _frogLook * 3f);
+                float tilt = Mathf.Clamp(down, 0f, 27f) * blend * Mathf.SmoothStep(0f, 1f, (bait ? _lureTime : _frogLook) * 3f);
                 _head.rotation = Quaternion.AngleAxis(tilt, right) * _head.rotation;
             }
             else if (sipping)

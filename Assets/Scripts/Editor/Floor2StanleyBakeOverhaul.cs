@@ -183,7 +183,6 @@ namespace HowToVibeCoder.Editor
             }
             // The island GLB already includes a continuous countertop.
             cabinet.transform.parent.Find("Kitchen_BarOverhangTop").gameObject.SetActive(false);
-            RequireDetailObject("HalfOpenPizzaBox").transform.position = new Vector3(18.47f, 1.064f, 10.96f);
 
             BuildRecessedVanity(root, porcelain, metal, dark);
             BuildDryerDetails(root, metal, dark);
@@ -2109,8 +2108,6 @@ namespace HowToVibeCoder.Editor
             }
             var led = Mat("VacuumLedCyan");
             var dark = Mat("ArchAnthraciteFrame");
-            var cheese = Mat("PizzaCheese");
-            var pepperoni = Mat("PizzaPepperoni");
 
             var cup = Body("FallenTakeawayCup", new Vector3(7.4f, 0.075f, 12.5f), 0.12f);
             var cupBody = Part(cup.transform, "Cup", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.085f, 0.07f, 0.085f), cupMat, true);
@@ -2126,26 +2123,6 @@ namespace HowToVibeCoder.Editor
                 var p2 = Part(sheet.transform, "Fold", PrimitiveType.Cube, new Vector3(0.03f, 0.004f, 0.02f), new Vector3(0.11f, 0.002f, 0.14f), paper);
                 p2.transform.localRotation = Quaternion.Euler(-4f, 14f, 3f);
                 p2.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            }
-
-            var box = Body("HalfOpenPizzaBox", new Vector3(14.5f, 0.045f, 14.4f), 0.3f);
-            box.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
-            Part(box.transform, "BoxBase", PrimitiveType.Cube, Vector3.zero, new Vector3(0.38f, 0.026f, 0.38f), kraft, true);
-            Part(box.transform, "BoxRimBack", PrimitiveType.Cube, new Vector3(0f, 0.022f, 0.18f), new Vector3(0.38f, 0.028f, 0.016f), kraft);
-            Part(box.transform, "BoxRimLeft", PrimitiveType.Cube, new Vector3(-0.18f, 0.022f, 0f), new Vector3(0.016f, 0.028f, 0.36f), kraft);
-            Part(box.transform, "BoxRimRight", PrimitiveType.Cube, new Vector3(0.18f, 0.022f, 0f), new Vector3(0.016f, 0.028f, 0.36f), kraft);
-            var lid = Part(box.transform, "RaisedLid", PrimitiveType.Cube, new Vector3(0, 0.105f, 0.27f), new Vector3(0.38f, 0.012f, 0.38f), kraft, true);
-            lid.transform.localRotation = Quaternion.Euler(-34f, 0, 0);
-            for (int sl = 0; sl < 5; sl++)
-            {
-                float ang = sl * 52f + 18f;
-                var slice = new GameObject("PizzaSlice_" + sl).transform;
-                slice.SetParent(box.transform, false);
-                slice.localRotation = Quaternion.Euler(0f, ang, 0f);
-                Part(slice, "CheeseWedge", PrimitiveType.Cube, new Vector3(0f, 0.021f, 0.055f), new Vector3(0.068f, 0.007f, 0.115f), cheese).transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
-                Part(slice, "CrustRim", PrimitiveType.Cube, new Vector3(0f, 0.023f, 0.118f), new Vector3(0.088f, 0.014f, 0.026f), kraft);
-                Part(slice, "PepA", PrimitiveType.Cylinder, new Vector3(-0.014f, 0.026f, 0.062f), new Vector3(0.026f, 0.002f, 0.026f), pepperoni);
-                Part(slice, "PepB", PrimitiveType.Cylinder, new Vector3(0.016f, 0.026f, 0.088f), new Vector3(0.024f, 0.002f, 0.024f), pepperoni);
             }
 
             // Ensure all 4 brass floor outlets sit cleanly proud of the ribbed corridor carpet and are visible down the main corridor

@@ -15,9 +15,9 @@ namespace HowToVibeCoder.Floor2
         public readonly float MinX,MaxX,MinZ,MaxZ;
         public OfficeArea(float minX,float maxX,float minZ,float maxZ){MinX=minX;MaxX=maxX;MinZ=minZ;MaxZ=maxZ;}
         public bool Contains(OfficePoint p)=>p.X>=MinX && p.X<=MaxX && p.Z>=MinZ && p.Z<=MaxZ;
-        public OfficeArea Include(OfficePoint p)=>new OfficeArea(Math.Min(MinX,p.X-.5f),Math.Max(MaxX,p.X+.5f),Math.Min(MinZ,p.Z-.5f),Math.Max(MaxZ,p.Z+.5f));
+        public OfficeArea Include(OfficePoint p,float margin=.5f)=>new OfficeArea(Math.Min(MinX,p.X-margin),Math.Max(MaxX,p.X+margin),Math.Min(MinZ,p.Z-margin),Math.Max(MaxZ,p.Z+margin));
     }
-    internal enum OfficeGesture { None, Typing, Coffee, WatchingFrog }
+    internal enum OfficeGesture { None, Typing, Coffee, WatchingFrog, InspectingBait }
 
     internal readonly struct OfficeStop
     {
@@ -67,6 +67,7 @@ namespace HowToVibeCoder.Floor2
     internal static class Floor2OfficeRoute
     {
         const float Cell=.5f;
+        public const float LureRadius=1.5f;
         public static bool ReachedWaypoint(OfficePoint at,OfficePoint waypoint)=>at.DistanceSquared(waypoint)<.12f*.12f;
         public static float StepDistance(OfficePoint from,OfficePoint to,float speed,float dt)
         {
@@ -75,11 +76,13 @@ namespace HowToVibeCoder.Floor2
             return (float)Math.Min(Math.Sqrt(from.DistanceSquared(to)),speed*Math.Min(dt,.10f));
         }
         public static List<OfficePoint> Find(OfficePoint start,OfficePoint goal,OfficeArea area,
-            Func<OfficePoint,bool> clear,Func<OfficePoint,OfficePoint,bool> edge)
+            Func<OfficePoint,bool> clear,Func<OfficePoint,OfficePoint,bool> edge, bool approachBlockedLure=false)
         {
             var empty=new List<OfficePoint>();
-            if(!area.Contains(start)||!area.Contains(goal)||!clear(goal))return empty;
-            if(edge(start,goal))return new List<OfficePoint>{goal};
+            if(!area.Contains(start)||!area.Contains(goal))return empty;
+            bool exact=clear(goal);
+            if(!exact&&!approachBlockedLure)return empty;
+            if(exact&&edge(start,goal))return new List<OfficePoint>{goal};
             int width=(int)Math.Floor((area.MaxX-area.MinX)/Cell)+1,height=(int)Math.Floor((area.MaxZ-area.MinZ)/Cell)+1;
             if(width<1 || height<1 || (long)width*height>4096)return empty;
             OfficePoint Point(int id)=>new OfficePoint(area.MinX+(id%width)*Cell,area.MinZ+(id/width)*Cell);
@@ -91,7 +94,10 @@ namespace HowToVibeCoder.Floor2
             int reached=-1;var dx=new[]{1,-1,0,0};var dz=new[]{0,0,1,-1};
             while(queue.Count>0) {
                 int id=queue.Dequeue();var point=Point(id);
-                if(point.DistanceSquared(goal)<=.8f*.8f && edge(point,goal)){reached=id;break;}
+                // A lure on a counter has no standing clearance. End at the first
+                // reachable grid cell nearby, never append the solid counter itself.
+                if(exact ? point.DistanceSquared(goal)<=.8f*.8f && edge(point,goal)
+                         : point.DistanceSquared(goal)<=LureRadius*LureRadius){reached=id;break;}
                 int x=id%width,z=id/width;
                 for(int d=0;d<4;d++) {
                     int nx=x+dx[d],nz=z+dz[d];if(nx<0||nx>=width||nz<0||nz>=height)continue;
@@ -101,7 +107,8 @@ namespace HowToVibeCoder.Floor2
                 }
             }
             if(reached<0)return empty;
-            var raw=new List<OfficePoint>{goal};for(int id=reached;id>=0;id=parent[id])raw.Add(Point(id));raw.Reverse();
+            var raw=new List<OfficePoint>();if(exact)raw.Add(goal);
+            for(int id=reached;id>=0;id=parent[id])raw.Add(Point(id));raw.Reverse();
             // Only shortcut when the SAME full-body clearance predicate accepts the whole segment.
             var path=new List<OfficePoint>();var from=start;int index=0;
             while(index<raw.Count) {

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor2;
@@ -49,7 +50,7 @@ namespace HowToVibeCoder.Editor
             new(1,1), new(1,-1), new(-1,1), new(-1,-1) };
         static readonly FieldInfo Pitch = typeof(PlayerFPSController).GetField("_pitch", BindingFlags.NonPublic | BindingFlags.Instance);
         static Report report;
-        static BatchPlayModeLoop loop;
+        static ReviewPlaySession loop;
         static Keyboard keyboard;
         static Mouse mouse;
         static PlayerFPSController P => PlayerFPSController.Instance;
@@ -65,12 +66,12 @@ namespace HowToVibeCoder.Editor
             if (type == LogType.Exception) report.exceptions++;
             if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) report.errors.Add(message + "\n" + stack);
         }
-        static void Frame(params Key[] keys)
+        static async Task Frame(params Key[] keys)
         {
             if (keyboard != null) InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
             if (mouse != null) InputSystem.QueueStateEvent(mouse, new MouseState());
             Vector3 before = P ? P.transform.position : Vector3.zero;
-            SilentFrame(); report.frames++;
+            await loop.Frames(1); report.frames++;
             if (P)
             {
                 Vector3 delta = P.transform.position - before; delta.y = 0;
@@ -79,15 +80,6 @@ namespace HowToVibeCoder.Editor
                 Assert(P.transform.position.y > -.25f && P.transform.position.y < .45f, "Lost floor contact: " + P.transform.position);
             }
             Assert(report.errors.Count == 0, report.errors.FirstOrDefault());
-        }
-        static void SilentFrame()
-        {
-            loop.Frame();
-            if (AudioListener.volume != 0f)
-            {
-                AudioListener.volume = 0f;
-                throw new InvalidOperationException("Audio listener became audible during floor 2 navigation.");
-            }
         }
         static void Aim(Vector3 focus)
         {
@@ -132,9 +124,15 @@ namespace HowToVibeCoder.Editor
             return !Physics.CapsuleCastAll(a, b, radius, delta.normalized, delta.magnitude, ~0,
                 QueryTriggerInteraction.Ignore).Any(h => !Own(h.collider));
         }
-        static bool VisibleFrom(Vector3 foot, Component target, float reach, out Vector3 focus)
+        static bool VisibleFrom(Vector3 foot, Component target, Collider[] parts, float reach, out Vector3 focus)
         {
-            var bounds = (target.GetComponent<Collider>() ?? target.GetComponentInChildren<Collider>()).bounds;
+            foreach (var part in parts)
+                if (part && part.enabled && VisiblePart(foot, target, part.bounds, reach, out focus)) return true;
+            focus = target.transform.position;
+            return false;
+        }
+        static bool VisiblePart(Vector3 foot, Component target, Bounds bounds, float reach, out Vector3 focus)
+        {
             var top = bounds.center; top.y = bounds.max.y - Mathf.Min(.06f, bounds.extents.y * .2f);
             // Desk interactions intentionally expose the upper part of a trigger above real furniture.
             // A center-only ray would incorrectly call these inaccessible through the tabletop.
@@ -181,25 +179,25 @@ namespace HowToVibeCoder.Editor
         sealed class RouteChanged : Exception { public RouteChanged(string message) : base(message) { } }
         static string Nearby() => string.Join(", ", Physics.OverlapSphere(P.transform.position + Vector3.up, 1.1f, ~0,
             QueryTriggerInteraction.Ignore).Where(c => !Own(c)).Select(c => c.name));
-        static void Navigate(Func<Vector3, bool> goal)
+        static async Task Navigate(Func<Vector3, bool> goal)
         {
             const int MaxPlans = 10;
             string reason = "";
             for (int attempt = 0; attempt < MaxPlans; attempt++)
             {
-                try { Follow(Plan(goal)); return; }
+                try { await Follow(Plan(goal)); return; }
                 catch (RouteChanged changed)
                 {
                     reason = changed.Message; report.replans++;
                     report.replanReasons.Add("attempt=" + (attempt + 1) + " at=" + P.transform.position + "; " + reason);
                     Save();
                     // Idle input lets a moving frog finish its hop; no collider is disabled or moved.
-                    for (int frame = 0; frame < 8; frame++) Frame();
+                    for (int frame = 0; frame < 8; frame++) await Frame();
                 }
             }
             throw new InvalidOperationException("Navigation exhausted " + MaxPlans + " bounded plans: " + reason);
         }
-        static void Follow(List<Vector3> path)
+        static async Task Follow(List<Vector3> path)
         {
             foreach (var waypoint in path)
             {
@@ -214,7 +212,7 @@ namespace HowToVibeCoder.Editor
                         throw new RouteChanged("Execution edge changed toward " + waypoint + "; nearby=" + Nearby());
                     Aim(P.PlayerCamera.transform.position + delta);
                     Vector3 before = P.transform.position;
-                    Frame(Key.W);
+                    await Frame(Key.W);
                     Vector3 step = P.transform.position - before; step.y = 0;
                     stalled = step.magnitude < .015f ? stalled + 1 : 0;
                     if (stalled > 8) throw new RouteChanged("Walking stuck toward " + waypoint + "; nearby=" + Nearby());
@@ -222,40 +220,42 @@ namespace HowToVibeCoder.Editor
                 if (Vector2.Distance(new Vector2(waypoint.x, waypoint.z), new Vector2(P.transform.position.x, P.transform.position.z)) >= .16f)
                     throw new RouteChanged("Failed waypoint " + waypoint + " actual=" + P.transform.position + "; nearby=" + Nearby());
             }
-            Frame();
+            await Frame();
             Physics.SyncTransforms();
             if (!Clear(P.transform.position, WalkingMargin))
                 throw new RouteChanged("Arrival lacks standing clearance or support at " + P.transform.position + "; nearby=" + Nearby());
         }
-        static void Record(string name, Vector3 target, Action action)
+        static async Task Record(string name, Vector3 target, Func<Task> action)
         {
             var stop = new Stop { name = name, start = P.transform.position, target = target };
             report.stops.Add(stop); int begin = report.frames, replans = report.replans; float meters = report.meters; Save();
-            try { action(); stop.status = "PASS"; report.passed++; }
+            try { await action(); stop.status = "PASS"; report.passed++; }
             catch (Exception ex) { stop.status = "FAIL"; stop.detail = ex.Message; throw; }
             finally { stop.end = P.transform.position; stop.frames = report.frames - begin; stop.meters = report.meters - meters; stop.replans = report.replans - replans; Save(); }
         }
-        static void Point(string name, Vector3 point, float reach = .23f)
+        static async Task Point(string name, Vector3 point, float reach = .23f)
         {
-            Record(name, point, () =>
+            await Record(name, point, async () =>
             {
-                Navigate(p => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(point.x, point.z)) < reach);
+                await Navigate(p => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(point.x, point.z)) < reach);
                 Assert(Vector2.Distance(new Vector2(P.transform.position.x, P.transform.position.z), new Vector2(point.x, point.z)) < reach + .15f, "Room interior not reached");
             });
         }
-        static void Visit(Component target, string name, bool pressE = true)
+        static async Task Visit(Component target, string name, bool pressE = true)
         {
-            Record(name, target.transform.position, () =>
+            await Record(name, target.transform.position, async () =>
             {
+                var parts = target.GetComponentsInChildren<Collider>();
+                Assert(parts.Length > 0, "No physical target for " + name);
                 bool selected = false;
                 for (int attempt = 0; attempt < 8 && target; attempt++)
                 {
-                    Navigate(p => VisibleFrom(p, target, 2.8f, out _));
+                    await Navigate(p => VisibleFrom(p, target, parts, 2.8f, out _));
                     Vector3 focus = default;
-                    for (int frame = 0; frame < 3; frame++) { VisibleFrom(P.transform.position, target, 3.2f, out focus); Aim(focus); Frame(); }
+                    for (int frame = 0; frame < 3; frame++) { VisibleFrom(P.transform.position, target, parts, 3.2f, out focus); Aim(focus); await Frame(); }
                     if (!ReferenceEquals(P.CurrentInteractable, target)) continue;
                     selected = true;
-                    if (pressE) { VisibleFrom(P.transform.position, target, 3.2f, out focus); Aim(focus); Frame(Key.E); Frame(); }
+                    if (pressE) { VisibleFrom(P.transform.position, target, parts, 3.2f, out focus); Aim(focus); await Frame(Key.E); await Frame(); }
                     break;
                 }
                 Assert(selected, "Cannot select interactable from reachable floor: " + name);
@@ -279,41 +279,49 @@ namespace HowToVibeCoder.Editor
             CheckPanels("East", 9);
             report.kitchenVisualsVerified = true;
         }
-        static void CampaignRoute()
+        static async Task CampaignRoute()
         {
             Assert(D && G.CurrentFloor == 2, "Floor 2 director missing");
             Assert(Vector3.Distance(P.transform.position, D.EntryPosition) < .6f, "Start is not the entrance");
             foreach (var employee in All<Floor2Employee>()) employee.Subdued = true;
-            Visit(Station(Floor2StationKind.Briefing), "Spawn -> Alice briefing");
+            await Visit(Station(Floor2StationKind.Briefing), "Spawn -> Alice briefing");
             Assert(D.Briefed, "Physical E input failed to start briefing");
-            Point("Inside reception", new Vector3(-12, .05f, 8));
-            Visit(Station(Floor2StationKind.Intake), "Reception -> onboarding intake");
+            // Approach from the public aisle facing Alice, not the end of the rotated desk.
+            await Point("Inside reception", TaxelleIntake.Pivot + new Vector3(1.6f, .05f, 0));
+            await Visit(Station(Floor2StationKind.Intake), "Reception -> onboarding intake");
             // Prove all three authored nests are reachable, including the interview room doorway.
-            Point("Reception frog nest approach", new Vector3(-10, .05f, 9), 1.3f);
-            Point("Archive frog nest approach", new Vector3(-15, .05f, -1), 1.3f);
-            Visit(Station(Floor2StationKind.Archive), "Archive approach and interaction ray");
-            Visit(Station(Floor2StationKind.Foosball), "Archive -> lounge foosball");
+            await Point("Reception frog nest approach", new Vector3(-10, .05f, 9), 1.3f);
+            await Point("Archive frog nest approach", new Vector3(-15, .05f, -1), 1.3f);
+            await Visit(Station(Floor2StationKind.Archive), "Archive approach and interaction ray");
+            await Visit(Station(Floor2StationKind.Foosball), "Archive -> lounge foosball");
             // The champion's preserved capsule occupies (13,8); prove floor access beside it.
-            Point("Inside lounge", new Vector3(14.4f, .05f, 8.4f));
-            Visit(Station(Floor2StationKind.Blanket), "Lounge -> blanket");
-            Visit(Station(Floor2StationKind.Microwave), "Lounge -> microwave");
-            Visit(Station(Floor2StationKind.FoodBait), "Kitchen -> renewable bait", false);
-            Visit(Station(Floor2StationKind.Coffee), "Kitchen -> matcha refill");
-            Point("Interview frog nest approach", new Vector3(11, .05f, -4), 1.3f);
-            Point("Inside interview room", new Vector3(13, .05f, -4.4f));
-            Visit(Station(Floor2StationKind.Interview), "Interview terminal");
-            Visit(All<Floor2InteractableStation>().First(s => s.StationId == "interview_light"), "Interview -> ring light", false);
-            Visit(Station(Floor2StationKind.BossStart), "Interview -> retrospective console");
+            await Point("Inside lounge", new Vector3(14.4f, .05f, 8.4f));
+            await Visit(Station(Floor2StationKind.Blanket), "Lounge -> blanket");
+            await Visit(Station(Floor2StationKind.Microwave), "Lounge -> microwave");
+            var food = All<Floor2InteractableStation>().Single(s => s.Kind == Floor2StationKind.FoodBait);
+            Assert(food.name == "HalfOpenPizzaBox" && food.StationId == "food" &&
+                food.TryGetComponent<Rigidbody>(out var box) && !box.isKinematic &&
+                food.GetComponentsInChildren<Collider>().Count(c => !c.isTrigger && c.attachedRigidbody == box) == 2,
+                "Food must be on the physical box, not a second station");
+            G.BaitStock = 0;
+            await Visit(food, "Kitchen -> renewable bait");
+            Assert(G.BaitStock == 3, "Physical E input on the pizza box did not refill bait");
+            await Visit(Station(Floor2StationKind.Coffee), "Kitchen -> matcha refill");
+            await Point("Interview frog nest approach", new Vector3(11, .05f, -4), 1.3f);
+            await Point("Inside interview room", new Vector3(13, .05f, -4.4f));
+            await Visit(Station(Floor2StationKind.Interview), "Interview terminal");
+            await Visit(All<Floor2InteractableStation>().First(s => s.StationId == "interview_light"), "Interview -> ring light", false);
+            await Visit(Station(Floor2StationKind.BossStart), "Interview -> retrospective console");
             Assert(!D.Boss.Active, "Incomplete objectives unexpectedly started boss");
-            Point("Pitch arena north opening", new Vector3(0, .05f, -10));
-            Point("Inside pitch arena", new Vector3(0, .05f, -16));
-            Visit(Station(Floor2StationKind.VerdictContain), "Arena -> left verdict desk", false);
-            Visit(Station(Floor2StationKind.VerdictRelease), "Arena -> right verdict desk", false);
-            Point("Pitch arena south opening", new Vector3(0, .05f, -21));
-            Visit(Station(Floor2StationKind.Exit), "Verdict desks -> exit lift", false);
-            Point("Inside exit lift approach", new Vector3(0, .05f, -22));
+            await Point("Pitch arena north opening", new Vector3(0, .05f, -10));
+            await Point("Inside pitch arena", new Vector3(0, .05f, -16));
+            await Visit(Station(Floor2StationKind.VerdictContain), "Arena -> left verdict desk", false);
+            await Visit(Station(Floor2StationKind.VerdictRelease), "Arena -> right verdict desk", false);
+            await Point("Pitch arena south opening", new Vector3(0, .05f, -21));
+            await Visit(Station(Floor2StationKind.Exit), "Verdict desks -> exit lift", false);
+            await Point("Inside exit lift approach", new Vector3(0, .05f, -22));
             // A reverse leg detects one-way traps hidden by the outward route.
-            Visit(Station(Floor2StationKind.Briefing), "Lift -> Alice reverse route", false);
+            await Visit(Station(Floor2StationKind.Briefing), "Lift -> Alice reverse route", false);
         }
         public static async void Run()
         {
@@ -329,16 +337,16 @@ namespace HowToVibeCoder.Editor
             {
                 EditorSceneManager.OpenScene(Floor2SceneBuilder.ScenePath);
                 CheckKitchenVisuals();
-                using (loop = new BatchPlayModeLoop())
+                await using (loop = new ReviewPlaySession())
                 {
-                    UnityEngine.Random.InitState(20261130); loop.Enter();
+                    UnityEngine.Random.InitState(20261130); await loop.Enter();
                     InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                     InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                     keyboard = InputSystem.AddDevice<Keyboard>(); mouse = InputSystem.AddDevice<Mouse>();
                     InputSystem.EnableDevice(keyboard); keyboard.MakeCurrent(); InputSystem.EnableDevice(mouse); mouse.MakeCurrent();
                     // Enter can advance Start before first Frame. Exclude only the initial automatic spawn from distance checks.
-                    for (int i = 0; i < 6; i++) SilentFrame();
-                    CampaignRoute();
+                    await loop.Frames(6);
+                    await CampaignRoute();
                 }
                 Assert(report.errors.Count == 0 && report.exceptions == 0, "Runtime errors during walking or leaving Play Mode"); report.status = "PASS";
             }

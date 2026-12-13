@@ -311,7 +311,7 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.Coffee when Floor2Director.Instance.BossActive =>
                 LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
             Floor2StationKind.Coffee => LocalizationDB.T("[E] Матча: здоровье и запас кофе", "[E] Matcha: restore health and coffee"),
-            Floor2StationKind.FoodBait => LocalizationDB.T("[E] Открыть еду и пополнить приманку", "[E] Open food and replenish bait"),
+            Floor2StationKind.FoodBait => LocalizationDB.T("[E] Взять пиццу для приманки", "[E] Take pizza for bait", "[E] 取披萨作诱饵"),
             Floor2StationKind.Microwave => LocalizationDB.T("[E] Разогреть рыбу: отвлечь коуча", "[E] Reheat fish: distract the coach", "[E] 加热鱼，分散教练的注意力"),
             Floor2StationKind.Foosball => LocalizationDB.T("[E] Перебить серию чемпиона", "[E] Break the champion's streak", "[E] 终结冠军的连胜"),
             Floor2StationKind.Blanket => LocalizationDB.T("[E] Раздать пледы сотрудникам рядом", "[E] Offer blankets to nearby staff", "[E] 给附近的员工分发毯子"),
