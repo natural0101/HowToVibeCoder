@@ -61,7 +61,7 @@ namespace HowToVibeCoder.Entities
                 if (_highlighted && _highlighted._proximityRing) _highlighted._proximityRing.enabled = false;
                 _highlighted = station;
             }
-            if (station) station.ShowRing(strength, player.CurrentInteractable == station);
+            if (station) station.ShowRing(strength, ReferenceEquals(player.CurrentInteractable, station));
         }
 
         private static InteractableStation FindHighlight(Player.PlayerFPSController player, out float strength)

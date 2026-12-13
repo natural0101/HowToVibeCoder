@@ -154,7 +154,8 @@ namespace HowToVibeCoder.Editor
                 var origin = desk.TransformPoint(eye);
                 var ray = new Ray(origin, desk.TransformPoint(target) - origin);
                 Check(Physics.Raycast(ray, out var hit, player.InteractDistance, ~0, QueryTriggerInteraction.Collide)
-                    && hit.collider == expected && hit.collider.GetComponentInParent<IInteractable>() == station,
+                    && hit.collider == expected
+                    && ReferenceEquals(hit.collider.GetComponentInParent<IInteractable>(), station),
                     $"interaction ray missed {expected.name} from {eye}, got {hit.collider?.name} at {hit.point}");
             }
             // Independent samples from the luminous LCD, not the hit box centre.
