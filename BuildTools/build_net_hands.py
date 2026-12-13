@@ -1,6 +1,6 @@
 """Rebuild the first-person net from the hero's existing open and cylindrical grips.
 
-Run with Python + NumPy. Preserve both donors, skin UVs, wardrobe names and
+Run with Python + NumPy + Pillow. Preserve both donors, skin UVs, wardrobe names and
 external textures. Inputs are glTF Y-up; the palm frame below uses
 Unity's mirrored X so its dimensions can be checked against WeaponSystem.
 """
@@ -9,6 +9,7 @@ import json
 import struct
 import sys
 import numpy as np
+from PIL import Image
 
 
 MODELS = Path(__file__).resolve().parents[1] / "Assets/Models/Weapons"
@@ -58,8 +59,48 @@ def conform(p):
     return out + smooth(.067, .009, along)[:, None]*(.232*cross + .0045*radial)
 
 
-def grip(p):
-    return PALM + curl((conform(p)-PALM)*1000)*.001
+# Pivot at the wrist, not at the palm. Bring the elbow back towards the
+# body so the sleeve cannot end in the frame during a forward scoop.
+WRIST = PALM + np.array([.041, -.020, -.026])
+COS, SIN = np.cos(np.deg2rad(17)), np.sin(np.deg2rad(17))
+FLEX = np.array([[COS, 0., SIN], [0., 1., 0.], [-SIN, 0., COS]])
+
+
+def thumb_vertices(p, faces):
+    # The donor thumb and index already overlap. A positional falloff alone
+    # moves both pads. Isolate the thumb along its own mesh up to the web.
+    xyz, ids = np.unique(p, axis=0, return_inverse=True)
+    links = ids.ravel()[faces]
+    allowed = xyz[:, 0] < PALM[0] + .016
+    selected = np.zeros(len(xyz), dtype=bool)
+    selected[np.argmax(xyz[:, 2])] = True
+    while True:
+        count = selected.sum()
+        selected[links[selected[links].any(axis=1)].ravel()] = True
+        selected &= allowed
+        if selected.sum() == count:
+            break
+    assert 400 < count < 1200, "thumb web not isolated"
+    return selected[ids.ravel()]
+
+
+def grip(p, thumb):
+    q = PALM + curl((conform(p)-PALM)*1000)*.001
+    q[:, 2] += .0016*thumb*smooth(.012, -.012, q[:, 0]-PALM[0])
+    rel = q - WRIST
+    along = rel @ np.array([.67744, -.43837, -.59069])
+    # Seat the dorsal tendons and the short carpal fold above the cuff.
+    # Both follow the wrist section, not the camera or the texture atlas.
+    across = rel @ np.array([-.38882, .46827, -.79344])
+    dorsal = rel @ np.array([.62442, .76717, .14678])
+    exposed = smooth(.003, .021, dorsal)
+    tendons = sum(np.exp(-((across - t)/.0048)**2) for t in (-.014, 0., .013))
+    fold = np.exp(-((along-.010-.15*across)/.0055)**2)
+    relief = exposed*(.00085*tendons*np.exp(-((along+.015)/.019)**2) - .00155*fold)
+    rel += relief[:, None]*np.array([.62442, .76717, .14678])
+    q = WRIST + rel
+    # Full rotation before the cuff. Ease across the wrist, not the knuckles.
+    return q + smooth(-.019, .031, along)[:, None]*(rel @ FLEX.T - rel)
 
 
 def verify(p, q, triangles):
@@ -77,6 +118,61 @@ def verify(p, q, triangles):
     t = -(edges*diff).sum(axis=2) / np.maximum((diff*diff).sum(axis=2), 1e-20)
     nearest = np.linalg.norm(edges + t.clip(0, 1)[:, :, None]*diff, axis=2).min()
     assert nearest > .01325, f"grip intersection: {nearest}"
+
+
+def complexion(path, uv, skin, normals, donor):
+    """Sample the existing studio complexion without bleeding black atlas gutters."""
+    with Image.open(path) as image:
+        atlas = np.asarray(image.convert("RGB"))
+    h, w = atlas.shape[:2]
+    dx, dy = np.meshgrid(np.arange(-2, 3), np.arange(-2, 3))
+    x, y = (uv * [w, h]).astype(int).T
+    samples = atlas[(y[:, None]+dy.ravel()) % h, (x[:, None]+dx.ravel()) % w]
+    valid = samples[:, :, 0] > 100
+
+    # The donor atlas includes the old signet's contact shadow, no longer
+    # under the resized band. Fill its footprint in donor millimetres via
+    # the same adjacent skin edges used for missing UVs.
+    x, y, z = donor.T
+    under_band = (x > 1.) & (x < 14.5) & (y > 18.) & (z > -25.) & (z < -3.)
+    valid[under_band] = False
+    count = valid.sum(1)
+    sampled = (samples * valid[:, :, None]).sum(1)
+
+    # Weld the colour at UV seams. Use a ratio against the Fair preset
+    # because the wardrobe multiplies the current skin colour at runtime.
+    p, faces = skin
+    _, weld = np.unique(p, axis=0, return_inverse=True)
+    weld = weld.ravel()
+    weight = np.bincount(weld, count)
+    srgb = np.stack([np.bincount(weld, c)/np.maximum(weight, 1) for c in sampled.T], axis=1)
+    # A few entire UV islands are in a black gutter. Extend only
+    # along adjacent skin triangles, never across anatomical gaps.
+    a = faces.ravel()
+    b = np.roll(faces, -1, axis=1).ravel()
+    while np.any(weight == 0):
+        edge = (weight[weld[a]] == 0) & (weight[weld[b]] > 0)
+        assert np.any(edge), "skin UV island disconnected from the atlas"
+        dst, src = weld[a[edge]], weld[b[edge]]
+        np.add.at(srgb, dst, srgb[src])
+        np.add.at(weight, dst, 1)
+        srgb[dst] /= weight[dst, None]
+    srgb = srgb[weld]
+    fair = np.array([232., 194., 166.])
+    color = ((srgb+14.025)/(fair+14.025))**2.4
+
+    # Shallow, warm contact shadow in the actual curled creases. The
+    # back of the hand and lit knuckle ridges keep their baked tone.
+    delta = p[b]-p[a]
+    delta /= np.maximum(np.linalg.norm(delta, axis=1, keepdims=True), 1e-8)
+    shade = np.maximum(0., np.sum(normals[a]*delta, axis=1))
+    mean = np.bincount(weld[a], shade) / np.maximum(1, np.bincount(weld[a]))
+    crease = smooth(.02, .38, mean[weld])
+    color *= 1 - crease[:, None]*[.18, .24, .26]
+    # Subtle warmth over the tense knuckles, preserved under every tint.
+    knuckle = smooth(15, 27, p[:, 1])*smooth(0, 12, p[:, 0])*smooth(39, 20, p[:, 0])
+    color *= 1 - knuckle[:, None]*[0., .09, .12]
+    return np.clip(color, 0., 1.)
 
 
 def build():
@@ -130,6 +226,8 @@ def build():
                               dtype=dtype, buffer=blob, offset=view["byteOffset"])
 
         skin = jewellery = None
+        rgb_layout = mesh["primitives"][0]["attributes"]["POSITION"]
+        colors = None
         for part in mesh["primitives"]:
             mat = doc["materials"][part["material"]].copy()
             name = mat["name"]
@@ -141,6 +239,9 @@ def build():
                 assert skin is not None
                 if name == "nail":
                     verts, norms, uv, faces = nail_plates(*skin)
+                    # Nail tint comes from GameAppearance, not from the donor's skin texture.
+                    mat.pop("normalTexture", None)
+                    mat["pbrMetallicRoughness"].pop("baseColorTexture", None)
                 else:
                     if jewellery is None:
                         jewellery = signet(*skin)
@@ -165,27 +266,50 @@ def build():
             if hand == "Right":
                 p = data(attrs["POSITION"]) * MIRROR
                 flesh = name == "fps_skin"
-                # Bring the full tailoring assembly up the forearm, leaving
-                # the polished buttons, cuff and lapel in their source frame.
-                q = grip(p) if flesh else p + np.array([-.01178, .01348, .01373])
+                # The entire tailoring assembly follows the wrist rigidly.
+                if flesh:
+                    thumb = thumb_vertices(p, data(part["indices"]))
+                    q = grip(p, thumb)
+                else:
+                    rel = p + np.array([-.01178, .01348, .01373]) - WRIST
+                    q = WRIST + rel @ FLEX.T
                 if name == "fps_skin":
                     skin = (q-PALM)*1000, data(part["indices"]).copy()
                 verify(p, q, data(part["indices"]))
                 data(attrs["POSITION"])[:] = q * MIRROR
-                ac = out["accessors"][attrs["POSITION"]]
-                ac["min"] = data(attrs["POSITION"]).min(axis=0).tolist()
-                ac["max"] = data(attrs["POSITION"]).max(axis=0).tolist()
 
                 if not flesh:
+                    n = data(attrs["NORMAL"]) * MIRROR
+                    data(attrs["NORMAL"])[:] = (n @ FLEX.T) * MIRROR
                     continue
 
                 # Inverse transpose of the local deformation, retaining the
                 # donor's baked hard edges and smooth normals across UV seams.
                 eps = 1e-6
-                jac = np.stack([(grip(p+e)-grip(p-e))/(2*eps) for e in np.eye(3)*eps], axis=1)
+                jac = np.stack([(grip(p+e, thumb)-grip(p-e, thumb))/(2*eps) for e in np.eye(3)*eps], axis=1)
                 assert np.all(np.linalg.det(jac) > 0)
                 n = np.linalg.solve(jac, (data(attrs["NORMAL"])*MIRROR)[:, :, None])[:, :, 0]
-                data(attrs["NORMAL"])[:] = MIRROR * n / np.linalg.norm(n, axis=1, keepdims=True)
+                normals = n / np.linalg.norm(n, axis=1, keepdims=True)
+                data(attrs["NORMAL"])[:] = MIRROR * normals
+                tex = mat["pbrMetallicRoughness"].pop("baseColorTexture")["index"]
+                atlas = MODELS / out["images"][out["textures"][tex]["source"]]["uri"]
+                uv_view = out["bufferViews"][out["accessors"][attrs["TEXCOORD_0"]]["bufferView"]]
+                uv = np.ndarray((len(q), 2), dtype="<f4", buffer=blob, offset=uv_view["byteOffset"]).copy()
+                colors = complexion(atlas, uv, skin, normals, (p-PALM)*1000)
+
+        if hand == "Right":
+            # glTFast batches primitives and expects a consistent colour attribute.
+            for part in mesh["primitives"]:
+                attrs = part["attributes"]
+                # Preserve the donor wrap and winding. glTF already mirrors X;
+                # a second reflection turns the forearm across the handle.
+                bounds = out["accessors"][attrs["POSITION"]]
+                bounds["min"] = data(attrs["POSITION"]).min(axis=0).tolist()
+                bounds["max"] = data(attrs["POSITION"]).max(axis=0).tolist()
+                count = bounds["count"]
+                dress = out["materials"][part["material"]]["name"] != "fps_skin_Right"
+                rgb = np.ones((count, 3)) if dress else colors
+                attrs["COLOR_0"] = copy_accessor(rgb_layout, rgb.astype("<f4"))
 
     for image in out["images"]:
         assert (MODELS / image["uri"]).is_file(), image

@@ -63,11 +63,12 @@ namespace HowToVibeCoder.Player
 
         private static readonly NetGrip[] NetGrips =
         {
-            // Upright at the shoulder, low scoop, choked up under the hoop, backhand.
-            new(new Vector3(.348f, -.095f, .585f), new Vector3(-53f, -5f, 9f), 24f, .021f),
-            new(new Vector3(.347f, -.082f, .603f), new Vector3(-31f, -16f, 10f), 8f, .021f),
-            new(new Vector3(.32f, -.093f, .565f), new Vector3(-51f, -7f, 42f), 18f, .006f),
-            new(new Vector3(.32f, -.09f, .592f), new Vector3(-51f, 3f, 111f), 12f, .021f)
+            // Upright, low scoop, choked up under the hoop, outboard carry.
+            // Individual rolls keep the sleeve below and outside the hand.
+            new(new Vector3(.310f, -.082f, .602f), new Vector3(-49f, 24f, 16f), 21f, .021f),
+            new(new Vector3(.363f, -.104f, .618f), new Vector3(-29f, 17f, -10f), -3f, .024f),
+            new(new Vector3(.272f, -.086f, .585f), new Vector3(-64f, 5f, 38f), 46f, .006f),
+            new(new Vector3(.300f, -.058f, .635f), new Vector3(-52f, 44f, -12f), -18f, .016f)
         };
 
         private const string NetGripPreference = "HTVC_NetGrip";
@@ -2311,20 +2312,24 @@ namespace HowToVibeCoder.Player
         private void PoseCaptureNet(float cast, float settle)
         {
             var grip = NetGrips[NetGripNumber - 1];
-            var palm = Vector3.Lerp(grip.Palm, new Vector3(.165f, -.048f, .677f), cast)
-                     + new Vector3(.005f, -.013f, -.007f) * settle;
-            // Keep the wrist behind the knuckles on extension. The scoop turns
-            // towards the crosshair rather than dragging the net over the HUD.
-            var angles = Vector3.Lerp(grip.Angles, new Vector3(-29f, -34f, grip.Angles.z * .72f), cast);
-            // Let the player read a desk or speak to someone without looking
-            // through the mesh. Rotate around the grip, never move the hoop alone.
-            float aside = Mathf.SmoothStep(0f, 1f, _netAside) * (1f - cast);
-            palm = Vector3.Lerp(palm, new Vector3(.37f, -.083f, .57f), aside);
-            angles.x = Mathf.Lerp(angles.x, -40f, aside);
-            angles.y = Mathf.Lerp(angles.y, 39f, aside);
-            // Unwind the backhand as the elbow opens. Keeping its full twist
-            // during the outward turn swings the sleeve across the camera.
-            angles.z = Mathf.Lerp(angles.z, Mathf.Min(angles.z, 65f), aside);
+            // Preserve each stance at the desk instead of snapping all four to
+            // the same fist. Frame the forearm inside narrow viewports as well.
+            var cam = Player ? Player.PlayerCamera : null;
+            float width = cam && cam.pixelHeight > 0
+                ? Mathf.Clamp(cam.pixelWidth * (9f / 16f) / cam.pixelHeight, .75f, 1f) : 1f;
+            float aside = Mathf.SmoothStep(0f, 1f, _netAside);
+            var palm = Vector3.Lerp(grip.Palm, new Vector3(.435f, -.071f, .637f), .58f * aside);
+            palm.x *= width;
+            var angles = grip.Angles;
+            angles.x = Mathf.Lerp(angles.x, -26f, .3f * aside);
+            angles.y = Mathf.Lerp(angles.y, 44f * width, .68f * aside);
+            angles.z = Mathf.Lerp(angles.z, 16f, .12f * aside);
+
+            // Turn the wrist into the scoop. A full stroke must have the same
+            // reach and aim even from the reading pose or on a 4:3 viewport.
+            palm = Vector3.Lerp(palm, new Vector3(.079f, -.072f, .633f), cast)
+                 + new Vector3(.005f, -.013f, -.007f) * settle;
+            angles = Vector3.Lerp(angles, new Vector3(-36f, -17f, .48f * grip.Angles.z - 5f), cast);
             var orientation = Quaternion.Euler(angles + Vector3.right * (2f * settle));
             var position = palm - orientation * NetPalm;
             _netHands.SetLocalPositionAndRotation(position, orientation);
