@@ -6,10 +6,12 @@ namespace HowToVibeCoder.Floor2
     // At the glass junction the existing door labels are edge-on to the visitor.
     public sealed class IntakeDirectory : OfficeDirectory<IntakeDirectory.Stop>
     {
-        public enum Stop { None, Reception, Tray, Kitchen, Interview, Archive }
+        public enum Stop { None, Reception, Tray, Kitchen, Interview, Archive, Retro }
         private Floor2Director _floor;
         private readonly GameObject[] _interview = new GameObject[3], _records = new GameObject[5];
         private int _screen = -1, _files = -1;
+        private readonly GameObject[] _agenda = new GameObject[6];
+        private int _session = -1;
         private Renderer _signal;
         private int _slot;
         private MaterialPropertyBlock _light;
@@ -26,6 +28,14 @@ namespace HowToVibeCoder.Floor2
         protected override Stop Destination()
         {
             if (!_floor) return Stop.None;
+            int nodes = _floor.CompletedNodes;
+            int state = _floor.Boss && _floor.Boss.Defeated ? 5 : _floor.BossActive ? 4 :
+                (nodes & 1) + ((nodes >> 1) & 1) + ((nodes >> 2) & 1);
+            if (_session != state)
+            {
+                Select(_agenda, state);
+                _session = state;
+            }
             int screen = (_floor.CompletedNodes & 4) != 0 ? 2 : _floor.InterviewVerified ? 1 : 0;
             int records = (_floor.CompletedNodes & 2) != 0 ? 4 : _floor.RecordCount;
             if (_files != records)
@@ -94,6 +104,23 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
+        private void Retro(Transform props)
+        {
+            var monitor = props.Find("f2_retro_terminal");
+            if (!monitor) return;
+            // Replace the baked "waiting for host" footer, leaving the localized agenda intact.
+            var strip = Node(monitor, "Session status", new Vector3(0, .173f, .0225f), 180);
+            Plate(strip, Vector3.zero, .562f, .056f, .001f, _ink);
+            for (int i = 0; i < _agenda.Length; i++)
+                _agenda[i] = Node(strip, "State", Vector3.forward * .0035f).gameObject;
+            for (int i = 0; i < 3; i++)
+                Letter(_agenda[i].transform, 0, .514f, .05f, Stop.None,
+                    $"Кадровые узлы   {i}/3", $"HR systems   {i}/3", $"人事系统   {i}/3");
+            Letter(_agenda[3].transform, 0, .514f, .05f, Stop.Retro, "Начать ретро", "Start retro", "开始复盘会");
+            Letter(_agenda[4].transform, 0, .514f, .05f, Stop.None, "Идёт созвон", "In a call", "会议进行中");
+            Letter(_agenda[5].transform, 0, .514f, .05f, Stop.None, "Созвон окончен", "Call ended", "会议已结束");
+        }
+
         // The GLB's +Z faces the customer. The inset lettering faces -Z.
         public static readonly Vector3 BadgeOffset = new(.498f, -.269f, .365f);
         public static readonly Vector3 BadgeSize = new(1.028f, .219f, .035f);
@@ -119,6 +146,7 @@ namespace HowToVibeCoder.Floor2
 
             if (!props) return;
             Personnel(props);
+            Retro(props);
             var tray = props.Find("f2_intake_tray");
             if (!tray) return;
             var lip = Node(tray, "Tray legend", new Vector3(0,.078f,.200f), 180f);

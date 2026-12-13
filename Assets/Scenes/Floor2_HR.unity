@@ -540,6 +540,7 @@ GameObject:
   - component: {fileID: 2184371}
   - component: {fileID: 2184373}
   - component: {fileID: 2184372}
+  - component: {fileID: 2184374}
   m_Layer: 0
   m_Name: F2_Station_verdict_-1
   m_TagString: Untagged
@@ -597,8 +598,29 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5, y: 1, z: 0.65}
-  m_Center: {x: 0, y: 0.5, z: 0}
+  m_Size: {x: 0.6239998, y: 0.119369, z: 0.107762545}
+  m_Center: {x: 0, y: 0.8066845, z: 0.1870594}
+--- !u!65 &2184374
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2184370}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.25800002, y: 0.056500047, z: 0.3405}
+  m_Center: {x: -0.0044999123, y: 0.78025, z: 0.0027503967}
 --- !u!1 &2497973
 GameObject:
   m_ObjectHideFlags: 0
@@ -211146,8 +211168,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.3999996, y: 1.0350001, z: 1.1599998}
-  m_Center: {x: 0, y: 0.51750004, z: 0}
+  m_Size: {x: 1.4, y: 1, z: 0.8}
+  m_Center: {x: 0, y: 0.5, z: 0}
 --- !u!1 &1278321807
 GameObject:
   m_ObjectHideFlags: 0
@@ -296102,6 +296124,7 @@ GameObject:
   - component: {fileID: 1756402338}
   - component: {fileID: 1756402340}
   - component: {fileID: 1756402339}
+  - component: {fileID: 1756402341}
   m_Layer: 0
   m_Name: F2_Station_verdict_1
   m_TagString: Untagged
@@ -296159,8 +296182,29 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5, y: 1, z: 0.65}
-  m_Center: {x: 0, y: 0.5, z: 0}
+  m_Size: {x: 0.624, y: 0.119369, z: 0.107762545}
+  m_Center: {x: -0.00000011920929, y: 0.8066845, z: 0.1870594}
+--- !u!65 &1756402341
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1756402337}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.25800002, y: 0.056500047, z: 0.3405}
+  m_Center: {x: -0.0044999123, y: 0.78025, z: 0.0027503967}
 --- !u!1 &1756826866
 GameObject:
   m_ObjectHideFlags: 0
@@ -301524,6 +301568,7 @@ GameObject:
   - component: {fileID: 1781942213}
   - component: {fileID: 1781942215}
   - component: {fileID: 1781942214}
+  - component: {fileID: 1781942216}
   m_Layer: 0
   m_Name: F2_Station_foosball
   m_TagString: Untagged
@@ -301581,8 +301626,29 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5, y: 1.1, z: 0.4}
-  m_Center: {x: 0, y: 0.55, z: 0}
+  m_Size: {x: 1.418, y: 0.37800002, z: 0.818}
+  m_Center: {x: 0, y: 0.855, z: -0.6999998}
+--- !u!65 &1781942216
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781942212}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.136, y: 0.106000006, z: 1.176}
+  m_Center: {x: 0, y: 0.99, z: -0.6999998}
 --- !u!21 &1782177915
 Material:
   serializedVersion: 8
@@ -322921,6 +322987,7 @@ GameObject:
   - component: {fileID: 1918198980}
   - component: {fileID: 1918198982}
   - component: {fileID: 1918198981}
+  - component: {fileID: 1918198983}
   m_Layer: 0
   m_Name: F2_Station_start_retrospective
   m_TagString: Untagged
@@ -322978,8 +323045,29 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 0.624, y: 0.384, z: 0.138}
+  m_Center: {x: -0.48, y: 1.3299999, z: -0.118499756}
+--- !u!65 &1918198983
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1918198979}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.784, y: 0.1773245, z: 0.13882181}
+  m_Center: {x: 0.43, y: 1.1056622, z: 0.19929409}
 --- !u!1 &1918350507
 GameObject:
   m_ObjectHideFlags: 0

@@ -316,8 +316,11 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.Foosball => LocalizationDB.T("[E] Перебить серию чемпиона", "[E] Break the champion's streak", "[E] 终结冠军的连胜"),
             Floor2StationKind.Blanket => LocalizationDB.T("[E] Раздать пледы сотрудникам рядом", "[E] Offer blankets to nearby staff", "[E] 给附近的员工分发毯子"),
             Floor2StationKind.RingLight => LocalizationDB.T("[E] Навести лампу и включить вспышку", "[E] Aim the light and flash", "[E] 瞄准并开启闪光灯"),
+            Floor2StationKind.BossStart when !Floor2Director.Instance.ReadyForDirector =>
+                LocalizationDB.T("[E] Проверить доступ к ретро", "[E] Check retro access", "[E] 查看复盘会权限"),
             Floor2StationKind.BossStart => LocalizationDB.T("[E] Начать обязательное ретро", "[E] Start mandatory retrospective", "[E] 启动强制复盘会"),
-            Floor2StationKind.VerdictContain or Floor2StationKind.VerdictRelease when Floor2Director.Instance.Verdict != 0 =>
+            Floor2StationKind.VerdictContain or Floor2StationKind.VerdictRelease when
+                !Floor2Director.Instance.Boss || !Floor2Director.Instance.Boss.Defeated || Floor2Director.Instance.Verdict != 0 =>
                 LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
             Floor2StationKind.VerdictContain => LocalizationDB.T("[E] Акт: отменить бесконечные созвоны", "[E] Report: cancel endless calls", "[E] 报告：取消无休止的通话"),
             Floor2StationKind.VerdictRelease => LocalizationDB.T("[E] Акт: сохранить запись для совета", "[E] Report: preserve recording for the board", "[E] 报告：为董事会保留录音"),

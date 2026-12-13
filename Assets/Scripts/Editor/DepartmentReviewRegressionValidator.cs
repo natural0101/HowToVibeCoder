@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Floor3;
@@ -32,13 +33,12 @@ namespace HowToVibeCoder.Editor
             public long idleObjectiveBytes;
         }
         static Report report;
-        static BatchPlayModeLoop loop;
+        static ReviewPlaySession loop;
         static GameStateManager G => GameStateManager.Instance;
         static PlayerFPSController P => PlayerFPSController.Instance;
         static Floor2Director D2 => Floor2Director.Instance;
         static Floor3Director D3 => Floor3Director.Instance;
         static Floor4Director D4 => Floor4Director.Instance;
-        static void Frames(int n) { for (int i = 0; i < n; i++) DepartmentRegressionFixture.Frame(loop); }
         static void Check(bool ok, string description)
         { if (!ok) throw new InvalidOperationException(description); report.passed++; report.checks.Add(description); }
         static void OnLog(string message, string stack, LogType type)
@@ -55,11 +55,11 @@ namespace HowToVibeCoder.Editor
             try { action(); } finally { G.OnBannerRequested -= Handler; }
             Check(!string.IsNullOrWhiteSpace(text), label + " emits visible feedback");
         }
-        static void Reload()
+        static async Task Reload()
         {
             Check(GameSaveSystem.SaveNow(), "Atomic disk save succeeds");
             int previous = G.GetInstanceID();
-            Check(GameSaveSystem.LoadNow(), "Disk save accepted for load"); Frames(6);
+            Check(GameSaveSystem.LoadNow(), "Disk save accepted for load"); await loop.Frames(6);
             Check(G.GetInstanceID() != previous, "Load recreates gameplay scene");
         }
         static void Supply(Action action, bool available, string label)
@@ -70,17 +70,13 @@ namespace HowToVibeCoder.Editor
                 : P.Health == 21 && G.CoffeeCharges == 0, label + (available ? " restores supplies" : " cannot heal or refill"));
             P.Health = P.MaxHealth;
         }
-        static void Down(MonoBehaviour boss, Transform visual, Quaternion initial, string label)
+        static async Task Down(MonoBehaviour boss, Transform visual, Quaternion initial, string label)
         {
-            // Hitstop uses WaitForSecondsRealtime: the batch pump can advance 32
-            // captured frames before its 55 ms wall-clock wait has elapsed. Wait
-            // on the actual pose, with a real deadline, without changing game time.
+            // Hitstop uses unscaled wall time. Yield real editor frames until the
+            // pose settles, retaining the deadline without blocking the main thread.
             var deadline = System.Diagnostics.Stopwatch.StartNew();
             while (visual && Quaternion.Angle(initial, visual.localRotation) < 70 && deadline.Elapsed.TotalSeconds < 5)
-            {
-                Frames(1);
-                System.Threading.Thread.Sleep(1);
-            }
+                await loop.Frames(1);
             Check(visual && visual.gameObject.activeInHierarchy, label + " leaves a visible defeated body");
             Check(!boss.GetComponentsInChildren<Collider>(true).Any(c => c.enabled), label + " disables all combat colliders");
             Check(!visual.GetComponentsInChildren<Animator>(true).Any(a => a.enabled)
@@ -113,7 +109,7 @@ namespace HowToVibeCoder.Editor
             Check(FinaleButton("Btn_VictoryFreeRoam").GetComponentInChildren<Text>().text == "NEW GAME", "Finale presents the New Game button");
             Check(FinaleButton("Btn_VictoryMainMenu").GetComponentInChildren<Text>().text == "MAIN MENU", "Finale presents the Main Menu button");
         }
-        static void Floor2()
+        static async Task Floor2()
         {
             var b = D2.Boss; var rest = b.VisualRoot.localRotation;
             Check(!b.Active && !b.VisualRoot.gameObject.activeInHierarchy && !b.GetComponent<Collider>().enabled,
@@ -133,31 +129,31 @@ namespace HowToVibeCoder.Editor
             Check(report.idleObjectiveBytes == 0, "PERF002 Unchanged Floor 2 objective allocates zero bytes over 1000 polls");
             string oldObjective = D2.Objective; D2.FrogsDelivered++;
             Check(D2.Objective != oldObjective, "Objective cache invalidates when delivery progress changes");
-            Supply(() => S2(Floor2StationKind.Coffee).Interact(P.gameObject), true, "F2 precombat station"); Frames(25);
+            Supply(() => S2(Floor2StationKind.Coffee).Interact(P.gameObject), true, "F2 precombat station"); await loop.Frames(25);
             // Fixture: independent objective progression is covered by Floor2RegressionValidator.
             D2.CompletedNodes = 7;
             var start = S2(Floor2StationKind.BossStart);
-            DepartmentRegressionFixture.StartArenaEncounter(loop, D2.Arena, start, () => b.Active);
-            Frames(70);
+            await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), D2.Arena, start, () => b.Active);
+            await loop.Frames(70);
             Check(b.Active && b.VisualRoot.gameObject.activeInHierarchy, "Max emerges through his real entrance update");
             Supply(() => S2(Floor2StationKind.Coffee).Interact(P.gameObject), false, "F2 combat station");
-            Reload(); b = D2.Boss;
+            await Reload(); b = D2.Boss;
             Check(b.Active, "F2 active encounter survives reload");
             Supply(() => S2(Floor2StationKind.Coffee).Interact(P.gameObject), false, "F2 combat station after load");
             float protectedHealth = b.Health;
             Check(!b.CoreExposed && !b.ApplyDamage(Hit(100000)) && b.Health == protectedHealth, "Max rejects body damage while monitors are intact");
             for (int i = 0; i < 3; i++)
                 Check(b.DamageMonitor(i, Hit(10000)) && b.MonitorsRemaining == 2 - i, $"Destroying Max monitor {i} removes exactly one shield");
-            Frames(3);
-            Check(b.ApplyDamage(Hit(100000)) && b.Defeated, "Max is defeated through monitor and body damage gates"); Frames(32);
-            Down(b, b.VisualRoot, rest, "Max"); Reload(); b = D2.Boss;
-            Down(b, b.VisualRoot, rest, "Reloaded Max");
+            await loop.Frames(3);
+            Check(b.ApplyDamage(Hit(100000)) && b.Defeated, "Max is defeated through monitor and body damage gates"); await loop.Frames(32);
+            await Down(b, b.VisualRoot, rest, "Max"); await Reload(); b = D2.Boss;
+            await Down(b, b.VisualRoot, rest, "Reloaded Max");
             Supply(() => S2(Floor2StationKind.Coffee).Interact(P.gameObject), true, "F2 postcombat station");
             b.ResetEncounter(); Check(!b.VisualRoot.gameObject.activeInHierarchy && !b.GetComponent<Collider>().enabled, "Max reset returns hidden ceiling staging");
         }
-        static void Floor3()
+        static async Task Floor3()
         {
-            SceneManager.LoadScene("Floor3_Fintech"); Frames(6);
+            SceneManager.LoadScene("Floor3_Fintech"); await loop.Frames(6);
             var b = D3.Boss; var rest = b.VisualRoot.localRotation;
             Check(!b.Active && !b.VisualRoot.gameObject.activeInHierarchy && !b.GetComponent<Collider>().enabled,
                 "GP002 Leviathan starts hidden under the closed shaft");
@@ -167,38 +163,38 @@ namespace HowToVibeCoder.Editor
             G.PocketFrogCount = 1;
             Feedback(() => S3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject), "Exchange before power and cooling");
             Check(!D3.FeedOnline && G.PocketFrogCount == 1 && G.PocketFrogValue == 1, "Unpowered exchange rejects synchronization without consuming frogs");
-            Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), true, "F3 precombat station"); Frames(25);
+            Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), true, "F3 precombat station"); await loop.Frames(25);
             D3.FeedOnline = D3.PowerOnline = true; D3.CoolingMask = 7;
             var hatch = b.ShaftHatch;
             Check(hatch && hatch.isActiveAndEnabled && hatch.Left && hatch.Right &&
                 hatch.Left.localPosition == hatch.LeftClosed && hatch.Right.localPosition == hatch.RightClosed,
                 "Both shaft leaves start in their closed positions");
             var start = S3(Floor3StationKind.BossStart);
-            DepartmentRegressionFixture.StartArenaEncounter(loop, D3.Arena, start, () => b.Active);
-            Frames(3);
+            await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), D3.Arena, start, () => b.Active);
+            await loop.Frames(3);
             Check(b.Active && !b.VisualRoot.gameObject.activeInHierarchy, "Leviathan stays hidden while shaft begins opening");
-            Frames(16);
+            await loop.Frames(16);
             Check(b.VisualRoot.gameObject.activeInHierarchy &&
                 hatch.LeftClosed.x - hatch.Left.localPosition.x >= 4f && hatch.Right.localPosition.x - hatch.RightClosed.x >= 4f,
                 "Leviathan rises after both shaft leaves clear the four-metre half-opening");
             Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), false, "F3 combat station");
-            Reload(); b = D3.Boss;
+            await Reload(); b = D3.Boss;
             Check(b.Active && b.CaptureState().Intro > 0 && !b.GetComponent<Collider>().enabled,
-                "Leviathan intro position and collision gate survive reload"); Frames(70);
+                "Leviathan intro position and collision gate survive reload"); await loop.Frames(70);
             Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), false, "F3 combat station after load");
             // Fixture heat reaches the actual valve gate; no defeated flag or health bypass.
             float protectedHealth = b.Health;
             Check(!b.CoreExposed && !b.DamageCore(Hit(100000)) && b.Health == protectedHealth, "Leviathan rejects damage to the armored core");
             b.Heat = 80; S3(Floor3StationKind.CryoValve).Interact(P.gameObject);
-            Check(b.CoreExposed && b.DamageCore(Hit(100000)) && b.Defeated, "Leviathan defeated through station cryo and exposed core damage"); Frames(32);
-            Down(b, b.VisualRoot, rest, "Leviathan"); Reload(); b = D3.Boss;
-            Down(b, b.VisualRoot, rest, "Reloaded Leviathan");
+            Check(b.CoreExposed && b.DamageCore(Hit(100000)) && b.Defeated, "Leviathan defeated through station cryo and exposed core damage"); await loop.Frames(32);
+            await Down(b, b.VisualRoot, rest, "Leviathan"); await Reload(); b = D3.Boss;
+            await Down(b, b.VisualRoot, rest, "Reloaded Leviathan");
             Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), true, "F3 postcombat station");
             b.ResetEncounter(); Check(!b.VisualRoot.gameObject.activeInHierarchy && !b.GetComponent<Collider>().enabled, "Leviathan reset hides him beneath shaft");
         }
-        static void Floor4(int verdict)
+        static async Task Floor4(int verdict)
         {
-            SceneManager.LoadScene("Floor4_Security"); Frames(6);
+            SceneManager.LoadScene("Floor4_Security"); await loop.Frames(6);
             var b = D4.Boss; var rest = b.VisualRoot.localRotation;
             Check(Vector3.Distance(b.transform.position, b.UpperAnchor.position) < .01f && !b.GetComponent<Collider>().enabled,
                 "GP002 Warden waits at upper anchor with combat collision disabled");
@@ -209,33 +205,45 @@ namespace HowToVibeCoder.Editor
             Feedback(() => S4(Floor4StationKind.LeakIntake).Interact(P.gameObject), "Archive conclusion without evidence");
             Check(!D4.LeaksSealed && D4.EvidenceChoice == 0 && G.PocketFrogCount == 1 && G.PocketFrogValue == 1,
                 "Incomplete audit cannot seal the leak or consume frogs");
-            Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), true, "F4 precombat station"); Frames(25);
+            Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), true, "F4 precombat station"); await loop.Frames(25);
             D4.LeaksSealed = D4.IdentityVerified = true; D4.LaserMask = 7;
             Vector3 staged = b.transform.position;
             var start = S4(Floor4StationKind.BossStart);
-            DepartmentRegressionFixture.StartArenaEncounter(loop, D4.Arena, start, () => b.Active);
-            Check(b.Active && Vector3.Distance(staged, b.transform.position) < .01f, "Starting Warden does not teleport visible body to balcony"); Frames(65);
-            Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), false, "F4 combat station"); Reload(); b = D4.Boss;
+            await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), D4.Arena, start, () => b.Active);
+            Check(b.Active && Vector3.Distance(staged, b.transform.position) < .01f, "Starting Warden does not teleport visible body to balcony"); await loop.Frames(65);
+            Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), false, "F4 combat station"); await Reload(); b = D4.Boss;
             Check(b.Active, "F4 active encounter survives reload");
             Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), false, "F4 combat station after load");
             float protectedHealth = b.Health;
             Check(!b.Grounded && !b.ApplyDamage(Hit(100000)) && b.Health == protectedHealth, "Airborne Warden rejects body damage");
             for (int i = 0; i < 4; i++)
                 Check(b.DamageDrone(i, Hit(10000)), $"Warden drone {i} accepts its disabling hit");
-            Frames(45);
-            Check(b.Grounded && b.ApplyDamage(Hit(100000)) && b.Defeated, "Warden defeated through all drones, landing and body damage"); Frames(32);
-            Down(b, b.VisualRoot, rest, "Warden"); Reload(); b = D4.Boss;
-            Down(b, b.VisualRoot, rest, "Reloaded Warden");
+            await loop.Frames(45);
+            Check(b.Grounded && b.ApplyDamage(Hit(100000)) && b.Defeated, "Warden defeated through all drones, landing and body damage"); await loop.Frames(32);
+            await Down(b, b.VisualRoot, rest, "Warden"); await Reload(); b = D4.Boss;
+            await Down(b, b.VisualRoot, rest, "Reloaded Warden");
             Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), true, "F4 postcombat station");
             S4(verdict == 1 ? Floor4StationKind.VerdictSeal : Floor4StationKind.VerdictPublish).Interact(P.gameObject);
-            Feedback(() => S4(Floor4StationKind.Exit).Interact(P.gameObject), "Final campaign exit"); Frames(2);
+            Check(D4.Verdict == verdict && !D4.Finished, "Signing alone does not exit the tower");
+            var exit = S4(Floor4StationKind.Exit);
+            var door = D4.ExitPresentation;
+            Check(door && door.isActiveAndEnabled && door.Portal, "The emergency exit has a physical doorway");
+            Feedback(() => exit.Interact(P.gameObject), "Final campaign exit");
+            for (int i = 0; i < 360 && !door.DoorOpen && !D4.Finished; i++) await loop.Frames(1);
+            Check(door.DoorOpen && !D4.Finished && G.CurrentScreen == GameScreen.Playing,
+                "The leaves open before passage, without triggering Victory");
+            // Use the accessible second interaction at the open door. The input
+            // campaign separately walks across the threshold with the keyboard.
+            exit.Interact(P.gameObject);
+            for (int i = 0; i < 180 && !D4.Finished; i++) await loop.Frames(1);
+            await loop.Frames(2);
             Check(D4.Finished && D4.Verdict == verdict, "Final exit records chosen verdict"); Finale(verdict);
-            FinaleButton("Btn_VictoryMainMenu").onClick.Invoke(); Frames(2);
+            FinaleButton("Btn_VictoryMainMenu").onClick.Invoke(); await loop.Frames(2);
             Check(G.CurrentScreen == GameScreen.MainMenu && Panel(GameScreen.MainMenu).activeInHierarchy && !Panel(GameScreen.Victory).activeInHierarchy,
                 "Actual finale Main Menu button displays main menu");
             // Load the exit's own autosave rather than overwriting it from Main Menu.
-            Check(GameSaveSystem.LoadNow(), "Final exit autosave can be loaded"); Frames(6); Finale(verdict);
-            FinaleButton("Btn_VictoryFreeRoam").onClick.Invoke(); Frames(6);
+            Check(GameSaveSystem.LoadNow(), "Final exit autosave can be loaded"); await loop.Frames(6); Finale(verdict);
+            FinaleButton("Btn_VictoryFreeRoam").onClick.Invoke(); await loop.Frames(6);
             Check(SceneManager.GetActiveScene().name == "Floor1_Entropic" && G.CurrentFloor == 1 && CampaignProgress.Active == null,
                 "Actual finale New Game button loads fresh Floor 1");
             Check(G.Cash == 0 && G.TotalEarned == 0 && !G.BossDefeated && !G.IsFloor2Unlocked && G.Verdict == AgentVerdict.Pending,
@@ -245,7 +253,7 @@ namespace HowToVibeCoder.Editor
         }
         public static async void Run()
         {
-            BatchPlayModeLoop.SilenceAudio(); await System.Threading.Tasks.Task.Yield();
+            BatchPlayModeLoop.SilenceAudio(); await Task.Yield();
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
             string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
             var files = new Dictionary<string, byte[]>();
@@ -255,10 +263,11 @@ namespace HowToVibeCoder.Editor
             try
             {
                 EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity");
-                using (loop = new BatchPlayModeLoop())
+                await using (loop = new ReviewPlaySession())
                 {
-                    loop.Enter(); Frames(6); LocalizationDB.SetLanguage("en"); Frames(2);
-                    Floor2(); Floor3(); Floor4(1); Floor4(2);
+                    await loop.Enter(); await loop.Frames(6);
+                    LocalizationDB.SetLanguage("en"); await loop.Frames(2);
+                    await Floor2(); await Floor3(); await Floor4(1); await Floor4(2);
                 }
                 Check(report.errors.Count == 0, "No runtime errors or exceptions"); report.status = "PASS";
             }

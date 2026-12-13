@@ -162,10 +162,14 @@ namespace HowToVibeCoder.Floor2
             if (Boss && Boss.Defeated) return Verdict == 0
                 ? LocalizationDB.T("Подпиши акт у лифта за питч-ареной [E].", "Sign the report by the lift past the pitch arena [E].", "到路演区另一端的电梯旁签署报告 [E]。")
                 : LocalizationDB.T("Акт подписан. Вызови лифт [E].", "Report signed. Call the lift [E].", "报告已签署。呼叫电梯 [E]。");
-            if (ReadyForDirector) return LocalizationDB.T(
-                "Иди в конец коридора к питч-арене.\nЗапусти ретро на стойке [E].",
-                "Pitch arena, end of the hall.\nStart the retro at the desk [E].",
-                "去走廊尽头的路演区。\n在柜台启动复盘会 [E]。");
+            if (ReadyForDirector)
+            {
+                destination = IntakeDirectory.Stop.Retro;
+                return LocalizationDB.T(
+                    "Иди в конец коридора к питч-арене.\nЗапусти ретро на стойке [E].",
+                    "Pitch arena, end of the hall.\nStart the retro at the desk [E].",
+                    "去走廊尽头的路演区。\n在柜台启动复盘会 [E]。");
+            }
 
             var contact = _objectiveKey.contact;
             if (contact.role.HasValue)
@@ -399,7 +403,7 @@ namespace HowToVibeCoder.Floor2
         }
         public bool BeginBoss()
         {
-            if (!ReadyForDirector) { Banner("Сначала восстанови три кадровых узла.", "Restore the three department systems first."); return false; }
+            if (!ReadyForDirector) { Banner("Сначала восстанови три кадровых узла.", "Restore the three department systems first.", "先恢复三个人事系统。"); return false; }
             if (!Boss || Boss.Defeated) return false;
             ApplyBossCoopScaling();
             if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); return true;
@@ -408,26 +412,26 @@ namespace HowToVibeCoder.Floor2
         {
             var audio = StudioAudioSystem.Instance;
             if (audio) audio.PlayMusic(MusicTrack.Office90s);
-            Banner("Созвон окончен. Подпиши акт у северного лифта.", "Meeting ended. Sign the report by the north lift.");
+            Banner("Созвон окончен. Подпиши акт у северного лифта.", "Meeting ended. Sign the report by the north lift.", "会议结束。请在北侧电梯旁签署报告。");
         }
         public bool ChooseVerdict(int choice)
         {
-            if (!Boss || !Boss.Defeated) { Banner("Сначала заверши бой с Максом, затем подпиши акт.", "Defeat Max before signing the report."); return false; }
-            if (Verdict != 0) { Banner("Акт уже подписан. Северный лифт открыт.", "The report is already signed. The north lift is open."); return false; }
+            if (!Boss || !Boss.Defeated) { Banner("Сначала заверши бой с Максом, затем подпиши акт.", "Defeat Max before signing the report.", "先打败麦克斯，再签署报告。"); return false; }
+            if (Verdict != 0) { Banner("Акт уже подписан. Северный лифт открыт.", "The report is already signed. The north lift is open.", "报告已签署。北侧电梯已开放。"); return false; }
             if (choice != 1 && choice != 2) return false;
             Verdict = choice;
             var gsm = GameStateManager.Instance;
             if (gsm) gsm.AddCash(ScaleFloor2Payout(choice == 1 ? 2400 : 1950),
-                LocalizationDB.T("Акт продуктового отдела", "Product department report"));
-            Banner("Акт подписан. Северный лифт разблокирован.", "Report signed. North lift unlocked.");
+                LocalizationDB.T("Акт продуктового отдела", "Product department report", "产品部报告"));
+            Banner("Акт подписан. Северный лифт разблокирован.", "Report signed. North lift unlocked.", "报告已签署。北侧电梯已解锁。");
             return true;
         }
         public bool CompleteFloor()
         {
-            if (Verdict == 0) { Banner("Для лифта нужен подписанный акт. Заверши бой и выбери решение у арены.", "The lift requires a signed report. Finish the fight and choose an arena verdict."); return false; }
+            if (Verdict == 0) { Banner("Для лифта нужен подписанный акт. Заверши бой и выбери решение у арены.", "The lift requires a signed report. Finish the fight and choose an arena verdict.", "签署报告才能使用电梯。战斗结束后，在场地旁作出选择。"); return false; }
             if (Finished) return false;
             Finished = true;
-            Banner("Этаж 2 пройден. Дизайн, продукт и кофейный коучинг — закрыто.", "Floor 2 complete. Design, product and coffee coaching — cleared.");
+            Banner("Этаж 2 пройден. Дизайн, продукт и кофейный коучинг — закрыто.", "Floor 2 complete. Design, product and coffee coaching — cleared.", "第 2 层已通过。设计、产品和咖啡辅导均已完成。");
             OnCompleted?.Invoke(); return true;
         }
         public void HandleKnockout() { if (Boss && Boss.Active) Boss.ResetEncounter(); }
