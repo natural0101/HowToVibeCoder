@@ -43,6 +43,7 @@ namespace HowToVibeCoder.Editor
             PitchTrack.Fit(scene);
             BuildEmployees();DepartmentEnvironmentFitoutBuilder.Build(2,_props);Floor2ArrivalFitoutBuilder.Build();Floor2PlantDiversityBuilder.Build();BuildSystems();BuildLighting();
             TaxelleIntake.Fit(scene);
+            PersonnelStations.Fit(scene);
             foreach(var root in scene.GetRootGameObjects())
                 foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))
                     ValidateMaterials(renderer);
@@ -134,7 +135,7 @@ namespace HowToVibeCoder.Editor
             Place("f2_matcha_set",new Vector3(-18,1.06f,9));
             Station(Floor2StationKind.Coffee,"matcha",new Vector3(-18,0,8),new Vector3(1,1.2f,.6f));
             for(int i=0;i<4;i++)Place("f2_archive_cabinet",new Vector3(-18+i*1.6f,0,-4),0,collision:true);
-            Anchor("F2_Archive",new Vector3(-14,0,-3));Station(Floor2StationKind.Archive,"archive",new Vector3(-14,0,-2.8f),new Vector3(1,2.1f,.5f));
+            Anchor("F2_Archive",new Vector3(-14,0,-3));
             Anchor("F2_Lounge",new Vector3(13,0,9));
             Place("f2_foosball",new Vector3(13,0,6),0,collision:true);
             Station(Floor2StationKind.Foosball,"foosball",new Vector3(13,0,6.7f),new Vector3(1.5f,1.1f,.4f));
@@ -157,7 +158,6 @@ namespace HowToVibeCoder.Editor
             var headphones=Place("f1_acc_vibecoder_headphones",new Vector3(13.45f,.79f,-6.8f),folder:"Assets/Models/Floor1_AAA/");headphones.transform.rotation=Quaternion.Euler(90,0,0);
             GroundModel(headphones,.76f);
             Place("f2_matcha_set",new Vector3(12.65f,.76f,-6.7f),0,new Vector3(.8f,.8f,.8f));
-            Station(Floor2StationKind.Interview,"interview",new Vector3(13,0,-4.7f),new Vector3(1.2f,1.4f,.5f));
             RingLight("interview_light",new Vector3(9,0,-6),90);
             RingLight("arena_light",PitchTrack.ArenaRing,-70);
             Anchor("F2_VIP",new Vector3(-18,0,-16));

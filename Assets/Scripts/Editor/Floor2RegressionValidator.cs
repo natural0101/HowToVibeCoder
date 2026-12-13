@@ -230,6 +230,9 @@ namespace HowToVibeCoder.Editor
                         G.Cash == cash + 4 && G.PocketFrogCount == 0 && !D.SubmitFrogs() && G.Cash == cash + 4,
                         "After 3/3 four mini-frogs pay exactly four dollars once");
                     Check(!D.SubmitArchive() && !D.SubmitInterview(), "Archive and interview require their own employee evidence");
+                    var missing = Station(Floor2StationKind.Archive).GetPromptText();
+                    var pending = Station(Floor2StationKind.Interview).GetPromptText();
+                    Check(missing.Length > 0 && pending.Length > 0, "Unsigned stations offer help");
                     var coach = Employee(Floor2EmployeeRole.OfficeManager);
                     var breakTime = coach.CaptureState();
                     breakTime.OfficeStop = 1;
@@ -262,7 +265,11 @@ namespace HowToVibeCoder.Editor
                     Check(!champion.CanInteract(), "Signing opportunity expires without processing the champion");
                     champion.ApplyDamage(Hit(200)); champion.Interact(P.gameObject);
                     var lead = Employee(Floor2EmployeeRole.PajamaSenior); lead.ApplyCounter(Floor2Counter.Blanket, lead.transform.position); lead.ApplyDamage(Hit(200)); lead.Interact(P.gameObject);
-                    Check(D.RecordCount == 3 && D.SubmitArchive(), "Three distinct employees unlock archive");
+                    var filing = Station(Floor2StationKind.Archive);
+                    Check(D.RecordCount == 3 && filing.GetComponents<BoxCollider>().Length == 4 &&
+                        filing.CanInteract() && filing.GetPromptText() != missing, "Four filing fronts share one ready record set");
+                    filing.Interact(P.gameObject);
+                    Check((D.CompletedNodes & 2) != 0 && !filing.CanInteract(), "Three distinct employees unlock archive");
                     var remote = Employee(Floor2EmployeeRole.CameraOffRemote); float ego = remote.Ego;
                     Check(!remote.ApplyDamage(Hit(300)) && remote.Ego == ego, "Camera-off remote worker resists unrevealed attacks");
                     remote.ApplyCounter(Floor2Counter.Blanket, remote.transform.position);
@@ -278,7 +285,12 @@ namespace HowToVibeCoder.Editor
                     interviewRing.Flash();
                     Check(interviewRing.Lamp.intensity > rest && !remote.CameraHidden && remote.CanSign,
                         "Interview lamp actually flashes and reveals the remote worker");
-                    remote.ApplyDamage(Hit(300)); remote.Interact(P.gameObject); Check(D.InterviewVerified && D.SubmitInterview(), "Revealed remote worker completes interview branch");
+                    remote.ApplyDamage(Hit(300)); remote.Interact(P.gameObject);
+                    var terminal = Station(Floor2StationKind.Interview);
+                    Check(D.InterviewVerified && terminal.CanInteract() && terminal.GetPromptText() != pending,
+                        "Interview kiosk offers confirmation only after the remote signature");
+                    terminal.Interact(P.gameObject);
+                    Check((D.CompletedNodes & 4) != 0 && !terminal.CanInteract(), "Revealed remote worker completes interview branch");
                     var cat = Employee(Floor2EmployeeRole.CatTeamLead);
                     for (int i = 0; i < 3; i++) cat.LureTo(cat.transform.position, 12);
                     cat.Interact(P.gameObject); Check(D.CatRecruited, "Optional cat can be recruited through bait counter");

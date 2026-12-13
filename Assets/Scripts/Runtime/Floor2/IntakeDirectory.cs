@@ -6,8 +6,13 @@ namespace HowToVibeCoder.Floor2
     // At the glass junction the existing door labels are edge-on to the visitor.
     public sealed class IntakeDirectory : OfficeDirectory<IntakeDirectory.Stop>
     {
-        public enum Stop { None, Reception, Tray, Kitchen }
+        public enum Stop { None, Reception, Tray, Kitchen, Interview, Archive }
         private Floor2Director _floor;
+        private readonly GameObject[] _interview = new GameObject[3], _records = new GameObject[5];
+        private int _screen = -1, _files = -1;
+        private Renderer _signal;
+        private int _slot;
+        private MaterialPropertyBlock _light;
 
         internal static void Install(Floor2Director floor)
         {
@@ -18,7 +23,76 @@ namespace HowToVibeCoder.Floor2
             signs.Refresh();
         }
 
-        protected override Stop Destination() => _floor ? _floor.Wayfinding : Stop.None;
+        protected override Stop Destination()
+        {
+            if (!_floor) return Stop.None;
+            int screen = (_floor.CompletedNodes & 4) != 0 ? 2 : _floor.InterviewVerified ? 1 : 0;
+            int records = (_floor.CompletedNodes & 2) != 0 ? 4 : _floor.RecordCount;
+            if (_files != records)
+            {
+                Select(_records, records);
+                _files = records;
+            }
+            if (_screen != screen)
+            {
+                Select(_interview, screen);
+                _screen = screen;
+                if (_signal)
+                {
+                    Color color = screen == 2 ? new Color(.07f, .8f, .4f)
+                        : screen == 1 ? new Color(1f, .55f, .04f) : new Color(.28f, .41f, .52f);
+                    _signal.GetPropertyBlock(_light, _slot);
+                    _light.SetColor("_EmissionColor", color);
+                    _light.SetColor("emissiveFactor", color);
+                    _signal.SetPropertyBlock(_light, _slot);
+                }
+            }
+            return _floor.Wayfinding;
+        }
+
+        private static void Select(GameObject[] labels, int active)
+        {
+            for (int i = 0; i < labels.Length; i++)
+                if (labels[i]) labels[i].SetActive(i == active);
+        }
+
+        private void Personnel(Transform props)
+        {
+            var terminal = props.Find("F2_Station_interview");
+            var model = props.Find("f2_interview_kiosk");
+            if (terminal && model)
+            {
+                var glass = Node(terminal, "Interview LCD", new Vector3(0, .046f, -.0035f), 180);
+                Letter(glass, 0, .378f, .07f, Stop.None, "Собеседование", "Interview", "面试");
+                for (int i = 0; i < _interview.Length; i++)
+                    _interview[i] = Node(glass, "Status", Vector3.down * .09f).gameObject;
+                Letter(_interview[0].transform, 0, .378f, .082f, Stop.None, "Ждём подпись", "Not signed", "等待签名");
+                Letter(_interview[1].transform, 0, .378f, .082f, Stop.Interview, "Подтвердить", "Confirm", "确认");
+                Letter(_interview[2].transform, 0, .378f, .082f, Stop.None, "Принято", "Filed", "已归档");
+                foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
+                {
+                    int slot = System.Array.FindIndex(renderer.sharedMaterials,
+                        m => m && m.name.StartsWith("Interview signal", System.StringComparison.Ordinal));
+                    if (slot < 0) continue;
+                    _signal = renderer;
+                    _light = new MaterialPropertyBlock();
+                    _slot = slot;
+                    break;
+                }
+            }
+
+            var cases = props.Find("f2_filing_case");
+            if (!cases) return;
+            var tab = Node(cases, "Index tab", new Vector3(0, 2.574f, .571f), 180);
+            Letter(tab, -.49f, 2.44f, .306f, Stop.Archive, "АРХИВ", "ARCHIVE", "档案室");
+            for (int i = 0; i < _records.Length; i++)
+            {
+                var counter = Node(tab, "Files", Vector3.right * 1.33f);
+                _records[i] = counter.gameObject;
+                if (i == 4) Letter(counter, 0, .84f, .306f, Stop.None, "Сдано", "Filed", "已归档");
+                else Letter(counter, 0, .84f, .306f, Stop.Archive, i + "/3");
+            }
+        }
 
         // The GLB's +Z faces the customer. The inset lettering faces -Z.
         public static readonly Vector3 BadgeOffset = new(.498f, -.269f, .365f);
@@ -43,7 +117,9 @@ namespace HowToVibeCoder.Floor2
                 Letter(side, -.843f * dir, 1.40f, .316f, Stop.Kitchen, "КУХНЯ", "KITCHEN", "茶水间");
             }
 
-            var tray = props ? props.Find("f2_intake_tray") : null;
+            if (!props) return;
+            Personnel(props);
+            var tray = props.Find("f2_intake_tray");
             if (!tray) return;
             var lip = Node(tray, "Tray legend", new Vector3(0,.078f,.200f), 180f);
             Letter(lip, 0, .352f, .074f, Stop.Tray, "ЖАБЫЧИ  $1", "BUG-FROGS  $1", "漏洞蛙  $1");

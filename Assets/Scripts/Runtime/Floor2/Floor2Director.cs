@@ -172,14 +172,22 @@ namespace HowToVibeCoder.Floor2
                 return ContactObjective(contact.role.Value, contact.seconds, contact.stop);
 
             // Finish a multi-step interaction where the player is, even if they skipped Alice.
-            if (InterviewVerified && (CompletedNodes & 4) == 0) return LocalizationDB.T(
-                "У входа в кабинку удалёнщика\nподтверди собеседование [E].",
-                "Confirm the interview [E] just inside\nthe remote worker’s booth.",
-                "在远程员工面试间的入口内侧\n确认面试 [E]。");
-            if (RecordCount == 3 && (CompletedNodes & 2) == 0) return LocalizationDB.T(
-                "Дела: 3/3. Отнеси их в архив.\nСдай у архивных шкафов [E].",
-                "Records: 3/3. Go to the archive.\nFile at the cabinets [E].",
-                "档案：3/3。前往档案室。\n在档案柜前提交 [E]。");
+            if (InterviewVerified && (CompletedNodes & 4) == 0)
+            {
+                destination = IntakeDirectory.Stop.Interview;
+                return LocalizationDB.T(
+                    "Подтверди собеседование [E].\nТерминал слева у входа в кабинку.",
+                    "Confirm the interview [E] at the terminal\non the left as you enter the booth.",
+                    "在面试间入口左侧的终端上\n确认面试 [E]。");
+            }
+            if (RecordCount == 3 && (CompletedNodes & 2) == 0)
+            {
+                destination = IntakeDirectory.Stop.Archive;
+                return LocalizationDB.T(
+                    "Дела: 3/3. Отнеси их в архив.\nСдай у архивных шкафов [E].",
+                    "Records: 3/3. Go to the archive.\nFile at the cabinets [E].",
+                    "档案：3/3。前往档案室。\n在档案柜前提交 [E]。");
+            }
 
             if ((CompletedNodes & 1) == 0)
             {

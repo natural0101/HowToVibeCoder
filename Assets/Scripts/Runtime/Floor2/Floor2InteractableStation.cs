@@ -302,6 +302,10 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
             Floor2StationKind.Briefing => LocalizationDB.T("[E] Алиса: план отдела", "[E] Alice: department briefing", "[E] 向爱丽丝了解部门任务"),
             Floor2StationKind.Intake => LocalizationDB.T("[E] Сдать жабычей в лоток", "[E] Turn in bug-frogs at the tray", "[E] 把漏洞蛙交到托盘里"),
+            Floor2StationKind.Archive when Floor2Director.Instance.RecordCount < 3 =>
+                LocalizationDB.T("[E] Узнать, чьей подписи не хватает", "[E] Check missing signatures", "[E] 查看缺少的签名"),
+            Floor2StationKind.Interview when !Floor2Director.Instance.InterviewVerified =>
+                LocalizationDB.T("[E] Проверить статус собеседования", "[E] Check interview status", "[E] 查看面试状态"),
             Floor2StationKind.Archive => LocalizationDB.T("[E] Вернуть три дела в архив", "[E] File three candidate records", "[E] 将三份档案归档"),
             Floor2StationKind.Interview => LocalizationDB.T("[E] Подтвердить собеседование", "[E] Confirm the interview", "[E] 确认面试"),
             Floor2StationKind.Coffee when Floor2Director.Instance.BossActive =>
