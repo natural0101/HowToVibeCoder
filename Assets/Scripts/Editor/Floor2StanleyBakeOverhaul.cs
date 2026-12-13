@@ -2455,7 +2455,8 @@ namespace HowToVibeCoder.Editor
                 bool isUnityPrimitive = AssetDatabase.GetAssetPath(mesh) == "Library/unity default resources" &&
                     mesh.name is "Cube" or "Quad" or "Plane" or "Cylinder" or "Sphere" or "Capsule";
                 bool hasUv2 = mesh.uv2 != null && mesh.uv2.Length == mesh.vertexCount;
-                bool forceProbeLit = nm.Contains("microwave") || (mr.transform.parent != null && mr.transform.parent.name.ToLowerInvariant().Contains("microwave"));
+                bool forceProbeLit = InterviewLighting.UsesRoomSample(mr) || nm.Contains("microwave") ||
+                    (mr.transform.parent != null && mr.transform.parent.name.ToLowerInvariant().Contains("microwave"));
 
                 if ((isUnityPrimitive || hasUv2) && !forceProbeLit)
                 {

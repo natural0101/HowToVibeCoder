@@ -44,6 +44,7 @@ namespace HowToVibeCoder.Editor
             BuildEmployees();DepartmentEnvironmentFitoutBuilder.Build(2,_props);Floor2ArrivalFitoutBuilder.Build();Floor2PlantDiversityBuilder.Build();BuildSystems();BuildLighting();
             TaxelleIntake.Fit(scene);
             PersonnelStations.Fit(scene);
+            InterviewLighting.Fit(scene);
             foreach(var root in scene.GetRootGameObjects())
                 foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))
                     ValidateMaterials(renderer);
