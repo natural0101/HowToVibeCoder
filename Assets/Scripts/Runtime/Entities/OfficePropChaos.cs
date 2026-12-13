@@ -20,6 +20,19 @@ namespace HowToVibeCoder.Entities
     public sealed class OfficePropChaos : MonoBehaviour
     {
         public static OfficePropChaos Instance { get; private set; }
+        Material _sheet;
+        internal Material Sheet
+        {
+            get
+            {
+                if (!_sheet)
+                {
+                    _sheet = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(239, 235, 222, 255), 0f, .18f);
+                    if (_sheet) _sheet.name = "Loose A4 stock";
+                }
+                return _sheet;
+            }
+        }
         public int TrackedPropCount => _props.Count;
         public int AwakePropCount
         {
@@ -167,6 +180,7 @@ namespace HowToVibeCoder.Entities
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             UnsubscribeWeaponSystem();
+            if (_sheet) Destroy(_sheet);
             if (Instance == this) Instance = null;
         }
 

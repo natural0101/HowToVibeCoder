@@ -155,6 +155,9 @@ namespace HowToVibeCoder.EnvironmentFX
 
         private static void ScatterSheets(GameObject source, Vector3 top, Vector3 direction, float speed, int count)
         {
+            // A runtime primitive inherits the built-in Standard shader, not
+            // the office's URP paper. Share a single matte stock across the pool.
+            var stock = OfficePropChaos.EnsureInstance().Sheet;
             Vector3 forward = HorizontalTravel(direction);
             for (int i = 0; i < count && LooseDebris.Count < MaxLooseDebris; i++)
             {
@@ -162,6 +165,7 @@ namespace HowToVibeCoder.EnvironmentFX
                 Vector3 travel = Quaternion.Euler(0f, fan, 0f) * forward;
                 var page = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 page.name = "Loose sheet";
+                page.GetComponent<MeshRenderer>().sharedMaterial = stock;
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(page, source.scene);
                 page.transform.localScale = new Vector3(.21f, .002f, .297f);
                 page.transform.SetPositionAndRotation(top + travel * .05f + Vector3.up * (.10f + i * .08f),
