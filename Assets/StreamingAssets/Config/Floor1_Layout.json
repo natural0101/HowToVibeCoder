@@ -1286,11 +1286,11 @@
     {
       "index": 3,
       "position": [
-        -7.76,
+        -2.69,
         0.0,
-        -16.7
+        -19.89
       ],
-      "yawDeg": 180.0,
+      "yawDeg": 90.0,
       "model": "prop_water_cooler.glb"
     },
     {
@@ -6566,16 +6566,16 @@
     {
       "kind": "WaterCooler",
       "position": [
-        -7.76,
+        -2.69,
         0.0,
-        -16.7
+        -19.89
       ],
       "size": [
         0.6,
         1.7,
         0.6
       ],
-      "rotationYawDeg": 180.0,
+      "rotationYawDeg": 90.0,
       "hasCollision": true
     },
     {

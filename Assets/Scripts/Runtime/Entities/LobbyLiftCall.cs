@@ -15,9 +15,10 @@ namespace HowToVibeCoder.Entities
         private Vector3 pressPoint;
         private Light relay;
         private float timeLeft;
-        private bool tripped, firstCall;
+        private bool tripped, firstCall, waitingForLookAway;
+        internal bool AwaitingFirstResponse => firstCall && timeLeft > 0f && !tripped;
         private const float Cycle = 1.25f;
-        public bool FaultVisible => timeLeft > 0f ? tripped : GameStateManager.Instance && GameStateManager.Instance.TriedLobbyLift;
+        public bool FaultVisible => timeLeft > 0f ? !AwaitingFirstResponse : GameStateManager.Instance && GameStateManager.Instance.TriedLobbyLift;
 
         internal static void Fit(Transform hall)
         {
@@ -72,7 +73,7 @@ namespace HowToVibeCoder.Entities
 
         public string GetPromptText()
         {
-            if (timeLeft > 0) return string.Empty;
+            if (timeLeft > 0 || waitingForLookAway) return string.Empty;
             return GameStateManager.Instance.TriedLobbyLift
                 ? LocalizationDB.T("[E] Вызвать ещё раз", "[E] Try again", "[E] 再按一次")
                 : LocalizationDB.T("[E] Вызвать лифт", "[E] Call lift", "[E] 呼叫电梯");
@@ -87,10 +88,14 @@ namespace HowToVibeCoder.Entities
             var g = GameStateManager.Instance;
             firstCall = !g.TriedLobbyLift;
             g.TriedLobbyLift = true;
+            g.LobbyCall = this;
+            waitingForLookAway = true;
         }
 
         private void Update()
         {
+            if (waitingForLookAway && Player.PlayerFPSController.Instance?.CurrentInteractable != this)
+                waitingForLookAway = false;
             if (timeLeft > 0f && CanInteract())
             {
                 timeLeft = Mathf.Max(0, timeLeft - Time.deltaTime);

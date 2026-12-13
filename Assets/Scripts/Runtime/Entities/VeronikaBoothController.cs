@@ -32,8 +32,11 @@ namespace HowToVibeCoder.Entities
         private float _readingPulse;
         private bool _welcomed;
         private bool _callingOver;
+        // A final [E] (or a double tap) is still part of the introduction.
+        // Reoffer the shop on the next visit to this target, not over the frog cue.
+        private bool _yieldToCatch;
         private (string text, float duration)[] _briefing;
-        private float _gesture, _gestureVelocity, _salute;
+        private float _gesture, _gestureVelocity, _salute, _northCue, _replyElapsed;
         private readonly System.Collections.Generic.List<(Transform joint, Quaternion open, bool right)> _fingers = new(30);
         private int BriefingLine
         {
@@ -48,7 +51,7 @@ namespace HowToVibeCoder.Entities
                 return -1;
             }
         }
-        internal bool ExplainingLift => BriefingLine is >= 0 and < 3;
+        internal bool ExplainingLift => BriefingLine >= 0;
         private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
         private const float MaxGazeYaw = 44f;
         private Transform _receptionBody;
@@ -210,6 +213,8 @@ namespace HowToVibeCoder.Entities
             var player = Player.PlayerFPSController.Instance;
             bool counterOpen = gsm != null && player != null && (gsm.CurrentScreen == GameScreen.Playing
                 || gsm.CurrentScreen == GameScreen.Shop || gsm.CurrentScreen == GameScreen.SlotMachine);
+            if (_yieldToCatch && !ExplainingLift && counterOpen && player.CurrentInteractable != this)
+                _yieldToCatch = false;
             bool wasAtCounter = _visitorAtCounter;
             _visitorAtCounter = false;
             if (counterOpen)
@@ -249,6 +254,11 @@ namespace HowToVibeCoder.Entities
             // Keep the offer and the call-over independent. Dismissing a line must not
             // turn an outgoing wave into a downward reach in the very next frame.
             _salute = Mathf.MoveTowards(_salute, greeting ? 1f : 0f, dt * (greeting ? 1.9f : 1.4f));
+            // The north lift is across the hall, past the visitor's shoulder.
+            // One short sweep on "north", not a loop throughout her reply.
+            _replyElapsed = line == 1 ? _replyElapsed + dt : 0f;
+            bool indicateNorth = _replyElapsed >= 2.24f && _replyElapsed < 3.38f;
+            _northCue = Mathf.MoveTowards(_northCue, indicateNorth ? 1f : 0f, dt * (indicateNorth ? 2.1f : 1.65f));
             _gesture = Mathf.SmoothDamp(_gesture, line == 3 ? 1f : 0f, ref _gestureVelocity,
                 line == 3 ? .22f : .32f, Mathf.Infinity, dt);
             if (line != 3 && _gesture < .002f) _gesture = _gestureVelocity = 0f;
@@ -293,7 +303,7 @@ namespace HowToVibeCoder.Entities
             string clip = _visitorAtCounter || _typingWeight > 0f ? ReadyIdleClip : "idle_foldarms";
             // The authored talking clip alternates open hands and closed fists. Keep a
             // stable base under the offer, including its release after the voice stops.
-            if (_gesture > 0f || _salute > 0f) clip = ReadyIdleClip;
+            if (line >= 0 || _northCue > 0f || _gesture > 0f || _salute > 0f) clip = ReadyIdleClip;
             else if (speaking) clip = "idle_talking";
             if (_receptionClip == clip) return;
 
@@ -340,7 +350,8 @@ namespace HowToVibeCoder.Entities
                 _head.rotation = Quaternion.AngleAxis(yaw, transform.up) * Quaternion.AngleAxis(pitch, transform.right) * _head.rotation;
             }
             float wave = Mathf.SmoothStep(0f, 1f, _salute);
-            float reach = Mathf.Clamp01(_gesture + wave) * (1f - _typingWeight);
+            float north = Mathf.SmoothStep(0f, 1f, _northCue);
+            float reach = Mathf.Clamp01(_gesture + wave + north) * (1f - _typingWeight);
             float relax = .54f * _counterGlow * (1f - _typingWeight);
             foreach (var finger in _fingers)
             {
@@ -348,7 +359,7 @@ namespace HowToVibeCoder.Entities
                 finger.joint.localRotation = Quaternion.Slerp(finger.joint.localRotation, finger.open, open);
             }
             if (reach > 0f && _rightHand && _rightIndexTip)
-                PresentAtDesk(reach, wave / (_gesture + wave), breath);
+                PresentAtDesk(reach, wave / (_gesture + wave + north), north / (_gesture + wave + north), breath);
             if (_typingWeight <= 0f || !KeyboardAtCounter) return;
             ReachKeyboard(_leftHand, _leftIndexTip, keyColumn, Mathf.Max(0f, Mathf.Sin(t * 15f)));
             ReachKeyboard(_rightHand, _rightIndexTip, keyColumn, Mathf.Max(0f, Mathf.Sin(t * 17f + 1.6f)));
@@ -378,7 +389,7 @@ namespace HowToVibeCoder.Entities
             Finger("thumb", Quaternion.Euler(-21f, 167.5f * mirror, 31.6f * mirror), 5f, 12f);
         }
 
-        private void PresentAtDesk(float weight, float wave, float breath)
+        private void PresentAtDesk(float weight, float wave, float north, float breath)
         {
             var elbow = _rightHand.parent;
             var shoulder = elbow.parent;
@@ -386,16 +397,19 @@ namespace HowToVibeCoder.Entities
             // Relative targets keep a soft elbow. Do not stretch to touch the toy a metre away.
             Vector3 offer = new Vector3(.27f, -.18f + .012f * breath, .31f);
             Vector3 hello = new Vector3(.24f + .035f * Mathf.Sin(_crystalPhase * 5f), .026f, .29f);
-            Vector3 wrist = shoulder.position + transform.TransformDirection(Vector3.Lerp(offer, hello, wave));
+            Vector3 direct = new Vector3(.26f, .052f + .012f * breath, .366f);
+            Vector3 Pose(Vector3 low, Vector3 raised, Vector3 across) =>
+                transform.TransformDirection(low + (raised - low) * wave + (across - low) * north);
+            Vector3 wrist = shoulder.position + Pose(offer, hello, direct);
             if (!DeskReach.PlaceWrist(_rightHand, wrist, transform.right, 1f, 1f)) return;
 
             // Solve the whole pose first; blending a partially solved elbow can whip
             // the wrist back through the torso as the subtitle closes.
             Vector3 axis = (_rightHand.position - elbow.position).normalized;
-            Vector3 point = transform.TransformDirection(Vector3.Lerp(
-                new Vector3(.82f, -.24f, .55f), new Vector3(.30f, .82f, .22f), wave));
+            Vector3 point = Pose(new Vector3(.82f, -.24f, .55f), new Vector3(.30f, .82f, .22f),
+                new Vector3(.24f, .29f, .93f));
             Vector3 fingers = Vector3.RotateTowards(axis, point.normalized, 28f * Mathf.Deg2Rad, 0f);
-            Vector3 palm = transform.forward + transform.up * (1f - wave);
+            Vector3 palm = Pose(Vector3.forward + Vector3.up, Vector3.forward, new Vector3(-.72f, .86f, .1f));
             // Right hand: local +X faces out of the palm, +Y runs through the fingers.
             // Carry supination in the sleeve instead of twisting the wrist at its seam.
             float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(elbow.right, axis),
@@ -434,6 +448,7 @@ namespace HowToVibeCoder.Entities
                 return LocalizationDB.T("[E] Поговорить с Вероникой", "[E] Talk to Veronika", "[E] 与维罗妮卡交谈");
             if (BriefingLine >= 0)
                 return LocalizationDB.T("[E] Дальше", "[E] Next", "[E] 继续");
+            if (_yieldToCatch) return string.Empty;
             if (gsm && !gsm.WestUnlocked && !gsm.HasElevatorKeycard)
                 return LocalizationDB.T("[E] Магазин Вероники", "[E] Veronika’s shop", "[E] 维罗妮卡的商店");
             if (gsm != null && gsm.HasGuruAccessChip && !gsm.HasElevatorKeycard)
@@ -499,17 +514,19 @@ namespace HowToVibeCoder.Entities
                             "Veronika: You already turned one in? You qualify for a grant. Come see me at the shop.",
                             "维罗妮卡：已经提交过漏洞蛙了？那就能领补贴了。来我的商店吧。")
                         : atDesk
-                        ? LocalizationDB.T("Вероника: Сперва покажите, что руки помнят. Ловите жабыча на стойке. За каждого доллар.",
-                            "Veronika: Let’s see if you’ve still got it. Catch the bug-frog on my counter. A dollar each.",
-                            "维罗妮卡：先让我看看您的手艺。抓住柜台上的漏洞蛙，每只一美元。")
+                        ? LocalizationDB.T("Вероника: Паяльник придётся заработать. Ловите жабыча на стойке. За каждого доллар.",
+                            "Veronika: You’ll have to earn that iron. Catch the bug-frog on my counter. A dollar each.",
+                            "维罗妮卡：烙铁得自己挣钱买。抓住柜台上的漏洞蛙，每只一美元。")
                         : LocalizationDB.T("Вероника: Начните с жабычей. Они скачут по холлу. Ловите руками, за каждого доллар.",
                             "Veronika: Start with the bug-frogs hopping around the lobby. Catch them by hand. A dollar each.",
                             "维罗妮卡：先抓大厅里蹦跳的漏洞蛙。徒手抓，每只一美元。"), 4.8f)
                 };
+                _yieldToCatch = !deposited && gsm.Cash == 0;
                 gsm.QueueDialogue(_briefing);
                 return;
             }
 
+            if (_yieldToCatch) return;
             if (gsm.BaitStock <= 0)
             {
                 gsm.BaitStock = 1;

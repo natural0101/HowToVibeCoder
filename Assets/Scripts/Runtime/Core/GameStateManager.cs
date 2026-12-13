@@ -847,6 +847,8 @@ namespace HowToVibeCoder.Core
 
         public bool MetVeronika { get; set; }
         public bool TriedLobbyLift { get; internal set; }
+        // Save the press immediately. Do not reveal the result before the relay trips.
+        internal LobbyLiftCall LobbyCall { get; set; }
 
         // The stairs work even if a returning player walks past the broken lift.
         // Position, not a mandatory trigger chain, also recovers old saves.
@@ -862,7 +864,8 @@ namespace HowToVibeCoder.Core
                 var feet = player.transform.position;
                 if (feet.y >= -.34f) return Arrival.Reception;
                 if (feet.z > .48f || feet.y > -3.48f) return Arrival.Climb;
-                return TriedLobbyLift ? Arrival.FindStairs : Arrival.Lobby;
+                return TriedLobbyLift && !(LobbyCall && LobbyCall.AwaitingFirstResponse)
+                    ? Arrival.FindStairs : Arrival.Lobby;
             }
         }
         public int SlackingCount { get; set; }

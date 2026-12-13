@@ -2016,6 +2016,21 @@ namespace HowToVibeCoder.VFX
             }
         }
 
+        internal void AddOfficeTrail(GameObject shot, Color accent)
+        {
+            EnsureInitialized();
+            var trail = shot.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = _tintedGlowMat;
+            trail.shadowCastingMode = ShadowCastingMode.Off;
+            trail.receiveShadows = false;
+            trail.textureMode = LineTextureMode.Stretch;
+            trail.time = .13f;
+            trail.startWidth = .036f;
+            trail.endWidth = .003f;
+            trail.startColor = Color.Lerp(accent, Color.white, .3f);
+            trail.endColor = new Color(accent.r, accent.g, accent.b, 0f);
+        }
+
         public GameObject SpawnWaterPuddle(Vector3 floorPos, float radius = 2.1f)
         {
             EnsureInitialized();
@@ -2025,9 +2040,14 @@ namespace HowToVibeCoder.VFX
             puddle.transform.rotation = Quaternion.Euler(90f, UnityEngine.Random.Range(0f, 360f), 0f);
             puddle.transform.localScale = new Vector3(diameter, diameter, 1f);
 
-            var mf = puddle.AddComponent<MeshFilter>();
+            // The runner is 25 mm above the slab. Only the wet surface should
+            // clear it and ripple. Keep the saved anchor and the hazard stationary.
+            var surface = new GameObject("Wet surface");
+            surface.transform.SetParent(puddle.transform, false);
+            surface.transform.localPosition = Vector3.back * .013f;
+            var mf = surface.AddComponent<MeshFilter>();
             mf.sharedMesh = _quadMesh;
-            var mr = puddle.AddComponent<MeshRenderer>();
+            var mr = surface.AddComponent<MeshRenderer>();
             mr.sharedMaterial = _puddleMat;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = true;
@@ -2038,7 +2058,7 @@ namespace HowToVibeCoder.VFX
             box.center = Vector3.zero;
             box.size = new Vector3(0.85f, 0.85f, 0.05f);
 
-            puddle.AddComponent<WaterPuddleShimmer>();
+            surface.AddComponent<WaterPuddleShimmer>();
             return puddle;
         }
 

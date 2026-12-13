@@ -64,7 +64,8 @@ namespace HowToVibeCoder.Entities
         private bool _isWindingUpThrow;
         private float _throwWindupTimer;
         private float _throwWindupDuration = 0.38f;
-        private readonly AttackWindupCue _throwCue = new();
+        private LineRenderer _throwCue;
+        private void HideThrowCue() { if (_throwCue) _throwCue.enabled = false; }
         private Vector3 _pendingThrowTarget;
         private float _hitFlashTimer;
         private bool _hitFlashActive;
@@ -325,7 +326,7 @@ namespace HowToVibeCoder.Entities
 
         private void OnDisable()
         {
-            _throwCue.Hide();
+            HideThrowCue();
             ClearDeskReflection();
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
         }
@@ -753,9 +754,12 @@ namespace HowToVibeCoder.Entities
             {
                 Vector3 origin = ThrowOrigin;
                 Vector3 direction = (_pendingThrowTarget - origin).normalized;
-                _throwCue.Aim(transform, origin, origin + direction * 1.25f, 1f - _throwWindupTimer / _throwWindupDuration);
+                if (!_throwCue) _throwCue = OfficeWarningStroke.Create(transform, "Attack wind-up");
+                float progress = Mathf.Clamp01(1f - _throwWindupTimer / _throwWindupDuration);
+                var color = Color.Lerp(new Color(1f, .36f, .06f), new Color(1f, .8f, .42f), progress);
+                OfficeWarningStroke.Display(_throwCue, origin, origin + direction * 1.25f, color, progress);
             }
-            else _throwCue.Hide();
+            else HideThrowCue();
         }
 
         private void ApplyDistractionGaze(GameStateManager gsm)
@@ -1462,7 +1466,7 @@ namespace HowToVibeCoder.Entities
                     npc.State == CoderAIState.Subdued || npc.State == CoderAIState.Carried) continue;
                 npc._isWindingUpThrow = false;
                 npc._throwWindupTimer = 0f;
-                npc._throwCue.Hide();
+                npc.HideThrowCue();
                 npc.ClearActiveClassBuffs();
                 npc.ResetAbilityDelay();
                 npc._throwCooldown = npc._abilityCooldown;
@@ -2191,11 +2195,7 @@ namespace HowToVibeCoder.Entities
             if (IsGuru && shot != null)
             {
                 shot.name = _burstRemaining % 2 == 0 ? "500 ERROR" : "API KEY LEAKED";
-                var trail = shot.gameObject.AddComponent<TrailRenderer>();
-                trail.time = .24f;
-                trail.startWidth = .18f;
-                trail.endWidth = .02f;
-                trail.sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(Color.red, 0, .3f, Color.red * 4);
+                CombatJuiceVFX.Instance?.AddOfficeTrail(shot.gameObject, new Color(1f, .14f, .05f));
                 var label = new GameObject("Error readout").AddComponent<TextMesh>();
                 label.transform.SetParent(shot.transform,false);
                 shot.Readout=label.transform;
@@ -2665,12 +2665,7 @@ namespace HowToVibeCoder.Entities
             var shot = OfficeProjectile3D.Spawn(spawnPos, toPlayer, 15.2f, 10f, "proj_coffee_cup", gameObject);
             if (shot != null)
             {
-                var tr = shot.gameObject.AddComponent<TrailRenderer>();
-                tr.time = 0.22f;
-                tr.startWidth = 0.12f;
-                tr.endWidth = 0.02f;
-                tr.sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(
-                    new Color(1f, 0.56f, 0.16f), 0f, 0.3f, new Color(2.4f, 0.95f, 0.22f));
+                CombatJuiceVFX.Instance?.AddOfficeTrail(shot.gameObject, new Color(1f, .55f, .12f));
             }
 
             Vector3 away = transform.position - player.transform.position;

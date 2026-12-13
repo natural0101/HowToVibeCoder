@@ -1325,7 +1325,7 @@ namespace HowToVibeCoder.Entities
 
             float barProgress = isRepair
                 ? SmoothStep(elapsed / 0.30f)
-                : (u <= PullBackStartU ? 1f : 1f - SmoothStep((u - PullBackStartU) / (1f - PullBackStartU)));
+                : RemainingBars(u);
             _lastLetterboxProgress = barProgress;
 
             float barH = Mathf.Round(BarHeight235At1080 * barProgress);
@@ -2406,10 +2406,12 @@ namespace HowToVibeCoder.Entities
             }
         }
 
+        private static float RemainingBars(float u) => 1f - SmoothStep((u - PullBackStartU) / (1f - PullBackStartU));
+
         private static float ComputeHudAlpha(bool isRepair, float u)
         {
-            if (isRepair || u <= PullBackStartU) return 0f;
-            return SmoothStep((u - PullBackStartU) / (1f - PullBackStartU));
+            // The first HUD row has 12 pixels of safe bleed at reference size.
+            return isRepair ? 0f : SmoothStep(1f - RemainingBars(u) * BarHeight235At1080 / 12f);
         }
 
         private static float SmoothStep(float x)

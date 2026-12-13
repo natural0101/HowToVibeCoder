@@ -1616,14 +1616,7 @@ namespace HowToVibeCoder.Entities
         private SalvoLane GetSalvoLane(int index)
         {
             if (index < _salvoLanes.Count) return _salvoLanes[index];
-            // PlaythroughValidator reads point 1 of the first active lane.
-            var sight = new GameObject(index == 0 ? "Missile lock" : "Missile salvo lane").AddComponent<LineRenderer>();
-            sight.sharedMaterial = AttackWindupCue.Material;
-            sight.transform.SetParent(transform, false);
-            sight.useWorldSpace = true;
-            sight.positionCount = 2;
-            sight.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            sight.receiveShadows = false;
+            var sight = OfficeWarningStroke.Create(transform, index == 0 ? "Missile lock" : "Missile salvo lane");
             var lane = new SalvoLane { Sight = sight };
             _salvoLanes.Add(lane);
             return lane;
@@ -1660,7 +1653,6 @@ namespace HowToVibeCoder.Entities
                 var lane = GetSalvoLane(i);
                 Vector3 chosenTarget = _coopAimTargets[i % _coopAimTargets.Count];
                 lane.Target = chosenTarget + new Vector3(UnityEngine.Random.Range(-1.35f, 1.35f), 0f, UnityEngine.Random.Range(-1.35f, 1.35f));
-                lane.Sight.SetPosition(1, lane.Target);
                 lane.Sight.gameObject.SetActive(true);
             }
             TickSalvoWarning(0f);
@@ -1679,10 +1671,7 @@ namespace HowToVibeCoder.Entities
                 var lane = _salvoLanes[i];
                 float offset = (i - (_salvoLaneCount - 1) * .5f) * 1.45f;
                 Vector3 origin = rack + transform.right * offset;
-                lane.Sight.SetPosition(0, origin);
-                lane.Sight.startWidth = Mathf.Lerp(.035f, .08f, progress);
-                lane.Sight.endWidth = Mathf.Lerp(.10f, .035f, progress);
-                lane.Sight.startColor = lane.Sight.endColor = signal;
+                OfficeWarningStroke.Display(lane.Sight, origin, lane.Target, signal, progress);
                 if (progress >= 1f)
                     BossTokenMissile.Spawn(origin, (lane.Target - origin).normalized);
             }

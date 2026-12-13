@@ -1199,7 +1199,7 @@ namespace HowToVibeCoder.QA
                 try
                 {
                     yield return PressE(call);
-                    CheckEntryCard(Arrival.FindStairs, true);
+                    CheckEntryCard(call.FaultVisible ? Arrival.FindStairs : Arrival.Lobby, true);
                     EntryCheck(key.position.x > rest.x + .001f, "UP cap did not depress");
                     double faultDeadline = Time.realtimeSinceStartupAsDouble + 5;
                     while (!call.FaultVisible && Time.realtimeSinceStartupAsDouble < faultDeadline) yield return null;
@@ -1209,8 +1209,13 @@ namespace HowToVibeCoder.QA
                     yield return CaptureFrame("f1_call.png", GameScreen.Playing,
                         checkFraming: () => CheckEntryCard(Arrival.FindStairs, true));
                     double deadline = Time.realtimeSinceStartupAsDouble + 5;
-                    while (string.IsNullOrEmpty(call.GetPromptText()) && Time.realtimeSinceStartupAsDouble < deadline)
+                    while (Vector3.Distance(rest, key.position) >= .001f && Time.realtimeSinceStartupAsDouble < deadline)
                         yield return null;
+                    yield return new WaitForSecondsRealtime(1.3f);
+                    EntryCheck(string.IsNullOrEmpty(call.GetPromptText()), "retry stole focus from the stairs");
+                    AimPlayerAt(PlayerFPSController.Instance, feet, feet + Vector3.left * 10f);
+                    yield return null;
+                    yield return null;
                     EntryCheck(call.GetPromptText().Contains("ещё") && Vector3.Distance(rest, key.position) < .001f,
                         "button or retry prompt did not reset");
                     var leaf = Require(hall.Find("LiftLeaf"), "Lower lift door");
@@ -1298,7 +1303,7 @@ namespace HowToVibeCoder.QA
                     {
                         string text = ui.VisibleBanner;
                         EntryCheck(!string.IsNullOrEmpty(text) && lines.Add(text) && booth.GetPromptText().Contains("Дальше") &&
-                            booth.ExplainingLift == (i < 3) && (g.GetCurrentObjectiveText() == briefing) == (i < 3),
+                            booth.ExplainingLift && g.GetCurrentObjectiveText() == briefing,
                             "unexpected dialogue state at line " + i);
                         if (i == 3)
                         {
@@ -1310,8 +1315,12 @@ namespace HowToVibeCoder.QA
                     }
                     CheckEntryCard(Arrival.Finished, tried);
                     string objective = g.GetCurrentObjectiveText();
-                    EntryCheck(booth.GetPromptText().Contains("Магазин") &&
-                        objective.Contains(tried ? "на стойке" : "Сдай"), "next task or shop unavailable");
+                    yield return CaptureFrame(tried ? "f1_hr_catch_ready.png" : "f1_hr_tracker_ready.png",
+                        GameScreen.Playing, checkFraming: () => CheckEntryCard(Arrival.Finished, tried));
+                    EntryCheck(!booth.ExplainingLift && objective != briefing && string.IsNullOrEmpty(booth.GetPromptText()) &&
+                        objective.Contains(tried ? "на стойке" : "Сдай"), "shop obscured the next task");
+                    yield return PressE(booth);
+                    EntryCheck(g.CurrentScreen == GameScreen.Playing, "last reply double-tap opened the shop");
                     yield return ReloadEntry(legacy: !tried);
                     EntryCheck(!VeronikaBoothController.Instance.ExplainingLift &&
                         GameStateManager.Instance.GetCurrentObjectiveText() == objective, "briefing replayed on Continue");

@@ -138,6 +138,7 @@ namespace HowToVibeCoder.UI
         private Text _bossTitleText;
         private Text _bossWhisperText;
         private Text _campaignBossHint;
+        private RectTransform _localHintShade;
         private object _lastBossHudSource;
         private GameObject _bossWhisperPill;
         private RectTransform _bossHpFill;
@@ -611,8 +612,10 @@ namespace HowToVibeCoder.UI
                 bool hudVisible = !DeveloperConsoleController.IsOpen;
                 if (_panels.TryGetValue(GameScreen.Playing, out var playingPanel) && playingPanel != null && playingPanel.activeSelf != hudVisible)
                     playingPanel.SetActive(hudVisible);
-                if (_crosshairDot != null && _crosshairDot.gameObject.activeSelf != hudVisible)
-                    _crosshairDot.gameObject.SetActive(hudVisible);
+                bool showAim = hudVisible && !(gsm.CurrentFloor == 1 &&
+                    PlayerFPSController.Instance?.CurrentInteractable is VeronikaBoothController booth && booth.ExplainingLift);
+                if (_crosshairDot != null && _crosshairDot.gameObject.activeSelf != showAim)
+                    _crosshairDot.gameObject.SetActive(showAim);
             }
 
             if (_bannerTimer > 0f && gsm.CurrentScreen == GameScreen.Playing)
@@ -1856,7 +1859,8 @@ namespace HowToVibeCoder.UI
                 combat = coders[i] != null && coders[i].isActiveAndEnabled && coders[i].State == CoderAIState.Combat;
             // A single coder protesting the catch is part of the tutorial,
             // not a reason to take away its only instructions.
-            bool hideTask = combat && (gsm.CurrentFloor != 1 || (ElevatorBossController.Instance?.IsInCombat ?? false)
+            bool duringEntrance = gsm.CurrentFloor == 1 && BossIntroCutsceneController.Instance && BossIntroCutsceneController.Instance.IsPlaying;
+            bool hideTask = duringEntrance || combat && (gsm.CurrentFloor != 1 || (ElevatorBossController.Instance?.IsInCombat ?? false)
                 || (threats?.RaidCount ?? 0) > 0 || guru != null);
             if (_objectiveCard != null && _objectiveCard.activeSelf == hideTask) _objectiveCard.SetActive(!hideTask);
             bool visitor = !combat && gsm.CurrentFloor == 1 && !gsm.WestUnlocked && !gsm.HasElevatorKeycard &&
@@ -2513,14 +2517,29 @@ namespace HowToVibeCoder.UI
             if (game && game.CurrentScreen == GameScreen.Playing) UpdateBossBar();
         }
 
-        private static VibeCoderNPC ActiveWingEncounter(GameStateManager game, PlayerFPSController player)
+        private VibeCoderNPC _seenGuru;
+        private float _guruVisibleUntil;
+
+        private VibeCoderNPC ActiveWingEncounter(GameStateManager game, PlayerFPSController player)
         {
-            if (!game || game.CurrentFloor != 1 || !player || player.transform.position.x > -9.6f ||
+            if (!game || game.CurrentFloor != 1 || !player || !player.PlayerCamera ||
                 (ElevatorBossController.Instance?.IsActive ?? false)) return null;
             var director = FloorThreatDirector.Instance;
             var guru = director ? director.Guru : null;
             if (!guru || !guru.isActiveAndEnabled || guru.State != CoderAIState.Combat || guru.Health <= 0f) return null;
-            return (guru.transform.position - player.transform.position).sqrMagnitude <= 15f * 15f ? guru : null;
+            Vector3 feet = player.transform.position;
+            float distanceSq = (guru.transform.position - feet).sqrMagnitude;
+            // Keep the bar in a close encounter on either side of the arch, not back at HR.
+            if (distanceSq > 225f || (feet.x > -9.6f && distanceSq > 4f)) return null;
+            if (guru == _seenGuru && Time.time < _guruVisibleUntil) return guru;
+            var eye = player.PlayerCamera.transform;
+            Vector3 sight = guru.transform.position + Vector3.up * 1.48f - eye.position;
+            if (distanceSq > 4f && Vector3.Dot(eye.forward, sight) <= 0f) return null;
+            if (player.WorldRay(new Ray(eye.position, sight), sight.magnitude, out var hit, QueryTriggerInteraction.Ignore)
+                && !hit.transform.IsChildOf(guru.transform)) return null;
+            _seenGuru = guru;
+            _guruVisibleUntil = Time.time + .75f;
+            return guru;
         }
 
         private void UpdateBossBar()
@@ -2548,6 +2567,10 @@ namespace HowToVibeCoder.UI
             }
             if (_campaignBossHint == null && _bossBarRoot != null)
             {
+                var centerTop = new Vector2(.5f, 1f);
+                _localHintShade = CreateBox(_bossBarRoot.transform, "LobbyHintBacking", new Vector2(0, -66f),
+                    new Vector2(820f, 32f), centerTop, centerTop, centerTop, new Color32(16, 13, 14, 220)).GetComponent<RectTransform>();
+                _localHintShade.GetComponent<Image>().raycastTarget = false;
                 _campaignBossHint = CreateText(_bossBarRoot.transform, "CampaignBossHint", "", 18, ColIvory,
                     new Vector2(0f, -69f), new Vector2(820f, 48f), TextAnchor.UpperCenter, false);
                 _campaignBossHint.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -2565,24 +2588,34 @@ namespace HowToVibeCoder.UI
                 else if (boss && boss.ShowCabinEscapeCue)
                 {
                     bool inside = InteractableStation.InsideNorthCabin(PlayerFPSController.Instance.transform.position);
-                    hint = inside
-                        ? LocalizationDB.T("Панель справа от входа. Закрой двери [E].",
-                            "Use the panel on the right of the entrance [E].", "按 [E] 使用入口右侧的面板关门。")
-                        : LocalizationDB.T("Беги в лифт. Панель в кабине справа [E].",
-                            "Run to the lift. Use the panel on the right inside [E].", "跑进电梯，按 [E] 使用右侧面板。");
+                    bool atPanel = PlayerFPSController.Instance.CurrentInteractable is InteractableStation station &&
+                        station.Kind == StationKind.NorthElevatorCabinEscape;
+                    hint = atPanel ? "" : inside
+                        ? LocalizationDB.T("Пульт у дверей [E].", "Use the panel beside the doors [E].", "按 [E] 使用门旁的面板。")
+                        : LocalizationDB.T("Беги в лифт. Пульт внутри справа [E].",
+                            "Run to the lift. The panel is inside on the right [E].", "跑进电梯，按 [E] 使用右侧面板。");
                     if (!boss.AtEscapeThreshold)
-                        hint = string.Format(LocalizationDB.T("Лифт доступен {0} с. ", "Lift unlocked for {0}s. ", "电梯解锁还剩 {0} 秒。"),
-                            Mathf.CeilToInt(boss.TimedAccess)) + hint;
+                    {
+                        string timer = string.Format(LocalizationDB.T("Лифт доступен {0} с.", "Lift unlocked for {0}s.", "电梯解锁还剩 {0} 秒。"),
+                            Mathf.CeilToInt(boss.TimedAccess));
+                        hint = atPanel ? timer : timer + " " + hint;
+                    }
                 }
                 else if (boss && boss.ShowWaterHint)
                     hint = boss.CoolerTipped
                         ? LocalizationDB.T("Замани Агента в воду. Лифт на время разблокируется.",
                             "Lure the Agent into the water to unlock the lift briefly.", "把特工引到水洼里，电梯就会短暂解锁。")
-                        : LocalizationDB.T("Хочешь уехать без боя? Опрокинь кулер слева [E] и замани Агента в воду.",
-                            "Want a way out? Tip the cooler on the left [E] and lure the Agent into the water.",
-                            "不想战斗？按 [E] 推倒左侧饮水机，把特工引到水洼里。");
+                        : LocalizationDB.T("Опрокинь кулер слева [E]. Замани Агента в воду.",
+                            "Tip the cooler on the left [E]. Lure the Agent into the water.",
+                            "按 [E] 推倒左侧饮水机，把特工引到水洼里。");
                 _campaignBossHint.text = hint;
-                _campaignBossHint.gameObject.SetActive(fade > .01f && !string.IsNullOrEmpty(hint));
+                bool visibleHint = fade > .01f && !string.IsNullOrEmpty(hint);
+                _campaignBossHint.gameObject.SetActive(visibleHint);
+                bool localHint = visibleHint && campaign == null;
+                _localHintShade.gameObject.SetActive(localHint);
+                if (localHint)
+                    _localHintShade.sizeDelta = new Vector2(Mathf.Min(844f, _campaignBossHint.preferredWidth + 32f),
+                        Mathf.Clamp(_campaignBossHint.preferredHeight + 8f, 32f, 56f));
             }
             if (fade <= .01f) { _bossGhostHp = curHp; _bossLastHp = curHp; return; }
             float dt = Time.deltaTime;
@@ -4777,11 +4810,15 @@ namespace HowToVibeCoder.UI
             _solderIron.sizeDelta = new Vector2(224f, 225f);
             _solderIron.pivot = new Vector2(0.9408f, 0.0193f);
             _solderIron.localRotation = Quaternion.Euler(0f, 0f, 24f);
-            _solderIron.anchoredPosition = new Vector2(72f, -20f);
+            _solderIron.anchoredPosition = SolderRest;
         }
+
+        // Rest on the open door, clear of the contacts, status strip and Back sticker.
+        private static readonly Vector2 SolderRest = new Vector2(-411f, -125f);
 
         private void ResetSolderingPanel()
         {
+            if (_solderIron != null) _solderIron.anchoredPosition = SolderRest;
             _activeSolderPin = -1;
             _solderAnimTimer = 0f;
             _solderCompleteDelay = 0f;
@@ -4986,7 +5023,8 @@ namespace HowToVibeCoder.UI
             {
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)_solderIron.parent, GameInput.MousePosition, null, out var cursor))
                 {
-                    Vector2 target = new Vector2(Mathf.Clamp(cursor.x, -455f, 465f), Mathf.Clamp(cursor.y, -195f, 150f));
+                    bool overBoard = cursor.x is >= -378f and <= 440f && cursor.y is >= -146f and <= 62f;
+                    Vector2 target = overBoard ? cursor : SolderRest;
                     _solderIron.anchoredPosition = Vector2.Lerp(_solderIron.anchoredPosition, target, 1f - Mathf.Exp(-18f * dt));
                     _solderIron.localRotation = Quaternion.Lerp(_solderIron.localRotation, Quaternion.Euler(0f, 0f, 24f), 1f - Mathf.Exp(-14f * dt));
                 }

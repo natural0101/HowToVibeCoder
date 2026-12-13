@@ -17,6 +17,7 @@ namespace HowToVibeCoder.Entities
         VolumeProfile gradeProfile;
         InteractableStation cabinPanel;
         MeshRenderer cabinDisplay;
+        Light cabinGuide;
         int displaySlot;
         MaterialPropertyBlock authoredDisplay;
         MaterialPropertyBlock signalDisplay;
@@ -58,6 +59,15 @@ namespace HowToVibeCoder.Entities
                         var material = materials[i];
                         if (!material || material.name != "mat_cabin_teal") continue;
                         cabinPanel = station;
+                        // Soft bounce on the jamb, visible before turning to face the switch.
+                        cabinGuide = new GameObject("Panel courtesy light").AddComponent<Light>();
+                        cabinGuide.transform.SetParent(station.transform, false);
+                        cabinGuide.transform.position = station.transform.position + new Vector3(-.14f, .09f, .32f);
+                        cabinGuide.type = LightType.Point;
+                        cabinGuide.shadows = LightShadows.None;
+                        cabinGuide.range = 1.24f;
+                        cabinGuide.color = new Color(.20f, 1f, .85f);
+                        cabinGuide.enabled = false;
                         cabinDisplay = surface;
                         displaySlot = i;
                         authoredDisplay = new MaterialPropertyBlock();
@@ -74,6 +84,7 @@ namespace HowToVibeCoder.Entities
         {
             if (cabinDisplay && signalLevel >= 0f)
                 cabinDisplay.SetPropertyBlock(authoredDisplay.isEmpty ? null : authoredDisplay, displaySlot);
+            if (cabinGuide) cabinGuide.enabled = false;
             signalLevel = -1f;
         }
 
@@ -92,6 +103,11 @@ namespace HowToVibeCoder.Entities
                 Time.unscaledDeltaTime * (open ? 9f : 6f));
             if (next == signalLevel) return;
             signalLevel = next;
+            if (cabinGuide)
+            {
+                cabinGuide.enabled = next > 0;
+                cabinGuide.intensity = .65f * next;
+            }
             var amber = new Color(.52f, .22f, .035f);
             var teal = new Color(.09f, .9f, .72f);
             var tint = Color.Lerp(amber, teal, next);
@@ -188,6 +204,7 @@ namespace HowToVibeCoder.Entities
             if (beams != null)
                 foreach (var beam in beams) CoreUtils.Destroy(beam);
             // The beams borrow BossOrdnance's shared material; only the instances below are ours.
+            if (cabinGuide) CoreUtils.Destroy(cabinGuide.gameObject);
             CoreUtils.Destroy(gradeZone);
             if (gradeProfile)
             {

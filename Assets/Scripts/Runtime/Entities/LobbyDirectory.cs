@@ -17,6 +17,7 @@ namespace HowToVibeCoder.Entities
                 if (root.TryGetComponent<LobbyDirectory>(out _)) return;
                 var directory = root.AddComponent<LobbyDirectory>();
                 directory.Build();
+                directory.BuildHrTurn();
                 directory.BuildNorthWay();
                 directory.BuildEastWay();
                 directory.BuildSeatIndicators();
@@ -76,6 +77,35 @@ namespace HowToVibeCoder.Entities
             Row(ticket, -.140f, -.040f, .280f, .036f, "Входной холл", "Entrance hall", "入口大厅");
             Row(ticket, -.140f, -.116f, .100f, .025f, "08:42");
             Row(ticket, -.015f, -.116f, .160f, .025f, "КОПИЯ 1/6", "COPY 1/6", "副本 1/6", true);
+        }
+
+        // A projecting sign on the right-hand pier: the stair exit sees
+        // the wall almost edge-on. Face 0 looks west, so its left is +Z.
+        private void BuildHrTurn()
+        {
+            var facade = transform.Find("Floor1_OfficeEntranceFacade");
+            if (!facade) return;
+
+            // Align with the card reader and the top of the portal. The wall
+            // face is at 5.06; the two short steel arms end inside the casing.
+            var mount = Node(facade, "HR turn from stairs", new Vector3(2.18f, 2.68f, 5.06f));
+            Plate(mount, Vector3.back * .012f, .176f, .432f, .024f, _shell);
+            for (int i = -1; i <= 1; i += 2)
+                Plate(mount, new Vector3(0, i * .13f, -.053f), .061f, .055f, .072f, _trim);
+
+            var sign = Node(mount, "HR blade", Vector3.back * 1.09f, 90f);
+            Plate(sign, Vector3.zero, 2.04f, .416f, .082f, _shell);
+            Plate(sign, Vector3.zero, 2.018f, .394f, .090f, _trim);
+            Plate(sign, Vector3.zero, 1.994f, .370f, .096f, _ink);
+            var ivory = Finish(Ivory, false);
+            for (int i = 0; i < 2; i++)
+            {
+                var face = Face(sign, i, .051f);
+                int dir = i == 0 ? -1 : 1;
+                Arrow(face, dir, ivory, .775f);
+                Letter(face, -dir * .18f, 1.51f, .238f, Stop.None,
+                    "ОТДЕЛ КАДРОВ", "HUMAN RESOURCES", "人力资源部");
+            }
         }
 
         private void Build()
