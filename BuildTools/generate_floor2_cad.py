@@ -169,9 +169,57 @@ def foosball():
     ellipsoid('Match ball',(.2,-.12,.931),(.019,.019,.019),white)
 
 def beanbag():
-    ellipsoid('Soft floor seat',(0,0,.26),(.56,.46,.28),felt)
-    o=ellipsoid('Soft back support',(0,.21,.46),(.49,.25,.32),felt);o.rotation_euler.x=-.25
-    tube('Seat piping',[(-.44,-.15,.42),(-.24,-.34,.40),(0,-.38,.40),(.24,-.34,.40),(.44,-.15,.42)],.006,oak,8)
+    # Soft-sided lounge chair. Each ring wraps around the seat pan. Raising the
+    # rear and side panels gives the chair one continuous, padded horseshoe rim.
+    welt=mat('Flax cord',(182,140,90),0,.87)
+    lining=mat('Hearth wool',(191,116,76),0,.96)
+    n=96
+    def profile(name,rows,cloth):
+        vertices=[];faces=[];loops=[]
+        for radius,height,raise_by in rows:
+            loop=[]
+            for i in range(n):
+                t=math.tau*i/n
+                x,y=math.cos(t),math.sin(t)
+                arc=.5+.5*y
+                taper=1-.045*y
+                # Squared curves, eased corners and a narrow dart at each panel.
+                sx=math.copysign(abs(x)**.79,x)
+                sy=math.copysign(abs(y)**.79,y)
+                dart=.012*max(0,math.cos(12*t))**7
+                d=radius*(1-dart+.004*math.sin(5*t+height*4))
+                p=(.55*d*sx*taper,.457*d*sy-.025*(1-radius),
+                   height+raise_by*(.81*arc+.19*arc**4) + radius*raise_by*.009*math.sin(7*t))
+                loop.append(p)
+                vertices.append(p)
+            loops.append(loop)
+        for j in range(len(rows)-1):
+            for i in range(n):
+                a=j*n+i;b=j*n+(i+1)%n
+                faces.append((a,b,b+n,a+n))
+        for ring,cap in ((0,-1),(len(rows)-1,1)):
+            k=len(vertices)
+            vertices.append((0,-.025,rows[ring][1]))
+            for i in range(n):
+                faces.append((k,ring*n+i,ring*n+(i+cap)%n))
+        mesh=bpy.data.meshes.new(name)
+        mesh.from_pydata(vertices,[],faces)
+        obj=bpy.data.objects.new(name,mesh)
+        bpy.context.collection.objects.link(obj)
+        for face in mesh.polygons:face.use_smooth=True
+        finish(obj,name,cloth)
+        return loops
+    shell=profile('Wool shell',[(.63,.02,0),(.78,.02,0),(.88,.046,0),(.95,.11,.015),
+        (.985,.175,.038),(1,.215,.11),(.996,.262,.245),(.972,.29,.377),(.938,.307,.43),
+        (.883,.32,.459),(.836,.322,.456),(.78,.309,.431),(.733,.296,.352),
+        (.69,.26,.23),(.665,.231,.113),(.64,.212,0),(.4,.212,0)],felt)
+    seat=profile('Saddle cushion',[(.48,.20,0),(.665,.22,0),(.703,.265,.025),(.744,.301,.027),
+        (.737,.349,.024),(.709,.382,.018),(.662,.408,.014),(.56,.426,.009),
+        (.43,.421,.005),(.26,.401,0),(.12,.394,0)],lining)
+    for loop in (shell[9],seat[5]):
+        tube('Continuous piping',loop+[loop[0]],.006,welt,8)
+    for i in range(0,n,12):
+        tube('Panel dart',[loop[i] for loop in shell[2:10]],.0028,welt,6)
 
 def hatch():
     for radius,z,thick,m in [(2.1,0,.11,metal),(2.0,-.11,.065,oak),(1.91,-.14,.026,led)]:

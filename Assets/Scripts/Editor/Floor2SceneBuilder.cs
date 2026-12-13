@@ -39,6 +39,7 @@ namespace HowToVibeCoder.Editor
             BuildArchitectureRenovated();
             BuildStations();
             ApplyJoineryFinishes();
+            LoungeFitout.Furnish(scene);
             BuildEmployees();DepartmentEnvironmentFitoutBuilder.Build(2,_props);Floor2ArrivalFitoutBuilder.Build();Floor2PlantDiversityBuilder.Build();LunSceneBuilder.BuildReserveTerminal(_props);BuildSystems();BuildLighting();
             foreach(var root in scene.GetRootGameObjects())
                 foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))

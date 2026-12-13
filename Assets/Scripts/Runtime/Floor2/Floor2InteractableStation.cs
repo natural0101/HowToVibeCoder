@@ -153,7 +153,7 @@ namespace HowToVibeCoder.Floor2
                 }
                 else
                 {
-                    // The station trigger is on the floor in front of the island, not on the oven.
+                    // Use the vent on the oven casing, not the interaction volume.
                     const string kitchen = "Floor2_ArchitecturalOverhaul/Zone_01_KitchenCoffeePoint/";
                     var rebuiltOven = GameObject.Find(kitchen + "F2_KitchenVisuals/Island microwave");
                     var oven = rebuiltOven ? rebuiltOven.transform : transform.parent?.Find("f2_microwave");
@@ -310,7 +310,7 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.FoodBait => LocalizationDB.T("[E] Открыть еду и пополнить приманку", "[E] Open food and replenish bait"),
             Floor2StationKind.Microwave => LocalizationDB.T("[E] Разогреть рыбу: отвлечь коуча", "[E] Reheat fish: distract the coach"),
             Floor2StationKind.Foosball => LocalizationDB.T("[E] Перебить серию чемпиона", "[E] Break the champion's streak"),
-            Floor2StationKind.Blanket => LocalizationDB.T("[E] Набросить плед на ближайшего", "[E] Wrap the nearest employee"),
+            Floor2StationKind.Blanket => LocalizationDB.T("[E] Раздать пледы сотрудникам рядом", "[E] Offer blankets to nearby staff", "[E] 给附近的员工分发毯子"),
             Floor2StationKind.RingLight => LocalizationDB.T("[E] Навести лампу и включить вспышку", "[E] Aim the light and flash"),
             Floor2StationKind.BossStart => LocalizationDB.T("[E] Начать обязательное ретро", "[E] Start mandatory retrospective"),
             Floor2StationKind.VerdictContain or Floor2StationKind.VerdictRelease when Floor2Director.Instance.Verdict != 0 =>

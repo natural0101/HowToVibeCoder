@@ -23,11 +23,11 @@ namespace HowToVibeCoder.Editor
             var vertices = new List<Vector3>();
             var uv = new List<Vector2>();
             var indices = new List<int>();
-            void Patch(Transform t, float x, float width, float depth)
+            void Patch(Transform t, float x, float width, float depth, float floorHeight = 0f)
             {
                 var origin = t.TransformPoint(x, 0, 0);
                 if (Mathf.Abs(origin.y) > .04f) return;
-                origin.y = .005f;
+                origin.y = floorHeight + .005f;
                 Vector3 side = t.right * (width * .5f), front = t.forward * (depth * .5f);
                 int i = vertices.Count;
                 vertices.Add(origin - side - front);
@@ -48,6 +48,8 @@ namespace HowToVibeCoder.Editor
                         Patch(t, -1.2f, .86f, 2.1f);
                         Patch(t,  1.2f, .86f, 2.1f);
                         break;
+                    case "f2_beanbag": Patch(t, 0, 1.94f, 1.65f, .02f); break;
+                    case "f2_linen_console": Patch(t, 0, 2.45f, .94f, .02f); break;
                     case "f2_archive_cabinet": Patch(t, 0, 3.98f, 1.75f); break;
                     case "f2_taxelle_reception_counter": Patch(t, 0, 8.2f, 3.25f); break;
                     case "f2_matcha_bar": Patch(t, 0, 7.8f, 3.15f); break;

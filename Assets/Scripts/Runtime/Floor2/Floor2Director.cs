@@ -150,9 +150,9 @@ namespace HowToVibeCoder.Floor2
             if (gsm == null) return;
             gsm.BaitStock = Mathf.Max(2, gsm.BaitStock);
             gsm.RequestBanner(LocalizationDB.T(
-                "Алиса: Макс запер лифт до конца ретро. Сдай жабычей, верни три дела и проведи собеседование. Хочешь без драки? Подсказки на доске в переговорной.",
-                "Alice: Max locked the lift until the retro ends. Turn in the bug-frogs, file three records and finish the interview. Want to skip the fight? Check the meeting room board.",
-                "爱丽丝：麦克斯锁了电梯，复盘会结束才开。交出漏洞蛙，归档三份档案，再完成面试。不想动手？去看会议室的白板。"), 8f);
+                "Алиса: Макс запер лифт до конца ретро. Сдай жабычей, верни три дела и проведи собеседование. Нужны подписи без драки? Подсказки на доске в переговорной.",
+                "Alice: Max locked the lift until the retro ends. Turn in the bug-frogs, file three records and finish the interview. Want signatures without a fight? Check the meeting room board.",
+                "爱丽丝：麦克斯锁了电梯，复盘会结束才开。交出漏洞蛙，归档三份档案，再完成面试。想不动手就拿到签名？去看会议室的白板。"), 8f);
         }
         public bool SubmitFrogs()
         {

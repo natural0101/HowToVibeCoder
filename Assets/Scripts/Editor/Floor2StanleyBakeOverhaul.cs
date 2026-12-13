@@ -2390,7 +2390,7 @@ namespace HowToVibeCoder.Editor
         }
 
         // Preserve the probe selection on imported prefab instances across save/reopen.
-        private static void UseBakedProbes(MeshRenderer renderer)
+        internal static void UseBakedProbes(MeshRenderer renderer)
         {
             renderer.receiveGI = ReceiveGI.LightProbes;
             renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
@@ -2478,8 +2478,9 @@ namespace HowToVibeCoder.Editor
 
                 // Built-in Unity primitives (Cube, Quad, Plane, Cylinder, Capsule, Sphere) and meshes with UV2 can safely receive Lightmaps.
                 // Imported GLB meshes without UV2 (and GLB appliances like microwave whose glTFast UV2 bakes dark blotches) receive LightProbes.
-                bool isUnityPrimitive = mesh.name == "Cube" || mesh.name == "Quad" || mesh.name == "Plane" ||
-                                        mesh.name == "Cylinder" || mesh.name == "Sphere" || mesh.name == "Capsule";
+                // glTF mesh names such as Sphere are not evidence of built-in UVs.
+                bool isUnityPrimitive = AssetDatabase.GetAssetPath(mesh) == "Library/unity default resources" &&
+                    mesh.name is "Cube" or "Quad" or "Plane" or "Cylinder" or "Sphere" or "Capsule";
                 bool hasUv2 = mesh.uv2 != null && mesh.uv2.Length == mesh.vertexCount;
                 bool forceProbeLit = nm.Contains("microwave") || (mr.transform.parent != null && mr.transform.parent.name.ToLowerInvariant().Contains("microwave"));
 
