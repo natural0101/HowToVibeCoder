@@ -2369,7 +2369,7 @@ namespace HowToVibeCoder.Entities
                             step = Vector3.zero;
 
                             StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", hit.point, 0.76f, 1.12f);
-                            CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 10, new Color(0.92f, 0.88f, 0.80f));
+                            CombatJuiceVFX.Instance?.SpawnSurfaceImpact(hit, 10, new Color(0.92f, 0.88f, 0.80f));
                             OfficePropChaos.TriggerBlast(hit.point, 2.4f, 5.0f);
                         }
                         else if (hit.normal.y >= 0.55f && _thrownVelocity.y <= 0f)

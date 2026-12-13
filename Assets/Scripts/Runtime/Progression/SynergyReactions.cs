@@ -979,7 +979,7 @@ namespace HowToVibeCoder.Progression
             }
             else
             {
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(point, normal, 12, new Color(1f, 0.55f, 0.18f), spawnScorch: false);
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(point, normal, 12, new Color(1f, 0.55f, 0.18f));
             }
         }
 

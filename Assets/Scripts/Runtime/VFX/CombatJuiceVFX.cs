@@ -1262,11 +1262,7 @@ namespace HowToVibeCoder.VFX
             // 9. Carbon Scorch Mark on Ground if near floor
             if (Physics.Raycast(worldPos + Vector3.up * 0.25f, Vector3.down, out RaycastHit floorHit, 2.2f, ~0, QueryTriggerInteraction.Ignore))
             {
-                SpawnScorchDecal(floorHit.point, floorHit.normal, 1.15f * s, 14f);
-            }
-            else if (worldPos.y <= 1.65f)
-            {
-                SpawnScorchDecal(new Vector3(worldPos.x, 0.02f, worldPos.z), Vector3.up, 1.15f * s, 14f);
+                if (floorHit.normal.y > .7f) SpawnScorchDecal(floorHit, 1.15f * s, 14f);
             }
 
             ParticleBurstLifetime.Play(root);
@@ -1378,10 +1374,10 @@ namespace HowToVibeCoder.VFX
 
         /// <summary>
         /// Directional shower of razor-thin needle incandescent impact sparks (vfx_spark_streak.png, 0.009-0.017m),
-        /// delicate travertine dust/smoke wisp, pinpoint contact flash, and optional carbon scorch decal.
+        /// delicate travertine dust/smoke wisp and pinpoint contact flash. No persistent geometry.
         /// Green interaction cues (frog catches and pickups) use rising glints instead of ballistic debris.
         /// </summary>
-        public void SpawnImpactSparks(Vector3 hitPos, Vector3 normal, int burstCount = 16, Color? tint = null, bool spawnScorch = true)
+        public void SpawnImpactSparks(Vector3 hitPos, Vector3 normal, int burstCount = 16, Color? tint = null)
         {
             if (HowToVibeCoder.Player.WeaponSystem.Instance is { } weapon && weapon.TryPresentReceiverImpact(hitPos)) return;
             EnsureInitialized();
@@ -1502,13 +1498,7 @@ namespace HowToVibeCoder.VFX
                 new[] { new GradientAlphaKey(0.42f, 0f), new GradientAlphaKey(0f, 1f) });
             dCol.color = new ParticleSystem.MinMaxGradient(dGrad);
 
-            // 4. Optional Carbon Soot Impact Scorch Decal (ONLY for gunfire/explosions, never leather belt!)
-            if (spawnScorch && burstCount >= 6)
-            {
-                SpawnScorchDecal(hitPos, nrm, Mathf.Lerp(0.14f, 0.26f, Mathf.Clamp01(burstCount / 32f)), 10f);
-            }
-
-            // 5. Subtle Brief Contact Light
+            // 4. Subtle Brief Contact Light
             if (burstCount >= 14)
             {
                 var lightFlash = root.AddComponent<TransientLightFlash>();
@@ -1869,15 +1859,31 @@ namespace HowToVibeCoder.VFX
             return new Color(raw.r, raw.g, raw.b, 1f);
         }
 
-        private void SpawnScorchDecal(Vector3 pos, Vector3 normal, float size, float lifetime)
+        // An arbitrary point (including an NPC's reaction point) cannot support a mark.
+        // Only a physical surface hit may leave one, and it belongs to that surface.
+        public void SpawnSurfaceImpact(in RaycastHit hit, int count, Color? tint = null)
         {
-            if (_scorchDecalMat == null || _quadMesh == null) return;
-            Vector3 nrm = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
+            SpawnImpactSparks(hit.point, hit.normal, count, tint);
+            if (count >= 6)
+                SpawnScorchDecal(hit, Mathf.Lerp(.14f, .26f, Mathf.Clamp01(count / 32f)), 10f);
+        }
+
+        private void SpawnScorchDecal(in RaycastHit hit, float size, float lifetime)
+        {
+            var surface = hit.collider;
+            if (!_scorchDecalMat || !_quadMesh || !surface || !surface.enabled || surface.isTrigger ||
+                surface.attachedRigidbody || surface is CharacterController ||
+                surface.GetComponentInParent<IDamageable>() != null ||
+                surface.GetComponentInParent<HowToVibeCoder.Player.PlayerFPSController>()) return;
+            Vector3 pos = hit.point;
+            Vector3 nrm = hit.normal;
+            if (nrm.sqrMagnitude < .99f) return;
 
             var go = new GameObject("ImpactScorchDecal");
             go.transform.position = pos + nrm * 0.012f;
             go.transform.rotation = Quaternion.LookRotation(-nrm) * Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f));
             go.transform.localScale = Vector3.one * Mathf.Clamp(size, 0.12f, 2.2f);
+            go.transform.SetParent(surface.transform, true);
 
             var mf = go.AddComponent<MeshFilter>();
             mf.sharedMesh = _quadMesh;

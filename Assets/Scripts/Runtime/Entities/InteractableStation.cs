@@ -363,20 +363,20 @@ namespace HowToVibeCoder.Entities
                     if (gsm.InOutage)
                     {
                         ApplyP1Hotfix(gsm);
-                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 12, new Color(0.28f, 0.92f, 1f), spawnScorch: false);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 12, new Color(0.28f, 0.92f, 1f));
                     }
                     else if (FloorThreatDirector.Instance != null && FloorThreatDirector.Instance.CanCommission(this))
                     {
                         FloorThreatDirector.Instance.Commission(this);
                         StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.9f, 1.15f);
-                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 10, new Color(0.28f, 0.92f, 1f), spawnScorch: false);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 10, new Color(0.28f, 0.92f, 1f));
                     }
                     else if (gsm.TechDebt >= RackServiceThreshold)
                     {
                         gsm.NotifyPlayerActivity();
                         gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 30f);
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.82f, 1.08f);
-                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 10, new Color(0.28f, 0.92f, 1f), spawnScorch: false);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 10, new Color(0.28f, 0.92f, 1f));
                         gsm.RequestBanner(LocalizationDB.FormatT(
                             "Серверная: Техдолг сброшен! Текущий Техдолг: {0}%.",
                             "Server Room: Tech Debt cleared! Current Tech Debt: {0}%.",
@@ -386,7 +386,7 @@ namespace HowToVibeCoder.Entities
                     {
                         gsm.NotifyPlayerActivity();
                         StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.22f);
-                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 7, new Color(0.28f, 0.96f, 0.55f), spawnScorch: false);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 7, new Color(0.28f, 0.96f, 0.55f));
                         gsm.RequestBanner(LocalizationDB.FormatT(
                             "Серверная в норме: прод {0}%, Техдолг {1}%.",
                             "Server Room nominal: prod {0}%, Tech Debt {1}%.",

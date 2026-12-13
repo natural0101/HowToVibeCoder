@@ -91,7 +91,9 @@ namespace HowToVibeCoder.Floor4
                 if (!DroneAnchors[i].GetComponentInChildren<Collider>()) { var c = DroneAnchors[i].gameObject.AddComponent<SphereCollider>(); c.radius = .55f; }
             }
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 3.2f; c.radius = .65f; c.center = Vector3.up * 1.6f; }
-            _presentation = new DepartmentBossPresentation(transform, VisualRoot);
+            // After a close charge the player is directly in front of the visor.
+            // Tip away from them, not through their first-person camera.
+            _presentation = new DepartmentBossPresentation(transform, VisualRoot, fallBack: true);
             transform.position = _upper; _presentation.SetColliders(false); ParkEntrance();
         }
         public void BeginEncounter()

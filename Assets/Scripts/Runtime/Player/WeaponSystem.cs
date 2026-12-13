@@ -1262,7 +1262,7 @@ namespace HowToVibeCoder.Player
                     anyApplied = true;
                     RegisterHitFeedback(true);
                     if (!feedbackHandled)
-                        CombatJuiceVFX.Instance?.SpawnImpactSparks(endPoint, normal, 18, new Color(0.45f, 0.92f, 1f), spawnScorch: false);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(endPoint, normal, 18, new Color(0.45f, 0.92f, 1f));
 
                     // Instant snare + cable rewind pull on subdued coders
                     if (dmg is VibeCoderNPC coder && !coder.IsEnforcer && !coder.IsGuru)
@@ -1735,7 +1735,7 @@ namespace HowToVibeCoder.Player
                             anyHit = true;
                             if (ricochetBadge && armored && !feedbackHandled)
                             {
-                                CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 8, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
+                                CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 8, new Color(0.35f, 0.92f, 1f));
                             }
                         }
                     }
@@ -1766,7 +1766,7 @@ namespace HowToVibeCoder.Player
                                 {
                                     anyHit = true;
                                     if (!feedbackHandled)
-                                        CombatJuiceVFX.Instance?.SpawnImpactSparks(bounceHit.point, bounceHit.normal, 9, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
+                                        CombatJuiceVFX.Instance?.SpawnImpactSparks(bounceHit.point, bounceHit.normal, 9, new Color(0.35f, 0.92f, 1f));
                                 }
                             }
                         }
@@ -1817,7 +1817,7 @@ namespace HowToVibeCoder.Player
             var label=material ? material.name.ToLowerInvariant() : hit.collider.name.ToLowerInvariant();
             if(label.Contains("wood") || label.Contains("walnut") || label.Contains("concrete") || label.Contains("plaster"))
                 HowToVibeCoder.Entities.BossOrdnance.PropImpact(hit.point,false);
-            else CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point,hit.normal,count);
+            else CombatJuiceVFX.Instance?.SpawnSurfaceImpact(hit, count);
         }
 
         private bool IsBlockedByWall(Vector3 origin, Vector3 targetPoint, Collider targetCol, IDamageable targetDmg)
@@ -1931,7 +1931,7 @@ namespace HowToVibeCoder.Player
                 CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hitPoint, normal);
                 return;
             }
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, normal, 12, new Color(1f, 0.82f, 0.35f), spawnScorch: false);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, normal, 12, new Color(1f, 0.82f, 0.35f));
         }
 
         private static ContactSpark ClassifyContact(IDamageable target, bool rolledCrit)
@@ -2230,7 +2230,7 @@ namespace HowToVibeCoder.Player
             if (weapon == WeaponType.Belt)
                 CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hitPoint, -pushDir);
             else
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, -pushDir, 14, new Color(1f, 0.82f, 0.32f), spawnScorch: false);
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, -pushDir, 14, new Color(1f, 0.82f, 0.32f));
             StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.95f, 1.15f);
 
             partner.TriggerFriendlyFireFlinch(pushDir);

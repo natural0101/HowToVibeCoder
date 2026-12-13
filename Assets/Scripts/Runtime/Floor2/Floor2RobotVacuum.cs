@@ -508,7 +508,7 @@ namespace HowToVibeCoder.Floor2
             if (Time.time < _nextScrapeSparkTime) return;
             _nextScrapeSparkTime = Time.time + 0.55f;
             int count = Mathf.RoundToInt(Mathf.Lerp(6f, 10f, Mathf.InverseLerp(0.9f, 4.8f, impactSpeed)));
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(point, normal + Vector3.up * 0.45f, count, BumpLedColor, spawnScorch: false);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(point, normal + Vector3.up * 0.45f, count, BumpLedColor);
         }
 
         private void PlayBumpChirp(bool startled)

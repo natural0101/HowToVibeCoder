@@ -1673,7 +1673,7 @@ namespace HowToVibeCoder.Entities
                 if (showBurst)
                 {
                     TriggerShieldHitRipple(info.HitPoint, 1f);
-                    CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 12, Color.cyan, spawnScorch: false);
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 12, Color.cyan);
                     VolumetricLightningVFX.SpawnBossShieldArcs(transform.position + Vector3.up * 1.68f, 2.38f);
                 }
                 if (_shieldMat != null && _shieldMat.HasProperty(ShieldHealthPropId))
@@ -1700,7 +1700,7 @@ namespace HowToVibeCoder.Entities
             if (coreHit) dmg *= 2.0f;
             if (showBurst)
                 CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, coreHit ? 14 : 7,
-                    coreHit ? new Color(.35f, .95f, 1f) : new Color(1f, .56f, .18f), spawnScorch: false);
+                    coreHit ? new Color(.35f, .95f, 1f) : new Color(1f, .56f, .18f));
             Hp = Mathf.Max(0f, Hp - dmg);
             if (Hp <= 0.01f)
             {
@@ -1743,7 +1743,7 @@ namespace HowToVibeCoder.Entities
                 Vector3 chest = transform.position + Vector3.up * 1.65f + transform.forward * .9f;
                 TriggerShieldHitRipple(chest, 1.5f);
                 CombatJuiceVFX.Instance?.SpawnImpactSparks(chest, Vector3.up, Phase == 3 ? 30 : 18,
-                    new Color(.3f, .82f, 1f), spawnScorch: false);
+                    new Color(.3f, .82f, 1f));
             }
             return true;
         }

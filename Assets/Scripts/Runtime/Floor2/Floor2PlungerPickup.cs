@@ -418,7 +418,7 @@ namespace HowToVibeCoder.Floor2
                 {
                     WeaponSystem.Instance?.RegisterHitFeedbackPublic(false);
                     CombatJuiceVFX.Instance?.SpawnImpactSparks(
-                        hitPoint, -forward, 16, new Color(1f, 0.56f, 0.22f), spawnScorch: false);
+                        hitPoint, -forward, 16, new Color(1f, 0.56f, 0.22f));
                 }
                 StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.90f, 1.18f);
                 player.AddCameraShake(0.16f);

@@ -91,7 +91,7 @@ namespace HowToVibeCoder.Floor2
                     hit.collider.GetComponentInParent<IDamageable>()?.ApplyDamage(new DamageInfo { Amount = 160f, EgoBreakMultiplier = 2f,
                         Kind = DamageKind.Belt, ArmorPiercing = 1f, HitPoint = hit.point, HitDirection = _velocity.normalized, Instigator = _owner });
                 else hit.collider.GetComponentInParent<PlayerFPSController>()?.TakeDamage(_damage, transform.position);
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 8, new Color(1f, .68f, .25f));
+                CombatJuiceVFX.Instance?.SpawnSurfaceImpact(hit, 8, new Color(1f, .68f, .25f));
                 return;
             }
             transform.position = next;

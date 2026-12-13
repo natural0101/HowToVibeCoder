@@ -462,7 +462,7 @@ namespace HowToVibeCoder.Floor2
             _knockVel = knock.normalized * 2.4f;
 
             Vector3 hp = info.HitPoint.sqrMagnitude > 0.01f ? info.HitPoint : transform.position + Vector3.up * 0.26f;
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(hp, Vector3.up, 22, new Color(1f, 0.56f, 0.22f), spawnScorch: false);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(hp, Vector3.up, 22, new Color(1f, 0.56f, 0.22f));
             PlayerFPSController.Instance?.AddCameraShake(0.22f);
             if (info.Kind == DamageKind.SolderingIron)
                 StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.72f, 1.05f);
@@ -484,8 +484,8 @@ namespace HowToVibeCoder.Floor2
             ClearActiveBubble();
 
             Vector3 burstPos = transform.position + Vector3.up * 0.32f;
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos, Vector3.up, 38, new Color(0.32f, 0.92f, 1f), spawnScorch: false);
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos + Vector3.up * 0.08f, Vector3.up, 28, new Color(1f, 0.78f, 0.24f), spawnScorch: false);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos, Vector3.up, 38, new Color(0.32f, 0.92f, 1f));
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(burstPos + Vector3.up * 0.08f, Vector3.up, 28, new Color(1f, 0.78f, 0.24f));
             StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.80f, 1.08f);
 
             var gsm = GameStateManager.Instance;

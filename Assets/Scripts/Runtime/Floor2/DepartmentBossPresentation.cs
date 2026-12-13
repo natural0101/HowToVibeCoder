@@ -8,7 +8,7 @@ namespace HowToVibeCoder.Floor2
     {
         readonly Transform owner, visual;
         readonly Vector3 restPosition;
-        readonly Quaternion restRotation;
+        readonly Quaternion restRotation, downRotation;
         readonly Dictionary<Collider, bool> colliders = new();
         readonly Dictionary<Animator, bool> animators = new();
         readonly Dictionary<Animation, bool> legacy = new();
@@ -19,12 +19,13 @@ namespace HowToVibeCoder.Floor2
         Quaternion fallRotation;
         float elapsed;
         bool down;
-        public DepartmentBossPresentation(Transform owner, Transform visual)
+        public DepartmentBossPresentation(Transform owner, Transform visual, bool fallBack = false)
         {
             this.owner = owner; this.visual = visual;
             foreach (var c in owner.GetComponentsInChildren<Collider>(true)) colliders[c] = c.enabled;
             if (!visual) return;
             restPosition = visual.localPosition; restRotation = visual.localRotation;
+            downRotation = restRotation * Quaternion.Euler(fallBack ? -76 : 76, 0, 0);
             foreach (var a in visual.GetComponentsInChildren<Animator>(true)) animators[a] = a.enabled;
             foreach (var a in visual.GetComponentsInChildren<Animation>(true)) legacy[a] = a.enabled;
             foreach (var l in owner.GetComponentsInChildren<Light>(true)) lights[l] = l.enabled;
@@ -87,7 +88,7 @@ namespace HowToVibeCoder.Floor2
         {
             float t = Mathf.SmoothStep(0, 1, elapsed / 1.2f);
             visual.localPosition = Vector3.Lerp(fallPosition, restPosition, t);
-            visual.localRotation = Quaternion.Slerp(fallRotation, restRotation * Quaternion.Euler(76, 0, 0), t);
+            visual.localRotation = Quaternion.Slerp(fallRotation, downRotation, t);
             // Ground the solid model, not transient trails or particle bounds.
             float lowest = float.PositiveInfinity;
             foreach (var renderer in blocks.Keys)
