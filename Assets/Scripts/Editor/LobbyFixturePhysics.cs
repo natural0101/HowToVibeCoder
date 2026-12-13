@@ -20,6 +20,8 @@ namespace HowToVibeCoder.Editor
         const string Desk = "MacBook_WiFi_BaitDesk";
         const string Sofa = "OfficeProps_347/Prop_0_LeatherSofa";
         const string Planter = "OfficeProps_347/Prop_1_PottedFicus";
+        const string EastPlanter = "OfficeProps_347/Prop_69_PottedFicus";
+        const string EastCabinet = "OfficeProps_347/Prop_82_FilingCabinet";
         const string Display = "YabloBook screen";
         const string Back = "Sofa backrest", Left = "Sofa left arm", Right = "Sofa right arm";
 
@@ -107,6 +109,14 @@ namespace HowToVibeCoder.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(plant);
             if (!plant.TryGetComponent<BoxCollider>(out var pot)) pot = plant.gameObject.AddComponent<BoxCollider>();
             Box(pot, new Vector3(0, .2825f, 0), new Vector3(.69f, .565f, .69f));
+
+            var east = root.Find(EastPlanter);
+            Check(east && east.GetComponent<MeshFilter>(), "missing east planter");
+            if (!east.TryGetComponent<BoxCollider>(out var container)) container = east.gameObject.AddComponent<BoxCollider>();
+            Box(container, pot.center, pot.size);
+            var cabinet = Fixture(root, EastCabinet);
+            var cabinetMesh = cabinet.GetComponent<MeshFilter>().sharedMesh.bounds;
+            Box(cabinet.GetComponent<BoxCollider>(), cabinetMesh.center, cabinetMesh.size);
         }
 
         static Transform Props(Scene scene) => scene.GetRootGameObjects()
@@ -222,6 +232,13 @@ namespace HowToVibeCoder.Editor
             Walk(new(-4.47f, 8.13f), new(-5.83f, 7.66f), new(-7.36f, 7.65f),
                 new(-8.67f, 7.05f), new(-8.8f, 6.38f), new(-10.36f, 6.24f));
             Walk(new(-10.36f, 6.24f), new(-10.36f, 9.35f), new(-12.34f, 9.35f));
+            var east = Fixture(root, EastPlanter);
+            var cabinet = Fixture(root, EastCabinet);
+            var box = cabinet.GetComponent<BoxCollider>().bounds;
+            Check((box.size - cabinet.GetComponent<Renderer>().bounds.size).magnitude < .015f &&
+                  box.min.y > -.03f && box.max.z < 12.6f && east.GetComponent<Renderer>().bounds.min.z > 16.4f,
+                  "east furniture profile or exit clearance: " + box);
+            Walk(new(10.55f, 14.5f), new(13f, 14.5f), new(16.1f, 14.5f));
         }
 
         public static void Refresh()

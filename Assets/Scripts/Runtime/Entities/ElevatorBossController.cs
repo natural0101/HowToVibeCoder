@@ -70,8 +70,19 @@ namespace HowToVibeCoder.Entities
         // Compare whole percentages. On Mono a .35f product kept at higher
         // precision can be just below the identical value rounded into the save.
         public bool AtEscapeThreshold => Hp * 100f <= MaxHp * 35f;
+        // A short circuit trips the lift relay separately from the AI's stun.
+        // From the west dispenser the physical sprint alone takes over 4 s;
+        // leave time to cross the threshold and turn to the actual right-hand panel.
+        private const float RelayResetDelay = 4f;
+        private float _relayRemaining;
+        private float _waterHintTime;
+        private InteractableStation _arenaCooler;
+        internal float TimedAccess => Mathf.Max(_relayRemaining,
+            State == ElevatorBossState.StunnedWallCrash ? StateTimer : 0f);
+        internal bool ShowWaterHint => _waterHintTime > 0f && _arenaCooler && IsInCombat && !CabinEscapeWindowOpen;
+        internal bool CoolerTipped => _arenaCooler && _arenaCooler.IsEmpty;
         internal bool CabinEscapeWindowOpen => IsInCombat &&
-            (State == ElevatorBossState.StunnedWallCrash || AtEscapeThreshold);
+            (State == ElevatorBossState.StunnedWallCrash || _relayRemaining > 0f || AtEscapeThreshold);
 
         internal bool ShowCabinEscapeCue
         {
@@ -754,6 +765,7 @@ namespace HowToVibeCoder.Entities
         public sealed class SavedEncounter
         {
             public ElevatorBossState State;
+            public float RelayRemaining;
             public float Hp, MaxHp, ShieldHp, MaxShieldHp, Remaining, AttackCooldown;
             public int Phase;
             public Vector3 Position;
@@ -761,6 +773,7 @@ namespace HowToVibeCoder.Entities
         }
 
         public SavedEncounter CaptureState() => new SavedEncounter { State = State, Hp = Hp, MaxHp = MaxHp,
+            RelayRemaining = IsInCombat ? _relayRemaining : 0f,
             ShieldHp = ShieldHp, MaxShieldHp = MaxShieldHp, Remaining = StateTimer,
             AttackCooldown = _attackCooldown, Phase = Phase, Position = transform.position, Rotation = transform.rotation };
 
@@ -777,6 +790,10 @@ namespace HowToVibeCoder.Entities
             Phase = Mathf.Clamp(saved.Phase, 1, 3);
             State = saved.State;
             StateTimer = Mathf.Max(0f, saved.Remaining);
+            _relayRemaining = IsInCombat && float.IsFinite(saved.RelayRemaining)
+                ? Mathf.Clamp(saved.RelayRemaining, 0f, 6f + RelayResetDelay) : 0f;
+            if (IsInCombat && !AtEscapeThreshold && _relayRemaining <= 0f) LocateArenaCooler();
+            else _waterHintTime = 0f;
             _attackCooldown = Mathf.Max(1.0f, saved.AttackCooldown);
             transform.SetPositionAndRotation(saved.Position, saved.Rotation);
             var position = transform.position;
@@ -830,6 +847,7 @@ namespace HowToVibeCoder.Entities
             Hp = MaxHp;
             ShieldHp = MaxShieldHp;
             HudOpacity = _doorOpenT = 0;
+            _relayRemaining = _waterHintTime = 0f;
             PositionDoors();
             foreach (var fire in _atriumFires) if (fire) Destroy(fire);
             _atriumFires.Clear();
@@ -877,6 +895,20 @@ namespace HowToVibeCoder.Entities
             DestructibleBossCover.SpawnArenaCovers();
         }
 
+        private void LocateArenaCooler()
+        {
+            _arenaCooler = null;
+            foreach (var station in FindObjectsByType<InteractableStation>(FindObjectsSortMode.None))
+            {
+                if (station.Kind != StationKind.WaterCooler || station.gameObject.scene != gameObject.scene) continue;
+                var at = station.transform.position;
+                if (at.z >= -12f || at.x >= 0f || at.x <= -9.6f) continue;
+                _arenaCooler = station;
+                break;
+            }
+            _waterHintTime = 10f;
+        }
+
         public void TriggerBossSequenceAfterSoldering(int playerCount = 1)
         {
             if (State != ElevatorBossState.Inactive) return;
@@ -891,6 +923,8 @@ namespace HowToVibeCoder.Entities
 
             _showcasePose = false;
             MaxHp = 11850f * hpScale;
+            _relayRemaining = 0f;
+            LocateArenaCooler();
             Hp = MaxHp;
             MaxShieldHp = ShieldCapacity * shieldScale;
             ShieldHp = MaxShieldHp;
@@ -929,6 +963,11 @@ namespace HowToVibeCoder.Entities
 
             float dt = Time.deltaTime;
             UpdateElevatorDoors(dt);
+            if (IsInCombat)
+            {
+                _relayRemaining = Mathf.Max(0f, _relayRemaining - dt);
+                _waterHintTime = Mathf.Max(0f, _waterHintTime - dt);
+            }
 
             if (State == ElevatorBossState.Inactive || State == ElevatorBossState.Defeated)
             {
@@ -1658,9 +1697,11 @@ namespace HowToVibeCoder.Entities
             ShieldHp = 0f;
             float duration = electrified ? 6.0f : 4.2f;
             if (State == ElevatorBossState.StunnedWallCrash) duration = Mathf.Max(StateTimer, duration);
+            _relayRemaining = duration + RelayResetDelay;
+            _waterHintTime = 0f;
             EnterOverheatStun(duration, LocalizationDB.T(
-                "КОРОТКОЕ ЗАМЫКАНИЕ В ЛУЖЕ! Щит сорван, ядро открыто (×2 урон)!",
-                "SHORT-CIRCUIT IN WATER PUDDLE! Shield stripped, core exposed (2× damage)!"));
+                "Короткое замыкание! Щит отключён.",
+                "Short circuit! Shield offline.", "短路！护盾已关闭。"));
         }
 
         private void EnterOverheatStun(float duration, string banner)

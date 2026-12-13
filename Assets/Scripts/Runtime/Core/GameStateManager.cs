@@ -371,11 +371,11 @@ namespace HowToVibeCoder.Core
 
         public static readonly ContractDef[] Contracts =
         {
-            new ContractDef("Срочный MVP до обеда", "Посадить двоих в Опенспейс и заработать $450", 150, 220),
-            new ContractDef("Тихий хантинг Сеньора", "Доставить кадра Rare+ при СБ ниже 45", 120, 300),
-            new ContractDef("Финтех-спринт без СБ", "Доставить Крипто-Бро или заработать $400", 100, 240),
-            new ContractDef("Релиз в Пятницу", "Защищать Опенспейс 45 секунд", 110, 360),
-            new ContractDef("Техническая шахта", "Вернуть Северный лифт в строй в Технической части", 180, 380)
+            new ContractDef("MVP до обеда", "Двое за столами и $450 заработка за смену", 150, 220),
+            new ContractDef("Тихий найм", "При СБ ниже 45 сдай или посади кодера Rare+", 120, 300),
+            new ContractDef("Финтех-спринт", "Сдай Крипто-Бро или заработай ещё $400", 100, 240),
+            new ContractDef("Релиз в пятницу", "Набери 45 с у столов в западном крыле", 110, 360),
+            new ContractDef("Ремонт лифта", "Перепаяй щиток Северного лифта", 180, 380)
         };
 
         public static readonly VibeCoderSpeciesDef[] VibeCoderSpecies =
@@ -925,6 +925,23 @@ namespace HowToVibeCoder.Core
                 return -1;
             }
         }
+        // The job board is optional. Only suggest it when already at HR, not
+        // while walking back to the lure or after accepting a different job.
+        internal bool CanSuggestBoard
+        {
+            get
+            {
+                if (CurrentFloor != 1 || !MetVeronika || CarriedCoder || !HasSolderingIron ||
+                    HasElevatorKeycard || ActiveContractIndex >= 0 || CompletedMask != 0 ||
+                    Cash >= CurrentKeycardPrice || NeedsTrackerVisit) return false;
+                var p = HowToVibeCoder.Player.PlayerFPSController.Instance;
+                var hr = VeronikaBoothController.Instance;
+                if (p && FreeWifiBaitActive && ActiveBaitOrigin == WifiBaitOrigin.Portable &&
+                    VibeCoderManager.RetreatRemaining(p.transform.position, ActiveBaitPosition) > 0f) return false;
+                return p && hr && (p.transform.position - hr.transform.position).sqrMagnitude <= 25f;
+            }
+        }
+
         private int _earningsSinceAcceptance;
         [Serializable]
         public sealed class ContractSaveState
@@ -1038,6 +1055,14 @@ namespace HowToVibeCoder.Core
             _earningsSinceAcceptance = 0;
         }
 
+        // Do not compare rarity ordinals: Uncommon sorts after Legendary.
+        internal bool FulfillsHire(VibeCoderSpeciesDef species, bool sold) => ActiveContractIndex switch
+        {
+            1 => species.Rarity != VibeCoderRarity.Common && species.Rarity != VibeCoderRarity.Uncommon && SecurityLevel < 45f,
+            2 => sold && species.Archetype == CoderArchetype.CryptoBro,
+            _ => false
+        };
+
         public void OnCoderHandled(VibeCoderSpeciesDef species, bool sold)
         {
             NotifyPlayerActivity();
@@ -1048,9 +1073,7 @@ namespace HowToVibeCoder.Core
                 _seatedTechDebtPerSec += EconomyProgressionConfig.GetRarityEconomy(species.Rarity).TechDebtPerMinute / 60f;
             }
             var passives = GetActivePassiveStats();
-            bool rare = species.Rarity != VibeCoderRarity.Common && species.Rarity != VibeCoderRarity.Uncommon;
-            if ((ActiveContractIndex == 1 && rare && SecurityLevel < 45) ||
-                (ActiveContractIndex == 2 && sold && species.Archetype == CoderArchetype.CryptoBro)) CompleteContract();
+            if (FulfillsHire(species, sold)) CompleteContract();
             if (sold)
             {
                 SecurityLevel = Mathf.Min(100f, SecurityLevel + 12f * passives.SecurityMultiplier);
@@ -1093,15 +1116,15 @@ namespace HowToVibeCoder.Core
             if (ActiveContractIndex < 0) return "";
             string progress = ActiveContractIndex switch
             {
-                0 => LocalizationDB.FormatT("Столы {0}/2   Заработано ${1}/450", "Desks {0}/2   Earned ${1}/450", SeatedCodersCount, TotalEarned),
-                1 => LocalizationDB.FormatT("Кадр Rare+ при СБ <45   СБ {0:0}", "Rare+ coder at SEC <45   SEC {0:0}", SecurityLevel),
-                2 => LocalizationDB.FormatT("Крипто-бро или доход ${0}/400", "Crypto-Bro or earn ${0}/400", _earningsSinceAcceptance),
+                0 => LocalizationDB.FormatT("За столами {0}/2   За смену ${1}/450", "Seated {0}/2   Shift earnings ${1}/450", SeatedCodersCount, TotalEarned),
+                1 => LocalizationDB.FormatT("Сдай или посади Rare+   СБ {0:0} (нужно <45)", "Turn in or seat Rare+   SEC {0:0} (need <45)", Mathf.FloorToInt(SecurityLevel)),
+                2 => LocalizationDB.FormatT("Сдай Крипто-Бро или заработай ${0}/400", "Turn in a Crypto Bro or earn ${0}/400", _earningsSinceAcceptance),
                 3 when !WestUnlocked => LocalizationDB.T("Открой западное крыло", "Open the west wing", "打开西翼"),
                 3 => InDefenseZone
-                    ? LocalizationDB.FormatT("Оборона {0:0}/45 с", "Defense {0:0}/45s", DefenseElapsed)
+                    ? LocalizationDB.FormatT("У столов {0:0}/45 с", "At the desks {0:0}/45s", Mathf.FloorToInt(DefenseElapsed))
                     : LocalizationDB.T("Иди к столам западного крыла", "Head to the West Wing desks"),
                 _ when !NorthUnlocked => LocalizationDB.T("Нужны паяльник и пропуск", "Iron and pass required", "需要电烙铁和通行证"),
-                _ => LocalizationDB.T("Перепаять северный щиток", "Solder the North Elevator panel")
+                _ => LocalizationDB.T("Перепаяй щиток Северного лифта", "Resolder the North Elevator panel")
             };
             if (compact)
             {
@@ -1491,6 +1514,20 @@ namespace HowToVibeCoder.Core
             // before meeting HR, drop a coder, load mid-lure or skip the net entirely.
             if (CarriedCoder)
             {
+                if (CarriedCoder is VibeCoderNPC courier && FulfillsHire(courier.Species, true))
+                {
+                    if (ActiveContractIndex == 2)
+                        return LocalizationDB.T("Это Крипто-Бро.\nОтнеси его Веронике [E] за премией.",
+                            "You caught a Crypto Bro.\nTake him to Veronika [E] for the bonus.", "这是加密货币玩家。\n送给维罗妮卡 [E]，领取合约奖金。");
+                    return InteractableStation.HasVacantDesk
+                        ? LocalizationDB.T("Редкий кодер подходит для контракта.\nК Веронике или за стол на западе [E].",
+                            "This rare coder qualifies.\nUse HR or a west desk [E].", "这名稀有程序员符合合约要求。\n送到人事部或西翼空位 [E]。")
+                        : LocalizationDB.T("Редкий кодер подходит для контракта.\nОтнеси его Веронике [E].",
+                            "This rare coder qualifies.\nTake him to Veronika [E].", "这名稀有程序员符合合约要求。\n送给维罗妮卡 [E]。");
+                }
+                if (ActiveContractIndex == 0 && SeatedCodersCount < 2 && InteractableStation.HasVacantDesk)
+                    return LocalizationDB.T("Для MVP нужны двое за работой.\nПосади кодера за стол на западе [E].",
+                        "The MVP needs two coders at work.\nSeat this one at a west desk [E].", "MVP 需要两人上岗。\n把程序员安置在西翼空位 [E]。");
                 string hr = CarriedCoder is VibeCoderNPC hire && hire.IsShiny
                     ? LocalizationDB.T("К Веронике [E]: деньги и крутилка.", "Veronika [E]: cash and a spin.", "送到维罗妮卡处 [E]：现金和转盘机会。")
                     : LocalizationDB.T("К Веронике [E]: разовая выплата.", "Veronika [E]: one-time payout.", "送到维罗妮卡处 [E]：一次性报酬。");
@@ -1530,23 +1567,39 @@ namespace HowToVibeCoder.Core
                 return LocalizationDB.T("Купи пропуск СБ у Вероники [E].", "Buy a Security Pass from Veronika [E].",
                     "找维罗妮卡购买安保通行证 [E]。");
             if (purchase == 2)
+            {
+                if (EastUnlocked && !HasElevatorKeycard && handled && ActiveContractIndex < 0)
+                    return LocalizationDB.T("Купи паяльник у Вероники [E].\nЗа кулером открылось восточное крыло.",
+                        "Buy the iron from Veronika [E].\nThe east wing past the cooler is open.", "找维罗妮卡买电烙铁 [E]。\n饮水机后面的东翼已开放。");
                 return LocalizationDB.T("Купи паяльник у Вероники [E].", "Buy a soldering iron from Veronika [E].",
                     "找维罗妮卡购买电烙铁 [E]。");
+            }
 
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             bool available = false;
+            bool subdued = false;
             bool nearLaptop = false;
             for (int i = 0; coders != null && i < coders.Count; i++)
             {
                 var coder = coders[i];
                 if (!coder || coder.State == CoderAIState.SeatedAtDesk || coder.State == CoderAIState.Carried) continue;
                 if (coder.State == CoderAIState.Subdued && !coder.IsThrown)
-                    return LocalizationDB.T("Подойди к оглушённому кодеру и возьми его [E].",
-                        "Approach the stunned coder and pick them up [E].", "靠近被击晕的程序员，按 [E] 抱起。");
+                {
+                    if (FulfillsHire(coder.Species, true))
+                        return string.Format(LocalizationDB.T("Для контракта: {0}.\nПодойди и возьми кодера [E].",
+                            "Contract match: {0}.\nMove closer and pick up [E].", "符合合约：{0}。\n靠近并抱起程序员 [E]。"), LocalizationDB.Tr(coder.Species.NameRu));
+                    subdued = true;
+                }
                 available = true;
                 if (coder.State == CoderAIState.LuredAtBait &&
                     (coder.transform.position - ActiveBaitPosition).sqrMagnitude <= 9f) nearLaptop = true;
             }
+            if (subdued)
+                return LocalizationDB.T("Подойди к оглушённому кодеру и возьми его [E].",
+                    "Approach the stunned coder and pick them up [E].", "靠近被击晕的程序员，按 [E] 抱起。");
+            if (CanSuggestBoard)
+                return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПодработка на доске слева от HR [E].",
+                    "You need ${0} more for the pass.\nOptional jobs left of HR [E].", "通行证还差 ${0}。\n人事部左侧的公告板上有兼职 [E]。"), CurrentKeycardPrice - Cash);
             if (!available && FreeWifiBaitActive)
             {
                 var player = HowToVibeCoder.Player.PlayerFPSController.Instance;

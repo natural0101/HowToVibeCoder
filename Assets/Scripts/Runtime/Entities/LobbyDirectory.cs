@@ -18,6 +18,7 @@ namespace HowToVibeCoder.Entities
                 var directory = root.AddComponent<LobbyDirectory>();
                 directory.Build();
                 directory.BuildNorthWay();
+                directory.BuildEastWay();
                 directory.BuildSeatIndicators();
                 directory.Refresh();
                 return;
@@ -32,9 +33,7 @@ namespace HowToVibeCoder.Entities
             if (game.ArrivalStage == GameStateManager.Arrival.FindStairs) return Stop.Stairs;
             if (game.NeedsTrackerVisit) return Stop.Deposit;
             if (game.CarriedCoder || game.NorthUnlocked || game.SuggestedShopItem >= 0) return Stop.None;
-            if (game.TotalCodersSoldToHr + game.SeatedCodersCount > 0 && game.ActiveContractIndex < 0 &&
-                game.CompletedMask == 0 && !game.HasElevatorKeycard && game.Cash < game.CurrentKeycardPrice)
-                return Stop.Contracts;
+            if (game.CanSuggestBoard) return Stop.Contracts;
             return game.WestUnlocked && !game.FreeWifiBaitActive && game.Onboarding <= OnboardingStep.ActivateBait
                 ? Stop.Wireless : Stop.None;
         }

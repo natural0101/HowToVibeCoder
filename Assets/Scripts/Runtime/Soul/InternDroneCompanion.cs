@@ -134,6 +134,7 @@ namespace HowToVibeCoder.Soul
         // World POI highlight marker
         private GameObject _poiMarkerRoot;
         private Transform _poiRing;
+        private LineRenderer _floorOutline;
         private Transform _poiBeam;
         private Light _poiLight;
         private Material _poiMat;
@@ -719,14 +720,20 @@ namespace HowToVibeCoder.Soul
                 if (showMarker)
                 {
                     Vector3 p = _highlightedPoi.position;
-                    _poiMarkerRoot.transform.position = new Vector3(p.x, p.y + 0.08f, p.z);
+                    bool lobby = gsm.CurrentFloor == 1;
+                    _poiMarkerRoot.transform.position = new Vector3(p.x, lobby ? .046f : p.y + .08f, p.z);
+                    _floorOutline.enabled = lobby;
+                    if (_poiRing.gameObject.activeSelf == lobby) _poiRing.gameObject.SetActive(!lobby);
+                    if (_poiBeam.gameObject.activeSelf == lobby) _poiBeam.gameObject.SetActive(!lobby);
                     float pulse = 1f + Mathf.Sin(Time.time * 4.5f) * 0.14f;
-                    if (_poiRing != null)
+                    if (lobby)
+                        _floorOutline.transform.localScale = Vector3.one * (.8f + .2f * pulse);
+                    else if (_poiRing != null)
                     {
                         _poiRing.localScale = new Vector3(1.1f * pulse, 0.04f, 1.1f * pulse);
                         _poiRing.Rotate(0f, 55f * dt, 0f, Space.Self);
                     }
-                    if (_poiBeam != null)
+                    if (!lobby && _poiBeam != null)
                     {
                         _poiBeam.localScale = new Vector3(0.08f, 1.6f + Mathf.Sin(Time.time * 3f) * 0.2f, 0.08f);
                     }
@@ -739,6 +746,7 @@ namespace HowToVibeCoder.Soul
                     }
                     if (_poiLight != null)
                     {
+                        _poiLight.enabled = !lobby;
                         _poiLight.intensity = 1.6f + Mathf.Sin(Time.time * 6f) * 0.6f;
                     }
                 }
@@ -803,7 +811,7 @@ namespace HowToVibeCoder.Soul
             {
                 var c = coders[i];
                 if (c == null || !c.gameObject.activeInHierarchy) continue;
-                if (gsm.CurrentFloor == 1 && c.IsEnforcer) continue;
+                if (gsm.CurrentFloor == 1 && (c.IsEnforcer || c.IsGuru)) continue;
                 if (c.State == CoderAIState.SeatedAtDesk || c.State == CoderAIState.Carried) continue;
                 bool valuable = c.IsShiny || c.Species.Rarity == VibeCoderRarity.Rare ||
                     c.Species.Rarity == VibeCoderRarity.Epic || c.Species.Rarity == VibeCoderRarity.Legendary ||
@@ -1159,6 +1167,20 @@ namespace HowToVibeCoder.Soul
             _poiBeam = CreatePart("PoiBeam", PrimitiveType.Cylinder, _poiMarkerRoot.transform,
                 new Vector3(0f, 1.6f, 0f), new Vector3(0.08f, 1.6f, 0.08f), Quaternion.identity, _poiMat).transform;
 
+            _floorOutline = new GameObject("FloorOutline").AddComponent<LineRenderer>();
+            _floorOutline.transform.SetParent(_poiMarkerRoot.transform, false);
+            _floorOutline.useWorldSpace = false;
+            _floorOutline.loop = true;
+            _floorOutline.sharedMaterial = _poiMat;
+            _floorOutline.widthMultiplier = .018f;
+            _floorOutline.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _floorOutline.receiveShadows = false;
+            _floorOutline.positionCount = 48;
+            for (int i = 0; i < _floorOutline.positionCount; i++)
+            {
+                float a = i * (2f * Mathf.PI / _floorOutline.positionCount);
+                _floorOutline.SetPosition(i, new Vector3(.49f * Mathf.Cos(a), 0f, .49f * Mathf.Sin(a)));
+            }
             var lGo = new GameObject("PoiLight");
             lGo.transform.SetParent(_poiMarkerRoot.transform, false);
             lGo.transform.localPosition = new Vector3(0f, 1.2f, 0f);

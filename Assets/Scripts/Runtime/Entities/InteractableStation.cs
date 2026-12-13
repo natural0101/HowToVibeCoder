@@ -314,7 +314,7 @@ namespace HowToVibeCoder.Entities
                 StationKind.MacBookBaitDesk when gsm && gsm.FreeWifiBaitActive && gsm.ActiveBaitOrigin == WifiBaitOrigin.Desk =>
                     LocalizationDB.T("[E] Продлить Wi-Fi", "[E] Extend Wi-Fi", "[E] 延长 Wi-Fi 时间"),
                 StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить бесплатный Wi-Fi на ЯблоБуке", "[E] Turn on free Wi-Fi at the laptop", "[E] 用笔记本电脑开启免费 Wi-Fi"),
-                StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер (лужа для перегрева/тока)", "[E] Kick Water Cooler (puddle for stun/shock)"),
+                StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер", "[E] Tip over the water cooler", "[E] 推倒饮水机"),
                 StationKind.GalleyWorkstation => (gsm.CarriedCoder as VibeCoderNPC) != null
                     ? LocalizationDB.T("[E] Посадить за стол: +$75, +10% к выплатам, растёт техдолг", "[E] Seat coder: +$75, +10% payouts, tech debt rises", "[E] 安排就座：+$75，报酬 +10%，技术债务增加")
                     : LocalizationDB.T("[E] Свободное место в Опенспейсе (принеси кадра)", "[E] Empty Open-Space Desk (bring a coder)", "[E] 空闲工位（带程序员来）"),
@@ -500,9 +500,10 @@ namespace HowToVibeCoder.Entities
             StartCoroutine(TipWaterCoolerCoroutine(spillDir));
             StudioAudioSystem.Instance?.PlaySfxAtPoint("water_splash", floorPos, 0.92f);
             StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.65f, 0.78f);
-            GameStateManager.Instance?.RequestBanner(
-                LocalizationDB.T("Кулер опрокинут! Замани босса или ткни Паяльником для электрошока!", "Water cooler spilled! Lure the boss in or zap with the Soldering Iron!"),
-                3.2f);
+            var boss = ElevatorBossController.Instance;
+            if (boss && boss.IsInCombat && !boss.ShowWaterHint && !boss.CabinEscapeWindowOpen)
+                GameStateManager.Instance?.RequestBanner(LocalizationDB.T("Замани Агента в воду.",
+                    "Lure the Agent into the water.", "把特工引到水洼里。"), 2f);
         }
 
         private IEnumerator TipWaterCoolerCoroutine(Vector3 spillDir)

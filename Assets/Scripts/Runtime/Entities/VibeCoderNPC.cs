@@ -290,20 +290,24 @@ namespace HowToVibeCoder.Entities
             if (guru || enforcer)
             {
                 State = CoderAIState.Combat;
-                _badge = MakeBadge(
-                    guru ? "ГУРУ ТАБСОРА" : "СЛУЖБА БЕЗОПАСНОСТИ",
-                    guru ? "TABSOR GURU" : "SECURITY",
-                    guru ? new Color(1f,.68f,.12f) : new Color(.5f,.82f,1f));
+                if (!guru) _badge = MakeBadge("СЛУЖБА БЕЗОПАСНОСТИ", "SECURITY", new Color(.5f,.82f,1f));
                 if (guru)
                 {
-                    var crownMesh = RuntimeModelLoader.TryInstantiateModel("Cosmetics","hat_crown",_headPart ? _headPart : VisualRoot);
-                    if (crownMesh) crownMesh.transform.localPosition = _headPart ? new Vector3(0,.34f,0) : Vector3.up*2.12f;
-                    var crown = new GameObject("GuruCrownGlow").AddComponent<Light>();
-                    crown.transform.SetParent(transform, false);
-                    crown.transform.localPosition = Vector3.up * 2.05f;
-                    crown.color = new Color(1f,.18f,.035f);
-                    crown.range = 4f;
-                    crown.intensity = 3;
+                    // The skinned rig has its own head joint, not the segmented head part.
+                    var mount = _attentionHead ? _attentionHead : VisualRoot;
+                    var crownMesh = RuntimeModelLoader.TryInstantiateModel("Cosmetics","hat_crown",mount);
+                    if (crownMesh)
+                    {
+                        crownMesh.transform.localPosition = _headPart ? new Vector3(0,.34f,0)
+                            : _attentionHead ? new Vector3(0f,.196f,-.079f) : Vector3.up*1.86f;
+                        crownMesh.transform.localRotation = Quaternion.identity;
+                        var glow = new GameObject("GuruCrownGlow").AddComponent<Light>();
+                        glow.transform.SetParent(mount, false);
+                        glow.transform.localPosition = crownMesh.transform.localPosition + Vector3.up * .19f;
+                        glow.color = new Color(1f,.58f,.12f);
+                        glow.range = .75f;
+                        glow.intensity = .22f;
+                    }
                 }
             }
 
@@ -2779,6 +2783,8 @@ namespace HowToVibeCoder.Entities
         {
             if (State == CoderAIState.SeatedAtDesk)
                 return LocalizationDB.T("[E] Напомнить о задаче", "[E] Give a task reminder", "[E] 提醒工作任务");
+            if (GameStateManager.Instance && GameStateManager.Instance.FulfillsHire(Species, true))
+                return LocalizationDB.T("[E] Оформить NDA для контракта", "[E] Sign NDA for the contract", "[E] 签署合约保密协议");
             return LocalizationDB.FormatT("[E] Оформить NDA и взять ({0})", "[E] Sign NDA & Carry ({0})", LocalizationDB.Tr(Species.NameRu));
         }
 

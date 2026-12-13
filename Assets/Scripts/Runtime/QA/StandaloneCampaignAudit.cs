@@ -1442,6 +1442,28 @@ namespace HowToVibeCoder.QA
                     boss.RestoreState(encounter);
                     boss.TriggerCleverElevatorEscape();
                     EntryCheck(!boss.CabinEscapeWindowOpen && !g.BossEscapedPursuit, "escaped before window");
+                    boss.NotifyEnteredWaterPuddle(false);
+                    var shorted = JsonUtility.FromJson<ElevatorBossController.SavedEncounter>(
+                        JsonUtility.ToJson(boss.CaptureState()));
+                    EntryCheck(Mathf.Abs(shorted.Remaining - 4.2f) < .01f && shorted.ShieldHp == 0f &&
+                        shorted.RelayRemaining > shorted.Remaining + 3f, "short changed stun duration or lost relay");
+                    shorted.Remaining = .08f;
+                    shorted.RelayRemaining = 3.8f;
+                    boss.RestoreState(shorted);
+                    yield return WaitSeconds(.28f);
+                    EntryCheck(boss.State == ElevatorBossState.Combat && boss.CabinEscapeWindowOpen,
+                        "recovery should not immediately lock the cabin");
+                    g.SetScreen(GameScreen.Pause);
+                    float held = boss.TimedAccess;
+                    yield return WaitSeconds(.22f);
+                    EntryCheck(!boss.ShowCabinEscapeCue && Mathf.Abs(boss.TimedAccess - held) < .001f,
+                        "paused relay leaked time or HUD");
+                    g.SetScreen(GameScreen.Playing);
+                    var closing = boss.CaptureState();
+                    closing.RelayRemaining = .05f;
+                    boss.RestoreState(closing);
+                    yield return WaitSeconds(.18f);
+                    EntryCheck(!boss.CabinEscapeWindowOpen, "relay did not reset");
                     encounter.State = ElevatorBossState.StunnedWallCrash;
                     boss.RestoreState(encounter);
                     EntryCheck(boss.CabinEscapeWindowOpen, "missing crash window");

@@ -1623,48 +1623,48 @@
   "contracts": [
     {
       "index": 0,
-      "titleRu": "Срочный MVP до обеда",
+      "titleRu": "MVP до обеда",
       "titleEn": "MVP before lunch",
-      "objectiveRu": "Посадить двоих в Опенспейс и заработать $450",
-      "objectiveEn": "Seat two coders in Open-Space and earn $450",
+      "objectiveRu": "Двое за столами и $450 заработка за смену",
+      "objectiveEn": "Seat two coders and earn $450 this shift",
       "durationSeconds": 150,
-      "baseReward": 650
+      "baseReward": 220
     },
     {
       "index": 1,
-      "titleRu": "Тихий хантинг Сеньора",
-      "titleEn": "Quiet senior hire",
-      "objectiveRu": "Доставить кадра Rare+ при СБ ниже 45",
-      "objectiveEn": "Deliver a Rare+ coder with Security below 45",
+      "titleRu": "Тихий найм",
+      "titleEn": "Quiet hire",
+      "objectiveRu": "При СБ ниже 45 сдай или посади кодера Rare+",
+      "objectiveEn": "Turn in or seat a Rare+ coder with SEC below 45",
       "durationSeconds": 120,
-      "baseReward": 980
+      "baseReward": 300
     },
     {
       "index": 2,
-      "titleRu": "Финтех-спринт без СБ",
+      "titleRu": "Финтех-спринт",
       "titleEn": "Fintech sprint",
-      "objectiveRu": "Доставить Крипто-Бро или заработать $400",
-      "objectiveEn": "Deliver Crypto Bro or earn $400",
+      "objectiveRu": "Сдай Крипто-Бро или заработай ещё $400",
+      "objectiveEn": "Turn in a Crypto Bro or earn $400 after signing",
       "durationSeconds": 100,
-      "baseReward": 820
+      "baseReward": 240
     },
     {
       "index": 3,
-      "titleRu": "Релиз в Пятницу",
+      "titleRu": "Релиз в пятницу",
       "titleEn": "Friday release",
-      "objectiveRu": "Защищать Опенспейс 45 секунд",
-      "objectiveEn": "Defend Open-Space for 45 seconds",
+      "objectiveRu": "Набери 45 с у столов в западном крыле",
+      "objectiveEn": "Spend 45s in total at the west wing desks",
       "durationSeconds": 110,
-      "baseReward": 1200
+      "baseReward": 360
     },
     {
       "index": 4,
-      "titleRu": "Техническая шахта",
-      "titleEn": "Service shaft",
-      "objectiveRu": "Вернуть Северный лифт в строй в Технической части",
-      "objectiveEn": "Restore the North Elevator in the Service Section",
+      "titleRu": "Ремонт лифта",
+      "titleEn": "Elevator repair",
+      "objectiveRu": "Перепаяй щиток Северного лифта",
+      "objectiveEn": "Resolder the North Elevator panel",
       "durationSeconds": 180,
-      "baseReward": 1500
+      "baseReward": 380
     }
   ],
   "characterAppearance": {

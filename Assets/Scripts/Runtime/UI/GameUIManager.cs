@@ -1848,16 +1848,16 @@ namespace HowToVibeCoder.UI
             if (gsm == null || player == null) return;
 
             var threats = FloorThreatDirector.Instance;
-            var guru = threats != null ? threats.Guru : null;
+            var guru = ActiveWingEncounter(gsm, player);
             bool combat = (CampaignHud.Source?.BossActive ?? false) || (ElevatorBossController.Instance?.IsInCombat ?? false) || (threats?.RaidCount ?? 0) > 0 ||
-                (guru != null && guru.State == CoderAIState.Combat && player.transform.position.x <= -9.6f);
+                guru != null;
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             for (int i = 0; !combat && coders != null && i < coders.Count; i++)
                 combat = coders[i] != null && coders[i].isActiveAndEnabled && coders[i].State == CoderAIState.Combat;
             // A single coder protesting the catch is part of the tutorial,
             // not a reason to take away its only instructions.
             bool hideTask = combat && (gsm.CurrentFloor != 1 || (ElevatorBossController.Instance?.IsInCombat ?? false)
-                || (threats?.RaidCount ?? 0) > 0 || (guru && guru.State == CoderAIState.Combat && player.transform.position.x <= -9.6f));
+                || (threats?.RaidCount ?? 0) > 0 || guru != null);
             if (_objectiveCard != null && _objectiveCard.activeSelf == hideTask) _objectiveCard.SetActive(!hideTask);
             bool visitor = !combat && gsm.CurrentFloor == 1 && !gsm.WestUnlocked && !gsm.HasElevatorKeycard &&
                 !gsm.IsFloor2Unlocked && !gsm.HasSolderingIron && gsm.CarriedCoder == null;
@@ -1998,7 +1998,7 @@ namespace HowToVibeCoder.UI
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = IndieAmber;
-                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТРЕВОГА СБ: {0:0}%   ДОЛГ: {1:0}%", "SEC ALERT: {0:0}%   DEBT: {1:0}%", "安保警报：{0:0}%   技术债务：{1:0}%"), gsm.SecurityLevel, gsm.TechDebt);
+                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТРЕВОГА СБ: {0:0}%   ДОЛГ: {1:0}%", "SEC ALERT: {0:0}%   DEBT: {1:0}%", "安保警报：{0:0}%   技术债务：{1:0}%"), Mathf.FloorToInt(gsm.SecurityLevel), Mathf.FloorToInt(gsm.TechDebt));
                 }
                 else if (gsm.TechDebt >= 30f || gsm.SeatedCodersCount > 0)
                 {
@@ -2513,25 +2513,38 @@ namespace HowToVibeCoder.UI
             if (game && game.CurrentScreen == GameScreen.Playing) UpdateBossBar();
         }
 
+        private static VibeCoderNPC ActiveWingEncounter(GameStateManager game, PlayerFPSController player)
+        {
+            if (!game || game.CurrentFloor != 1 || !player || player.transform.position.x > -9.6f ||
+                (ElevatorBossController.Instance?.IsActive ?? false)) return null;
+            var director = FloorThreatDirector.Instance;
+            var guru = director ? director.Guru : null;
+            if (!guru || !guru.isActiveAndEnabled || guru.State != CoderAIState.Combat || guru.Health <= 0f) return null;
+            return (guru.transform.position - player.transform.position).sqrMagnitude <= 15f * 15f ? guru : null;
+        }
+
         private void UpdateBossBar()
         {
             if (_bossBarGroup == null) return;
             var campaign = GameStateManager.Instance != null && GameStateManager.Instance.CurrentFloor > 1 ? CampaignHud.Source : null;
             var boss = campaign == null ? ElevatorBossController.Instance : null;
-            if (campaign == null && boss == null) { _bossBarGroup.alpha = 0f; return; }
-            object source = (object)campaign ?? boss;
-            float hp = campaign != null ? campaign.BossHp : boss.Hp;
-            float maxHp = Mathf.Max(1f, campaign != null ? campaign.BossMaxHp : boss.MaxHp);
+            var guru = ActiveWingEncounter(GameStateManager.Instance, PlayerFPSController.Instance);
+            if (campaign == null && !boss && !guru) { _bossBarGroup.alpha = 0f; return; }
+            object source = (object)campaign ?? (object)guru ?? boss;
+            float hp = campaign != null ? campaign.BossHp : guru ? guru.Health : boss.Hp;
+            float maxHp = Mathf.Max(1f, campaign != null ? campaign.BossMaxHp : guru ? guru.MaxHealth : boss.MaxHp);
             float curHp = Mathf.Clamp(hp, 0f, maxHp);
-            float fade = campaign != null
-                ? Mathf.MoveTowards(_bossBarGroup.alpha, campaign.BossActive ? 1f : 0f, GameStateManager.UnscaledStep * 5f)
+            float fade = campaign != null || guru
+                ? Mathf.MoveTowards(_bossBarGroup.alpha, guru || campaign.BossActive ? 1f : 0f, GameStateManager.UnscaledStep * 5f)
                 : boss.HudOpacity;
             if (!ReferenceEquals(source, _lastBossHudSource))
             { _bossGhostHp = curHp; _bossLastHp = curHp; _bossGhostHold = 0f; _lastBossHudSource = source; }
             _bossBarGroup.alpha = fade;
             if (_bossTitleText)
             {
-                _bossTitleText.text = campaign != null ? campaign.BossTitle : LocalizationDB.T("ИИ-АГЕНТ v0.1", "AI AGENT v0.1");
+                _bossTitleText.text = campaign != null ? campaign.BossTitle : guru
+                    ? LocalizationDB.T("ГУРУ ТАБСОРА", "TABSOR GURU", "Tabsor 大师")
+                    : LocalizationDB.T("ИИ-АГЕНТ v0.1", "AI AGENT v0.1");
             }
             if (_campaignBossHint == null && _bossBarRoot != null)
             {
@@ -2547,9 +2560,27 @@ namespace HowToVibeCoder.UI
             if (_campaignBossHint)
             {
                 string hint = campaign?.BossHint ?? string.Empty;
-                if (boss && boss.ShowCabinEscapeCue)
-                    hint = LocalizationDB.T("Можно уехать: нажми [E] на панели в кабине.",
-                        "Escape now: use the panel inside the lift [E].", "现在可以脱身。进入电梯，对准控制面板按 [E]。");
+                if (guru && !GameStateManager.Instance.HasElevatorKeycard)
+                    hint = LocalizationDB.T("Чип Гуру вдвое снизит цену пропуска.", "The Guru’s chip halves the pass price.", "大师的芯片能让通行证价格减半。");
+                else if (boss && boss.ShowCabinEscapeCue)
+                {
+                    bool inside = InteractableStation.InsideNorthCabin(PlayerFPSController.Instance.transform.position);
+                    hint = inside
+                        ? LocalizationDB.T("Панель справа от входа. Закрой двери [E].",
+                            "Use the panel on the right of the entrance [E].", "按 [E] 使用入口右侧的面板关门。")
+                        : LocalizationDB.T("Беги в лифт. Панель в кабине справа [E].",
+                            "Run to the lift. Use the panel on the right inside [E].", "跑进电梯，按 [E] 使用右侧面板。");
+                    if (!boss.AtEscapeThreshold)
+                        hint = string.Format(LocalizationDB.T("Лифт доступен {0} с. ", "Lift unlocked for {0}s. ", "电梯解锁还剩 {0} 秒。"),
+                            Mathf.CeilToInt(boss.TimedAccess)) + hint;
+                }
+                else if (boss && boss.ShowWaterHint)
+                    hint = boss.CoolerTipped
+                        ? LocalizationDB.T("Замани Агента в воду. Лифт на время разблокируется.",
+                            "Lure the Agent into the water to unlock the lift briefly.", "把特工引到水洼里，电梯就会短暂解锁。")
+                        : LocalizationDB.T("Хочешь уехать без боя? Опрокинь кулер слева [E] и замани Агента в воду.",
+                            "Want a way out? Tip the cooler on the left [E] and lure the Agent into the water.",
+                            "不想战斗？按 [E] 推倒左侧饮水机，把特工引到水洼里。");
                 _campaignBossHint.text = hint;
                 _campaignBossHint.gameObject.SetActive(fade > .01f && !string.IsNullOrEmpty(hint));
             }
@@ -2563,14 +2594,17 @@ namespace HowToVibeCoder.UI
             const float fullW = 820f;
             _bossHpFill.sizeDelta = new Vector2(fullW * curHp / maxHp, 10f);
             _bossHpGhost.sizeDelta = new Vector2(fullW * Mathf.Clamp01(_bossGhostHp / maxHp), 10f);
-            float shield = campaign != null ? campaign.BossShield : boss.ShieldHp;
+            float shield = campaign != null ? campaign.BossShield : guru ? 0f : boss.ShieldHp;
             float maxShield = campaign != null ? campaign.BossMaxShield : ElevatorBossController.ShieldCapacity;
             bool showShield = shield > .1f && (campaign != null || boss.State != ElevatorBossState.Dying);
             _bossShieldRow.SetActive(showShield);
             if (showShield) _bossShieldFill.sizeDelta = new Vector2(fullW * Mathf.Clamp01(shield / Mathf.Max(1f, maxShield)), 4f);
             if (campaign != null) _bossWhisperText.text = campaign.BossPhaseText;
+            else if (guru) _bossWhisperText.text = string.Empty;
             else if (boss.State == ElevatorBossState.Dying) _bossWhisperText.text = LocalizationDB.T("КРИТИЧЕСКИЙ ПЕРЕГРЕВ", "CORE MELTDOWN");
-            else if (boss.State == ElevatorBossState.StunnedWallCrash) _bossWhisperText.text = LocalizationDB.T("ПЕРЕГРЕВ — БЕЙ!", "OVERHEATED — STRIKE!");
+            else if (boss.State == ElevatorBossState.StunnedWallCrash) _bossWhisperText.text = showShield
+                ? LocalizationDB.T("АГЕНТ ОГЛУШЁН", "AGENT STUNNED", "特工已眩晕")
+                : LocalizationDB.T("ЯДРО ОТКРЫТО", "CORE EXPOSED", "核心已暴露");
             else _bossWhisperText.text = showShield ? LocalizationDB.T("ЭНЕРГОЩИТ", "ENERGY SHIELD") : string.Empty;
             if (_bossWhisperPill) _bossWhisperPill.SetActive(!string.IsNullOrEmpty(_bossWhisperText.text));
         }
