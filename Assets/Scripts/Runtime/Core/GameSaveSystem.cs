@@ -45,6 +45,7 @@ namespace HowToVibeCoder.Core
             public bool HasElevatorKeycard, HasGuruAccessChip, ElevatorRepaired, MetVeronika, IsFloor2Unlocked;
             public bool TriedLobbyLift;
             public bool BossDefeated, BossEscapedPursuit;
+            public int VerdictPayout = -1; // Missing from earlier v5 checkpoints; zero is not "unknown".
             public int PriorDeskPlacements;
             public int Verdict, TotalCodersSoldToHr, SeatedCodersCount, PocketFrogCount, PocketFrogValue, SlotCoupons;
             public int PocketRareFrogs;
@@ -126,6 +127,7 @@ namespace HowToVibeCoder.Core
                     MetVeronika = gsm.MetVeronika, IsFloor2Unlocked = gsm.IsFloor2Unlocked,
                     TriedLobbyLift = gsm.TriedLobbyLift,
                     BossDefeated = gsm.BossDefeated, BossEscapedPursuit = gsm.BossEscapedPursuit, Verdict = (int)gsm.Verdict,
+                    VerdictPayout = gsm.VerdictPayout ?? -1,
                     PriorDeskPlacements = gsm.PriorDeskPlacements,
                     TotalCodersSoldToHr = gsm.TotalCodersSoldToHr, SeatedCodersCount = gsm.SeatedCodersCount,
                     PocketFrogCount = gsm.PocketFrogCount, PocketFrogValue = gsm.PocketFrogValue,
@@ -250,6 +252,13 @@ namespace HowToVibeCoder.Core
             if (floor == 0) throw new InvalidDataException("Unknown checkpoint scene.");
             if (!Application.CanStreamedLevelBeLoaded(data.SceneName)) throw new InvalidDataException("Checkpoint scene is not in this build.");
             data.CurrentFloor = floor;
+            if (floor == 1 && snapshot[nameof(SaveData.VerdictPayout)] != null)
+            {
+                int paid = ReadCheckpointInt(snapshot, nameof(SaveData.VerdictPayout));
+                if (paid != data.VerdictPayout || paid < -1 || (paid >= 0 &&
+                    data.Verdict != (int)AgentVerdict.Contained && data.Verdict != (int)AgentVerdict.Released))
+                    throw new InvalidDataException("Invalid first-floor verdict receipt.");
+            }
             var upperFloor = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.UpperFloorProgress)]);
             if (data.Version >= 4)
             {
@@ -486,6 +495,8 @@ namespace HowToVibeCoder.Core
             gsm.BossDefeated = data.BossDefeated || (!modern && data.IsFloor2Unlocked);
             gsm.BossEscapedPursuit = data.BossEscapedPursuit;
             gsm.Verdict = (AgentVerdict)Mathf.Clamp(data.Verdict, 0, 2);
+            gsm.VerdictPayout = gsm.Verdict != AgentVerdict.Pending && data.VerdictPayout >= 0
+                ? data.VerdictPayout : (int?)null;
             gsm.TotalCodersSoldToHr = Mathf.Max(0, data.TotalCodersSoldToHr);
             gsm.PriorDeskPlacements = Mathf.Max(0, data.PriorDeskPlacements);
             gsm.SeatedCodersCount = Mathf.Max(0, data.SeatedCodersCount);
@@ -647,6 +658,7 @@ namespace HowToVibeCoder.Core
                 File.Delete(SavePath + ".tmp");
                 File.Delete(SavePath);
             }
+            catch (DirectoryNotFoundException) { /* Fresh profile: no checkpoint directory yet. */ }
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Clear failed: {ex.Message}"); }
         }
     }

@@ -179,6 +179,13 @@ namespace HowToVibeCoder.Entities
             float dt = Time.deltaTime;
             _fieldSupport = Mathf.Max(0f, _fieldSupport - dt);
             _raid.RemoveAll(guard => !guard);
+            // A defense contract still owns its waves. Otherwise don't start a
+            // second encounter or call the optional Guru during the lift duel.
+            if (state.ActiveContractIndex != 3 && ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive)
+            {
+                if (_breachEntrances != -1) ResetBreachWarning();
+                return;
+            }
             UpdateRaids(state, dt);
             _guruSpawnRetry = Mathf.Max(0f, _guruSpawnRetry - dt);
             int players = EconomyProgressionConfig.GetPlayerCount();
@@ -192,9 +199,12 @@ namespace HowToVibeCoder.Entities
                     return;
                 }
                 Guru = Spawn("Гуру Табсора", 11, position, true, false);
-                state.RequestBanner(LocalizationDB.T(
-                    "ГУРУ ТАБСОРА: Я СОБРАЛ СЕРВИС ЗА 2 ЧАСА НА ПРОМПТАХ! СЧЁТ ЗА ОБЛАКО — $50,000!",
-                    "TABSOR GURU: I BUILT A SERVICE IN 2 HOURS WITH PROMPTS! MY CLOUD BILL IS $50,000!"), 6);
+                state.RequestBanner(state.HasElevatorKeycard
+                    ? LocalizationDB.T("В западное крыло пришёл Гуру Табсора.",
+                        "The Tabsor Guru just entered the west wing.", "Tabsor 大师刚进入西翼。")
+                    : LocalizationDB.T("Вероника: В западном крыле Гуру. С его чипом пропуск обойдётся вдвое дешевле.",
+                        "Veronika: The Guru just arrived in the west wing. His chip halves the pass price.",
+                        "维罗妮卡：大师刚到西翼。拿到他的芯片，通行证就能打五折。"), 5f);
             }
         }
 
@@ -365,10 +375,10 @@ namespace HowToVibeCoder.Entities
                 GuruDefeated = true;
                 state.HasGuruAccessChip = true;
                 int bonus = state.ComputeActivePayout(EconomyProgressionConfig.GuruDefeatCashBonus, false);
-                state.AddCash(bonus, LocalizationDB.FormatT(
-                    "Гуру повержен! Чип доступа СБ: ключ-карта у Вероники теперь ${0}!",
-                    "Guru defeated! Access Chip: Keycard at Veronika's is now ${0}!",
-                    state.CurrentKeycardPrice));
+                state.AddCash(bonus, state.HasElevatorKeycard
+                    ? LocalizationDB.T("Гуру повержен", "Guru defeated", "已击败大师")
+                    : string.Format(LocalizationDB.T("Чип Гуру: пропуск теперь стоит ${0}",
+                        "Guru chip: pass price now ${0}", "大师芯片：通行证现价 ${0}"), state.CurrentKeycardPrice));
             }
         }
 

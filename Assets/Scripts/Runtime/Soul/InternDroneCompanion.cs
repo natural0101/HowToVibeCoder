@@ -678,6 +678,18 @@ namespace HowToVibeCoder.Soul
 
         private void UpdatePoiScanner(PlayerFPSController player, GameStateManager gsm, float dt)
         {
+            // The same space carries the Agent's floor warnings. Never draw a
+            // loot beacon through them, even if a mark predates the encounter.
+            if (gsm.CurrentFloor == 1 && ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive)
+            {
+                if (State == InternDroneState.HighlightingTarget) State = InternDroneState.FollowPlayer;
+                _highlightedPoi = null;
+                _highlightedPoiLabel = null;
+                _highlightedPoiIsP1 = false;
+                _poiScanTimer = 0f;
+                if (_poiMarkerRoot && _poiMarkerRoot.activeSelf) _poiMarkerRoot.SetActive(false);
+                return;
+            }
             _poiScanTimer -= dt;
             if (_poiScanTimer <= 0f)
             {
@@ -738,7 +750,8 @@ namespace HowToVibeCoder.Soul
             best = null;
             label = null;
             isP1 = false;
-            if (gsm == null) return false;
+            if (gsm == null || (gsm.CurrentFloor == 1 && ElevatorBossController.Instance &&
+                ElevatorBossController.Instance.IsActive)) return false;
 
             var stations = gsm.InOutage || !gsm.ElevatorRepaired
                 ? FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
@@ -773,7 +786,7 @@ namespace HowToVibeCoder.Soul
                     var st = stations[i];
                     if (st == null || st.Kind != StationKind.NorthElevatorPanel) continue;
                     float d = Vector3.Distance(playerPos, st.transform.position);
-                    if (d < PoiScanRadius && (gsm.NorthUnlocked || d < 14f))
+                    if (d < PoiScanRadius && gsm.NorthUnlocked)
                     {
                         best = st.transform;
                         label = LocalizationDB.T("Щиток Северного лифта", "North Elevator Panel");
@@ -790,6 +803,7 @@ namespace HowToVibeCoder.Soul
             {
                 var c = coders[i];
                 if (c == null || !c.gameObject.activeInHierarchy) continue;
+                if (gsm.CurrentFloor == 1 && c.IsEnforcer) continue;
                 if (c.State == CoderAIState.SeatedAtDesk || c.State == CoderAIState.Carried) continue;
                 bool valuable = c.IsShiny || c.Species.Rarity == VibeCoderRarity.Rare ||
                     c.Species.Rarity == VibeCoderRarity.Epic || c.Species.Rarity == VibeCoderRarity.Legendary ||

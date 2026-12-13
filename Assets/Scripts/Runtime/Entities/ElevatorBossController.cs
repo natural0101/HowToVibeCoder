@@ -66,6 +66,26 @@ namespace HowToVibeCoder.Entities
         public bool IsActive => State != ElevatorBossState.Inactive && State != ElevatorBossState.Defeated;
         public bool IsInCombat => State == ElevatorBossState.Combat || State == ElevatorBossState.Charging || State == ElevatorBossState.StunnedWallCrash;
         public bool IsDefeated => State == ElevatorBossState.Defeated;
+        // The opportunity exists before the player reaches the controls. Range and aim stay with the station.
+        // Compare whole percentages. On Mono a .35f product kept at higher
+        // precision can be just below the identical value rounded into the save.
+        public bool AtEscapeThreshold => Hp * 100f <= MaxHp * 35f;
+        internal bool CabinEscapeWindowOpen => IsInCombat &&
+            (State == ElevatorBossState.StunnedWallCrash || AtEscapeThreshold);
+
+        internal bool ShowCabinEscapeCue
+        {
+            get
+            {
+                if (!CabinEscapeWindowOpen || !isActiveAndEnabled || AttacksPaused || DeveloperConsoleController.IsOpen)
+                    return false;
+                var game = GameStateManager.Instance;
+                var player = PlayerFPSController.Instance;
+                return game && game.CurrentFloor == 1 && game.Verdict == AgentVerdict.Pending &&
+                    player && player.isActiveAndEnabled && !player.IsDowned;
+            }
+        }
+
         internal static bool AttacksPaused => (GameStateManager.Instance && GameStateManager.Instance.CurrentScreen != GameScreen.Playing) ||
             CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending || DeveloperConsoleController.IsFloorChangePending;
         internal bool IsWindingAttack =>
@@ -895,7 +915,6 @@ namespace HowToVibeCoder.Entities
 
             StudioAudioSystem.Instance?.PlaySfx("boss_siren", 0.95f);
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
-            gsm?.RequestBanner(LocalizationDB.T("СЕВЕРНЫЙ ЛИФТ ОЖИЛ... НО ВНУТРИ КТО-ТО ЕСТЬ!", "NORTH ELEVATOR POWERED UP... SOMETHING IS INSIDE!"), 3.2f);
         }
 
         private void Update()
@@ -1772,7 +1791,7 @@ namespace HowToVibeCoder.Entities
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
 
-            if (IsInCombat)
+            if (CabinEscapeWindowOpen)
             {
                 State = ElevatorBossState.EscapedPursuit;
                 SyncHitbox();

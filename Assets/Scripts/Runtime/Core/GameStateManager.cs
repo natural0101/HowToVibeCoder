@@ -311,7 +311,7 @@ namespace HowToVibeCoder.Core
 
         public static readonly GearDef[] WeaponCatalog =
         {
-            new GearDef("Сачок-ловушка", "Урон 12. Ловит редких жабычей и стажёров", 15),
+            new GearDef("Сачок-ловушка", "Лови кодеров с близкого расстояния. Несколько взмахов оглушат стажёра.", 15),
             new GearDef("Ремень 90-х", "Урон 24. Ломает выдержку вайб-кодеров под NDA", 0),
             new GearDef("Паяльник 90-х", "Урон 42. Пробивает броню и чинит щиток Северного лифта", 90, true),
             new GearDef("Микро-Узи 90-х", "Урон 18/выстр. Плавит щиты босса и рейды СБ", 280),
@@ -548,6 +548,7 @@ namespace HowToVibeCoder.Core
             _afkTimer = 0f;
             _afkBannerShown = false;
             OnEconomyChanged?.Invoke();
+            if (CurrentFloor == 1) return lost; // Already itemized on the recovery clipboard.
             int pct = Mathf.RoundToInt(retention * 100f);
             RequestBanner(
                 LocalizationDB.FormatT(
@@ -612,6 +613,8 @@ namespace HowToVibeCoder.Core
         public bool BossEscapedPursuit = false;
         public bool IsFloor2Unlocked = false;
         public AgentVerdict Verdict = AgentVerdict.Pending;
+        // null = unsigned or a legacy receipt without an itemized payment. Zero is a valid credit.
+        public int? VerdictPayout { get; internal set; }
         public OnboardingStep Onboarding = OnboardingStep.TalkToVeronika;
 
         [Header("Weapons, Upgrades & Skins")]
@@ -883,6 +886,45 @@ namespace HowToVibeCoder.Core
         public bool WestUnlocked => MetVeronika && (HasWeapon(WeaponType.CaptureNet) || Onboarding >= OnboardingStep.ActivateBait);
         public bool EastUnlocked => Onboarding >= OnboardingStep.SeatFirstGalley || TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;
         public bool NorthUnlocked => HasSolderingIron && HasElevatorKeycard;
+        internal bool TeachingDeskCatch => CurrentFloor == 1 && MetVeronika && !EastUnlocked &&
+            HasWeapon(WeaponType.CaptureNet) && FreeWifiBaitActive && ActiveBaitOrigin == WifiBaitOrigin.Desk;
+
+        // A stray net catch isn't a new mission. Keep the tracker prominent for
+        // the first deposit, or when cashing in would actually unlock a purchase.
+        internal bool NeedsTrackerVisit
+        {
+            get
+            {
+                if (CurrentFloor != 1 || NorthUnlocked || CarriedCoder || !MetVeronika) return false;
+                if (InOutage) return true;
+                if (PocketFrogCount <= 0) return false;
+                if (Onboarding <= OnboardingStep.DepositFrogs) return true;
+                bool covers(int price) => Cash < price && PocketFrogPayout >= price - Cash;
+                if (!WestUnlocked)
+                {
+                    int netPrice = GetEffectivePrice(WeaponCatalog[0]);
+                    return Cash < netPrice && (covers(netPrice) || _microGrantCooldown <= 0f);
+                }
+                if (SuggestedShopItem >= 0) return false;
+                if (!HasSolderingIron && (TotalCodersSoldToHr > 0 || SeatedCodersCount > 0 || HasElevatorKeycard)
+                    && covers(GetEffectivePrice(WeaponCatalog[2]))) return true;
+                return !HasElevatorKeycard && covers(CurrentKeycardPrice);
+            }
+        }
+
+        // The shop and the objective must agree, including after a grant or a load.
+        internal int SuggestedShopItem
+        {
+            get
+            {
+                if (CurrentFloor != 1 || !MetVeronika || NorthUnlocked) return -1;
+                if (!HasElevatorKeycard && Cash >= CurrentKeycardPrice) return WeaponCatalog.Length;
+                if (!HasSolderingIron && (TotalCodersSoldToHr > 0 || SeatedCodersCount > 0 || HasElevatorKeycard)
+                    && Cash >= GetEffectivePrice(WeaponCatalog[2])) return 2;
+                if (Onboarding >= OnboardingStep.BuyNet && !HasWeapon(WeaponType.CaptureNet) && !WestUnlocked) return 0;
+                return -1;
+            }
+        }
         private int _earningsSinceAcceptance;
         [Serializable]
         public sealed class ContractSaveState
@@ -1029,11 +1071,14 @@ namespace HowToVibeCoder.Core
             RequestBanner(LocalizationDB.T("Оборона сорвана. Контракт можно взять повторно.", "Defense failed. You can accept the contract again."));
         }
 
+        public int ContractRewardNow(int index) => RoundPositivePayout(
+            ComputeActivePayout(Contracts[index].BaseReward, true) * GetActivePassiveStats().ContractPayoutMultiplier);
+
         private void CompleteContract()
         {
             int index = ActiveContractIndex;
             var passives = GetActivePassiveStats();
-            int reward = RoundPositivePayout(ComputeActivePayout(Contracts[index].BaseReward, true) * passives.ContractPayoutMultiplier);
+            int reward = ContractRewardNow(index);
             ClearActiveContract();
             CompletedMask |= 1 << index;
             CompletedContracts++;
@@ -1043,7 +1088,7 @@ namespace HowToVibeCoder.Core
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 1);
         }
 
-        public string ContractProgress()
+        public string ContractProgress(bool compact = false)
         {
             if (ActiveContractIndex < 0) return "";
             string progress = ActiveContractIndex switch
@@ -1051,11 +1096,18 @@ namespace HowToVibeCoder.Core
                 0 => LocalizationDB.FormatT("Столы {0}/2   Заработано ${1}/450", "Desks {0}/2   Earned ${1}/450", SeatedCodersCount, TotalEarned),
                 1 => LocalizationDB.FormatT("Кадр Rare+ при СБ <45   СБ {0:0}", "Rare+ coder at SEC <45   SEC {0:0}", SecurityLevel),
                 2 => LocalizationDB.FormatT("Крипто-бро или доход ${0}/400", "Crypto-Bro or earn ${0}/400", _earningsSinceAcceptance),
+                3 when !WestUnlocked => LocalizationDB.T("Открой западное крыло", "Open the west wing", "打开西翼"),
                 3 => InDefenseZone
                     ? LocalizationDB.FormatT("Оборона {0:0}/45 с", "Defense {0:0}/45s", DefenseElapsed)
                     : LocalizationDB.T("Иди к столам западного крыла", "Head to the West Wing desks"),
+                _ when !NorthUnlocked => LocalizationDB.T("Нужны паяльник и пропуск", "Iron and pass required", "需要电烙铁和通行证"),
                 _ => LocalizationDB.T("Перепаять северный щиток", "Solder the North Elevator panel")
             };
+            if (compact)
+            {
+                int seconds = Mathf.Max(0, Mathf.CeilToInt(ActiveContractTimer));
+                return $"{seconds / 60}:{seconds % 60:00}    {progress}";
+            }
             return LocalizationDB.FormatT("{0}: {1}   {2} с", "{0}: {1}   {2}s",
                 LocalizationDB.Tr(Contracts[ActiveContractIndex].TitleRu), progress, Mathf.CeilToInt(ActiveContractTimer));
         }
@@ -1215,19 +1267,25 @@ namespace HowToVibeCoder.Core
             }
             OnWeaponUnlocked?.Invoke(wt);
             OnEconomyChanged?.Invoke();
-            RequestBanner(LocalizationDB.FormatT("Куплено: {0}", "Purchased: {0}", LocalizationDB.Tr(WeaponCatalog[catalogIndex].TitleRu)), 2.6f);
+            if (CurrentFloor == 1 && wt == WeaponType.CaptureNet && !EastUnlocked)
+                RequestBanner(LocalizationDB.T(
+                    "Вероника: За пропуск придётся поработать. Мне нужны кодеры. Они на бесплатный Wi-Fi сбегаются.",
+                    "Veronika: You’ll have to earn that pass. I need coders. Free Wi-Fi brings them running.",
+                    "维罗妮卡：通行证得靠干活来挣。我缺程序员，免费 Wi-Fi 一开他们就来了。"), 5.2f);
+            else
+                RequestBanner(LocalizationDB.FormatT("Куплено: {0}", "Purchased: {0}", LocalizationDB.Tr(WeaponCatalog[catalogIndex].TitleRu)), 2.6f);
             if (wt == WeaponType.SolderingIron)
             {
                 TryTriggerStoryBeat(1 << 4, LocalizationDB.T(
-                    "Герой: Паяльник в кармане! Старый добрый аргумент — и щиток лифта вскроет, и щит босса прожжёт.",
-                    "Hero: Soldering iron secured! Good old argument — opens the lift panel and melts boss shields.",
-                    "主角：电烙铁到手！老派硬道理——既能焊电梯面板，又能烧穿 Boss 护盾。"), 4.2f, queue: true);
+                    "Петрович: На ручке мои инициалы. Всю мастерскую по этажам растащили?",
+                    "Petrovich: My initials on the handle. Did they split my whole workshop between floors?",
+                    "彼得罗维奇：把手上还刻着我的名字。他们把我的车间拆散，分到各层了？"), 3.8f, queue: true);
                 if (HasElevatorKeycard)
                 {
                     TryTriggerStoryBeat(1 << 5, LocalizationDB.T(
-                        "Вероника: Шлюз СБ щёлкнул — Техчасть на севере открыта! Дуй к лифту паять щиток, только осторожнее с ИИ-Агентом!",
-                        "Veronika: Security airlock unlocked — North Tech Section is open! Solder the elevator panel, and watch out for the AI Agent!",
-                        "维罗妮卡：安保气闸开了——北侧技术区已解锁！快去焊电梯面板，小心 AI 特工！"), 4.8f, queue: true);
+                        "Вероника: Теперь вас пустят в техчасть. Щиток слева от северного лифта.",
+                        "Veronika: You can get into Maintenance now. The panel’s left of the north lift.",
+                        "维罗妮卡：现在可以进技术区了。控制箱在北边电梯的左侧。"), 4f, queue: true);
                 }
             }
             return true;
@@ -1242,9 +1300,9 @@ namespace HowToVibeCoder.Core
             if (HasSolderingIron)
             {
                 TryTriggerStoryBeat(1 << 5, LocalizationDB.T(
-                    "Вероника: Пропуск СБ прошит, шлюз Техчасти открыт! Беги к северному лифту паять щиток — там сидит тот, кто вырубил этаж!",
-                    "Veronika: Security Pass flashed — Tech Section airlock is open! Sprint to the North Elevator and solder the panel!",
-                    "维罗妮卡：门禁卡已刷好，技术区气闸已开！冲去北电梯焊控制箱吧！"), 4.8f, queue: false);
+                    "Вероника: Пропуск ваш. В техчасти найдите щиток слева от северного лифта.",
+                    "Veronika: Here’s your pass. In Maintenance, look left of the north lift for the panel.",
+                    "维罗妮卡：拿好通行证。去技术区，控制箱在北边电梯的左侧。"), 4f, queue: false);
             }
             else
             {
@@ -1352,6 +1410,15 @@ namespace HowToVibeCoder.Core
             OnOnboardingChanged?.Invoke(step);
         }
 
+        private (int reward, int credit) VerdictPayment(AgentVerdict verdict)
+        {
+            int basis = verdict == AgentVerdict.Contained ? 1500 : verdict == AgentVerdict.Released ? 900 : 0;
+            int reward = ComputeActivePayout(basis, false);
+            return (reward, AddClamped(Cash, reward) - Cash);
+        }
+
+        public int QuoteBossVerdict(AgentVerdict verdict) => VerdictPayment(verdict).credit;
+
         public void ApplyBossVerdict(AgentVerdict verdict)
         {
             if (CurrentFloor != 1 || (verdict != AgentVerdict.Contained && verdict != AgentVerdict.Released)) return;
@@ -1364,25 +1431,16 @@ namespace HowToVibeCoder.Core
             if (!BossDefeated && !BossEscapedPursuit) return;
             Verdict = verdict;
             IsFloor2Unlocked = true;
-            if (verdict == AgentVerdict.Contained)
-            {
-                int reward = ComputeActivePayout(1500, false);
-                AddCash(reward, LocalizationDB.T("Протокол контейнирования", "Containment protocol"));
-                TryTriggerStoryBeat(1 << 7, LocalizationDB.FormatT(
-                    "Герой: В банку его, под замок! +${0} премии — лифт наш, едем на 2-й этаж!",
-                    "Hero: Sealed in the vault! +${0} bonus — lift is ours, heading up to Floor 2!",
-                    reward), 4.6f, queue: false);
-            }
-            else if (verdict == AgentVerdict.Released)
-            {
-                SecurityLevel = 0f;
-                int reward = ComputeActivePayout(900, false);
-                AddCash(reward, LocalizationDB.T("Тревога СБ сброшена", "Security alert wiped"));
-                TryTriggerStoryBeat(1 << 7, LocalizationDB.FormatT(
-                    "Герой: Отпустил железного — зато СБ обнулил и +${0} накинул. Посмотрим, где всплывёт на 2-м этаже!",
-                    "Hero: Let the tin can loose — wiped security alert and pocketed +${0}. See you on Floor 2!",
-                    reward), 4.6f, queue: false);
-            }
+            bool contained = verdict == AgentVerdict.Contained;
+            if (!contained) SecurityLevel = 0f;
+            // AddCash can synchronously pay a contract too. Capture just this line before dispatch.
+            var payment = VerdictPayment(verdict);
+            VerdictPayout = payment.credit;
+            AddCash(payment.reward, contained
+                ? LocalizationDB.T("Протокол контейнирования", "Containment protocol", "收容协议")
+                : LocalizationDB.T("Тревога СБ сброшена", "Security alert wiped", "安保警报已解除"));
+            TryTriggerStoryBeat(1 << 7, LocalizationDB.T("Петрович: Подписал.", "Petrovich: Signed.", "彼得罗维奇：签好了。")
+                + " +$" + payment.credit, 4.6f, queue: false);
             SetScreen(GameScreen.Victory);
         }
 
@@ -1394,23 +1452,52 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        private static string NorthLiftDirections()
+        {
+            var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
+            if (player)
+            {
+                var pos = player.transform.position;
+                if (pos.y < -.34f)
+                    return LocalizationDB.T("Поднимись в холл. Ищи указатель «Северный лифт».",
+                        "Go upstairs to the lobby. Look for the North Lift sign.", "上楼到大厅，寻找北侧电梯的指示牌。");
+                if (pos.z > -7.5f)
+                {
+                    if (Mathf.Abs(pos.x) > 4f || pos.z < 0f)
+                        return LocalizationDB.T("Пройди через зелёный шлюз к северному лифту.",
+                            "Go through the green gate to the north lift.", "穿过绿色闸门前往北侧电梯。");
+                    return LocalizationDB.T("Нужен северный лифт. Обойди шахту со стороны оранжевого KYC.",
+                        "Find the north lift. Go around the shaft past the orange KYC desk.", "绕过橙色 KYC 机台，前往井道背面的北侧电梯。");
+                }
+                if (Mathf.Abs(pos.x) > 4f)
+                    return LocalizationDB.T("Поверни к центру зала. Ищи искры у лифта.",
+                        "Turn toward the middle of the hall. Look for sparks by the lift.", "转向大厅中央，寻找电梯旁的火花。");
+            }
+            return LocalizationDB.T("Открой щиток слева от дверей [E]. Припаяй четыре контакта.",
+                "Open the panel left of the doors [E]. Solder all four pins.", "打开电梯门左侧的控制箱 [E]，焊好四个触点。");
+        }
+
         public string GetCurrentObjectiveText()
         {
             if (CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? string.Empty;
             if (IsFloor2Unlocked && Verdict != AgentVerdict.Pending)
-                return LocalizationDB.T("Войди в северный лифт — отдел кадров ждёт наверху.", "Enter the north lift — HR awaits upstairs.", "进入北翼电梯——楼上是人事部。");
+                return LocalizationDB.T("Садись в северный лифт. На втором этаже найди Алису.", "Take the north lift. Find Alice on Floor 2.", "乘北侧电梯上二楼，找到爱丽丝。");
             if (BossDefeated || BossEscapedPursuit)
                 return LocalizationDB.T("Выбери вердикт для ИИ-Агента v0.1.", "Choose a verdict for AI Agent v0.1.", "为 AI 特工 v0.1 做出裁决。");
             if (ElevatorRepaired || (ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive))
-                return LocalizationDB.T("Одолей ИИ-Агента v0.1 или прорвись в лифт!", "Defeat AI Agent v0.1 or break into the lift!", "击败 AI 特工 v0.1 或冲进电梯！");
-            if (ActiveContractIndex >= 0) return ContractProgress();
+                return LocalizationDB.T("Разберись с ИИ-Агентом у северного лифта.", "Face the AI Agent at the north lift.", "应对北侧电梯前的 AI 特工。");
 
             // Read the live facts, not just the tutorial ordinal: the player can use G
             // before meeting HR, drop a coder, load mid-lure or skip the net entirely.
             if (CarriedCoder)
-                return LocalizationDB.T("Отнеси кодера Веронике [E] или посади за свободный стол на западе.",
-                    "Bring the coder to Veronika [E] or seat them at a free desk in the west wing.",
-                    "把程序员带给维罗妮卡 [E]，或安排到西翼的空工位上。");
+            {
+                string hr = CarriedCoder is VibeCoderNPC hire && hire.IsShiny
+                    ? LocalizationDB.T("К Веронике [E]: деньги и крутилка.", "Veronika [E]: cash and a spin.", "送到维罗妮卡处 [E]：现金和转盘机会。")
+                    : LocalizationDB.T("К Веронике [E]: разовая выплата.", "Veronika [E]: one-time payout.", "送到维罗妮卡处 [E]：一次性报酬。");
+                return hr + "\n" + (InteractableStation.HasVacantDesk
+                    ? LocalizationDB.T("За стол на западе [E]: +$75 и доход.", "West desk [E]: +$75 and steady income.", "西翼工位 [E]：+$75 和持续收入。")
+                    : LocalizationDB.T("На западе все места заняты.", "All west desks are taken.", "西翼已无空位。"));
+            }
             switch (ArrivalStage)
             {
                 case Arrival.Lobby:
@@ -1429,27 +1516,26 @@ namespace HowToVibeCoder.Core
             if (VeronikaBoothController.Instance && VeronikaBoothController.Instance.ExplainingLift)
                 return LocalizationDB.T("Узнай у Вероники, как попасть наверх.",
                     "Ask Veronika how to get upstairs.", "问问维罗妮卡怎么上楼。");
-            if (NorthUnlocked)
-                return LocalizationDB.T("У северного лифта открой щиток [E] и припаяй четыре контакта.",
-                    "Open the panel at the north lift [E] and solder all four pins.",
-                    "打开北侧电梯的控制箱 [E]，焊好四个触点。");
+            if (NorthUnlocked) return NorthLiftDirections();
             if (InOutage)
                 return LocalizationDB.T("Устрани аварию P1 в Баг-трекере у ресепшена [E].",
                     "Fix the P1 outage at the Bug Tracker by reception [E].", "在前台旁的漏洞追踪器修复 P1 故障 [E]。");
-            if (PocketFrogCount > 0)
+            if (NeedsTrackerVisit)
                 return LocalizationDB.T("Сдай улов [E] в баг-трекер слева от стойки, рядом с доской.",
                     "Deposit the catch [E] by the board to the left of the HR desk.", "在前台左侧白板旁的追踪器提交漏洞蛙 [E]。");
 
             bool handled = TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;
-            if (!HasElevatorKeycard && Cash >= CurrentKeycardPrice)
+            int purchase = SuggestedShopItem;
+            if (purchase == WeaponCatalog.Length)
                 return LocalizationDB.T("Купи пропуск СБ у Вероники [E].", "Buy a Security Pass from Veronika [E].",
                     "找维罗妮卡购买安保通行证 [E]。");
-            if (!HasSolderingIron && (handled || HasElevatorKeycard) && Cash >= GetEffectivePrice(WeaponCatalog[2]))
+            if (purchase == 2)
                 return LocalizationDB.T("Купи паяльник у Вероники [E].", "Buy a soldering iron from Veronika [E].",
                     "找维罗妮卡购买电烙铁 [E]。");
 
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             bool available = false;
+            bool nearLaptop = false;
             for (int i = 0; coders != null && i < coders.Count; i++)
             {
                 var coder = coders[i];
@@ -1458,13 +1544,24 @@ namespace HowToVibeCoder.Core
                     return LocalizationDB.T("Подойди к оглушённому кодеру и возьми его [E].",
                         "Approach the stunned coder and pick them up [E].", "靠近被击晕的程序员，按 [E] 抱起。");
                 available = true;
+                if (coder.State == CoderAIState.LuredAtBait &&
+                    (coder.transform.position - ActiveBaitPosition).sqrMagnitude <= 9f) nearLaptop = true;
             }
             if (!available && FreeWifiBaitActive)
             {
                 var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
-                if (player && VibeCoderManager.TooCloseToBait(player.transform.position, ActiveBaitPosition))
-                    return LocalizationDB.T("Отойди от приманки на 7,5 м, чтобы кодеры вышли.",
-                        "Move 7.5 m away from the bait to draw the coders out.", "离诱饵至少 7.5 米，程序员才会出来。");
+                float gap = player ? VibeCoderManager.RetreatRemaining(player.transform.position, ActiveBaitPosition) : 0f;
+                if (gap > 0f)
+                {
+                    // Round up: the last step must never read "0 m" before the spawn.
+                    int metres = Mathf.CeilToInt(gap);
+                    return string.Format(ActiveBaitOrigin == WifiBaitOrigin.Desk
+                        ? LocalizationDB.T("Wi-Fi включён. Отойди к кофе ещё на {0} м,\nчтобы кодер вышел к ноутбуку.",
+                            "Wi-Fi is on. Back up {0} m toward the coffee bar\nto draw a coder to the laptop.",
+                            "Wi-Fi 已开启。朝咖啡机再退 {0} 米，\n程序员就会走向笔记本。")
+                        : LocalizationDB.T("Отойди от приманки ещё на {0} м,\nчтобы вышел кодер.",
+                            "Back away another {0} m from the bait\nto draw a coder out.", "离诱饵再远 {0} 米，程序员就会出来。"), metres);
+                }
                 return LocalizationDB.T("Дождись кодера у приманки. Не подходи, пока он не выйдет.",
                     "Watch the bait. Keep your distance until a coder comes out.", "盯住诱饵，等程序员出来再靠近。");
             }
@@ -1476,6 +1573,12 @@ namespace HowToVibeCoder.Core
                 if (Onboarding >= OnboardingStep.BuyNet && _microGrantCooldown <= 0f)
                     return LocalizationDB.T("Открой магазин у Вероники [E]. Гранта HR хватит на сачок.",
                         "Open Veronika’s shop [E]. The HR grant covers a net.", "打开维罗妮卡的商店 [E]。人事补贴足够买捕网。");
+                if (Onboarding >= OnboardingStep.BuyNet && _microGrantCooldown > 0f)
+                    return BaitStock > 0
+                        ? LocalizationDB.T("Сачок подождёт. Поставь Wi-Fi в холле [G].",
+                            "Skip the net for now. Set Wi-Fi bait in the lobby [G].", "先不用捕网。在大厅放置 Wi-Fi 诱饵 [G]。")
+                        : LocalizationDB.T("Забери бесплатную приманку у Вероники [E].",
+                            "Get free bait from Veronika [E].", "找维罗妮卡免费领取诱饵 [E]。");
                 if (BugFrogManager.Instance && BugFrogManager.Instance.HasDeskFrog)
                     return LocalizationDB.T("Наведи прицел на жабыча на стойке и нажми [E].",
                         "Aim at the bug-frog on the HR counter and press [E].", "瞄准前台柜台上的漏洞蛙，按 [E] 抓住。");
@@ -1495,11 +1598,29 @@ namespace HowToVibeCoder.Core
                         "Restock bait at Veronika’s desk [E].", "找维罗妮卡补充诱饵 [E]。");
             }
             if (handled && !HasElevatorKeycard)
-                return string.Format(LocalizationDB.T("Пропуск СБ: ${0}. Сдавай кодеров Веронике или бери контракты.",
-                    "Security Pass: ${0}. Bring coders to Veronika or take contracts.",
-                    "安保通行证：${0}。把程序员带给维罗妮卡，或接取合同。"), CurrentKeycardPrice);
-            return LocalizationDB.T("Оглуши кодера у приманки [ЛКМ], затем возьми его [E].",
-                "Stun a coder by the bait [LMB], then pick them up [E].", "在诱饵旁击晕程序员 [左键]，然后按 [E] 抱起。");
+            {
+                bool guru = !HasGuruAccessChip && FloorThreatDirector.Instance && FloorThreatDirector.Instance.Guru;
+                return string.Format(guru
+                    ? LocalizationDB.T("До пропуска не хватает ${0}.\nЧип Гуру снизит цену вдвое.",
+                        "You need ${0} more for the pass.\nThe Guru’s chip halves its price.", "通行证还差 ${0}。\n大师的芯片能让价格减半。")
+                    : LocalizationDB.T("До пропуска не хватает ${0}.\nПриводи кодеров к Веронике за деньги.",
+                        "You need ${0} more for the pass.\nBring coders to Veronika for cash.", "通行证还差 ${0}。\n把程序员带给维罗妮卡换钱。"),
+                    CurrentKeycardPrice - Cash);
+            }
+            if (HasWeapon(WeaponType.CaptureNet))
+            {
+                var gear = HowToVibeCoder.Player.WeaponSystem.Instance;
+                if (!gear || gear.EquippedWeapon != WeaponType.CaptureNet)
+                    return LocalizationDB.T("Достань сачок [1] и подойди к кодеру.",
+                        "Equip your net [1] and approach a coder.", "装备捕网 [1]，靠近程序员。");
+                return TeachingDeskCatch && nearLaptop
+                    ? LocalizationDB.T("Подойди к кодеру у ЯблоБука.\nВзмахни сачком несколько раз [ЛКМ].",
+                        "Approach the coder by the laptop.\nSwing the net a few times [LMB].", "靠近笔记本旁的程序员。\n连续挥网几次 [左键]。")
+                    : LocalizationDB.T("Подойди к кодеру вплотную.\nВзмахни сачком несколько раз [ЛКМ].",
+                        "Get close to a coder.\nSwing the net a few times [LMB].", "靠近程序员。\n连续挥网几次 [左键]。");
+            }
+            return LocalizationDB.T("Подойди к кодеру. Бей ремнём [2] [ЛКМ],\nпока он не оглушён.",
+                "Get close to a coder. Swing the belt [2] [LMB]\nuntil stunned.", "靠近程序员。挥动皮带 [2] [左键]，直到他被击晕。");
         }
     }
 }

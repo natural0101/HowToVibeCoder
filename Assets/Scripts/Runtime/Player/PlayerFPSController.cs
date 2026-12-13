@@ -153,6 +153,7 @@ namespace HowToVibeCoder.Player
         // Start on Ground Floor (Y=-3.80m) inside the wrecked street entry hall — climb the tech stairs up to Floor 1!
         public static readonly Vector3 LobbyRespawn = new Vector3(-8.40f, -3.75f, -2.00f);
         public static readonly Vector3 Floor1FoyerPoint = new Vector3(-2.10f, 0.05f, 1.85f);
+        public static readonly Vector3 ReceptionRecovery = new Vector3(0f, .08f, 8f);
 
         public void TeleportToEntranceSpawn()
         {
@@ -1478,6 +1479,7 @@ namespace HowToVibeCoder.Player
             gsm.FailDefense();
             if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.ClearRaid();
             if (ElevatorBossController.Instance) ElevatorBossController.Instance.ResetAfterKnockout();
+            if (gsm.CurrentFloor == 1) VibeCoderNPC.EndOfficeChase(gameObject.scene);
             if (HowToVibeCoder.Floor2.Floor2Director.Instance) HowToVibeCoder.Floor2.Floor2Director.Instance.HandleKnockout();
             CampaignProgress.Active?.HandleKnockout();
             gsm.SetScreen(GameScreen.Knockout);
@@ -1525,9 +1527,17 @@ namespace HowToVibeCoder.Player
             Stamina = MaxStamina;
             gsm.CoffeeCharges = 2;
             var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
-            Relocate(CampaignProgress.Active?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn),
+            // After reporting to HR the player is already upstairs. Never send
+            // them back through the basement tutorial facing the street.
+            if (gsm.CurrentFloor == 1)
+            {
+                if (gsm.MetVeronika) Relocate(ReceptionRecovery, 0f, 2f);
+                else Relocate(LobbyRespawn, 90f, 0f);
+            }
+            else Relocate(CampaignProgress.Active?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn),
                 CurrentYaw, CurrentPitch);
             gsm.SetScreen(GameScreen.Playing);
+            if (gsm.CurrentFloor == 1) return;
             gsm.RequestBanner(LocalizationDB.T("Медпункт HR: снаряжение при тебе. Смена продолжается.", "HR Medical: your gear is intact. Shift continues."));
         }
 

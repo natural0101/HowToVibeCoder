@@ -245,7 +245,7 @@ namespace HowToVibeCoder.Entities
             _nextBurnVoiceTime = 0f;
             IsShiny = isShiny;
             IsThrown = false;
-            _abilityCooldown = UnityEngine.Random.Range(2.4f, 4.2f);
+            ResetAbilityDelay();
             _abilityLineIndex = UnityEngine.Random.Range(0, 3);
             if (guru)
             {
@@ -1440,6 +1440,43 @@ namespace HowToVibeCoder.Entities
             for (int k = 0; k < 8; k++) UpdateArticulatedPose(dt);
         }
 
+        private void ResetAbilityDelay() => _abilityCooldown = UnityEngine.Random.Range(2.4f, 4.2f);
+
+        internal static void EndOfficeChase(UnityEngine.SceneManagement.Scene floor)
+        {
+            // A knockout ends the pursuit. Don't let a pending throw retarget
+            // reception on the first frame back or carry a meeting across it.
+            _nextOfficeLine = 0f;
+            Clear<OfficeProjectile3D>();
+            Clear<UrgentDailyAuraRing>();
+            Clear<CryptoCoinDecoy>();
+            foreach (var npc in FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None))
+            {
+                if (npc.gameObject.scene != floor || npc.IsEnforcer || npc.IsGuru ||
+                    npc.IsThrown || npc.State == CoderAIState.SeatedAtDesk ||
+                    npc.State == CoderAIState.Subdued || npc.State == CoderAIState.Carried) continue;
+                npc._isWindingUpThrow = false;
+                npc._throwWindupTimer = 0f;
+                npc._throwCue.Hide();
+                npc.ClearActiveClassBuffs();
+                npc.ResetAbilityDelay();
+                npc._throwCooldown = npc._abilityCooldown;
+                if (npc.State is not (CoderAIState.Combat or CoderAIState.Fleeing)) continue;
+                npc.State = CoderAIState.Patrolling;
+                npc.PickNextPatrolPoint();
+            }
+
+            void Clear<T>() where T : Component
+            {
+                foreach (var effect in FindObjectsByType<T>(FindObjectsSortMode.None))
+                {
+                    if (effect.gameObject.scene != floor) continue;
+                    effect.gameObject.SetActive(false);
+                    Destroy(effect.gameObject);
+                }
+            }
+        }
+
         private void TickPatrol(GameStateManager gsm, float dt)
         {
             if (gsm.FreeWifiBaitActive)
@@ -1529,17 +1566,21 @@ namespace HowToVibeCoder.Entities
                         string baitLine = (_abilityLineIndex++ % 2 == 0)
                             ? LocalizationDB.T("О, БЕСПЛАТНЫЙ ВАЙФАЙ!..", "FREE WI-FI!..")
                             : LocalizationDB.T("РАФ НА КОКОСОВОМ?!", "COCONUT LATTE?!");
-                        CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.45f, baitLine, 2.0f);
+                        Speak(transform.position + Vector3.up * 2.45f, baitLine, 2.0f);
                     }
 
                     var player = PlayerFPSController.Instance;
-                    if (player != null && Vector3.Distance(transform.position, player.transform.position) < 4.2f)
+                    // A first-time visitor cannot reach 3.35 m if the trainee
+                    // always bolts at 4.2 m. The first desk lure holds their
+                    // attention until contact. Taking damage still breaks it.
+                    if (!gsm.TeachingDeskCatch && player != null &&
+                        Vector3.Distance(transform.position, player.transform.position) < 4.2f)
                     {
                         _baitResistance = 6f;
                         State = CoderAIState.Fleeing;
                         _juniorStumbleTimer = 0.35f;
                         _flinchT = 0.7f;
-                        CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                        Speak(
                             transform.position + Vector3.up * 2.50f,
                             LocalizationDB.T("ААА! МЕНЯ СПАЛИЛИ!", "AAAH! SPOTTED!"),
                             1.9f);
@@ -1600,7 +1641,7 @@ namespace HowToVibeCoder.Entities
                         _juniorStumbleTimer = 0.55f;
                         _flinchT = 0.85f;
                         CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 0.15f, Vector3.up, 8, new Color(0.92f, 0.86f, 0.72f));
-                        CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                        Speak(
                             transform.position + Vector3.up * 2.45f,
                             LocalizationDB.T("ОЙ, СПОТКНУЛСЯ!", "WHOA, TRIPPED!"),
                             1.8f);
@@ -1631,14 +1672,14 @@ namespace HowToVibeCoder.Entities
             _cryptoStrafeSign = UnityEngine.Random.value < 0.5f ? 1f : -1f;
             CryptoCoinDecoy.Spawn(transform.position + Vector3.up * 0.72f);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 0.9f, Vector3.up, 14, new Color(1f, 0.84f, 0.24f));
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(
+            Speak(
                 transform.position + Vector3.up * 2.55f,
                 LocalizationDB.T("ТУ ЗЕ МУН! НЕ ДОГОНИШЬ!", "TO THE MOON! CAN'T CATCH ME!"),
                 2.2f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("tarot_cash", transform.position, 0.78f, 1.35f);
         }
 
-        private void AlertAndRallyNearbyCoders(PlayerFPSController player)
+        private void AlertAndRallyNearbyCoders(PlayerFPSController player, bool announce = true)
         {
             if (_teamLeadRallyCooldown > 0f || IsGuru || IsEnforcer) return;
             _teamLeadRallyCooldown = 5.5f;
@@ -1673,10 +1714,11 @@ namespace HowToVibeCoder.Entities
             }
 
             CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position, 4.2f, 0.45f);
+            if (!announce) return;
             string rallyText = affected > 0
                 ? LocalizationDB.T("ВСЕМ НА СИНК! РАЗБЕГАЙСЯ!", "ALL HANDS ALERT! SCATTER!")
                 : LocalizationDB.T("КОЛЛЕГИ, ТРЕВОГА! В ДЖИРУ!", "TEAM, ALERT! LOG IT IN JIRA!");
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, rallyText, 2.5f);
+            Speak(transform.position + Vector3.up * 2.55f, rallyText, 2.5f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("anxiety_alarm", transform.position, 0.78f, 1.15f);
         }
 
@@ -2188,6 +2230,11 @@ namespace HowToVibeCoder.Entities
                 return false;
 
             _baitResistance = 8f;
+            // Use the junior's existing stumble while caught in the mesh.
+            // The learner must still aim and connect every swing.
+            bool tangled = info.Kind == DamageKind.Net && Species.Archetype == CoderArchetype.JuniorPrompter &&
+                GameStateManager.Instance && GameStateManager.Instance.TeachingDeskCatch;
+            if (tangled) _juniorStumbleTimer = .85f;
             float egoDamage = info.Amount * Mathf.Max(1f, info.EgoBreakMultiplier);
             // Keep BareHands punch exact 1.00 damage (ArmorPiercing >= 0.99f bypasses 0.65 multiplier)
             float hpLoss = info.ArmorPiercing >= 0.99f ? info.Amount : info.Amount * 0.65f;
@@ -2213,7 +2260,7 @@ namespace HowToVibeCoder.Entities
             if (!thermalContact)
             {
                 _flinchT = 1f;
-                _knockbackVel = new Vector3(info.HitDirection.x, 0f, info.HitDirection.z).normalized * 5.2f;
+                _knockbackVel = new Vector3(info.HitDirection.x, 0f, info.HitDirection.z).normalized * (tangled ? 1f : 5.2f);
             }
             PlayDamageVoice(thermalContact);
 
@@ -2270,6 +2317,10 @@ namespace HowToVibeCoder.Entities
             State = CoderAIState.Subdued;
             _knockbackVel = Vector3.zero;
             StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.9f, 0.78f);
+            // The first-floor card already changes from pickup to delivery on E.
+            // A timed pickup banner would still be visible while carrying the hire.
+            if (GameStateManager.Instance && GameStateManager.Instance.CurrentFloor == 1 &&
+                !IsEnforcer && !IsGuru) return;
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.FormatT("{0} сломлен! Подойди и забери по NDA [E].", "{0} subdued! Press [E] to capture via NDA.", LocalizationDB.Tr(Species.NameRu)),
                 2.8f);
@@ -2572,6 +2623,7 @@ namespace HowToVibeCoder.Entities
             if (IsGuru || IsEnforcer || IsThrown) return;
             if (_abilityCooldown > 0f || player == null) return;
             if (distToPlayer > 13.5f) return;
+            if (Species.Archetype == CoderArchetype.JuniorPrompter && !HasLineOfFire(player)) return;
 
             _abilityCooldown = UnityEngine.Random.Range(6.5f, 9.5f);
             int idx = _abilityLineIndex++ % 3;
@@ -2622,10 +2674,31 @@ namespace HowToVibeCoder.Entities
             }
 
             string line = LocalizationDB.T(JuniorLinesRu[lineIdx], JuniorLinesEn[lineIdx]);
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.5f);
+            Speak(transform.position + Vector3.up * 2.55f, line, 2.5f);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(spawnPos, toPlayer, 10, new Color(1f, 0.62f, 0.22f));
             StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.85f, 1.48f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("water_splash", spawnPos, 0.55f, 1.35f);
+        }
+
+        // A single, visible speaker gets the floor. Never queue stale reactions:
+        // the player may already be carrying the speaker when the line appears.
+        private static float _nextOfficeLine;
+        private void Speak(Vector3 point, string line, float duration)
+        {
+            var game = GameStateManager.Instance;
+            if (game && game.CurrentFloor == 1)
+            {
+                if (game.CurrentScreen != GameScreen.Playing || Time.time < _nextOfficeLine ||
+                    game.CarriedCoder || (ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive) ||
+                    (VeronikaBoothController.Instance && VeronikaBoothController.Instance.ExplainingLift)) return;
+                var player = PlayerFPSController.Instance;
+                if (!player || !player.PlayerCamera) return;
+                var view = player.PlayerCamera.WorldToViewportPoint(point);
+                if (view.z < 1.7f || view.z > 13f || view.x < .1f || view.x > .9f ||
+                    view.y < .1f || view.y > .96f) return;
+                _nextOfficeLine = Time.time + duration + .25f;
+            }
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(point, line, duration);
         }
 
         private void ExecuteTeamLeadUrgentDaily(PlayerFPSController player, int lineIdx)
@@ -2634,10 +2707,11 @@ namespace HowToVibeCoder.Entities
             Vector3 ringPos = Vector3.Lerp(transform.position, player.transform.position, 0.38f);
             ringPos.y = 0.03f;
             UrgentDailyAuraRing.Spawn(ringPos, 3.2f, 4.5f);
-            AlertAndRallyNearbyCoders(player);
+            // The meeting already has a line and a chime of its own.
+            AlertAndRallyNearbyCoders(player, announce: false);
 
             string line = LocalizationDB.T(TeamLeadLinesRu[lineIdx], TeamLeadLinesEn[lineIdx]);
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.7f);
+            Speak(transform.position + Vector3.up * 2.55f, line, 2.7f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("anxiety_alarm", transform.position, 0.72f, 1.18f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("case_tick", transform.position, 0.78f, 1.05f);
         }
@@ -2653,7 +2727,7 @@ namespace HowToVibeCoder.Entities
             CryptoCoinDecoy.Spawn(transform.position + Vector3.up * 0.72f);
 
             string line = LocalizationDB.T(CryptoBroLinesRu[lineIdx], CryptoBroLinesEn[lineIdx]);
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.6f);
+            Speak(transform.position + Vector3.up * 2.55f, line, 2.6f);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.0f, Vector3.up, 16, new Color(1f, 0.84f, 0.24f));
             StudioAudioSystem.Instance?.PlaySfxAtPoint("tarot_cash", transform.position, 0.82f, 1.32f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("shiny_sparkle", transform.position, 0.75f, 1.15f);
@@ -2686,7 +2760,7 @@ namespace HowToVibeCoder.Entities
             }
 
             string line = LocalizationDB.T(SeniorLinesRu[lineIdx], SeniorLinesEn[lineIdx]);
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.7f);
+            Speak(transform.position + Vector3.up * 2.55f, line, 2.7f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", transform.position, 0.86f, 0.82f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.78f, 0.78f);
         }
@@ -2733,10 +2807,6 @@ namespace HowToVibeCoder.Entities
                 VisualRoot.localScale = Vector3.one * 0.62f;
             }
             StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.9f, 1.15f);
-            gsm.RequestBanner(
-                LocalizationDB.T("Отнеси кадра к Веронике (кэш + HR-крутилка) или посади в Опенспейс (+$75 и +10% к выплатам)!",
-                                 "Bring coder to Veronika (cash + HR Wheel) or seat at Open-Space (+$75 & +10% payouts)!"),
-                3.6f);
             if (gsm.Onboarding <= OnboardingStep.CaptureFirstCoder)
             {
                 gsm.AdvanceOnboarding(OnboardingStep.SeatFirstGalley);
@@ -2966,6 +3036,8 @@ namespace HowToVibeCoder.Entities
     public sealed class UrgentDailyAuraRing : MonoBehaviour
     {
         private static int _activeSlowRefCount;
+        internal static bool IsSlowingPlayer => _activeSlowRefCount > 0;
+        private Material _rimMaterial, _floorMaterial, _plateMaterial;
         private static float _savedWalkSpeed;
         private static float _savedSprintSpeed;
         private static float _savedCrouchSpeed;
@@ -2995,7 +3067,7 @@ namespace HowToVibeCoder.Entities
 
             // Pulsing golden perimeter ring
             _ringLr = gameObject.AddComponent<LineRenderer>();
-            _ringLr.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(2.4f, 1.65f, 0.28f, 0.92f));
+            _ringLr.sharedMaterial = _rimMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(2.4f, 1.65f, 0.28f, 0.92f));
             _ringLr.useWorldSpace = false;
             _ringLr.loop = true;
             _ringLr.positionCount = Segments;
@@ -3018,11 +3090,27 @@ namespace HowToVibeCoder.Entities
             disc.transform.localScale = new Vector3(_radius * 2f, 0.005f, _radius * 2f);
             Destroy(disc.GetComponent<Collider>());
             var discRend = disc.GetComponent<Renderer>();
-            discRend.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(0.85f, 0.56f, 0.08f, 0.20f));
+            discRend.sharedMaterial = _floorMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(0.85f, 0.56f, 0.08f, 0.20f));
             discRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             discRend.receiveShadows = false;
             _discTransform = disc.transform;
 
+            // On F1 a single HUD warning follows the actual debuff, not each ring.
+            if (!GameStateManager.Instance || GameStateManager.Instance.CurrentFloor != 1) CreateWorldLabel();
+
+            var lightGo = new GameObject("DailyAuraLight");
+            lightGo.transform.SetParent(transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0.55f, 0f);
+            _glow = lightGo.AddComponent<Light>();
+            _glow.type = LightType.Point;
+            _glow.color = new Color(1f, 0.78f, 0.24f);
+            _glow.range = _radius * 1.4f;
+            _glow.intensity = 2.4f;
+            _glow.shadows = LightShadows.None;
+        }
+
+        private void CreateWorldLabel()
+        {
             // Floating overhead label "СРОЧНЫЙ ДЕЙЛИК" with crisp dark backing plate (high enough to clear plants/desks)
             var labelGo = new GameObject("DailyAuraLabel");
             labelGo.transform.SetParent(transform, false);
@@ -3051,22 +3139,12 @@ namespace HowToVibeCoder.Entities
             var bgRend = bg.GetComponent<Renderer>();
             if (bgRend != null)
             {
-                var bgMat = new Material(Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit"));
+                var bgMat = _plateMaterial = new Material(Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit"));
                 bgMat.color = new Color(0.06f, 0.04f, 0.04f, 0.92f);
                 bgRend.sharedMaterial = bgMat;
                 bgRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 bgRend.receiveShadows = false;
             }
-
-            var lightGo = new GameObject("DailyAuraLight");
-            lightGo.transform.SetParent(transform, false);
-            lightGo.transform.localPosition = new Vector3(0f, 0.55f, 0f);
-            _glow = lightGo.AddComponent<Light>();
-            _glow.type = LightType.Point;
-            _glow.color = new Color(1f, 0.78f, 0.24f);
-            _glow.range = _radius * 1.4f;
-            _glow.intensity = 2.4f;
-            _glow.shadows = LightShadows.None;
         }
 
         private void Update()
@@ -3133,9 +3211,16 @@ namespace HowToVibeCoder.Entities
             }
         }
 
+        private void OnDisable() => ReleaseSlowIfHeld();
+
         private void OnDestroy()
         {
-            ReleaseSlowIfHeld();
+            foreach (var material in new[] { _rimMaterial, _floorMaterial, _plateMaterial })
+            {
+                if (!material) continue;
+                if (Application.isPlaying) Destroy(material);
+                else DestroyImmediate(material);
+            }
         }
 
         private static void AcquireSlow(PlayerFPSController player)

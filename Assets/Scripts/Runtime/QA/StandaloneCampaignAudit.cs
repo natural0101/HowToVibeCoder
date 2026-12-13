@@ -241,9 +241,9 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
 
-            if (_onlyEntry)
+            if (_onlyAct || _onlyEntry)
             {
-                yield return RunEntryReplay();
+                yield return _onlyAct ? RunVerdictReplay() : RunEntryReplay();
                 if (!_finished) Finish();
                 yield break;
             }
@@ -1056,6 +1056,24 @@ namespace HowToVibeCoder.QA
         private static void CheckEntryLeds(bool lit)
         {
             var hall = Require(GameObject.Find("Floor1_GroundHallAndTechStairs"), "Lobby").transform;
+            foreach (Transform child in hall)
+            {
+                if (!child.gameObject.activeInHierarchy) continue;
+                switch (child.name)
+                {
+                    case "f1_prop_stanchion_belt": case "f1_prop_safety_cone":
+                    case "f1_prop_aframe_repair": case "f1_prop_toolbox":
+                    case "CautionBelt": case "BeltStripe": case "CoiledServiceLead": case "StairLintel":
+                        EntryCheck(false, "obsolete lobby dressing: " + child.name); break;
+                }
+            }
+            if (!FloorFixtureState.IsLiftReady(GameStateManager.Instance))
+            {
+                var ticket = Require(hall.Find("ServiceNotice"), "Lobby ticket");
+                var label = Require(ticket.GetComponentInChildren<TMPro.TextMeshPro>(), "Ticket label");
+                EntryCheck(ticket.gameObject.activeInHierarchy && ticket.GetComponent<BoxCollider>() is { isTrigger: true, enabled: true } &&
+                    label.text == LocalizationDB.T("ЗАЯВКА 17", "TICKET 17", "工单 17"), "ticket missing or spoils the lift failure");
+            }
             var display = Require(hall.Find("lift_indicator_err"), "Lift display");
             var station = Require(hall.Find("lift_call_station"), "Call station");
             var led = Require(Array.Find(display.GetComponentsInChildren<Transform>(true), t => t.name == "LED"), "ERR LED");
@@ -1064,14 +1082,14 @@ namespace HowToVibeCoder.QA
                 "fault display and call station should both be " + (lit ? "on" : "off"));
         }
 
-        private static IEnumerator WaitForEntryScene(int previous)
+        private static IEnumerator WaitForEntryScene(int previous, GameScreen expected = GameScreen.Playing)
         {
             double deadline = Time.realtimeSinceStartupAsDouble + 30;
             while (true)
             {
                 var g = GameStateManager.Instance;
                 if (g && g.gameObject.scene.handle != previous && g.gameObject.scene == SceneManager.GetActiveScene() &&
-                    g.HasStartedShift && !GameSaveSystem.IsLoadPending && g.CurrentScreen == GameScreen.Playing) break;
+                    g.HasStartedShift && !GameSaveSystem.IsLoadPending && g.CurrentScreen == expected) break;
                 if (Time.realtimeSinceStartupAsDouble >= deadline)
                     throw new TimeoutException("F1 entry did not resume in a fresh scene");
                 yield return null;
@@ -1134,7 +1152,7 @@ namespace HowToVibeCoder.QA
         private IEnumerator RunEntryReplay()
         {
             EntryCheck(GameProfile.IsCampaignAudit && !_onlyNonCombatPages, "incompatible audit mode");
-            _report.auditModeNote = "F1 only. Fixed player poses, real raycast and queued E, live counter frog, isolated v5 checkpoints. No pathfinding or full campaign claim.";
+            _report.auditModeNote = "F1 only. Fixed poses, raycast and queued E, counter frog and v5 checkpoints. Staged price boundaries and knockout. No full campaign claim.";
 #if ENABLE_INPUT_SYSTEM
             var background = InputSystem.settings.backgroundBehavior;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -1302,6 +1320,63 @@ namespace HowToVibeCoder.QA
                         "repeat visit did not open shop after Continue");
                     _report.entryChecks.Add(tried ? "called lift, first meeting, Continue" : "stairs first, early frog, Continue");
                 }
+                // Continue the early catch fixture. One frog must be worth one dollar
+                // on either side of the price boundary, independent of style or bonuses.
+                var shift = GameStateManager.Instance;
+                shift.SetScreen(GameScreen.Playing);
+                yield return null;
+                EntryCheck(shift.NeedsTrackerVisit && shift.DepositPocketFrogs() == 1, "wrong initial deposit");
+                shift.Cash = 200;
+                EntryCheck(shift.SuggestedShopItem == 0 && shift.TryBuyWeapon(0), "net not offered");
+                shift.TotalCodersSoldToHr = 1;
+                shift.AddPocketFrog();
+                EntryCheck(!shift.NeedsTrackerVisit && shift.SuggestedShopItem == 2, "optional frog obscured iron");
+                shift.SetScreen(GameScreen.Shop);
+                yield return null;
+                EntryCheck(ActivePage("ExhibitTitle").GetComponent<Text>().text ==
+                    LocalizationDB.Tr(GameStateManager.WeaponCatalog[2].TitleRu).ToUpperInvariant(), "shop did not select iron");
+                shift.SetScreen(GameScreen.Playing);
+                yield return null;
+                EntryCheck(shift.TryBuyWeapon(2), "could not buy iron");
+                shift.Cash = shift.CurrentKeycardPrice - 2;
+                EntryCheck(!shift.NeedsTrackerVisit, "detour for insufficient change");
+                shift.Cash++;
+                EntryCheck(shift.NeedsTrackerVisit, "last dollar not offered");
+                shift.Cash++;
+                EntryCheck(!shift.NeedsTrackerVisit && shift.SuggestedShopItem == GameStateManager.WeaponCatalog.Length,
+                    "optional catch obscured pass");
+                shift.SetScreen(GameScreen.Shop);
+                yield return null;
+                EntryCheck(ActivePage("ExhibitTitle").GetComponent<Text>().text ==
+                    LocalizationDB.Tr(GameStateManager.ElevatorKeycardDef.TitleRu).ToUpperInvariant(), "shop did not select pass");
+                shift.SetScreen(GameScreen.Playing);
+                yield return null;
+                EntryCheck(shift.TryBuyKeycard() && shift.NorthUnlocked, "north access failed");
+                _report.entryChecks.Add("one-dollar tracker boundary, net, iron, pass and actual shop selection");
+
+                var patient = PlayerFPSController.Instance;
+                float speed = patient.WalkSpeed;
+                UrgentDailyAuraRing.Spawn(patient.transform.position);
+                yield return null;
+                yield return null;
+                EntryCheck(UrgentDailyAuraRing.IsSlowingPlayer && patient.WalkSpeed < speed, "missed slow fixture");
+                shift.Cash = 500;
+                int gear = shift.OwnedWeaponsMask;
+                patient.TakeDamage(patient.MaxHealth * 2f, Vector3.zero);
+                yield return null;
+                EntryCheck(shift.CurrentScreen == GameScreen.Knockout && shift.Cash + shift.LastKnockoutFine == 500 &&
+                    !UrgentDailyAuraRing.IsSlowingPlayer && Mathf.Approximately(patient.WalkSpeed, speed),
+                    "knockout kept a daily or lost the fine");
+                int remaining = shift.Cash;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                EntryCheck(shift.CurrentScreen == GameScreen.Playing && patient.Health == patient.MaxHealth &&
+                    Vector3.Distance(patient.transform.position, PlayerFPSController.ReceptionRecovery) < .35f &&
+                    shift.NorthUnlocked && shift.Cash == remaining && gear == shift.OwnedWeaponsMask &&
+                    shift.PocketFrogPayout == 1 && !shift.NeedsTrackerVisit, "unsafe return or repeated fee");
+                _report.entryChecks.Add("HR recovery with Space, no residual slow, preserved inventory and access");
                 _report.saveLoadRoundtripVerified = true;
             }
             finally
@@ -1312,6 +1387,159 @@ namespace HowToVibeCoder.QA
 #else
             throw new InvalidOperationException("F1 input audit requires the Input System");
 #endif
+        }
+
+        private readonly bool _onlyAct =
+            Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewF1Act") >= 0;
+
+        private IEnumerator RunVerdictReplay()
+        {
+            EntryCheck(GameProfile.IsCampaignAudit && _onlyAct && !_onlyEntry && !_onlyNonCombatPages,
+                "refusing to alter a normal profile or mix audit modes");
+            _report.auditModeNote = "F1 only: staged encounter states, real dossier buttons, live rewards, isolated save/load.";
+            string file = Path.Combine(GameProfile.DataPath, "htvc_floor1_save.json");
+            string TextAt(string name) => ActivePage(name).GetComponent<Text>().text;
+            string QuoteAt(string button) => ActivePage(button).transform.Find("VerdictAmount").GetComponent<Text>().text;
+            yield return null;
+            foreach (bool escape in new[] { false, true })
+            {
+                LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+                yield return null;
+                var g = GameStateManager.Instance;
+                int previous = g.HasStartedShift ? g.gameObject.scene.handle : -1;
+                g.StartNewShift(true);
+                yield return WaitForEntryScene(previous);
+                g = GameStateManager.Instance;
+                var boss = Require(ElevatorBossController.Instance, "F1 boss");
+                g.HasElevatorKeycard = true;
+                g.OwnedWeaponsMask |= 1 << (int)WeaponType.SolderingIron;
+                g.SetScreen(GameScreen.SolderingMinigame);
+                yield return null;
+                var back = Require(FindUniqueActiveButton("BtnSolderBack"), "panel back");
+                back.onClick.Invoke();
+                EntryCheck(!g.ElevatorRepaired && g.CurrentScreen == GameScreen.Playing, "cancel before soldering");
+                g.SetScreen(GameScreen.SolderingMinigame);
+                yield return null;
+                for (int i = 0; i < 4; i++)
+                {
+                    var pin = Require(FindUniqueActiveButton("Wire_" + i), "contact");
+                    var label = Require(pin.GetComponentInChildren<Text>(), "contact label");
+                    pin.onClick.Invoke();
+                    float deadline = Time.realtimeSinceStartup + 3f;
+                    while (label.text != "OK" && Time.realtimeSinceStartup < deadline) yield return null;
+                    EntryCheck(label.text == "OK", "pin not soldered: " + i);
+                }
+                EntryCheck(!g.ElevatorRepaired, "missed the final green contact interval");
+                back.onClick.Invoke();
+                EntryCheck(g.CurrentScreen == GameScreen.SolderingMinigame, "back discarded completed panel");
+                yield return WaitSeconds(.55f);
+                EntryCheck(g.ElevatorRepaired && boss.IsActive, "panel did not start the encounter");
+                var encounter = boss.CaptureState();
+                encounter.State = escape ? ElevatorBossState.Combat : ElevatorBossState.Defeated;
+                if (escape)
+                {
+                    encounter.Hp = encounter.MaxHp * .36f;
+                    boss.RestoreState(encounter);
+                    boss.TriggerCleverElevatorEscape();
+                    EntryCheck(!boss.CabinEscapeWindowOpen && !g.BossEscapedPursuit, "escaped before window");
+                    encounter.State = ElevatorBossState.StunnedWallCrash;
+                    boss.RestoreState(encounter);
+                    EntryCheck(boss.CabinEscapeWindowOpen, "missing crash window");
+                    encounter.State = ElevatorBossState.Combat;
+                }
+                encounter.Hp = escape ? encounter.MaxHp * .35f : 0f;
+                boss.RestoreState(encounter);
+                EntryCheck(boss.CabinEscapeWindowOpen == escape,
+                    $"critical escape threshold: {boss.State} {boss.Hp:R}/{boss.MaxHp:R}");
+                g.RegisterFinish(DamageKind.Bullet, true);
+                g.RegisterFinish(DamageKind.Bullet, true);
+                g.TechDebt = escape ? 100f : 12f;
+                g.SecurityLevel = 60f;
+                if (!escape)
+                {
+                    EntryCheck(g.AcceptContract(2), "could not start nested payout fixture");
+                    g.AddCash(175);
+                    g.BossDefeated = true;
+                }
+                int balance = g.Cash, total = g.TotalEarned;
+                boss.TriggerCleverElevatorEscape();
+                EntryCheck(g.CurrentScreen == GameScreen.EscapeDossier && g.BossEscapedPursuit == escape &&
+                    g.BossDefeated != escape && g.Cash == balance && !g.VerdictPayout.HasValue,
+                    "opening the act changed the balance or lost the outcome");
+                string id = escape ? "escape" : "defeat";
+                string outcome = escape ? "Двери закрыты. Агент остался в шахте." : "Агент остановлен у северного лифта.";
+                int a = g.ComputeActivePayout(1500, false), b = g.ComputeActivePayout(900, false);
+                int paid = escape ? b : a;
+                EntryCheck(escape ? b < 900 : a > 1500, "missing style or outage fixture");
+                GameSaveSystem.ClearSave();
+                previous = g.gameObject.scene.handle;
+                EntryCheck(GameSaveSystem.SaveNow() && GameSaveSystem.LoadNow(), "pending save rejected");
+                yield return WaitForEntryScene(previous, GameScreen.EscapeDossier);
+                g = GameStateManager.Instance;
+                EntryCheck(g.Verdict == AgentVerdict.Pending && !g.VerdictPayout.HasValue && g.Cash == balance &&
+                    g.TotalEarned == total && g.BossEscapedPursuit == escape && g.BossDefeated != escape &&
+                    (!escape || g.IsFloor2Unlocked), "pending act paid early or lost the outcome");
+                var labels = new Dictionary<string, string>();
+                foreach (var locale in AuditLocales)
+                {
+                    LocalizationDB.SetLanguage(locale.lang);
+                    yield return null;
+                    yield return CaptureNonCombatPage(GameScreen.EscapeDossier, "act_" + id, locale.lang,
+                        "DossierLead", LocalizationDB.Tr(outcome), labels, "DossierPage_0");
+                    EntryCheck(QuoteAt("DossierOpt1") == "+$" + a && QuoteAt("DossierOpt2") == "+$" + b,
+                        id + " wrong live quotes in " + locale.lang);
+                }
+                var choice = escape ? AgentVerdict.Released : AgentVerdict.Contained;
+                var gains = new List<int>();
+                int expectedBonus = escape ? 0 : Mathf.RoundToInt(g.ComputeActivePayout(GameStateManager.Contracts[2].BaseReward)
+                    * g.GetActivePassiveStats().ContractPayoutMultiplier);
+                int bonus = 0, contracts = 0;
+                g.OnCashEarned += (amount, _) => gains.Add(amount);
+                g.OnContractPaid += (index, amount) => { if (index == 2) { contracts++; bonus = amount; } };
+                Require(FindUniqueActiveButton(escape ? "DossierOpt2" : "DossierOpt1"), "verdict").onClick.Invoke();
+                EntryCheck(g.CurrentScreen == GameScreen.Victory && g.Verdict == choice && g.VerdictPayout == paid &&
+                    gains.Count == (escape ? 1 : 2) && gains[0] == paid && bonus == expectedBonus &&
+                    (escape ? g.SecurityLevel == 0f && contracts == 0 : contracts == 1 && bonus > 0 && gains[1] == bonus) &&
+                    g.Cash == balance + paid + bonus && g.TotalEarned == total + paid + bonus, id + " incorrect cash events");
+
+                string decision = escape ? "АГЕНТ ОТПУЩЕН В СЕТЬ" : "АГЕНТ ИЗОЛИРОВАН";
+                foreach (var locale in AuditLocales)
+                {
+                    LocalizationDB.SetLanguage(locale.lang);
+                    yield return WaitSeconds(.35f);
+                    EntryCheck(TextAt("PosterCaptionSub") == LocalizationDB.Tr(outcome) &&
+                        TextAt("VictorySub") == LocalizationDB.Tr(decision) + "  +$" + paid, id + " wrong receipt");
+                    yield return CaptureFrame("f1_receipt_" + id + locale.suffix + ".png", GameScreen.Victory,
+                        locale.lang, ActivePage("VictorySub"));
+                }
+                // A receipt must not be re-priced at the restored multiplier, even after a language change.
+                g.TechDebt = escape ? 12f : 100f;
+                EntryCheck(g.ComputeActivePayout(escape ? 900 : 1500, false) != paid, "fixture did not change payout");
+                foreach (bool legacy in new[] { false, true })
+                {
+                    GameSaveSystem.ClearSave();
+                    EntryCheck(GameSaveSystem.SaveNow() && !File.Exists(file + ".bak"), "save or backup isolation failed");
+                    var json = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(file));
+                    EntryCheck((int?)json["VerdictPayout"] == paid, "receipt not persisted");
+                    if (legacy)
+                    {
+                        EntryCheck((int?)json["Version"] == 5 && json.Remove("VerdictPayout"), "invalid legacy v5 act");
+                        File.WriteAllText(file, json.ToString());
+                    }
+                    previous = g.gameObject.scene.handle;
+                    EntryCheck(GameSaveSystem.LoadNow(), "verdict save rejected");
+                    yield return WaitForEntryScene(previous, GameScreen.Victory);
+                    g = GameStateManager.Instance;
+                    g.ApplyBossVerdict(escape ? AgentVerdict.Contained : AgentVerdict.Released);
+                    EntryCheck(g.Verdict == choice && g.BossEscapedPursuit == escape && g.BossDefeated != escape &&
+                        g.Cash == balance + paid + bonus && g.TotalEarned == total + paid + bonus &&
+                        g.VerdictPayout == (legacy ? (int?)null : paid) &&
+                        TextAt("VictorySub") == LocalizationDB.Tr(decision) + (legacy ? "" : "  +$" + paid),
+                        id + " receipt recalculated or paid twice, legacy=" + legacy);
+                }
+                _report.entryChecks.Add($"{id}: {choice} +${paid}, separate contract +${bonus}, RU/EN/ZH, v5 and legacy");
+            }
+            _report.saveLoadRoundtripVerified = true;
         }
 
         private IEnumerator CaptureNonCombatPages(GameStateManager gsm)
@@ -2944,7 +3172,7 @@ namespace HowToVibeCoder.QA
             string retry = Path.Combine(_folder, "retry_" + fileName);
             int w = Screen.width;
             int h = Screen.height;
-            if ((w != 1920 || h != 1080) && !((_onlyNonCombatPages || _onlyEntry) && w == 1280 && h == 720))
+            if ((w != 1920 || h != 1080) && !((_onlyNonCombatPages || _onlyEntry || _onlyAct) && w == 1280 && h == 720))
             { Fail("Unexpected audit capture resolution: " + w + "x" + h); yield break; }
             if (File.Exists(final) || File.Exists(first) || File.Exists(retry)) { Fail("Screenshot already exists: " + fileName); yield break; }
 
@@ -3084,7 +3312,7 @@ namespace HowToVibeCoder.QA
             string loggedError = _log.FirstError;
             if (loggedError != null && !_report.errors.Contains(loggedError)) _report.errors.Add(loggedError);
             bool pass = _report.errors.Count == 0;
-            string suite = _onlyEntry ? "F1_ENTRY_AUDIT" :
+            string suite = _onlyAct ? "F1_ACT_AUDIT" : _onlyEntry ? "F1_ENTRY_AUDIT" :
                 _onlyNonCombatPages ? "NON_COMBAT_UI_AUDIT" : "CAMPAIGN_AUDIT";
             _report.status = suite + (pass ? "_PASS" : "_FAIL");
             var state = GameStateManager.Instance;

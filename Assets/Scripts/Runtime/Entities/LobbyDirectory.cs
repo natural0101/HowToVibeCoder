@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 namespace HowToVibeCoder.Entities
 {
     // One sign on the cabinet, another on the wall visible when leaving HR.
-    public sealed class LobbyDirectory : OfficeDirectory<LobbyDirectory.Stop>
+    public sealed partial class LobbyDirectory : OfficeDirectory<LobbyDirectory.Stop>
     {
         public enum Stop { None, Deposit, Wireless, Stairs, Contracts }
 
@@ -17,6 +17,8 @@ namespace HowToVibeCoder.Entities
                 if (root.TryGetComponent<LobbyDirectory>(out _)) return;
                 var directory = root.AddComponent<LobbyDirectory>();
                 directory.Build();
+                directory.BuildNorthWay();
+                directory.BuildSeatIndicators();
                 directory.Refresh();
                 return;
             }
@@ -25,9 +27,11 @@ namespace HowToVibeCoder.Entities
         protected override Stop Destination()
         {
             var game = GameStateManager.Instance;
+            RefreshSeatIndicators(game);
             if (!game || game.CurrentFloor != 1) return Stop.None;
             if (game.ArrivalStage == GameStateManager.Arrival.FindStairs) return Stop.Stairs;
-            if (game.PocketFrogCount > 0 || game.InOutage) return Stop.Deposit;
+            if (game.NeedsTrackerVisit) return Stop.Deposit;
+            if (game.CarriedCoder || game.NorthUnlocked || game.SuggestedShopItem >= 0) return Stop.None;
             if (game.TotalCodersSoldToHr + game.SeatedCodersCount > 0 && game.ActiveContractIndex < 0 &&
                 game.CompletedMask == 0 && !game.HasElevatorKeycard && game.Cash < game.CurrentKeycardPrice)
                 return Stop.Contracts;

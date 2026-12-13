@@ -19,8 +19,8 @@ namespace HowToVibeCoder.Entities
         MeshRenderer cabinDisplay;
         int displaySlot;
         MaterialPropertyBlock authoredDisplay;
-        MaterialPropertyBlock standbyDisplay;
-        bool? displayReady;
+        MaterialPropertyBlock signalDisplay;
+        float signalLevel = -1f; // -1: authored material, 0: standby amber, 1: escape teal.
         void CreateGrade(){
             gradeZone=new GameObject("North lift camera grade");
             gradeZone.transform.SetParent(transform,false);
@@ -62,31 +62,48 @@ namespace HowToVibeCoder.Entities
                         displaySlot = i;
                         authoredDisplay = new MaterialPropertyBlock();
                         surface.GetPropertyBlock(authoredDisplay, i);
-                        standbyDisplay = new MaterialPropertyBlock();
-                        surface.GetPropertyBlock(standbyDisplay, i);
-                        var amber = new Color(.52f, .22f, .035f);
-                        standbyDisplay.SetColor("baseColorFactor", amber);
-                        standbyDisplay.SetColor("_BaseColor", amber);
-                        standbyDisplay.SetColor("emissiveFactor", amber * .45f);
-                        standbyDisplay.SetColor("_EmissionColor", amber * .45f);
+                        signalDisplay = new MaterialPropertyBlock();
+                        surface.GetPropertyBlock(signalDisplay, i);
                         return;
                     }
                 }
             }
         }
 
-        void UpdateCabinDisplay()
+        void RestoreCabinDisplay()
+        {
+            if (cabinDisplay && signalLevel >= 0f)
+                cabinDisplay.SetPropertyBlock(authoredDisplay.isEmpty ? null : authoredDisplay, displaySlot);
+            signalLevel = -1f;
+        }
+
+        // Match the HUD's post-damage sample, even when the player is still outside the lift.
+        void LateUpdate()
         {
             if (!cabinPanel || !cabinDisplay) return;
-            bool ready = cabinPanel.CanInteract();
-            if (displayReady == ready) return;
-            displayReady = ready;
-            var original = authoredDisplay.isEmpty ? null : authoredDisplay;
-            cabinDisplay.SetPropertyBlock(ready ? original : standbyDisplay, displaySlot);
+            var boss = ElevatorBossController.Instance;
+            if ((!boss || !boss.IsInCombat) && cabinPanel.CanInteract())
+            {
+                RestoreCabinDisplay();
+                return;
+            }
+            bool open = cabinPanel.isActiveAndEnabled && boss && boss.ShowCabinEscapeCue;
+            float next = Mathf.MoveTowards(Mathf.Max(0f, signalLevel), open ? 1f : 0f,
+                Time.unscaledDeltaTime * (open ? 9f : 6f));
+            if (next == signalLevel) return;
+            signalLevel = next;
+            var amber = new Color(.52f, .22f, .035f);
+            var teal = new Color(.09f, .9f, .72f);
+            var tint = Color.Lerp(amber, teal, next);
+            var emission = Color.Lerp(amber * .45f, teal * 2.4f, next);
+            signalDisplay.SetColor("baseColorFactor", tint);
+            signalDisplay.SetColor("_BaseColor", tint);
+            signalDisplay.SetColor("emissiveFactor", emission);
+            signalDisplay.SetColor("_EmissionColor", emission);
+            cabinDisplay.SetPropertyBlock(signalDisplay, displaySlot);
         }
 
         void Update(){
-            UpdateCabinDisplay();
             var boss=ElevatorBossController.Instance;
             bool active=boss && boss.isActiveAndEnabled && (boss.IsInCombat || boss.State==ElevatorBossState.IntroSpeech);
             float target=active ? 1f : 0f;
@@ -146,9 +163,7 @@ namespace HowToVibeCoder.Entities
 
         void OnDisable()
         {
-            if (cabinDisplay && displayReady == false)
-                cabinDisplay.SetPropertyBlock(authoredDisplay.isEmpty ? null : authoredDisplay, displaySlot);
-            displayReady = null;
+            RestoreCabinDisplay();
             blend = attackBlend = 0f;
             if (fixtures == null) return;
             for (int i = 0; i < fixtures.Length; i++)

@@ -224,6 +224,7 @@ namespace HowToVibeCoder.UI
         private Text _dossierLeadText;
         private Text _dossierOpt1Text;
         private Text _dossierOpt2Text;
+        private Text _dossierOpt1Payout, _dossierOpt2Payout;
         private readonly GameObject[] _dossierPages = new GameObject[5];
         private readonly Button[] _dossierTabs = new Button[5];
         private int _dossierTab;
@@ -279,6 +280,7 @@ namespace HowToVibeCoder.UI
         private Text _pauseFloorCellText;
         private Text _objectiveTitleText;
         private Text _foyerControls;
+        private Text _contractClock;
         private bool _visitorMoved;
         internal string VisibleBanner => _hudBannerObj && _hudBannerObj.activeInHierarchy && _bannerTimer > 0f
             ? _hudBannerRawText : null;
@@ -547,9 +549,12 @@ namespace HowToVibeCoder.UI
             }
             else if (screen == GameScreen.Shop)
             {
-                if (gsm && gsm.CurrentFloor == 1 && gsm.Onboarding == OnboardingStep.BuyNet &&
-                    !gsm.HasWeapon(WeaponType.CaptureNet))
-                    _shopTab = _shopSelection = 0;
+                int suggested = gsm ? gsm.SuggestedShopItem : -1;
+                if (suggested >= 0)
+                {
+                    _shopTab = 0;
+                    _shopSelection = suggested;
+                }
                 RebuildShopEntries();
             }
             else if (screen == GameScreen.SlotMachine)
@@ -1486,6 +1491,11 @@ namespace HowToVibeCoder.UI
                 16, new Color32(209, 207, 197, 255), new Vector2(18f, -76f), new Vector2(400f, 26f),
                 TextAnchor.MiddleLeft, overrideFont: LocalizationDB.GetGameplayFont());
             _foyerControls.gameObject.SetActive(false);
+            _contractClock = CreateIndieText(objCard.transform, "ContractClock", "", 15, IndieAmber,
+                new Vector2(18f, -112f), new Vector2(400f, 24f), TextAnchor.MiddleLeft,
+                overrideFont: LocalizationDB.GetGameplayFont());
+            FitLabelWithinCell(_contractClock, 13);
+            _contractClock.gameObject.SetActive(false);
 
             // Conditional Security Alert / Outage pill cleanly BELOW the objective card
             _hudMetersPill = CreateBox(root.transform, "MetricsPill", new Vector2(24f, -148f), new Vector2(436f, 50f),
@@ -1718,22 +1728,6 @@ namespace HowToVibeCoder.UI
             return fill.GetComponent<RectTransform>();
         }
 
-        private static string StripObjectivePrefix(string raw)
-        {
-            if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
-            string s = raw.Trim();
-            string[] prefixes = { "Цель:", "ЦЕЛЬ:", "Objective:", "OBJECTIVE:", "Goal:", "GOAL:", "目标：", "目标:" };
-            for (int i = 0; i < prefixes.Length; i++)
-            {
-                if (s.StartsWith(prefixes[i], StringComparison.OrdinalIgnoreCase))
-                {
-                    s = s.Substring(prefixes[i].Length).TrimStart();
-                    break;
-                }
-            }
-            return s;
-        }
-
         private void BuildInteractionPromptRow(Transform parent)
         {
             var bottom = new Vector2(0.5f, 0f);
@@ -1860,7 +1854,11 @@ namespace HowToVibeCoder.UI
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             for (int i = 0; !combat && coders != null && i < coders.Count; i++)
                 combat = coders[i] != null && coders[i].isActiveAndEnabled && coders[i].State == CoderAIState.Combat;
-            if (_objectiveCard != null && _objectiveCard.activeSelf == combat) _objectiveCard.SetActive(!combat);
+            // A single coder protesting the catch is part of the tutorial,
+            // not a reason to take away its only instructions.
+            bool hideTask = combat && (gsm.CurrentFloor != 1 || (ElevatorBossController.Instance?.IsInCombat ?? false)
+                || (threats?.RaidCount ?? 0) > 0 || (guru && guru.State == CoderAIState.Combat && player.transform.position.x <= -9.6f));
+            if (_objectiveCard != null && _objectiveCard.activeSelf == hideTask) _objectiveCard.SetActive(!hideTask);
             bool visitor = !combat && gsm.CurrentFloor == 1 && !gsm.WestUnlocked && !gsm.HasElevatorKeycard &&
                 !gsm.IsFloor2Unlocked && !gsm.HasSolderingIron && gsm.CarriedCoder == null;
             bool emptyHands = visitor && ws && ws.EquippedWeapon == WeaponType.Belt && ws.BeltAtRest;
@@ -1965,7 +1963,18 @@ namespace HowToVibeCoder.UI
                     if (equipment) equipment.gameObject.SetActive(checklist);
                     var divider = _objectiveCard.transform.Find("ObjDivider");
                     if (divider) divider.gameObject.SetActive(checklist);
-                    ((RectTransform)_objectiveCard.transform).sizeDelta = new Vector2(436f, checklist || upperFloor ? 118f : orient ? 114f : 91f);
+                    float height = checklist || upperFloor ? 118f : orient ? 114f : 91f;
+                    bool hasJob = !upperFloor && gsm.ActiveContractIndex >= 0;
+                    _contractClock.gameObject.SetActive(hasJob);
+                    if (hasJob)
+                    {
+                        _contractClock.rectTransform.anchoredPosition = new Vector2(18f, 5f - height);
+                        _contractClock.text = gsm.ContractProgress(compact: true);
+                        height += 26f;
+                    }
+                    ((RectTransform)_objectiveCard.transform).sizeDelta = new Vector2(436f, height);
+                    if (_hudMetersPill) ((RectTransform)_hudMetersPill.transform).anchoredPosition =
+                        new Vector2(24f, hideTask ? -22f : -30f - height);
                 }
                 _hudObjectiveText.rectTransform.anchoredPosition = new Vector2(18f, checklist ? -65f : -38f);
                 _hudObjectiveText.rectTransform.sizeDelta = new Vector2(404f, upperFloor ? 72f : orient ? 32f : 46f);
@@ -1977,7 +1986,13 @@ namespace HowToVibeCoder.UI
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = new Color32(255, 96, 102, 255);
-                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("АВАРИЯ P1! ДОЛГ {0:0}% — ХОТФИКС В СЕРВЕРНОЙ!", "P1 OUTAGE! DEBT {0:0}% — HOTFIX SERVER!", "P1 故障！技术债务 {0:0}% — 前往服务器室修复！"), gsm.TechDebt);
+                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("АВАРИЯ P1     ТЕХДОЛГ {0:0}%", "P1 OUTAGE     TECH DEBT {0:0}%", "P1 故障     技术债务 {0:0}%"), gsm.TechDebt);
+                }
+                else if (gsm.CurrentFloor == 1 && UrgentDailyAuraRing.IsSlowingPlayer)
+                {
+                    _hudMetersPill.SetActive(true);
+                    _meters.color = IndieAmber;
+                    _meters.text = LocalizationDB.T("ДЕЙЛИК: ВЫЙДИ ИЗ КРУГА", "DAILY: STEP OUT OF THE RING", "晨会：离开光圈");
                 }
                 else if (gsm.SecurityLevel >= 35f)
                 {
@@ -2086,6 +2101,9 @@ namespace HowToVibeCoder.UI
                 {
                     string label = plungerOut
                         ? LocalizationDB.T("Вантуз 90-х", "90s Plunger", "90年代皮搋子")
+                        : gsm.CurrentFloor == 1 && carryingBare && gsm.CarriedCoder is VibeCoderNPC hire
+                        ? (hire.IsShiny ? LocalizationDB.T("Сияющий кодер", "Shiny coder", "闪光程序员")
+                            : LocalizationDB.T("Несу кодера", "Carrying a coder", "搬运程序员中"))
                         : (string.IsNullOrEmpty(ammo) ? wName : $"{wName}  {ammo}");
                     // The highlighted slot already identifies a held tool. Clear the
                     // sleeve after the draw, but never fade a gauge or an off-bar item.
@@ -2127,12 +2145,7 @@ namespace HowToVibeCoder.UI
         {
             if (gsm == null) return string.Empty;
             if (gsm.CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? FloorLabel();
-            string objective = gsm.GetCurrentObjectiveText();
-            if (gsm.ActiveContractIndex < 0) return objective;
-            return StripObjectivePrefix(SanitizeKeyHints(objective))
-                .Replace("Карантинная шахта", "Техническая шахта")
-                .Replace("карантин", "доступ СБ")
-                .Replace("Карантин", "Доступ СБ");
+            return gsm.GetCurrentObjectiveText();
         }
 
         private void BuildCoopHudStrip(Transform parent)
@@ -2533,8 +2546,12 @@ namespace HowToVibeCoder.UI
             }
             if (_campaignBossHint)
             {
-                _campaignBossHint.text = campaign?.BossHint ?? string.Empty;
-                _campaignBossHint.gameObject.SetActive(campaign != null && fade > .01f && !string.IsNullOrEmpty(campaign.BossHint));
+                string hint = campaign?.BossHint ?? string.Empty;
+                if (boss && boss.ShowCabinEscapeCue)
+                    hint = LocalizationDB.T("Можно уехать: нажми [E] на панели в кабине.",
+                        "Escape now: use the panel inside the lift [E].", "现在可以脱身。进入电梯，对准控制面板按 [E]。");
+                _campaignBossHint.text = hint;
+                _campaignBossHint.gameObject.SetActive(fade > .01f && !string.IsNullOrEmpty(hint));
             }
             if (fade <= .01f) { _bossGhostHp = curHp; _bossLastHp = curHp; return; }
             float dt = Time.deltaTime;
@@ -3590,6 +3607,13 @@ namespace HowToVibeCoder.UI
             AddTextShadow(exTitle);
 
             string itemDescText = LocalizationDB.Tr(item.DetailRu);
+            if (isUpgradesTab && game.CurrentFloor == 1 && !game.HasWeapon(WeaponType.CaptureNet))
+            {
+                var upgrade = game.GetUpgradeSidegrade(_shopSelection);
+                if (upgrade == Sidegrade.NetReinforced || upgrade == Sidegrade.NetPro90s)
+                    itemDescText += LocalizationDB.T("\nСачок продаётся отдельно во вкладке «Оружие».",
+                        "\nNet sold separately under Weapons.", "\n捕网需在武器栏单独购买。");
+            }
             if (!isUpgradesTab && _shopSelection == weapons && game.HasGuruAccessChip)
             {
                 itemDescText += LocalizationDB.T("\n[ЧИП ГУРУ АКТИВЕН: СКИДКА 50%!]", "\n[GURU CHIP ACTIVE: 50% OFF!]", "\n［大师芯片已启用：享五折！］");
@@ -4181,20 +4205,6 @@ namespace HowToVibeCoder.UI
             scroll.scrollSensitivity = 36f;
         }
 
-        private static string SanitizeKeyHints(string text)
-        {
-            if (string.IsNullOrEmpty(text)) return string.Empty;
-            return text
-                .Replace(" [E]", " (E)")
-                .Replace("[E]", "E")
-                .Replace(" [Q]", " (Q)")
-                .Replace("[Q]", "Q")
-                .Replace(" [G]", " (G)")
-                .Replace("[G]", "G")
-                .Replace(" [H]", " (H)")
-                .Replace("[H]", "H");
-        }
-
         private Texture2D GetCachedWeaponTexture(int wRow)
         {
             int idx = Mathf.Clamp(wRow, 0, SlotArt.Length - 1);
@@ -4661,7 +4671,7 @@ namespace HowToVibeCoder.UI
                 LocalizationDB.T("ESC  НАЗАД", "ESC  BACK", "ESC  返回"),
                 "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
                 new Vector2(880f, -138f), new Vector2(204f, 54f),
-                () => GameStateManager.Instance?.SetScreen(GameScreen.Playing),
+                CancelSoldering,
                 fontSize: 18, align: TextAnchor.MiddleCenter);
 
             _solderStatusText = CreateIndieText(box.transform, "SolderStatus",
@@ -4794,6 +4804,14 @@ namespace HowToVibeCoder.UI
             }
         }
 
+        private void CancelSoldering()
+        {
+            // The fourth green contact commits the repair. Back and Esc cannot undo it during the reveal.
+            var gsm = GameStateManager.Instance;
+            if (gsm && gsm.CurrentScreen == GameScreen.SolderingMinigame && _solderCompleteDelay <= 0f)
+                gsm.SetScreen(GameScreen.Playing);
+        }
+
         private void UpdateSolderingMinigame()
         {
             var gsm = GameStateManager.Instance;
@@ -4802,8 +4820,8 @@ namespace HowToVibeCoder.UI
 
             if (GameInput.GetKeyDown(KeyCode.Escape))
             {
-                gsm.SetScreen(GameScreen.Playing);
-                return;
+                CancelSoldering();
+                if (gsm.CurrentScreen != GameScreen.SolderingMinigame) return;
             }
 
             // Finish pause after 4th emerald completes so player sees the full soldered board!
@@ -4984,10 +5002,12 @@ namespace HowToVibeCoder.UI
                 new Vector2(65,-660), new Vector2(590,150),
                 new Color32(220, 206, 174, 255), ColSepiaInk,
                 () => GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Released), out _dossierOpt2Text);
+            _dossierOpt1Payout = AddVerdictAmount(b1, _dossierOpt1Text);
+            _dossierOpt2Payout = AddVerdictAmount(b2, _dossierOpt2Text);
 
             CreateText(paper.transform, "SignOff",
-                LocalizationDB.T("УВИДИМСЯ НА ВТОРОМ ЭТАЖЕ, КОММЕРС...", "SEE YOU ON FLOOR TWO, FOUNDER..."),
-                16, ColSepiaInk, new Vector2(-112f, 54f), new Vector2(520f, 56f), TextAnchor.MiddleRight, true, anchorBottomRight: true, keyline: IndieCream);
+                LocalizationDB.T("О доле в заводе спросить Алису. Этаж 2.", "Ask Alice about my share of the factory. Floor 2.", "去二楼找爱丽丝，问问我在工厂的股份。"),
+                21, ColSepiaInk, new Vector2(68f, -397f), new Vector2(584f, 68f), TextAnchor.UpperLeft, true, keyline: IndieCream);
 
             var left = new Vector2(0f, 0.5f);
             var tabs = CreateBox(folder.transform, "DossierTabs", new Vector2(-8f, 52f), new Vector2(226f, 400f),
@@ -5050,6 +5070,18 @@ namespace HowToVibeCoder.UI
             }
         }
 
+        private Text AddVerdictAmount(Button button, Text label)
+        {
+            label.rectTransform.offsetMax = new Vector2(-168f, -12f);
+            var right = new Vector2(1f, 0.5f);
+            return CreateIndieText(button.transform, "VerdictAmount", "", 24, IndieInk,
+                new Vector2(-28f, 2f), new Vector2(128f, 48f), TextAnchor.MiddleRight, right, right);
+        }
+
+        private static string VerdictOutcome(bool pursuit) => pursuit
+            ? LocalizationDB.Tr("Двери закрыты. Агент остался в шахте.")
+            : LocalizationDB.Tr("Агент остановлен у северного лифта.");
+
         private void RefreshDossierTexts()
         {
             var gsm = GameStateManager.Instance;
@@ -5061,21 +5093,11 @@ namespace HowToVibeCoder.UI
                 _dossierTitleText.text = pursuit
                     ? LocalizationDB.T("ЭКСТРЕННЫЙ ПРОРЫВ НА 2-Й ЭТАЖ", "EMERGENCY BREAKOUT TO FLOOR 2")
                     : LocalizationDB.T("АКТ УТИЛИЗАЦИИ ИИ-АГЕНТА", "AI AGENT DECOMMISSIONING ACT");
-            if (_dossierLeadText != null)
-                _dossierLeadText.text = pursuit
-                    ? LocalizationDB.T("Ты проскочил мимо босса и захлопнул двери у него перед носом — он уже лезет следом по тросам шахты!\nКабина несётся на 2-й этаж на полном ходу. Закрепи протокол отрыва:",
-                                       "You juked past the boss and slammed the doors right in his face — he's already climbing the shaft cables after you!\nLock in your getaway protocol:")
-                    : LocalizationDB.T("Объект v0.1 остановлен у Северного лифта.\nБосс, на втором вас ждёт директор по кадрам. Я уже заказала лифт. С любовью, В.",
-                                       "Subject v0.1 neutralized at the North Elevator.\nBoss, the HR Director awaits you on Floor 2. I already called the lift. With love, V.");
-
-            if (_dossierOpt1Text != null)
-                _dossierOpt1Text.text = pursuit
-                    ? LocalizationDB.T("Закоротить щиток шахты и уйти на 2-й этаж (+$1500)", "Short-Circuit Shaft Panel & Ascend (+$1500)")
-                    : LocalizationDB.T("Контейнировать агента (+$1500)", "Contain the Agent (+$1500)");
-            if (_dossierOpt2Text != null)
-                _dossierOpt2Text.text = pursuit
-                    ? LocalizationDB.T("Сбросить тревогу СБ и уйти в тень (+$900, СБ обнуляется)", "Wipe Security Alert & Slip Away (+$900, Security resets to 0)")
-                    : LocalizationDB.T("Отпустить агента в сеть (+$900, СБ обнуляется)", "Release the Agent to the Net (+$900, Security resets to 0)");
+            if (_dossierLeadText != null) _dossierLeadText.text = VerdictOutcome(pursuit);
+            if (_dossierOpt1Text != null) _dossierOpt1Text.text = LocalizationDB.Tr("Изолировать агента");
+            if (_dossierOpt2Text != null) _dossierOpt2Text.text = LocalizationDB.Tr("Отпустить агента в сеть");
+            if (gsm && _dossierOpt1Payout) _dossierOpt1Payout.text = "+$" + gsm.QuoteBossVerdict(AgentVerdict.Contained);
+            if (gsm && _dossierOpt2Payout) _dossierOpt2Payout.text = "+$" + gsm.QuoteBossVerdict(AgentVerdict.Released);
         }
 
         private void UpdateDossierHotkeys()
@@ -6355,8 +6377,9 @@ namespace HowToVibeCoder.UI
                 LocalizationDB.T("ДОСКА КОНТРАКТОВ", "CONTRACT BOARD", "合约公告板"),
                 34, IndieInk, new Vector2(48f, -32f), new Vector2(1360f, 48f));
             CreateIndieText(card.transform, "ContractsHint",
-                LocalizationDB.T("Один контракт за раз. Награда — за выполненную работу.",
-                    "One contract at a time. Finish the job to earn the reward.", "一次只能接取一个合约。完成任务后获得奖励。"),
+                LocalizationDB.T("Один контракт за раз. Срок идёт с момента принятия. Сумма указана с текущими бонусами.",
+                    "One contract at a time. The clock starts on acceptance. Estimates include current bonuses.",
+                    "一次只能接取一个合约。接取后开始计时。预计报酬已计入当前加成。"),
                 20, IndieMuted, new Vector2(48f, -88f), new Vector2(1400f, 32f), heavy: false);
 
             var close = CreateIndieSliced(card.transform, "CloseContracts", "indie_btn_crimson.png",
@@ -6386,8 +6409,9 @@ namespace HowToVibeCoder.UI
                 var objective = CreateIndieText(note.transform, "Objective", LocalizationDB.Tr(contract.ObjectiveRu),
                     20, IndieInk, new Vector2(40f, -108f), new Vector2(376f, 64f), TextAnchor.UpperLeft, heavy: false);
                 objective.horizontalOverflow = HorizontalWrapMode.Wrap;
-                CreateIndieText(note.transform, "Reward", "", 24, IndieInk,
+                var price = CreateIndieText(note.transform, "Reward", "", 21, IndieInk,
                     new Vector2(40f, -176f), new Vector2(376f, 32f));
+                FitLabelWithinCell(price, 16);
                 CreateIndieStickerButton(note.transform, $"Contract_{i}", "", "indie_btn_cream.png",
                     new Vector4(28, 36, 32, 28), IndieInk, new Vector2(24f, -216f), new Vector2(408f, 60f), () =>
                     {
@@ -6437,7 +6461,17 @@ namespace HowToVibeCoder.UI
                 label.fontSize = !available && !active && !completed ? 17 : 20;
                 label.resizeTextMaxSize = label.fontSize;
                 var reward = note.Find("Reward")?.GetComponent<UnityEngine.UI.Text>();
-                if (reward) reward.text = "+$" + Mathf.RoundToInt(GameStateManager.Contracts[i].BaseReward * (gsm ? gsm.CashMultiplier : 1f));
+                if (reward)
+                {
+                    var job = GameStateManager.Contracts[i];
+                    string warning = !available ? "" : i == 4 && !gsm.NorthUnlocked
+                        ? LocalizationDB.T("Нужен допуск к лифту", "Lift access needed", "需要电梯权限")
+                        : (i == 0 || i == 3) && !gsm.WestUnlocked
+                            ? LocalizationDB.T("Запад закрыт", "West wing locked", "西翼未开放") : "";
+                    int seconds = job.DurationSeconds;
+                    int payout = gsm ? gsm.ContractRewardNow(i) : job.BaseReward;
+                    reward.text = completed ? "" : $"+${payout}     {seconds / 60}:{seconds % 60:00}     {warning}";
+                }
             }
         }
 
@@ -6667,12 +6701,14 @@ namespace HowToVibeCoder.UI
                 : LocalizationDB.T("НОВАЯ ИГРА", "NEW GAME", "新游戏");
             if (_victoryStampText) _victoryStampText.text = floor >= 4
                 ? LocalizationDB.T("БАШНЯ ПРОЙДЕНА!", "TOWER COMPLETE!", "大厦已通关！")
-                : LocalizationDB.FormatT("ЭТАЖ {0} ЗАКРЫТ", "FLOOR {0} CLEARED", floor);
+                : floor == 1 && gsm.BossEscapedPursuit
+                    ? LocalizationDB.Tr("ЭТАЖ 1: ПРОРЫВ")
+                    : LocalizationDB.FormatT("ЭТАЖ {0} ЗАКРЫТ", "FLOOR {0} CLEARED", floor);
             if (_victoryArchiveText) _victoryArchiveText.text = LocalizationDB.FormatT("АКТ ЭТАЖА {0}", "FLOOR {0} REPORT", floor);
             if (_victoryCaptionText) _victoryCaptionText.text = LocalizationDB.T("БАШНЯ «ЭНТРОПИК»", "ENTROPIC TOWER");
             if (_victoryCaptionSubText) _victoryCaptionSubText.text = floor > 1
                 ? CampaignHud.Source?.ObjectiveText ?? LocalizationDB.T("Результат смены сохранён.", "Shift result recorded.")
-                : LocalizationDB.T("Северный лифт открыт. Отдел кадров ждёт наверху.", "North lift unlocked. HR awaits upstairs.");
+                : VerdictOutcome(gsm.BossEscapedPursuit);
             // Upper floors use a compact receipt; the first floor keeps its ending illustration.
             if (_panels.TryGetValue(GameScreen.Victory, out var victoryPanel))
             {
@@ -6707,9 +6743,13 @@ namespace HowToVibeCoder.UI
                 _victoryVerdictSub.text = LocalizationDB.T("АКТ ПОДПИСАН — РЕЗУЛЬТАТ СМЕНЫ СОХРАНЁН", "REPORT SIGNED — SHIFT RESULT RECORDED");
             else if (_victoryVerdictSub != null)
             {
-                _victoryVerdictSub.text = gsm.Verdict == AgentVerdict.Contained
-                    ? LocalizationDB.T("ПРОТОКОЛ КОНТЕЙНИРОВАНИЯ (+$1500) — 2-Й ЭТАЖ ОТКРЫТ", "CONTAINMENT PROTOCOL (+$1500) — FLOOR 2 UNLOCKED", "收容协议 (+$1500) — 第2层已解锁")
-                    : LocalizationDB.T("АГЕНТ ОТПУЩЕН В СЕТЬ (+$900) — 2-Й ЭТАЖ ОТКРЫТ", "AGENT RELEASED TO NET (+$900) — FLOOR 2 UNLOCKED", "已释放至网络 (+$900) — 第2层已解锁");
+                string decision = gsm.Verdict switch
+                {
+                    AgentVerdict.Contained => LocalizationDB.Tr("АГЕНТ ИЗОЛИРОВАН"),
+                    AgentVerdict.Released => LocalizationDB.Tr("АГЕНТ ОТПУЩЕН В СЕТЬ"),
+                    _ => LocalizationDB.T("ДОСТУП НА 2-Й ЭТАЖ", "FLOOR 2 UNLOCKED", "第2层已解锁")
+                };
+                _victoryVerdictSub.text = gsm.VerdictPayout is int paid ? decision + "  +$" + paid : decision;
             }
         }
 
@@ -6742,7 +6782,9 @@ namespace HowToVibeCoder.UI
             btnAnchor.GetComponent<Image>().raycastTarget = false;
 
             CreateIndieStickerButton(btnAnchor.transform, "Btn_KnockoutRecover",
-                LocalizationDB.T("ПРОБЕЛ — ВСТАТЬ В СТРОЙ", "SPACE — GET BACK UP", "空格 — 重返岗位"),
+                GameStateManager.Instance && GameStateManager.Instance.CurrentFloor == 1
+                    ? LocalizationDB.T("ВСТАТЬ  [ПРОБЕЛ]", "GET UP  [SPACE]", "起身  [空格]")
+                    : LocalizationDB.T("ПРОБЕЛ — ВСТАТЬ В СТРОЙ", "SPACE — GET BACK UP", "空格 — 重返岗位"),
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
                 Vector2.zero, new Vector2(364f, 68f), () =>
                 {
@@ -6759,6 +6801,20 @@ namespace HowToVibeCoder.UI
             int fine = gsm != null ? gsm.LastKnockoutFine : 0;
             if (_knockoutBodyText != null)
             {
+                if (gsm && gsm.CurrentFloor == 1)
+                {
+                    var next = !gsm.MetVeronika
+                        ? LocalizationDB.T("Вернёшься ко входу.", "You’ll return to the entrance.", "将返回入口。")
+                        : gsm.NorthUnlocked && !gsm.ElevatorRepaired
+                        ? LocalizationDB.T("От стойки HR вернись к северному лифту. Щиток нужно перепаять.",
+                            "Return from HR to the north lift. The panel needs soldering.", "从人事部返回北侧电梯，重新焊接控制箱。")
+                        : LocalizationDB.T("Продолжишь от стойки Вероники.", "Resume at Veronika’s desk.", "从维罗妮卡的柜台继续。");
+                    _knockoutBodyText.text = string.Format(LocalizationDB.T(
+                        "Штраф: ${0}. Осталось: ${1}.\nСнаряжение сохранено.\n{2}",
+                        "Fine: ${0}. Cash left: ${1}.\nYou keep your gear.\n{2}",
+                        "罚款：${0}。剩余：${1}。\n装备已保留。\n{2}"), fine, gsm.Cash, next);
+                    return;
+                }
                 _knockoutBodyText.text = LocalizationDB.FormatT(
                     "Привели в чувство в холле.\nУдержание за инцидент: ${0}.\nСнаряжение и пропуски сохранены.",
                     "Revived in the main lobby.\nIncident fine: ${0}.\nGear and keycards preserved.",

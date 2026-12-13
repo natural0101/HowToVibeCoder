@@ -37,10 +37,11 @@ namespace HowToVibeCoder.Entities
         private const float ReplyDelay = .48f;
 
         private const float SafeBaitDistance = 7.5f;
-        internal static bool TooCloseToBait(Vector3 player, Vector3 bait)
+        public static float RetreatRemaining(Vector3 player, Vector3 bait)
         {
             Vector3 offset = player - bait;
-            return offset.x * offset.x + offset.z * offset.z < SafeBaitDistance * SafeBaitDistance;
+            offset.y = 0f;
+            return Mathf.Max(0f, SafeBaitDistance - offset.magnitude);
         }
 
         private const float ArrivalInterval = 6.5f;
@@ -359,20 +360,11 @@ namespace HowToVibeCoder.Entities
             // Coders only emerge from doors once the player steps back to a safe ambush distance (>= 7.5m from bait).
             var player = PlayerFPSController.Instance;
             if (!player) return;
-            if (TooCloseToBait(player.transform.position, gsm.ActiveBaitPosition))
+            if (RetreatRemaining(player.transform.position, gsm.ActiveBaitPosition) > 0f)
             {
-                // The HUD keeps the instruction visible. Never cover a payout,
-                // carry prompt or fight with repeated reminders to back off.
-                if (!_distanceHintShown && _active.Count == 0 && !gsm.CarriedCoder)
-                {
-                    _distanceHintShown = true;
-                    gsm.RequestBanner(
-                        LocalizationDB.T(
-                            "Чтобы вышли новые кодеры, отойди от приманки на 7,5 м.",
-                            "Move 7.5 m away from the bait to draw out more coders.",
-                            "离诱饵至少 7.5 米，才会有更多程序员出来。"),
-                        2.5f);
-                }
+                // The live card owns the distance hint. A timed banner survives the
+                // first arrival and tells players to retreat while trying to catch it.
+                if (_active.Count == 0 && !gsm.CarriedCoder) _distanceHintShown = true;
                 return;
             }
 
@@ -421,8 +413,12 @@ namespace HowToVibeCoder.Entities
             else if (!gsm.EastUnlocked) doorCount = 3;
             Vector3 pos = default;
             int door = 0;
+            // Teach the desk at the desk. Use the existing west exit first so a
+            // new player looking back from coffee can actually see the arrival.
+            int firstDoor = gsm.TeachingDeskCatch && _active.Count == 0 && doorCount >= 3
+                ? 2 : _nextSpeciesCursor % doorCount;
             for (; door < doorCount; door++)
-                if (TryFindSpawnPosition(SpawnDoors[(_nextSpeciesCursor + door) % doorCount], out pos)) break;
+                if (TryFindSpawnPosition(SpawnDoors[(firstDoor + door) % doorCount], out pos)) break;
             if (door == doorCount) return null;
             int species = _nextSpeciesCursor % GameStateManager.VibeCoderSpecies.Length;
             float rareLuckBonus = HubDecorProgression.Instance?.RareCoderLuckBonus ?? 0f;

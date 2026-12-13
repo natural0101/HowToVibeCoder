@@ -190,6 +190,17 @@ namespace HowToVibeCoder.Entities
         public Vector3 SeatPosition => transform.Find(WorkSeat) is Transform seat
             ? seat.position : transform.TransformPoint(Vector3.back * SeatDepth);
 
+        internal static bool HasVacantDesk
+        {
+            get
+            {
+                foreach (var station in Stations)
+                    if (station && station.Kind == StationKind.GalleyWorkstation && !station.IsOccupied)
+                        return true;
+                return false;
+            }
+        }
+
         internal void SeatCoder(VibeCoderNPC coder, float remaining = 0f, bool distracted = false)
         {
             IsOccupied = true;
@@ -276,11 +287,8 @@ namespace HowToVibeCoder.Entities
                 if (gsm.IsFloor2Unlocked && gsm.Verdict != AgentVerdict.Pending)
                     return player && InsideNorthCabin(player.transform.position) &&
                         !CampaignLiftTransition.IsActive && !GameSaveSystem.IsTravelPending;
-                bool escapeReady = boss != null && (boss.IsDefeated ||
-                    boss.State == ElevatorBossState.StunnedWallCrash ||
-                    (boss.IsInCombat && boss.Hp <= boss.MaxHp * 0.35f));
-                return gsm.Verdict == AgentVerdict.Pending && boss != null && player != null &&
-                    InsideNorthCabin(player.transform.position) && escapeReady;
+                return gsm.Verdict == AgentVerdict.Pending && boss && player &&
+                    (boss.IsDefeated || boss.CabinEscapeWindowOpen) && InsideNorthCabin(player.transform.position);
             }
             return (uint)Kind <= (uint)StationKind.ServerRack;
         }
@@ -303,10 +311,12 @@ namespace HowToVibeCoder.Entities
                 StationKind.ServerRack => LocalizationDB.T("[E] Серверная: всё в норме (проверить статус)", "[E] Server Room: all systems nominal (check status)"),
                 StationKind.BugTerminal => TrackerPrompt(gsm),
                 StationKind.CoffeeMachine => LocalizationDB.T("[E] Заварить эспрессо (полный запас)", "[E] Brew Espresso (full refill)"),
+                StationKind.MacBookBaitDesk when gsm && gsm.FreeWifiBaitActive && gsm.ActiveBaitOrigin == WifiBaitOrigin.Desk =>
+                    LocalizationDB.T("[E] Продлить Wi-Fi", "[E] Extend Wi-Fi", "[E] 延长 Wi-Fi 时间"),
                 StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить бесплатный Wi-Fi на ЯблоБуке", "[E] Turn on free Wi-Fi at the laptop", "[E] 用笔记本电脑开启免费 Wi-Fi"),
                 StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер (лужа для перегрева/тока)", "[E] Kick Water Cooler (puddle for stun/shock)"),
                 StationKind.GalleyWorkstation => (gsm.CarriedCoder as VibeCoderNPC) != null
-                    ? LocalizationDB.T("[E] Посадить кадра в Опенспейс (+$75 и +10% к выплатам)", "[E] Seat Coder at Open-Space (+$75 & +10% payouts)", "[E] 安排进开放办公区（+$75 与 +10% 收益）")
+                    ? LocalizationDB.T("[E] Посадить за стол: +$75, +10% к выплатам, растёт техдолг", "[E] Seat coder: +$75, +10% payouts, tech debt rises", "[E] 安排就座：+$75，报酬 +10%，技术债务增加")
                     : LocalizationDB.T("[E] Свободное место в Опенспейсе (принеси кадра)", "[E] Empty Open-Space Desk (bring a coder)", "[E] 空闲工位（带程序员来）"),
                 StationKind.ArsenalCounter => LocalizationDB.T("[E] Открыть Арсенал Вероники", "[E] Open Veronika's Arsenal"),
                 StationKind.ContractBoard => LocalizationDB.T("[E] Доска контрактов этажа", "[E] Floor Contract Board"),
@@ -413,7 +423,6 @@ namespace HowToVibeCoder.Entities
                     gsm.FreeWifiBaitTimer = 35f;
                     gsm.BaitStock = Mathf.Max(gsm.BaitStock, 2);
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.2f);
-                    gsm.RequestBanner(LocalizationDB.T("Бесплатный Wi-Fi включён и наживка [G] пополнена! Кадры идут к ЯблоБуку.", "Free Wi-Fi active & [G] bait refilled! Coders are converging on the MacBook.", "免费 Wi-Fi 已开启且 [G] 诱饵已补满！程序员正聚向笔记本。"), 3.0f);
                     if (gsm.Onboarding == OnboardingStep.ActivateBait) gsm.AdvanceOnboarding(OnboardingStep.StunAndHeal);
                     break;
 
@@ -435,7 +444,7 @@ namespace HowToVibeCoder.Entities
                     }
                     else
                     {
-                        gsm.RequestBanner(LocalizationDB.T("Оглуши вайб-кодера ремнём и принеси сюда по NDA.", "Subdue a Vibe Coder with your belt and bring them here."), 2.5f);
+                        gsm.RequestBanner(LocalizationDB.T("Поймай кодера сачком и принеси сюда.", "Catch a coder with the net and bring them here.", "用捕网抓住程序员，带到这里。"), 2.5f);
                     }
                     break;
 
