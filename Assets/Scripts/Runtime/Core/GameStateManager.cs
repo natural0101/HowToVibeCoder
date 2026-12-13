@@ -1496,6 +1496,11 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        private string GuruDirections(int price) => string.Format(LocalizationDB.T(
+            "Пропуск: ${0} или ${1} с чипом.\nЧип у Гуру в западном крыле.",
+            "Pass: ${0} or ${1} with a chip.\nThe Guru in the west wing has it.",
+            "通行证原价 ${0}，有芯片只要 ${1}。\n芯片在西翼的大师手里。"), CurrentKeycardPrice, price);
+
         private static string NorthLiftDirections()
         {
             var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
@@ -1624,6 +1629,12 @@ namespace HowToVibeCoder.Core
             if (subdued)
                 return LocalizationDB.T("Подойди к оглушённому кодеру и возьми его [E].",
                     "Approach the stunned coder and pick them up [E].", "靠近被击晕的程序员，按 [E] 抱起。");
+            bool guru = handled && !HasElevatorKeycard && !HasGuruAccessChip &&
+                FloorThreatDirector.Instance && FloorThreatDirector.Instance.Guru;
+            int withChip = guru ? EconomyProgressionConfig.GetKeycardPrice(true,
+                EconomyProgressionConfig.GetPlayerCount()) : 0;
+            if (guru && Cash >= withChip && !FreeWifiBaitActive)
+                return GuruDirections(withChip);
             if (CanSuggestBoard)
                 return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПодработка на доске слева от HR [E].",
                     "You need ${0} more for the pass.\nOptional jobs left of HR [E].", "通行证还差 ${0}。\n人事部左侧的公告板上有兼职 [E]。"), CurrentKeycardPrice - Cash);
@@ -1682,12 +1693,13 @@ namespace HowToVibeCoder.Core
             }
             if (handled && !HasElevatorKeycard)
             {
-                bool guru = !HasGuruAccessChip && FloorThreatDirector.Instance && FloorThreatDirector.Instance.Guru;
-                return string.Format(guru
-                    ? LocalizationDB.T("До пропуска не хватает ${0}.\nЧип Гуру снизит цену вдвое.",
-                        "You need ${0} more for the pass.\nThe Guru’s chip halves its price.", "通行证还差 ${0}。\n大师的芯片能让价格减半。")
-                    : LocalizationDB.T("До пропуска не хватает ${0}.\nПриводи кодеров к Веронике за деньги.",
-                        "You need ${0} more for the pass.\nBring coders to Veronika for cash.", "通行证还差 ${0}。\n把程序员带给维罗妮卡换钱。"),
+                if (guru)
+                    return Cash >= withChip ? GuruDirections(withChip) :
+                        string.Format(LocalizationDB.T("С чипом Гуру пропуск стоит ${1}.\nНе хватает ${0}. Гуру на западе.",
+                            "The Guru’s chip cuts the pass to ${1}.\nYou need ${0} more. Look west.",
+                            "还需靠程序员赚 ${0}。\n拿到西翼大师的芯片后通行证只要 ${1}。"), withChip - Cash, withChip);
+                return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПриводи кодеров к Веронике за деньги.",
+                    "You need ${0} more for the pass.\nBring coders to Veronika for cash.", "通行证还差 ${0}。\n把程序员带给维罗妮卡换钱。"),
                     CurrentKeycardPrice - Cash);
             }
             if (HasWeapon(WeaponType.CaptureNet))

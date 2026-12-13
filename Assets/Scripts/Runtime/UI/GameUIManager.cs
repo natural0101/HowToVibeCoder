@@ -282,6 +282,10 @@ namespace HowToVibeCoder.UI
         private Text _objectiveTitleText;
         private Text _foyerControls;
         private Text _contractClock;
+        private int _incomeFrame = -1, _receiptFrame = -1;
+        private long _frameIncome, _receiptTotal;
+        private int _receiptBonus;
+        private float _receiptTime, _receiptGainStamp;
         private bool _visitorMoved;
         internal string VisibleBanner => _hudBannerObj && _hudBannerObj.activeInHierarchy && _bannerTimer > 0f
             ? _hudBannerRawText : null;
@@ -362,6 +366,8 @@ namespace HowToVibeCoder.UI
                 gsm.OnBannerRequested += ShowBanner;
                 gsm.OnBannerQueued += EnqueueBanner;
                 gsm.OnEconomyChanged += RefreshShopIfOpen;
+                gsm.OnCashEarned += CountShiftIncome;
+                gsm.OnContractPaid += ShowContractReceipt;
                 HandleScreenChanged(gsm.CurrentScreen);
             }
             LocalizationDB.OnLanguageChanged += HandleLanguageChanged;
@@ -383,6 +389,8 @@ namespace HowToVibeCoder.UI
                 GameStateManager.Instance.OnBannerRequested -= ShowBanner;
                 GameStateManager.Instance.OnBannerQueued -= EnqueueBanner;
                 GameStateManager.Instance.OnEconomyChanged -= RefreshShopIfOpen;
+                GameStateManager.Instance.OnCashEarned -= CountShiftIncome;
+                GameStateManager.Instance.OnContractPaid -= ShowContractReceipt;
             }
             // Art textures belong to the loader; only the sprite wrappers belong to this UI.
             foreach (var sprite in _indieSprites.Values) DestroyUiObject(sprite);
@@ -489,6 +497,7 @@ namespace HowToVibeCoder.UI
 
         private void HandleScreenChanged(GameScreen screen)
         {
+            if (screen == GameScreen.MainMenu) _receiptTime = 0f;
             var gsm = GameStateManager.Instance;
             foreach (var kv in _panels)
             {
@@ -1843,6 +1852,38 @@ namespace HowToVibeCoder.UI
             _dockInventory = inventory;
         }
 
+        // A hire can trigger completion before the HR payment (target coder) or
+        // inside it (cash milestone). Preserve both credits independent of banners.
+        private void CountShiftIncome(int amount, string reason)
+        {
+            if (GameStateManager.Instance.CurrentFloor != 1) return;
+            if (_incomeFrame != Time.frameCount) _frameIncome = 0;
+            _incomeFrame = Time.frameCount;
+            _frameIncome += amount;
+            if (_receiptFrame == _incomeFrame) _receiptTotal = _frameIncome;
+        }
+
+        private void ShowContractReceipt(int index, int bonus)
+        {
+            var game = GameStateManager.Instance;
+            if (!game || game.CurrentFloor != 1) return;
+            _receiptFrame = Time.frameCount;
+            _receiptBonus = bonus;
+            _receiptTotal = _incomeFrame == _receiptFrame ? _frameIncome : bonus;
+            _receiptGainStamp = game.LastCashGainTime;
+            _receiptTime = 3.8f;
+        }
+
+        private string ReceiptText()
+        {
+            long other = _receiptTotal - _receiptBonus;
+            return other > 0
+                ? string.Format(LocalizationDB.T("Доход +${0}     Контракт +${1}", "Earnings +${0}     Contract +${1}",
+                    "收入 +${0}     合约 +${1}"), other, _receiptBonus)
+                : string.Format(LocalizationDB.T("Контракт выполнен   +${0}", "Contract complete   +${0}",
+                    "合约完成   +${0}"), _receiptBonus);
+        }
+
         private void UpdatePlayingHud()
         {
             var gsm = GameStateManager.Instance;
@@ -1862,7 +1903,6 @@ namespace HowToVibeCoder.UI
             bool duringEntrance = gsm.CurrentFloor == 1 && BossIntroCutsceneController.Instance && BossIntroCutsceneController.Instance.IsPlaying;
             bool hideTask = duringEntrance || combat && (gsm.CurrentFloor != 1 || (ElevatorBossController.Instance?.IsInCombat ?? false)
                 || (threats?.RaidCount ?? 0) > 0 || guru != null);
-            if (_objectiveCard != null && _objectiveCard.activeSelf == hideTask) _objectiveCard.SetActive(!hideTask);
             bool visitor = !combat && gsm.CurrentFloor == 1 && !gsm.WestUnlocked && !gsm.HasElevatorKeycard &&
                 !gsm.IsFloor2Unlocked && !gsm.HasSolderingIron && gsm.CarriedCoder == null;
             bool emptyHands = visitor && ws && ws.EquippedWeapon == WeaponType.Belt && ws.BeltAtRest;
@@ -1917,7 +1957,9 @@ namespace HowToVibeCoder.UI
                 _cashPopupTimer = 1.35f;
                 if (_hudCashPopupText != null)
                 {
-                    _hudCashPopupText.text = $"+${gsm.LastCashGainAmount}";
+                    long gain = _receiptTime > 0 && _receiptGainStamp == gsm.LastCashGainTime
+                        ? _receiptTotal : gsm.LastCashGainAmount;
+                    _hudCashPopupText.text = $"+${gain}";
                     _hudCashPopupText.gameObject.SetActive(!combat);
                 }
             }
@@ -1932,23 +1974,33 @@ namespace HowToVibeCoder.UI
                 if (combat || _cashPopupTimer <= 0f) _hudCashPopupText.gameObject.SetActive(false);
             }
 
-            // Single compact Objective Card next-step line (Open Office + Technical Section progression, ZERO "Карантин"!)
+            if (gsm.CurrentFloor != 1 || gsm.ActiveContractIndex >= 0) _receiptTime = 0f;
+            bool showReceipt = _receiptTime > 0f;
+            if (showReceipt && !duringEntrance) _receiptTime -= dt;
+            bool timedJob = gsm.CurrentFloor == 1 && gsm.ActiveContractIndex >= 0;
+            // The alarm is a separate, two-column readout. Collapse the task
+            // itself to one row; never inject contract text into either column.
+            bool compactJob = hideTask && !duringEntrance && (timedJob || showReceipt);
+            bool showTask = !hideTask || compactJob;
+            if (_objectiveCard && _objectiveCard.activeSelf != showTask) _objectiveCard.SetActive(showTask);
+            if (_objectiveTitleText) _objectiveTitleText.gameObject.SetActive(!compactJob);
             if (_hudObjectiveText != null)
             {
-                _hudObjectiveText.text = GetCleanObjectiveCardText(gsm);
+                _hudObjectiveText.gameObject.SetActive(!compactJob);
+                if (!compactJob) _hudObjectiveText.text = GetCleanObjectiveCardText(gsm);
                 bool upperFloor = gsm.CurrentFloor > 1;
                 var arrival = gsm.ArrivalStage;
                 if (!_visitorMoved && (arrival != GameStateManager.Arrival.Lobby ||
                     (player.transform.position - PlayerFPSController.LobbyRespawn).sqrMagnitude > .45f))
                     _visitorMoved = true;
-                bool orient = !_visitorMoved && arrival == GameStateManager.Arrival.Lobby;
+                bool orient = !compactJob && !_visitorMoved && arrival == GameStateManager.Arrival.Lobby;
                 if (_foyerControls)
                 {
                     _foyerControls.gameObject.SetActive(orient);
                     if (orient) _foyerControls.text = LocalizationDB.T("WASD   Ходьба       Мышь   Обзор",
                         "WASD   Move       Mouse   Look", "WASD   移动       鼠标   环顾");
                 }
-                bool checklist = !upperFloor && arrival == GameStateManager.Arrival.Finished &&
+                bool checklist = !compactJob && !upperFloor && arrival == GameStateManager.Arrival.Finished &&
                     (gsm.WestUnlocked || gsm.HasElevatorKeycard || gsm.HasSolderingIron) &&
                     !gsm.ElevatorRepaired && !gsm.IsFloor2Unlocked;
                 if (_objectiveTitleText) _objectiveTitleText.text = arrival switch
@@ -1967,13 +2019,14 @@ namespace HowToVibeCoder.UI
                     if (equipment) equipment.gameObject.SetActive(checklist);
                     var divider = _objectiveCard.transform.Find("ObjDivider");
                     if (divider) divider.gameObject.SetActive(checklist);
-                    float height = checklist || upperFloor ? 118f : orient ? 114f : 91f;
-                    bool hasJob = !upperFloor && gsm.ActiveContractIndex >= 0;
+                    float height = compactJob ? 13f : checklist || upperFloor ? 118f : orient ? 114f : 91f;
+                    bool hasJob = (timedJob || showReceipt) && showTask;
                     _contractClock.gameObject.SetActive(hasJob);
                     if (hasJob)
                     {
                         _contractClock.rectTransform.anchoredPosition = new Vector2(18f, 5f - height);
-                        _contractClock.text = gsm.ContractProgress(compact: true);
+                        _contractClock.color = showReceipt ? IndieEmerald : IndieAmber;
+                        _contractClock.text = showReceipt ? ReceiptText() : gsm.ContractProgress(compact: true);
                         height += 26f;
                     }
                     ((RectTransform)_objectiveCard.transform).sizeDelta = new Vector2(436f, height);
@@ -2016,6 +2069,8 @@ namespace HowToVibeCoder.UI
                 {
                     _hudMetersPill.SetActive(false);
                 }
+                var cardRect = (RectTransform)_objectiveCard.transform;
+                cardRect.anchoredPosition = new Vector2(24f, compactJob && _hudMetersPill.activeSelf ? -80f : -22f);
             }
 
             if (_hudStylePill != null && _hudStyleText != null)
