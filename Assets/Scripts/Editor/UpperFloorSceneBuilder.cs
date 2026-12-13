@@ -497,8 +497,6 @@ namespace HowToVibeCoder.Editor
                 var p=valves[i];var s=S3(Floor3StationKind.CryoValve,"CryoValve_"+i,p,i,new Vector3(1.4f,1.4f,.7f));
                 Place("f3_valve_body",p,0,collision:true);
                 var handle=Place("f3_valve_wheel",p+new Vector3(0,1,.28f),0,parent:s.transform);s.ValveHandle=handle.transform;
-                Place("f3_valve_sign_bracket",p,0,folder:"Assets/Models/Floor3_CAD/");
-                Label("F3_ValveLabel"+i,"КЛАПАН "+new[]{"I","II","III"}[i],p+new Vector3(1f,.65f,.133f),180,.38f,.12f);
                 Hazard3(Floor3HazardKind.CryoMist,i,p+new Vector3(0,.1f,1.3f),new Vector3(3,.3f,2.5f));
             }
             Hazard3(Floor3HazardKind.LiveCable,0,new Vector3(12,.1f,8),new Vector3(3,.3f,1));

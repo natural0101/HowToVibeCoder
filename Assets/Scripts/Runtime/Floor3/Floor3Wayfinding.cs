@@ -8,12 +8,12 @@ namespace HowToVibeCoder.Floor3
     // reverse the arrows, not the lettering. No screen-space beacons or colliders.
     public sealed class Floor3Wayfinding : OfficeDirectory<Floor3Wayfinding.Stop>
     {
-        public enum Stop { None, Exchange, A, B, C, Power, Farm, TradingWing, ServerWing, Quotes, Start }
+        public enum Stop { None, Exchange, A, B, C, Power, Farm, TradingWing, ServerWing, Quotes, Start, ValveI, ValveII, ValveIII }
         private Floor3Director _floor;
         protected override bool PointsTo(Stop sign, Stop next) => sign switch
         {
             Stop.TradingWing => next is Stop.Exchange or Stop.A or Stop.B or Stop.Quotes,
-            Stop.Farm => next is Stop.Farm or Stop.Start,
+            Stop.Farm => next is Stop.Start or Stop.ValveI or Stop.ValveII or Stop.ValveIII,
             Stop.ServerWing => next is Stop.C or Stop.Power,
             _ => base.PointsTo(sign, next)
         };
@@ -52,7 +52,7 @@ namespace HowToVibeCoder.Floor3
             if (_floor.Finished || _floor.BossActive || (_floor.Boss && _floor.Boss.Defeated)) return Stop.None;
             if (!_floor.PowerOnline)
                 return _floor.Briefed || _floor.FuseMask != 0 ? NextCabinet(_floor.FuseMask) : Stop.Exchange;
-            if (!_floor.PlantOnline) return Stop.Farm;
+            if (!_floor.PlantOnline) return ValveStop(_floor.NextCoolingValve);
             return _floor.ReadyForBoss ? Stop.Start : Stop.Quotes;
         }
 
@@ -107,7 +107,8 @@ namespace HowToVibeCoder.Floor3
             foreach (var station in FindObjectsByType<Floor3Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (station.gameObject.scene != gameObject.scene) continue;
-                if (station.Kind == Floor3StationKind.BossStart)
+                if (station.Kind == Floor3StationKind.CryoValve) ValvePlate(station);
+                else if (station.Kind == Floor3StationKind.BossStart)
                 {
                     // Fixed to the centre monitor, not a second overhead navigation board.
                     var tag = Node(transform, "Start console", station.transform.position + new Vector3(0, 1.62f, -.662f), 180);
@@ -189,6 +190,37 @@ namespace HowToVibeCoder.Floor3
                 Plate(cheek, Vector3.back * .009f, .28f, .29f, .005f, _ink);
                 Letter(Face(cheek, 0, .013f), 0, .21f, .23f, stop, stop.ToString());
             }
+        }
+
+        private static Stop ValveStop(int index) => index switch
+        {
+            0 => Stop.ValveI, 1 => Stop.ValveII, 2 => Stop.ValveIII, _ => Stop.None
+        };
+
+        // A two-sided identification plate on the cross-tie between the risers.
+        // Stay inside the solid pipe assembly, below the rotating wheel. The return
+        // from the rear lift to valve I sees the opposite face of the same numeral.
+        private void ValvePlate(Floor3Station station)
+        {
+            int index = station.Index;
+            var stop = ValveStop(index);
+            if (stop == Stop.None) return;
+            var tag = Node(transform, "Coolant " + Floor3Director.ValveMark(index),
+                station.transform.position + new Vector3(0, .426f, .045f));
+            Plate(tag, Vector3.back * .026f, .914f, .092f, .050f, _trim);
+            Plate(tag, Vector3.zero, .716f, .430f, .110f, _shell);
+            Plate(tag, Vector3.zero, .690f, .406f, .118f, RouteInk(stop, new Color32(56, 73, 78, 255)));
+            Plate(tag, Vector3.zero, .626f, .342f, .126f, _ink);
+
+            // Stencil numerals have no font fallback, perspective flip or translation.
+            // The broad border lights with the figure only on the next station.
+            // During combat the wheel alone signals heat and the vent cooldown.
+            var numeral = RouteInk(stop, new Color32(203, 213, 211, 255));
+            const float pitch = .156f;
+            for (int i = 0; i <= index; i++)
+                Plate(tag, Vector3.right * ((i - index * .5f) * pitch), .069f, .259f, .134f, numeral);
+            for (int end = -1; end <= 1; end += 2)
+                Plate(tag, Vector3.up * (.123f * end), .192f + index * pitch, .037f, .138f, numeral);
         }
 
         private readonly Transform[] _latches = new Transform[3];
