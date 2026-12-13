@@ -17,7 +17,6 @@ namespace HowToVibeCoder.Editor
         const float Center = -4.1f, Inner = -4.84f, Outer = -3.38f;
         const float Tread = Run / 9f; // 10 rises, nine treads plus the landing
         const float Depth = .35f, Portal = .605f - .105f * Depth;
-        const float Panel = Portal + .358f * Depth + .016f;
         const string PathF1 = "Assets/Scenes/Floor1_Entropic.unity";
 
         static Transform Hall(Scene s) => s.GetRootGameObjects()
@@ -38,17 +37,29 @@ namespace HowToVibeCoder.Editor
         static void FitPortal(Transform core)
         {
             var facade = South(core, "elevator_lobby_facade");
-            var station = South(core, "ElevatorCallStation");
-            var swap = station.GetComponent<FloorFixtureState>();
-            if (!swap || !swap.Before || !swap.After || swap.Before.transform.parent != core ||
-                swap.After.transform.parent != core || Mathf.Abs(facade.forward.z - 1f) > .001f)
-                throw new InvalidDataException("South lift facade or panel references changed.");
+            if (Mathf.Abs(facade.forward.z - 1f) > .001f)
+                throw new InvalidDataException("South lift facade orientation changed.");
+            // Migrate old generated scenes. A second sparking box without an E
+            // action taught players to wait on the wrong side of the shaft.
+            var dummy = core.Cast<Transform>().SingleOrDefault(t =>
+                t.name == "ElevatorCallStation" && t.localPosition.z > 0);
+            if (dummy)
+            {
+                var swap = dummy.GetComponent<FloorFixtureState>();
+                if (dummy.GetComponent<InteractableStation>() || !swap || !swap.Before || !swap.After ||
+                    swap.Before == swap.After || swap.Before.transform.parent != core ||
+                    swap.After.transform.parent != core || swap.Before.transform.localPosition.z <= 0 ||
+                    swap.After.transform.localPosition.z <= 0 ||
+                    !swap.Before.name.StartsWith("prop_elevator_panel_broken", StringComparison.Ordinal) ||
+                    !swap.After.name.StartsWith("prop_elevator_panel_fixed", StringComparison.Ordinal))
+                    throw new InvalidDataException("Unexpected legacy lift panel.");
+                UnityEngine.Object.DestroyImmediate(swap.Before);
+                UnityEngine.Object.DestroyImmediate(swap.After);
+                UnityEngine.Object.DestroyImmediate(dummy.gameObject);
+            }
             // Pivot about the leaf centre plane, not the shaft origin.
             facade.localScale = new Vector3(1f, 1f, Depth);
             SetZ(facade, Portal);
-            SetZ(swap.Before.transform, Panel);
-            SetZ(swap.After.transform, Panel);
-            SetZ(station, Panel);
 
             // The western pilaster used to extend past the shaft collider. Give the
             // pilaster its own solid return, not a blocking plane over the leaf or panel.
@@ -245,7 +256,11 @@ namespace HowToVibeCoder.Editor
             var ramp = h.Find("Flight2_SmoothRampCollider").GetComponent<BoxCollider>();
             Vector3 tip = ramp.transform.TransformPoint(new Vector3(0, ramp.size.y, -ramp.size.z) * .5f);
             var south = South(core, "elevator_lobby_facade");
-            var panel = South(core, "ElevatorCallStation").GetComponent<FloorFixtureState>();
+            var station = core.Cast<Transform>().Single(t => t.name == "ElevatorCallStation");
+            if (station.localPosition.z >= 0 || !station.TryGetComponent<InteractableStation>(out var action) ||
+                action.Kind != StationKind.NorthElevatorPanel || !station.TryGetComponent<FloorFixtureState>(out var panel) ||
+                !panel.Before || !panel.After || panel.Before.transform.position.z >= 0 || panel.After.transform.position.z >= 0)
+                throw new InvalidDataException("Only the north lift may have a service panel.");
             var boxes = scene.GetRootGameObjects().Single(o => o.name == "HR_Veronika_TarotBooth").GetComponents<BoxCollider>();
             if (boxes.Length != 2 || boxes[0].center.z > 0f || boxes[1].size.y > 1.13f)
                 throw new InvalidDataException("Reception counter does not expose its shelf.");
@@ -254,9 +269,6 @@ namespace HowToVibeCoder.Editor
                 Mathf.Abs(landing.position.y + landing.localScale.y * .5f) > .001f ||
                 Mathf.Abs(south.localScale.z - Depth) > .001f ||
                 Mathf.Abs(south.position.z - Portal) > .001f ||
-                Mathf.Abs(panel.transform.position.z - Panel) > .001f ||
-                Mathf.Abs(panel.Before.transform.position.z - Panel) > .001f ||
-                Mathf.Abs(panel.After.transform.position.z - Panel) > .001f ||
                 !core.Find("StairSidePilasterSolid") || !core.Find("StairSideWallSolid"))
                 throw new InvalidDataException("Stair or south facade fit was not persisted.");
         }

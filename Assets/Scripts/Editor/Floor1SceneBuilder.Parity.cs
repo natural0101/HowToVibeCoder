@@ -88,17 +88,20 @@ namespace HowToVibeCoder.Editor
                     if(side<0 && leaf<0) left=door.transform;
                     if(side<0 && leaf>0) right=door.transform;
                 }
-                Vector3 panelPos=face+new Vector3(side*1.82f,1.38f,side*.374f);
-                var panel = PlaceModel(root,"prop_elevator_panel_broken",panelPos,yaw);
-                var fixedPanel = PlaceModel(root,"prop_elevator_panel_fixed",panelPos,yaw);
-                var station=new GameObject("ElevatorCallStation");
-                station.transform.SetParent(root,false);
-                station.transform.position=panelPos;
-                station.AddComponent<BoxCollider>().size=new Vector3(.46f,.72f,.3f);
-                if (side < 0) station.AddComponent<InteractableStation>().Kind=StationKind.NorthElevatorPanel;
-                VolumetricLightningVFX.AttachContinuousArc(panel.transform,new Vector3(-.035f,-.205f,.036f),new Vector3(.028f,-.16f,.031f),.022f,2);
-                var state=station.AddComponent<FloorFixtureState>();
-                state.Before=panel; state.After=fixedPanel; fixedPanel.SetActive(false);
+                if (side < 0)
+                {
+                    Vector3 panelPos=face+new Vector3(side*1.82f,1.38f,side*.374f);
+                    var panel = PlaceModel(root,"prop_elevator_panel_broken",panelPos,yaw);
+                    var fixedPanel = PlaceModel(root,"prop_elevator_panel_fixed",panelPos,yaw);
+                    var station=new GameObject("ElevatorCallStation");
+                    station.transform.SetParent(root,false);
+                    station.transform.position=panelPos;
+                    station.AddComponent<BoxCollider>().size=new Vector3(.46f,.72f,.3f);
+                    station.AddComponent<InteractableStation>().Kind=StationKind.NorthElevatorPanel;
+                    VolumetricLightningVFX.AttachContinuousArc(panel.transform,new Vector3(-.035f,-.205f,.036f),new Vector3(.028f,-.16f,.031f),.022f,2);
+                    var state=station.AddComponent<FloorFixtureState>();
+                    state.Before=panel; state.After=fixedPanel; fixedPanel.SetActive(false);
+                }
                 var cabin=PlaceModel(root,"prop_elevator_cabin_panel",new Vector3(1.52f,1.38f,-4+side*4.166f),180-yaw);
                 cabin.AddComponent<BoxCollider>().size=new Vector3(.29f,.55f,.12f);
                 if (side < 0)
