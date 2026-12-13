@@ -1,0 +1,10 @@
+vo_boss_defeat_twist
+vo_boss_mock_0
+vo_boss_mock_1
+vo_boss_mock_2
+vo_boss_reveal
+vo_petrovich_quarantine
+vo_veronika_intro
+vo_veronika_shop_open
+vo_veronika_tarot_1
+vo_veronika_slot_spin

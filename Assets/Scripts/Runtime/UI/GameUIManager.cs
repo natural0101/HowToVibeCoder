@@ -4471,7 +4471,7 @@ namespace HowToVibeCoder.UI
             if (!gsm.Slot.Revealed && tickIdx > _slotLastTickIndex)
             {
                 _slotLastTickIndex = tickIdx;
-                StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.55f, 1.05f);
+                StudioAudioSystem.Instance?.PlayRewardSfx("case_tick", 0.55f, 1.05f);
             }
 
             if (!gsm.Slot.Revealed)
@@ -4488,8 +4488,7 @@ namespace HowToVibeCoder.UI
             {
                 if (!wasRevealed)
                 {
-                    StudioAudioSystem.Instance?.StopSlotLoop();
-                    StudioAudioSystem.Instance?.PlaySfx(gsm.Slot.PrizeSkinId >= 7 ? "slot_win_jackpot" : "slot_win_fanfare", 0.95f);
+                    StudioAudioSystem.Instance?.PlayRewardSfx(gsm.Slot.PrizeSkinId >= 7 ? "slot_win_jackpot" : "slot_win_fanfare", 0.95f);
                 }
                 int winIdx = SlotRouletteState.WinnerIndex;
                 int skinId = Mathf.Clamp(gsm.Slot.PrizeSkinId, 0, GameStateManager.WeaponSkinNamesRu.Length - 1);
@@ -4534,7 +4533,6 @@ namespace HowToVibeCoder.UI
             {
                 gsm.SlotCoupons--;
                 gsm.Slot.StartRoll(gsm, VibeCoderRarity.Rare);
-                StudioAudioSystem.Instance?.StartSlotLoop();
                 ResetAndPopulateSlotStrip();
                 gsm.SetScreen(GameScreen.SlotMachine);
                 return true;
@@ -4567,7 +4565,6 @@ namespace HowToVibeCoder.UI
 
             _slotCashSpentThisFloor += PaidSlotSpinCost;
             gsm.Slot.StartRoll(gsm, VibeCoderRarity.Rare);
-            StudioAudioSystem.Instance?.StartSlotLoop();
             ResetAndPopulateSlotStrip();
             gsm.SetScreen(GameScreen.SlotMachine);
             return true;

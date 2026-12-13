@@ -90,7 +90,6 @@ namespace HowToVibeCoder.Audio
         private static bool _creatingPersistentOwner;
         private readonly List<AudioSource> _studioSources = new List<AudioSource>();
         private bool _studioMuted;
-        private AudioSource _slotLoopSource;
         private AudioSource[] _ambientSources;
         private readonly float[] _ambientGains = new float[2];
         private int _activeAmbientSource;
@@ -170,7 +169,6 @@ namespace HowToVibeCoder.Audio
             // Music and ambience keep their sample positions through the lift.
             StopSource(_veronikaVoiceSource);
             StopSource(_narrationVoiceSource);
-            StopSource(_slotLoopSource);
             foreach (var source in _sfx2DPool) StopSource(source);
             foreach (var source in _sfx3DPool) StopSource(source);
             _pausedSources.Clear();
@@ -266,7 +264,6 @@ namespace HowToVibeCoder.Audio
             {
                 PauseSource(_veronikaVoiceSource);
                 PauseSource(_narrationVoiceSource);
-                PauseSource(_slotLoopSource);
                 foreach (var source in _sfx2DPool) PauseSource(source);
                 foreach (var source in _sfx3DPool) PauseSource(source);
             }
@@ -313,7 +310,6 @@ namespace HowToVibeCoder.Audio
             float sfxGain = MasterVolume * SfxVolume * SfxOutputBoost;
             for (int i = 0; _sfx2DPool != null && i < _sfx2DPool.Length; i++)
                 UpdateOneShot(_sfx2DPool[i], sfxGain * _sfx2DScales[i]);
-            if (_slotLoopSource != null) _slotLoopSource.volume = Mathf.Clamp01(sfxGain * 0.72f);
             for (int i = 0; _sfx3DPool != null && i < _sfx3DPool.Length; i++)
                 UpdateOneShot(_sfx3DPool[i], sfxGain * _sfx3DScales[i]);
 
@@ -370,7 +366,6 @@ namespace HowToVibeCoder.Audio
             _sfx2DPool = new AudioSource[Sfx2DPoolSize];
             for (int i = 0; i < Sfx2DPoolSize; i++)
                 _sfx2DPool[i] = CreateSource($"SFX_2D_{i}", loop: false, spatial: false);
-            _slotLoopSource = CreateSource("SFX_SlotLoop", loop: true, spatial: false);
             _ambientSources = new[] { CreateSource("Ambient_A", loop: true, spatial: false), CreateSource("Ambient_B", loop: true, spatial: false) };
             foreach (var source in _ambientSources) source.volume = 0f;
 
@@ -670,23 +665,12 @@ namespace HowToVibeCoder.Audio
             return clip.length;
         }
 
-        public void StartSlotLoop()
+        // A tick belongs to an actual card crossing the pointer, not a second
+        // free-running loop. Keep reward transients below the spoken verdict.
+        public void PlayRewardSfx(string clipName, float volumeScale, float pitch = 1f)
         {
-            if (_slotLoopSource == null) return;
-            AudioClip clip = LoadRequestedSfx("case_tick");
-            if (clip == null) return;
-            StopSource(_slotLoopSource);
-            ApplyGameplayPause(ShouldPauseGameplay());
-            _slotLoopSource.clip = clip;
-            NormalizeVolumes();
-            _slotLoopSource.volume = Mathf.Clamp01(MasterVolume * SfxVolume * 0.72f * SfxOutputBoost);
-            PlaySource(_slotLoopSource);
-            if (_gameplayPaused) PauseSource(_slotLoopSource);
-        }
-
-        public void StopSlotLoop()
-        {
-            StopSource(_slotLoopSource);
+            bool speaking = IsVeronikaPlaying && VoiceVolume > 0f;
+            PlaySfx(clipName, volumeScale * (speaking ? .32f : 1f), pitch);
         }
 
         private AudioClip LoadMusicClip(string clipName)

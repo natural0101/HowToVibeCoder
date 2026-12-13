@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -84,8 +85,8 @@ namespace HowToVibeCoder.Editor
             G.SetScreen(GameScreen.Playing, true);
             A.PlaySfx("office_ambient_loop", .2f, .8f);
             A.PlaySfxAtPoint("office_ambient_loop", Vector3.zero, .2f, 1.2f);
-            Check(A.PlayVeronikaVo("vo_veronika_buynet") > .7f, "Veronika fixture resolves a real voice clip");
-            Check(A.PlayNarratorVo("vo_comic_1") > .7f, "Narrator fixture resolves a real voice clip");
+            Check(A.PlayVeronikaVo("vo_veronika_intro") > .7f, "Veronika fixture resolves a real voice clip");
+            Check(A.PlayNarratorVo("vo_petrovich_quarantine") > .7f, "Narrator fixture resolves a real voice clip");
             var tracked = new[] { Sources2.Last(s => s.isPlaying), Sources3.Last(s => s.isPlaying), A.VeronikaVoiceSource, A.NarrationVoiceSource };
             if (tracked.Any(s => !s))
                 throw new InvalidOperationException("Missing voice or SFX source before " + pauseScreen);
@@ -119,6 +120,52 @@ namespace HowToVibeCoder.Editor
             await WaitUntil(() => Sources("_ambientSources").Any(s => s.clip && s.clip.name == ambient && s.isPlaying), 5, "Missing department ambience " + ambient);
             Check(true, "Distinct department ambience resolves: " + ambient);
             report.musicSamples.Add(Music.timeSamples);
+        }
+        static async Task VerifyReception()
+        {
+            var load = SceneManager.LoadSceneAsync("Floor1_Entropic", LoadSceneMode.Single);
+            await WaitUntil(() => load.isDone && G && G.CurrentFloor == 1 && VeronikaBoothController.Instance,
+                60, "Reception did not load");
+            var booth = VeronikaBoothController.Instance;
+            var voice = A.VeronikaVoiceSource;
+            G.MetVeronika = true;
+            foreach (var language in new[] { "ru", "en", "zh" })
+            {
+                LocalizationDB.SetLanguage(language);
+                var bank = language == "zh" ? "en" : language;
+                bool Speaking(string id) => voice.isPlaying && voice.clip == GameAssetRegistry.Instance.GetVoAudio(bank, id);
+                for (int visit = 1; visit <= 2; visit++)
+                {
+                    G.SetScreen(GameScreen.Playing, true);
+                    int cash = G.Cash;
+                    booth.Interact(null);
+                    await Delay(100);
+                    Check(G.CurrentScreen == GameScreen.Shop && Speaking("vo_veronika_shop_open") && G.Cash == cash,
+                        $"{language} shop visit {visit}: arsenal greeting, no bounty");
+                }
+                foreach (bool shiny in new[] { false, true })
+                {
+                    G.SetScreen(GameScreen.Playing, true);
+                    var npc = new GameObject("ReceptionVoiceFixture").AddComponent<VibeCoderNPC>();
+                    npc.Species = GameStateManager.VibeCoderSpecies[0];
+                    npc.IsShiny = shiny;
+                    G.CarriedCoder = npc;
+                    int sold = G.TotalCodersSoldToHr;
+                    booth.Interact(null);
+                    await Delay(100);
+                    Check(!G.CarriedCoder && G.TotalCodersSoldToHr == sold + 1 &&
+                        G.CurrentScreen == (shiny ? GameScreen.SlotMachine : GameScreen.Playing) &&
+                        Speaking(shiny ? "vo_veronika_slot_spin" : "vo_veronika_tarot_1"),
+                        $"{language} turn-in selects the correct line and screen (shiny={shiny})");
+                    if (shiny && language == "ru")
+                    {
+                        await WaitUntil(() => G.Slot.Revealed, 12, "777 did not reveal");
+                        Check(Speaking("vo_veronika_slot_spin") && Sources2.Any(s => s.isPlaying && s.clip &&
+                            (s.clip.name == "slot_win_fanfare" || s.clip.name == "slot_win_jackpot") && s.volume < .4f),
+                            "777 reveal ducks the win cue under the end of the line");
+                    }
+                }
+            }
         }
         public static async void Run()
         {
@@ -184,6 +231,33 @@ namespace HowToVibeCoder.Editor
                 Check(PlayerPrefs.GetFloat(keys[0]) == .82f && PlayerPrefs.GetFloat(keys[1]) == .55f && PlayerPrefs.GetFloat(keys[2]) == 1f && PlayerPrefs.GetFloat(keys[3]) == 0f, "Save writes only finite clamped volumes");
                 A.MasterVolume = .82f; A.MusicVolume = .55f; A.SfxVolume = .85f; A.VoiceVolume = .95f;
                 LocalizationDB.SetLanguage("ru"); G.SetScreen(GameScreen.Playing, true);
+                // Editor file fallback can hide missing registry links. Verify identity before testing routing.
+                var voices = GameAssetRegistry.Instance;
+                foreach (string voiceId in ShippingVoices.ReadIds())
+                {
+                    var ru = voices.GetVoAudio("ru", voiceId);
+                    var en = voices.GetVoAudio("en", voiceId);
+                    Check(ru && en && ru != en &&
+                        AssetDatabase.GetAssetPath(ru) == $"Assets/Audio/VO/ru/{voiceId}.wav" &&
+                        AssetDatabase.GetAssetPath(en) == $"Assets/Audio/VO/en/{voiceId}.wav" &&
+                        A.LoadVoClip(voiceId, "ru") == ru && A.LoadVoClip(voiceId, "en") == en &&
+                        A.LoadVoClip(voiceId, "zh") == en, "Bundled RU/EN and ZH fallback: " + voiceId);
+                }
+                // A virtual RU-only take exercises the last fallback without moving any source WAV.
+                var voiceCache = (Dictionary<string, Dictionary<string, AudioClip>>)typeof(StudioAudioSystem)
+                    .GetField("_voCacheByLang", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(A);
+                string probe = "__ru_only_" + Guid.NewGuid().ToString("N");
+                var reference = voices.GetVoAudio("ru", "vo_veronika_intro");
+                voiceCache["ru"].Add(probe, reference);
+                try
+                {
+                    Check(reference && A.LoadVoClip(probe, "zh") == reference &&
+                        A.LoadVoClip(probe, "en") == reference, "Missing EN voice falls back to RU for ZH and EN");
+                }
+                finally
+                {
+                    foreach (var bank in voiceCache.Values) bank.Remove(probe);
+                }
                 A.PlaySfx("office_ambient_loop", .25f, .6f);
                 var first = Sources2.First(s => s.isPlaying && s.clip && s.clip.name == "office_ambient_loop");
                 A.PlaySfx("office_ambient_loop", .5f, 1.6f);
@@ -210,14 +284,14 @@ namespace HowToVibeCoder.Editor
                 Check(resolveSfx.Invoke(A, new object[] { "__missing_audio_regression_fixture__" }) == null, "Missing SFX returns null instead of a synthesized beep");
                 A.PlaySfx("glass_break");
                 Check(Sources2.Any(s => s.isPlaying && s.clip && s.clip.name == "glass_break" && s.clip.length > 1f), "Glass resolves the real 1.3-second shatter asset, never a procedural beep");
-                var overrideClip = A.LoadVoClip("vo_comic_1", "ru");
-                if (!overrideClip) throw new InvalidOperationException("Missing vo_comic_1 clip for the explicit spatial override.");
+                var overrideClip = A.LoadVoClip("vo_petrovich_quarantine", "ru");
+                if (!overrideClip) throw new InvalidOperationException("Missing vo_petrovich_quarantine clip for the explicit spatial override.");
                 A.PlaySfxAtPoint(overrideClip, new Vector3(3, 2, 1), .2f, .9f);
                 Check(Sources3.Any(s => s.clip == overrideClip && s.spatialBlend == 1f && s.transform.position == new Vector3(3, 2, 1)), "Explicit clip overrides use the tracked spatial pool");
                 foreach (var s in Sources2.Concat(Sources3)) s.Stop();
                 await VerifyPause(GameScreen.Pause);
                 await VerifyPause(GameScreen.Settings);
-                A.PlayNarratorVo("vo_comic_1"); G.SetScreen(GameScreen.Pause, true); await Delay(100);
+                A.PlayNarratorVo("vo_petrovich_quarantine"); G.SetScreen(GameScreen.Pause, true); await Delay(100);
                 A.StopComicNarration(); G.SetScreen(GameScreen.Playing, true); await Delay(100);
                 Check(!A.NarrationVoiceSource.isPlaying, "Stopping paused narration cannot revive it on resume");
                 A.PlayMusic(MusicTrack.Office90s); await Delay(200);
@@ -231,6 +305,7 @@ namespace HowToVibeCoder.Editor
                 await VerifyFloor("Floor4_Security", 4, "department_security_ambient", id, deck);
                 await VerifyFloor("Floor2_HR", 2, "department_design_ambient", id, deck);
                 Check(Object.FindObjectsByType<StudioAudioSystem>(FindObjectsSortMode.None).Length == 1, "Only one audio owner remains after three scene loads");
+                await VerifyReception();
                 Check(AudioListener.volume == 0f, "Output AudioListener stays muted at 0.0 throughout audio verification");
                 Check(report.errors.Count == 0, "No runtime errors or assertions during audio verification");
                 report.audioListenerVolume = AudioListener.volume;

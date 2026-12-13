@@ -90,6 +90,7 @@ namespace HowToVibeCoder.Editor
                 options = BuildOptions.CleanBuildCache | BuildOptions.DetailedBuildReport
             };
 
+            GameAssetRegistryBuilder.RefreshShippingVoices();
             var configs = ReadRuntimeConfigs();
             var mirror = AssetDatabase.LoadAssetAtPath<Material>(MirrorTemplatePath);
             if (!mirror || !mirror.shader || mirror.shader.name != "Universal Render Pipeline/Unlit")
@@ -129,6 +130,7 @@ namespace HowToVibeCoder.Editor
                 if (!packedPaths.Contains(path)) throw new BuildFailedException("Missing packed visual asset: " + path);
             if (!File.Exists(outputPath)) throw new BuildFailedException("Windows build did not produce the launcher: " + outputPath);
             string playerData = Path.GetFileNameWithoutExtension(outputPath) + "_Data";
+            ShippingVoices.VerifyPlayer(Path.Combine(outputDir, playerData), packedPaths);
             StageRuntimeConfigs(configs, Path.Combine(outputDir, playerData, "StreamingAssets", "Config"));
             CopySteamRuntimeArtifacts(projectRoot, outputDir);
             // Unity retains the template launcher timestamp during incremental exports.

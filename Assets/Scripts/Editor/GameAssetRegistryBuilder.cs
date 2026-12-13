@@ -11,7 +11,7 @@ namespace HowToVibeCoder.Editor
 {
     /// <summary>
     /// Scans all project Models, Art/Textures, Fonts, Audio (VO/SFX/Music), and Configs,
-    /// enforces DecompressOnLoad on all VO WAVs for standalone PCM lip-sync (AudioClip.GetData),
+    /// enforces DecompressOnLoad on shipped VO WAVs for standalone PCM lip-sync (AudioClip.GetData),
     /// prefers native glTFast URP .glb over .fbx for Hero models, syncs Config JSONs to StreamingAssets,
     /// and writes Assets/Resources/GameAssetRegistry.asset.
     /// </summary>
@@ -559,49 +559,48 @@ namespace HowToVibeCoder.Editor
             }
         }
 
+        // Can be run without rebuilding scenes, unrelated art or config mirrors.
+        [MenuItem("HowToVibeCoder/Refresh Shipping Voices")]
+        public static void RefreshShippingVoices()
+        {
+            var registry = LoadRequired<GameAssetRegistry>(RegistryAssetPath);
+            var voices = CollectVoices(out _);
+            var entries = voices.Concat(registry.AudioEntries.Where(e =>
+                !e.Key.StartsWith("VO/", StringComparison.OrdinalIgnoreCase))).ToList();
+            if (registry.AudioEntries.SequenceEqual(entries) &&
+                registry.BundledVoLanguages.SequenceEqual(ShippingVoices.Languages)) return;
+
+            registry.AudioEntries = entries;
+            registry.BundledVoLanguages = ShippingVoices.Languages.ToList();
+            EditorUtility.SetDirty(registry);
+            AssetDatabase.SaveAssetIfDirty(registry);
+            if (EditorUtility.IsDirty(registry))
+                throw new IOException("Could not save shipping voice references.");
+            GameAssetRegistry.ResetCacheForEditor();
+            registry.RebuildRuntimeCaches();
+        }
+
+        private static List<GameAssetRegistry.AudioEntry> CollectVoices(out int reimported)
+        {
+            reimported = 0;
+            var voices = new List<GameAssetRegistry.AudioEntry>();
+            var ids = ShippingVoices.ReadIds();
+            foreach (string lang in ShippingVoices.Languages)
+            foreach (string id in ids)
+            {
+                string key = $"VO/{lang}/{id}";
+                string path = $"Assets/Audio/{key}.wav";
+                if (EnsureDecompressOnLoad(path)) reimported++;
+                voices.Add(new GameAssetRegistry.AudioEntry { Key = key, Clip = LoadRequired<AudioClip>(path) });
+            }
+            return voices;
+        }
+
         private static int PopulateAudio(GameAssetRegistry registry)
         {
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            int reimportedVoCount = 0;
-
-            // 1. Voice-Over (Assets/Audio/VO/<lang>/*.wav) — enforce DecompressOnLoad for AudioClip.GetData() lip-sync!
-            string voRoot = Path.Combine(Application.dataPath, "Audio", "VO");
-            if (Directory.Exists(voRoot))
-            {
-                string[] langDirs = Directory.GetDirectories(voRoot);
-                Array.Sort(langDirs, StringComparer.OrdinalIgnoreCase);
-
-                for (int d = 0; d < langDirs.Length; d++)
-                {
-                    string lang = Path.GetFileName(langDirs[d]).ToLowerInvariant();
-                    int previousClipCount = registry.AudioEntries.Count;
-                    string[] voFiles = Directory.GetFiles(langDirs[d], "*.*", SearchOption.AllDirectories);
-                    Array.Sort(voFiles, StringComparer.OrdinalIgnoreCase);
-
-                    for (int i = 0; i < voFiles.Length; i++)
-                    {
-                        string file = voFiles[i];
-                        if (!IsAudioFile(file)) continue;
-
-                        string unityPath = ToUnityAssetPath(file);
-                        if (EnsureDecompressOnLoad(unityPath))
-                        {
-                            reimportedVoCount++;
-                        }
-
-                        var clip = LoadRequired<AudioClip>(unityPath);
-
-                        string baseName = Path.GetFileNameWithoutExtension(file);
-                        string key = $"VO/{lang}/{baseName}";
-                        if (seen.Add(key))
-                        {
-                            registry.AudioEntries.Add(new GameAssetRegistry.AudioEntry { Key = key, Clip = clip });
-                        }
-                    }
-                    if (registry.AudioEntries.Count > previousClipCount && !registry.BundledVoLanguages.Contains(lang))
-                        registry.BundledVoLanguages.Add(lang);
-                }
-            }
+            registry.AudioEntries.AddRange(CollectVoices(out int reimportedVoCount));
+            registry.BundledVoLanguages.AddRange(ShippingVoices.Languages);
 
             // 2. SFX (Assets/Audio/SFX/*)
             ScanFlatAudioFolder(registry, seen, Path.Combine(Application.dataPath, "Audio", "SFX"), "SFX");

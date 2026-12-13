@@ -28,7 +28,6 @@ namespace HowToVibeCoder.Entities
         private float _readyGlow;
         private readonly StationPromptRing _promptRing = new();
         private float _readingPulse;
-        private int _greetingIndex;
         private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
         private const float MaxGazeYaw = 44f;
         private Transform _receptionBody;
@@ -39,12 +38,6 @@ namespace HowToVibeCoder.Entities
         private float _gazeYaw, _gazePitch, _torsoYaw;
         private string _receptionClip;
         private bool _visitorAtCounter;
-        private static readonly string[] TarotGreetingsVo =
-        {
-            "vo_veronika_tarot_0",
-            "vo_veronika_tarot_1",
-            "vo_veronika_tarot_2"
-        };
 
         private void Awake()
         {
@@ -365,9 +358,7 @@ namespace HowToVibeCoder.Entities
             }
 
             // Open Veronika's Arsenal & Upgrades Shop
-            string vo = TarotGreetingsVo[_greetingIndex % TarotGreetingsVo.Length];
-            _greetingIndex++;
-            SpeakLine(vo, null);
+            SpeakLine("vo_veronika_shop_open", null);
             gsm.SetScreen(GameScreen.Shop);
         }
 
@@ -434,14 +425,12 @@ namespace HowToVibeCoder.Entities
                 ? $"{LocalizationDB.Tr(spec.NameRu)} ×1.5 [{gsm.StyleRank}] ({gsm.LastTarotVerdict})"
                 : $"{LocalizationDB.Tr(spec.NameRu)} [{gsm.StyleRank}] ({gsm.LastTarotVerdict})";
             gsm.AddCash(bounty, cashTag);
-            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);
 
             // Trigger 777 HR-Roulette STRICTLY for Shiny (1-in-10 glowing) coders ONLY!
             // Regular coders (even Rare+) give crisp cash + Tarot verdict and never spin the slot machine.
             if (isShiny)
             {
-                StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.95f);
-                SpeakLine("vo_veronika_tarot_1", LocalizationDB.T(
+                SpeakLine("vo_veronika_slot_spin", LocalizationDB.T(
                     "СИЯЮЩИЙ КАДР! ЗАКРУТИМ БАШКУ В HR-КРУТИЛКЕ!",
                     "SHINY CODER! SPINNING THE HR WHEEL!",
                     "闪光稀有程序员！启动 HR 幸运大转盘！"));
@@ -462,12 +451,13 @@ namespace HowToVibeCoder.Entities
                         StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 0.55f);
                     }
                 }
-                StudioAudioSystem.Instance?.StartSlotLoop();
+                StudioAudioSystem.Instance?.PlayRewardSfx("shiny_sparkle", 0.95f);
                 gsm.SetScreen(GameScreen.SlotMachine);
             }
             else
             {
                 SpeakLine("vo_veronika_tarot_1", gsm.LastTarotVerdict);
+                StudioAudioSystem.Instance?.PlayRewardSfx("slot_win_fanfare", 0.9f);
                 gsm.TryTriggerStoryBeat(1 << 2, LocalizationDB.T(
                     "Герой: Погоди... ты реально оцениваешь прогеров по картам Таро и четырём буквам?! Ну и контора...",
                     "Hero: Wait... you seriously grade coders with Tarot cards and four MBTI letters?! What a company...",

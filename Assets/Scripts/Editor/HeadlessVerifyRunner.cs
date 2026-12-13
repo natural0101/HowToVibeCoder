@@ -478,18 +478,15 @@ namespace HowToVibeCoder.Editor
             CheckScreen(GameScreen.EscapeDossier,"archive_desk_bg","archive_folder_sheet");
             CheckScreen(GameScreen.SolderingMinigame,"elevator_box_bg","soldering_iron_sprite");
             CheckScreen(GameScreen.Eyecatch,"session_01_card");
-            CheckScreen(GameScreen.IntroComic,"comic_p1");
-            for(int i=1;i<=8;i++)
-            {
-                Call(ui,"OpenComicPanel",i-1);
-                CheckArt("comic_p"+i);
-                foreach(var lang in new[]{"ru","en"})
+            CheckScreen(GameScreen.IntroComic);
+            // The chat opens on its first message; it no longer narrates legacy comic panels.
+            foreach (var row in canvas.GetComponentsInChildren<Transform>())
+                if (row.name == "MsgRow_1")
                 {
-                    var voice=GameAssetRegistry.Instance.GetVoAudio(lang,"vo_comic_"+i);
-                    if(!voice || voice.samples==0) throw new InvalidOperationException($"Missing {lang} narration on panel {i}");
+                    Debug.Log("[Parity] Live purchase, physical screens and onboarding chat verified.");
+                    return;
                 }
-            }
-            Debug.Log("[Parity] Live purchase, physical screens and 8 RU/EN narrated panels verified.");
+            throw new InvalidOperationException("Missing first onboarding chat message.");
         }
 
         static void Pose(Camera camera,Vector3 eye,Vector3 target,float fov)

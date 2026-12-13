@@ -61,11 +61,27 @@ def check_voice_manifest(folder, entries):
     return errors
 
 
+def shipping_clips(clips):
+    ids = Path(__file__).with_name("shipping_voice_ids.txt").read_text(encoding="utf-8-sig").splitlines()
+    if not ids or len(ids) != len(set(ids)) or any(not re.fullmatch(r"vo_[a-z0-9_]+", k) for k in ids):
+        raise ValueError("Invalid or duplicate shipping voice ID")
+    shipped = {key: guid for key, guid in clips.items() if not key.startswith("VO/")}
+    for language in ("en", "ru"):
+        for voice in ids:
+            key = f"VO/{language}/{voice}"
+            if key not in clips:
+                raise ValueError(f"{key}: required voice is missing")
+            shipped[key] = clips[key]
+    return shipped
+
+
 def check_registry(text, clips):
     """Match logical names to the imported clips, not just files on disk."""
     block = re.search(r"^  AudioEntries:\n(.*?)^  BundledVoLanguages:", text, re.M | re.S)
     if not block or text.count("\n  AudioEntries:") != 1:
         return ["GameAssetRegistry: expected one serialized audio table"]
+    if not re.search(r"^  BundledVoLanguages:\n  - en\n  - ru\n  ConfigEntries:", text, re.M):
+        return ["GameAssetRegistry: expected the English and Russian voice banks"]
     rows = block[1].splitlines()
     if len(rows) % 2:
         return ["GameAssetRegistry: incomplete audio record"]
@@ -101,9 +117,10 @@ def imported_clips(folder):
 def audit():
     errors = []
     registry = ROOT / "Assets/Resources/GameAssetRegistry.asset"
-    clips = imported_clips(AUDIO)
+    imported = imported_clips(AUDIO)
+    clips = shipping_clips(imported)
     errors.extend(check_registry(registry.read_text(encoding="utf-8-sig"), clips))
-    print(f"Checked {len(clips)} Unity audio keys against WAV import identifiers.")
+    print(f"Checked {len(clips)} shipping keys against {len(imported)} source WAV identifiers.")
     effects = tree(EFFECTS, "Assets/Audio/SFX")
     tracks = tree(UNITY_IMPORT, "Assets/Audio/Music")
     voices = tree(LEGACY, "assets/sounds/vo")
@@ -150,7 +167,7 @@ def audit():
 
     print(f"Compared with source history: {len(effects)} effects, {len(voices)} voice takes, "
           f"{len(tracks)} original Unity tracks and the lift radio, {len(copies)} streaming copies.")
-    print("NOT CLEARED by this check: licenses for generated music and voices; six outdated takes.")
+    print("NOT CLEARED by this check: licenses for generated music and voices. Six outdated takes remain in the source archive.")
     return errors
 
 
