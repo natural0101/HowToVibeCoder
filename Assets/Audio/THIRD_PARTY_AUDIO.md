@@ -85,7 +85,7 @@ The RU and EN `vo_manifest.json` files now contain the **target recording script
 
 | Clip (both RU and EN) | Old recording script | Required retake |
 |---|---|---|
-| `vo_veronika_frogs.wav` | Jabba-frog: $1–$2 | $15 — «по пятнадцать баксов» / “fifteen bucks each” |
+| `vo_veronika_frogs.wav` | «по доллару-два» / “a couple bucks each” | $1 per bug-frog handed in — «За каждого дают по доллару.» / “You get one dollar per frog.” |
 | `vo_veronika_buynet.wav` | Capture Net: $3 | $15 — «пятнадцать долларов» / “fifteen bucks” |
 | `vo_veronika_done.wav` | Cloned Security Keycard: $1000 | $1500 — «полторы тысячи долларов» / “fifteen hundred bucks” |
 
