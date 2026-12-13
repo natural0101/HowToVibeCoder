@@ -173,14 +173,16 @@ namespace HowToVibeCoder.Floor2
             int rare = Mathf.Min(take, gsm.PocketRareFrogs);
             gsm.PocketRareFrogs -= rare;
             gsm.PocketFrogCount -= take;
-            if (take > 0)
-                gsm.AddCash(take * EconomyProgressionConfig.FrogUnitValue, rare == take
-                    ? LocalizationDB.T("Редкий жабыч (онбординг)", "Rare bug-frog (onboarding)", "稀有漏洞蛙（入职）")
-                    : LocalizationDB.T("Сдача жабычей", "Bug-frogs turned in", "提交漏洞蛙"));
-            if (cleared) return true;
-            FrogsDelivered += take;
-            if (FrogsDelivered >= 3) CompleteNode(0);
-            else Banner("Партия принята. Нужно ещё жабычей.", "Batch accepted. Bring the remaining bug-frogs.");
+            int payout = take * EconomyProgressionConfig.FrogUnitValue;
+            string reason = rare == take
+                ? LocalizationDB.T("Редкий жабыч", "Rare bug-frog", "稀有漏洞蛙")
+                : LocalizationDB.T("Сдача жабычей", "Bug-frogs turned in", "提交漏洞蛙");
+            if (!cleared)
+            {
+                FrogsDelivered += take;
+                if (FrogsDelivered >= 3) return CompleteNode(0, payout, reason);
+            }
+            gsm.AddCash(payout, reason);
             return true;
         }
         public void RegisterEmployee(Floor2EmployeeRole role)
@@ -221,16 +223,28 @@ namespace HowToVibeCoder.Floor2
             if (!InterviewVerified) { Banner("Включи кольцевую лампу, раскрой удалёнщика и заверши оформление.", "Use a ring light to reveal the remote worker, then process them."); return false; }
             return CompleteNode(2);
         }
-        public bool CompleteNode(int node)
+        public bool CompleteNode(int node) => CompleteNode(node, 0, null);
+
+        private bool CompleteNode(int node, int frogPayout, string frogReason)
         {
             int bit = 1 << node;
             if (node < 0 || node > 2 || (CompletedNodes & bit) != 0) return false;
             CompletedNodes |= bit;
             var gsm = GameStateManager.Instance;
-            if (gsm) gsm.AddCash(ScaleFloor2Payout(650), LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
+            if (gsm)
+            {
+                int bonus = ScaleFloor2Payout(650);
+                if (frogPayout > 0)
+                    gsm.AddCashWithBonus(frogPayout, frogReason, bonus,
+                        LocalizationDB.T("Премия за онбординг 3/3", "Onboarding bonus 3/3", "入职奖励 3/3"));
+                else
+                    gsm.AddCash(bonus, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
+            }
             var audio = StudioAudioSystem.Instance;
             if (AudioListener.volume > 0f && audio) audio.PlaySfx("slot_win_fanfare", .75f);
-            if (ReadyForDirector) Banner("Доступ к питч-арене открыт. Макс ждёт обязательное ретро.", "Pitch arena access granted. Max awaits the mandatory retrospective.");
+            if (ReadyForDirector) gsm?.QueueBanner(LocalizationDB.T(
+                "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
+                "Pitch arena access granted. Max awaits the mandatory retrospective."));
             return true;
         }
         public bool BeginBoss()

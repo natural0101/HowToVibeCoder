@@ -1130,14 +1130,28 @@ namespace HowToVibeCoder.Core
         private static int AddClamped(int balance, int amount) =>
             (int)Math.Max(0L, Math.Min(int.MaxValue, (long)balance + amount));
 
-        private void ChangeCash(int amount, string reason, bool earned)
+        // Preserve the two accounting events but show one itemized receipt in the HUD.
+        internal void AddCashWithBonus(int amount, string reason, int bonus, string bonusReason)
+        {
+            int before = Cash;
+            ChangeCash(amount, reason, earned: true, announce: false);
+            ChangeCash(bonus, bonusReason, earned: true, announce: false);
+            LastCashGainAmount = Cash - before;
+            LastCashGainTime = Time.unscaledTime;
+            RequestBanner($"{reason}: +${amount}\n{bonusReason}: +${bonus}", 3.8f);
+        }
+
+        private void ChangeCash(int amount, string reason, bool earned, bool announce = true)
         {
             if (amount == 0) return;
             Cash = AddClamped(Cash, amount);
             if (amount > 0)
             {
-                LastCashGainAmount = amount;
-                LastCashGainTime = Time.unscaledTime;
+                if (announce)
+                {
+                    LastCashGainAmount = amount;
+                    LastCashGainTime = Time.unscaledTime;
+                }
                 if (earned)
                 {
                     TotalEarned = AddClamped(TotalEarned, amount);
@@ -1147,7 +1161,7 @@ namespace HowToVibeCoder.Core
                     CheckCashObjective();
                 }
             }
-            if (!string.IsNullOrEmpty(reason))
+            if (announce && !string.IsNullOrEmpty(reason))
             {
                 RequestBanner($"+${amount} — {reason}", 2.8f);
             }

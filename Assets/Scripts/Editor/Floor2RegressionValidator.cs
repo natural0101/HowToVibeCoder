@@ -172,7 +172,20 @@ namespace HowToVibeCoder.Editor
                     for (int frame = 0; frame < 360 && G.PocketFrogCount < 3; frame++)
                     { foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) if (G.PocketFrogCount < 3) frog.Interact(P.gameObject); await loop.Frames(1); }
                     Check(G.PocketFrogCount >= 3, "Live renewable bug-frogs are catchable");
-                    Station(Floor2StationKind.Intake).Interact(P.gameObject); Check(D.FrogsDelivered == 3 && (D.CompletedNodes & 1) != 0, "Onboarding consumes three captured bug-frogs");
+                    int beforeIntake = G.Cash;
+                    var credits = new List<int>();
+                    string receipt = null;
+                    void Credit(int amount, string reason) => credits.Add(amount);
+                    void Notice(string text, float duration) => receipt = text;
+                    G.OnCashEarned += Credit;
+                    G.OnBannerRequested += Notice;
+                    try { Station(Floor2StationKind.Intake).Interact(P.gameObject); }
+                    finally { G.OnCashEarned -= Credit; G.OnBannerRequested -= Notice; }
+                    Check(D.FrogsDelivered == 3 && (D.CompletedNodes & 1) != 0, "Onboarding consumes three captured bug-frogs");
+                    Check(credits.Count == 2 && credits[0] == 3 && credits[1] > 0 &&
+                        receipt != null && receipt.Contains("+$3\n") && receipt.EndsWith("+$" + credits[1]) &&
+                        G.LastCashGainAmount == credits.Sum() && G.Cash == beforeIntake + credits.Sum(),
+                        "Three dollars and the one-time HR bonus are separate on a single receipt");
                     int cash = G.Cash;
                     Check(!D.SubmitFrogs() && G.Cash == cash, "Onboarding cannot pay twice");
                     var prompt = Object.FindFirstObjectByType<VibeCodePromptSystem>();
