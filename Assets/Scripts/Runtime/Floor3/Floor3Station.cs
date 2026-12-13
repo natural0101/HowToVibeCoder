@@ -91,8 +91,7 @@ namespace HowToVibeCoder.Floor3
         {
             Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket or Floor3StationKind.Exit
                 when GameSaveSystem.HostOwnsCheckpoint => Floor3Director.Instance.HostSettlementHint,
-            Floor3StationKind.UpgradeTerminal when Floor3Director.Instance.BossActive => LocalizationDB.T("[E] Проверить доступ в арсенал", "[E] Check arsenal access", "[E] 查看军械库权限"),
-            Floor3StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
+            Floor3StationKind.UpgradeTerminal => GameStateManager.Instance.GetArsenalPrompt(Floor3Director.Instance.BossActive),
             Floor3StationKind.Briefing => LocalizationDB.T("[E] Кристина: состояние GPU-фермы", "[E] Kristina: GPU farm status"),
             Floor3StationKind.ExchangeFeed when Floor3Director.Instance.FeedOnline =>
                 LocalizationDB.T("[E] Сверить котировку с фиксированным курсом", "[E] Compare the live quote with the fixed rate", "[E] 比较实时汇率与固定汇率"),
@@ -153,8 +152,8 @@ namespace HowToVibeCoder.Floor3
             switch (Kind)
             {
                 case Floor3StationKind.UpgradeTerminal:
-                    if (d.BossActive) { GameStateManager.Instance.RequestBanner(LocalizationDB.T("Арсенал закрыт на время боя.", "The arsenal is locked during combat.", "战斗期间军械库关闭。"), 3f); break; }
-                    GameStateManager.Instance.SetScreen(GameScreen.Shop); break;
+                    GameStateManager.Instance.OpenArsenal(d.BossActive);
+                    break;
                 case Floor3StationKind.Briefing: d.Briefing(); break;
                 case Floor3StationKind.ExchangeFeed:
                     if (!d.FeedOnline) d.ConfirmMarketFeed();

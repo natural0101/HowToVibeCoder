@@ -1282,15 +1282,39 @@ namespace HowToVibeCoder.Core
 
         public int PocketFrogPayout => PocketFrogValue;
 
+        internal string GetArsenalPrompt(bool bossActive)
+        {
+            if (bossActive)
+                return LocalizationDB.T("[E] Проверить доступ в арсенал", "[E] Check arsenal access", "[E] 查看军械库权限");
+            if (PocketFrogCount == 0)
+                return LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级");
+            return string.Format(LocalizationDB.T(
+                "[E] Сдать жабычей за ${0} и открыть арсенал",
+                "[E] Sell bug-frogs for ${0} and open the arsenal",
+                "[E] 上交故障蛙领取 ${0} 并打开军械库"), PocketFrogPayout);
+        }
+
+        internal void OpenArsenal(bool bossActive)
+        {
+            if (bossActive)
+            {
+                RequestBanner(LocalizationDB.T("Арсенал закрыт на время боя.", "The arsenal is locked during combat.", "战斗期间军械库关闭。"), 3f);
+                return;
+            }
+            DepositPocketFrogs();
+            SetScreen(GameScreen.Shop);
+        }
+
         public int DepositPocketFrogs()
         {
             if (PocketFrogCount <= 0) return 0;
-            FloorThreatDirector.Instance?.FieldWork();
+            if (CurrentFloor == 1) FloorThreatDirector.Instance?.FieldWork();
             int payout = PocketFrogPayout;
             int count = PocketFrogCount;
             PocketFrogCount = 0;
             PocketRareFrogs = 0;
             AddCash(payout, LocalizationDB.FormatT("Сдано жабычей: {0}", "Bug-frogs deposited: {0}", count));
+            if (CurrentFloor != 1) return payout;
             TryTriggerStoryBeat(1 << 1, LocalizationDB.T(
                 "Герой: За баги теперь платят? А у нас за них премии лишали!",
                 "Hero: They pay you for bugs now? We used to lose our bonuses over those!",

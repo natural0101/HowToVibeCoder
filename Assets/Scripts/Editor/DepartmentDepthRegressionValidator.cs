@@ -54,6 +54,42 @@ namespace HowToVibeCoder.Editor
             Check(G && G != previous && G.CurrentFloor == floor && G.CurrentScreen == GameScreen.Playing,
                 "Disk reload recreated the playing department");
         }
+        static async Task CheckArsenalDeposit(IInteractable station, string floor)
+        {
+            string empty = station.GetPromptText();
+            Check(G.HasWeapon(WeaponType.CaptureNet) && G.PocketFrogCount == 0 &&
+                empty == LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
+                floor + " grants the net and keeps the original empty-pocket prompt");
+            G.AddPocketFrog();
+            G.AddPocketFrog();
+            string prompt = station.GetPromptText();
+            Check(prompt.StartsWith("[E]") && prompt.Contains("$2") && prompt.Contains(LocalizationDB.T("жабычей", "bug-frogs", "故障蛙")),
+                floor + " arsenal discloses the frog payout before interacting");
+            int cash = G.Cash, earned = G.TotalEarned, story = G.StoryBeatsMask;
+            var onboarding = G.Onboarding;
+            station.Interact(Player);
+            Check(G.CurrentScreen == GameScreen.Shop && G.Cash == cash + 2 && G.TotalEarned == earned + 2 &&
+                G.PocketFrogCount == 0 && G.Onboarding == onboarding && G.StoryBeatsMask == story,
+                floor + " deposits at one dollar each and opens the shop immediately without F1 story effects");
+            await loop.Frames(2);
+            B("CloseShop").onClick.Invoke(); await loop.Frames(1);
+            Check(station.GetPromptText() == empty, floor + " restores the empty-pocket prompt after turn-in");
+            await BuyUpgrade(() =>
+            {
+                station.Interact(Player);
+                Check(G.Cash == cash + 2 && G.TotalEarned == earned + 2, floor + " reopening cannot pay twice");
+            }, floor);
+        }
+        static void CheckLockedArsenal(IInteractable station, string floor)
+        {
+            G.AddPocketFrog();
+            int cash = G.Cash, earned = G.TotalEarned;
+            string prompt = station.GetPromptText();
+            station.Interact(Player);
+            Check(G.CurrentScreen == GameScreen.Playing && G.Cash == cash && G.TotalEarned == earned &&
+                G.PocketFrogCount == 1 && !prompt.Contains("$"),
+                floor + " combat lock blocks both the shop and frog turn-in");
+        }
         static async Task BuyUpgrade(Action open, string floor)
         {
             open(); await loop.Frames(2);
@@ -128,10 +164,10 @@ namespace HowToVibeCoder.Editor
             int syncedCash = G.Cash;
             S3(Floor3StationKind.PowerPanel).Interact(Player); S3(Floor3StationKind.ExchangeFeed).Interact(Player); F3.RegisterCooling(0);
             Check(G.Cash == syncedCash, "Repeated synchronization cannot duplicate rewards");
-            await BuyUpgrade(() => S3(Floor3StationKind.UpgradeTerminal).Interact(Player), "F3");
+            await CheckArsenalDeposit(S3(Floor3StationKind.UpgradeTerminal), "F3");
             var start = S3(Floor3StationKind.BossStart);
             await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), F3.Arena, start, () => F3.BossActive);
-            S3(Floor3StationKind.UpgradeTerminal).Interact(Player);
+            CheckLockedArsenal(S3(Floor3StationKind.UpgradeTerminal), "F3");
             Check(F3.BossActive && G.CurrentScreen == GameScreen.Playing, "F3 arsenal cannot interrupt a live boss encounter");
         }
         static async Task TestFloor4()
@@ -162,7 +198,7 @@ namespace HowToVibeCoder.Editor
             int sealedCash = G.Cash;
             S4(Floor4StationKind.EvidenceReplay).Interact(Player);
             Check(G.Cash == sealedCash, "Repeated evidence decision cannot duplicate rewards");
-            await BuyUpgrade(() => S4(Floor4StationKind.UpgradeTerminal).Interact(Player), "F4");
+            await CheckArsenalDeposit(S4(Floor4StationKind.UpgradeTerminal), "F4");
             for (int i = 0; i < 2; i++) S4(Floor4StationKind.BiometricKey, i).Interact(Player);
             S4(Floor4StationKind.Polygraph).Interact(Player);
             for (int i = 0; i < 3; i++)
@@ -185,6 +221,9 @@ namespace HowToVibeCoder.Editor
                 "F4 kit can still restore health with all supplies at capacity");
             Check(!F4.TryBuyTacticalPrepPackage() && G.Cash == beforeKit - Floor4Director.TacticalPrepCost,
                 "F4 kit cannot charge again when nothing can be restored or stocked");
+            await DepartmentRegressionFixture.StartArenaEncounterAsync(() => loop.Frames(1), F4.Arena,
+                S4(Floor4StationKind.BossStart), () => F4.BossActive);
+            CheckLockedArsenal(S4(Floor4StationKind.UpgradeTerminal), "F4");
         }
         public static async void Run()
         {

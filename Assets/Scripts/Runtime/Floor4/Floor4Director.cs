@@ -204,7 +204,7 @@ namespace HowToVibeCoder.Floor4
             if (HasHostReport && !Finished) { ShowSharedEnding(g); return; }
             _securityPanel.Tick(Time.deltaTime, LaserMask);
             if (Finished) return;
-            // Renewable pre-boss earnings: high-value audit bug-frogs patrol Floor 4 halls
+            // Golden audit frogs can be turned in at the arsenal outside combat.
             _frogSpawnTimer -= Time.deltaTime;
             if (!BossActive && _frogSpawnTimer <= 0f) TrySpawnAuditFrog();
             if (ReadyForBoss && Boss && !Boss.Active && !Boss.Defeated)

@@ -138,9 +138,7 @@ namespace HowToVibeCoder.Floor4
             Floor4StationKind.Exit when ExitPresentation && ExitPresentation.isActiveAndEnabled => ExitPresentation.Prompt,
             Floor4StationKind.Exit when !Floor4Director.Instance.Boss || !Floor4Director.Instance.Boss.Defeated || Floor4Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку выхода", "[E] Check the exit lock", "[E] 检查出口门锁"),
-            Floor4StationKind.UpgradeTerminal when Floor4Director.Instance.BossActive =>
-                LocalizationDB.T("[E] Проверить доступ в арсенал", "[E] Check arsenal access", "[E] 查看军械库权限"),
-            Floor4StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
+            Floor4StationKind.UpgradeTerminal => GameStateManager.Instance.GetArsenalPrompt(Floor4Director.Instance.BossActive),
             Floor4StationKind.AuditTerminal => string.Format(LocalizationDB.T("[E] Прочитать журнал аудита {0}", "[E] Read audit log {0}", "[E] 阅读审计日志 {0}"), Index + 1),
             Floor4StationKind.EvidenceReplay or Floor4StationKind.LeakIntake when Floor4Director.Instance.LeaksSealed =>
                 LocalizationDB.T("[E] Проверить вывод аудита", "[E] Review the audit finding", "[E] 查看审计结论"),
@@ -199,8 +197,8 @@ namespace HowToVibeCoder.Floor4
             {
                 case Floor4StationKind.DutyPhone: d.CallDutyDesk(); break;
                 case Floor4StationKind.UpgradeTerminal:
-                    if (d.BossActive) { GameStateManager.Instance.RequestBanner(LocalizationDB.T("Арсенал закрыт на время боя.", "The arsenal is locked during combat.", "战斗期间军械库关闭。"), 3f); break; }
-                    GameStateManager.Instance.SetScreen(GameScreen.Shop); break;
+                    GameStateManager.Instance.OpenArsenal(d.BossActive);
+                    break;
                 case Floor4StationKind.AuditTerminal: d.ReadAuditTerminal(Index); break;
                 case Floor4StationKind.EvidenceReplay: d.ChooseEvidence(2); break;
                 case Floor4StationKind.Briefing: d.Briefing(); break;
