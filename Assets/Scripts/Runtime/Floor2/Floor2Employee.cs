@@ -24,6 +24,19 @@ namespace HowToVibeCoder.Floor2
         // Only a personal distraction opens a voluntary signing window, never a generic hit.
         private float _signing;
         public bool CanSign => _signing > 0f && !Subdued && !Resolved;
+        internal int SigningSeconds => CanSign ? Mathf.CeilToInt(_signing) : 0;
+        internal int NearbyOfficeStop
+        {
+            get
+            {
+                if (_routine == null) return -1;
+                // OfficeStop is the destination, not necessarily where a distraction interrupted us.
+                var at = Point(transform.position);
+                for (int i = 0; i < _routine.Stops.Length; i++)
+                    if (_routine.Stops[i].Position.DistanceSquared(at) <= 1.5f * 1.5f) return i;
+                return -1;
+            }
+        }
         private Vector3 _aim;
         private Vector3 _lastSeenPlayer;
         private float _attentionRemaining;
@@ -76,17 +89,18 @@ namespace HowToVibeCoder.Floor2
         }
         public string DisplayName => Role switch
         {
-            Floor2EmployeeRole.OfficeManager => LocalizationDB.T("Ресурс-коуч", "Resource coach"),
-            Floor2EmployeeRole.FoosballChampion => LocalizationDB.T("Чемпион питчей", "Pitch champion"),
-            Floor2EmployeeRole.PajamaSenior => LocalizationDB.T("Лид дизайн-системы", "Design system lead"),
-            Floor2EmployeeRole.CatTeamLead => LocalizationDB.T("Кот-тимлид", "Team lead cat"),
-            _ => LocalizationDB.T("Удалёнщик без камеры", "Camera-off remote worker")
+            Floor2EmployeeRole.OfficeManager => LocalizationDB.T("Ресурс-коуч", "Resource coach", "资源教练"),
+            Floor2EmployeeRole.FoosballChampion => LocalizationDB.T("Чемпион питчей", "Pitch champion", "路演冠军"),
+            Floor2EmployeeRole.PajamaSenior => LocalizationDB.T("Лид дизайн-системы", "Design system lead", "设计系统主管"),
+            Floor2EmployeeRole.CatTeamLead => LocalizationDB.T("Кот-тимлид", "Team lead cat", "猫组长"),
+            _ => LocalizationDB.T("Удалёнщик без камеры", "Camera-off remote worker", "没开摄像头的远程员工")
         };
         private void Update()
         {
             _gesture = OfficeGesture.None;
             var gsm = GameStateManager.Instance;
-            if (!Floor2OfficeRoutine.CanAct(gsm && gsm.CurrentScreen == GameScreen.Playing, Resolved, Subdued, false)) return;
+            if (GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive ||
+                !Floor2OfficeRoutine.CanAct(gsm && gsm.CurrentScreen == GameScreen.Playing, Resolved, Subdued, false)) return;
             float dt = Time.deltaTime;
             _alertRemaining = Mathf.Max(0f, _alertRemaining - dt);
             _signing = Mathf.Max(0f, _signing - dt);
@@ -122,7 +136,12 @@ namespace HowToVibeCoder.Floor2
             var gear = WeaponSystem.Instance;
             bool quiet = !player.IsSprinting && !Floor2PlungerPickup.IsPlungerEquipped && gear &&
                 (gear.EquippedWeapon == WeaponType.CaptureNet || gear.EquippedWeapon == WeaponType.BareHands);
-            if (!Floor2OfficeRoutine.CanEngage(distance, visible, quiet, _alertRemaining > 0f))
+            bool engage = Floor2OfficeRoutine.CanEngage(distance, visible, quiet, _alertRemaining > 0f);
+            // Seeing a quiet visitor over the reception desk isn't an intrusion into the workspace.
+            // Test the space between the two bodies, not the visitor's aim or the dialogue timer.
+            if (engage && quiet && _alertRemaining <= 0f && Role == Floor2EmployeeRole.OfficeManager)
+                engage = ClearSight(player.transform.position + Vector3.up * .72f, player.transform, height: .72f);
+            if (!engage)
             {
                 _windup = 0f; _attack = Mathf.Max(_attack, 1f);
                 // A settled employee looks up once per approach, then resumes the same task.
@@ -218,9 +237,9 @@ namespace HowToVibeCoder.Floor2
         internal bool CanSeeLamp(Transform pivot) =>
             ClearSight(pivot.position, pivot, PlayerFPSController.Instance ? PlayerFPSController.Instance.transform : null);
 
-        private bool ClearSight(Vector3 point, Transform target, Transform operatorRoot = null)
+        private bool ClearSight(Vector3 point, Transform target, Transform operatorRoot = null, float height = 1.35f)
         {
-            var origin = transform.position + Vector3.up * 1.35f;
+            var origin = transform.position + Vector3.up * height;
             var ray = point - origin; float length = ray.magnitude;
             if (length < .001f) return true;
             int count = Physics.RaycastNonAlloc(origin, ray / length, _sightHits, length, ~0, QueryTriggerInteraction.Ignore);
@@ -531,13 +550,13 @@ namespace HowToVibeCoder.Floor2
         private void Subdue()
         {
             Subdued = true; _windup = 0f;
-            GameStateManager.Instance?.RequestBanner(LocalizationDB.FormatT("{0}: готов к оформлению (нажми E).", "{0}: ready to process (press E).", DisplayName));
+            GameStateManager.Instance?.RequestBanner(string.Format(LocalizationDB.T("{0}: готов к оформлению (нажми E).", "{0}: ready to process (press E).", "{0}：可办理手续（按 E）。"), DisplayName));
         }
         public bool CanInteract() => isActiveAndEnabled && (Subdued || CanSign) && !Resolved && Floor2Director.Instance &&
             GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
         public string GetPromptText() => CanSign
             ? string.Format(LocalizationDB.T("[E] Взять подпись: {0}", "[E] Get signature: {0}", "[E] 请对方签字：{0}"), DisplayName)
-            : LocalizationDB.FormatT("[E] Оформить: {0}", "[E] Process: {0}", DisplayName);
+            : string.Format(LocalizationDB.T("[E] Оформить: {0}", "[E] Process: {0}", "[E] 办理手续：{0}"), DisplayName);
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;

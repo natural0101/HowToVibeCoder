@@ -300,26 +300,26 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.UpgradeTerminal when Floor2Director.Instance.BossActive =>
                 LocalizationDB.T("[E] Проверить доступ в арсенал", "[E] Check arsenal access", "[E] 查看军械库权限"),
             Floor2StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
-            Floor2StationKind.Briefing => LocalizationDB.T("[E] Алиса: план отдела", "[E] Alice: department briefing"),
-            Floor2StationKind.Intake => LocalizationDB.T("[E] Сдать жабычей онбординга", "[E] Submit onboarding bug-frogs"),
-            Floor2StationKind.Archive => LocalizationDB.T("[E] Вернуть три дела в архив", "[E] Restore three candidate records"),
-            Floor2StationKind.Interview => LocalizationDB.T("[E] Подтвердить собеседование", "[E] Confirm the interview"),
+            Floor2StationKind.Briefing => LocalizationDB.T("[E] Алиса: план отдела", "[E] Alice: department briefing", "[E] 向爱丽丝了解部门任务"),
+            Floor2StationKind.Intake => LocalizationDB.T("[E] Сдать жабычей в лоток", "[E] Turn in bug-frogs at the tray", "[E] 把漏洞蛙交到托盘里"),
+            Floor2StationKind.Archive => LocalizationDB.T("[E] Вернуть три дела в архив", "[E] File three candidate records", "[E] 将三份档案归档"),
+            Floor2StationKind.Interview => LocalizationDB.T("[E] Подтвердить собеседование", "[E] Confirm the interview", "[E] 确认面试"),
             Floor2StationKind.Coffee when Floor2Director.Instance.BossActive =>
                 LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
             Floor2StationKind.Coffee => LocalizationDB.T("[E] Матча: здоровье и запас кофе", "[E] Matcha: restore health and coffee"),
             Floor2StationKind.FoodBait => LocalizationDB.T("[E] Открыть еду и пополнить приманку", "[E] Open food and replenish bait"),
-            Floor2StationKind.Microwave => LocalizationDB.T("[E] Разогреть рыбу: отвлечь коуча", "[E] Reheat fish: distract the coach"),
-            Floor2StationKind.Foosball => LocalizationDB.T("[E] Перебить серию чемпиона", "[E] Break the champion's streak"),
+            Floor2StationKind.Microwave => LocalizationDB.T("[E] Разогреть рыбу: отвлечь коуча", "[E] Reheat fish: distract the coach", "[E] 加热鱼，分散教练的注意力"),
+            Floor2StationKind.Foosball => LocalizationDB.T("[E] Перебить серию чемпиона", "[E] Break the champion's streak", "[E] 终结冠军的连胜"),
             Floor2StationKind.Blanket => LocalizationDB.T("[E] Раздать пледы сотрудникам рядом", "[E] Offer blankets to nearby staff", "[E] 给附近的员工分发毯子"),
-            Floor2StationKind.RingLight => LocalizationDB.T("[E] Навести лампу и включить вспышку", "[E] Aim the light and flash"),
-            Floor2StationKind.BossStart => LocalizationDB.T("[E] Начать обязательное ретро", "[E] Start mandatory retrospective"),
+            Floor2StationKind.RingLight => LocalizationDB.T("[E] Навести лампу и включить вспышку", "[E] Aim the light and flash", "[E] 瞄准并开启闪光灯"),
+            Floor2StationKind.BossStart => LocalizationDB.T("[E] Начать обязательное ретро", "[E] Start mandatory retrospective", "[E] 启动强制复盘会"),
             Floor2StationKind.VerdictContain or Floor2StationKind.VerdictRelease when Floor2Director.Instance.Verdict != 0 =>
                 LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
-            Floor2StationKind.VerdictContain => LocalizationDB.T("[E] Акт: отменить бесконечные созвоны", "[E] Report: cancel endless calls"),
-            Floor2StationKind.VerdictRelease => LocalizationDB.T("[E] Акт: сохранить запись для совета", "[E] Report: preserve recording for the board"),
+            Floor2StationKind.VerdictContain => LocalizationDB.T("[E] Акт: отменить бесконечные созвоны", "[E] Report: cancel endless calls", "[E] 报告：取消无休止的通话"),
+            Floor2StationKind.VerdictRelease => LocalizationDB.T("[E] Акт: сохранить запись для совета", "[E] Report: preserve recording for the board", "[E] 报告：为董事会保留录音"),
             Floor2StationKind.Exit when Floor2Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
-            Floor2StationKind.Exit => LocalizationDB.T("[E] Завершить этаж и вызвать лифт", "[E] Complete floor and call the lift"),
+            Floor2StationKind.Exit => LocalizationDB.T("[E] Завершить этаж и вызвать лифт", "[E] Complete floor and call the lift", "[E] 完成本层并呼叫电梯"),
             _ => string.Empty
         };
         public void Interact(GameObject interactor)

@@ -15,9 +15,9 @@ namespace HowToVibeCoder.Core
             {
                 case 2:
                     line = LocalizationDB.T(
-                        "Герой: Алиса у входа в отдел. В 98-м у меня был завод. Стажёром возьмут?",
-                        "Hero: Alice is by the department entrance. I ran a factory in ’98. Think I qualify for an internship?",
-                        "主角：阿丽莎在部门门口。我九八年开过厂，够格当实习生吧？");
+                        "Герой: Алиса справа, за стеклом. В 98-м у меня был завод. Стажёром возьмут?",
+                        "Hero: Alice is on the right, behind the glass. I ran a factory in ’98. Think I qualify for an internship?",
+                        "主角：爱丽丝在右边的玻璃隔间里。我九八年开过厂，够格当实习生吧？");
                     break;
                 case 3:
                     line = LocalizationDB.T(

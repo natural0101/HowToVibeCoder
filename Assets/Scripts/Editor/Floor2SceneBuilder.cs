@@ -128,7 +128,7 @@ namespace HowToVibeCoder.Editor
             Station(Floor2StationKind.Briefing,"briefing",new Vector3(-12,0,9.0f),new Vector3(.8f,1.8f,.8f));
             Station(Floor2StationKind.Intake,"intake",new Vector3(-10,0,8),new Vector3(.7f,1.2f,.6f));
             var alisa=Character("f2_hr_alisa",new Vector3(-12,0,11.6f),180,1.72f);
-            Label("F2_AlisaName","АЛИСА / РЕСУРС-КОУЧ",new Vector3(-12,2.50f,17.80f),0,1.5f,.18f);
+            Label("F2_AlisaName","АЛИСА / HR",new Vector3(-12,2.50f,17.80f),0,1.5f,.18f);
             Place("f2_matcha_bar",new Vector3(-18,0,9),180,collision:true);
             Place("f2_matcha_set",new Vector3(-18,1.06f,9));
             Station(Floor2StationKind.Coffee,"matcha",new Vector3(-18,0,8),new Vector3(1,1.2f,.6f));

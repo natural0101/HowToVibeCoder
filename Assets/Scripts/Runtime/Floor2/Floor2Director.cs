@@ -67,36 +67,160 @@ namespace HowToVibeCoder.Floor2
             }
             return phase ? _bossPhaseText : _bossHint;
         }
-        private (bool finished, bool defeated, bool briefed, int verdict, int nodes, int records, int frogs, bool interview, string language) _objectiveKey;
+        // Keep only scene references. Opportunities and their clocks are owned (and saved) by the employees.
+        private Floor2Employee[] _staff = Array.Empty<Floor2Employee>();
+        private AlisaBriefingPose _alisa;
+        private (Floor2EmployeeRole? role, int seconds, int stop) PendingContact()
+        {
+            Floor2Employee target = null;
+            foreach (var actor in _staff)
+            {
+                if (!actor || !actor.isActiveAndEnabled || actor.Resolved || (!actor.Subdued && !actor.CanSign)) continue;
+                if (actor.Role == Floor2EmployeeRole.CatTeamLead) continue;
+                if (actor.Role == Floor2EmployeeRole.CameraOffRemote
+                    ? InterviewVerified || (CompletedNodes & 4) != 0
+                    : (EmployeeRecords & (1 << (int)actor.Role)) != 0 || (CompletedNodes & 2) != 0) continue;
+
+                // A short signature window takes priority over an employee who can wait.
+                if (!target || actor.CanSign && (!target.CanSign || actor.SigningSeconds < target.SigningSeconds))
+                    target = actor;
+            }
+            return target ? (target.Role, target.SigningSeconds, target.NearbyOfficeStop) : (null, 0, -1);
+        }
+
+        private (bool finished, bool defeated, bool briefed, int verdict, int nodes, int records, int frogs,
+            bool interview, int pocket, (Floor2EmployeeRole? role, int seconds, int stop) contact, string language) _objectiveKey;
         private string _objectiveCache;
         public string Objective
         {
             get
             {
                 if (BossActive) return BossHint;
-                var key = (Finished, Boss && Boss.Defeated, Briefed, Verdict, CompletedNodes, EmployeeRecords, FrogsDelivered, InterviewVerified, LocalizationDB.CurrentLanguage);
-                if (_objectiveCache == null || _objectiveKey != key) { _objectiveKey = key; _objectiveCache = BuildObjective(); }
+                var gsm = GameStateManager.Instance;
+                int pocket = gsm ? gsm.PocketFrogCount : 0;
+                var key = (Finished, Boss && Boss.Defeated, Briefed, Verdict, CompletedNodes, EmployeeRecords,
+                    FrogsDelivered, InterviewVerified, pocket, PendingContact(), LocalizationDB.CurrentLanguage);
+                if (_objectiveCache == null || _objectiveKey != key)
+                {
+                    _objectiveKey = key;
+                    _objectiveCache = BuildObjective(out _destination);
+                }
                 return _objectiveCache;
             }
         }
-        private string BuildObjective()
+
+        private static string ContactObjective(Floor2EmployeeRole role, int seconds, int stop)
         {
-                if (Finished) return LocalizationDB.T("Этаж пройден. Лифт готов к следующему отделу.", "Floor complete. The lift is ready for the next department.");
-                if (Boss && Boss.Defeated) return Verdict == 0
-                    ? LocalizationDB.T("Подпиши акт у питч-арены: остановить созвоны или оставить запись.", "Sign the arena report: stop the calls or preserve the recording.")
-                    : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift.");
-                if (ReadyForDirector) return LocalizationDB.T("Три узла восстановлены. Запусти ретро-созвон на питч-арене.", "Three systems restored. Start the retrospective in the pitch arena.");
-                if (!Briefed && CompletedNodes == 0 && EmployeeRecords == 0 && !InterviewVerified && FrogsDelivered == 0)
-                    return LocalizationDB.T("Поговори с Алисой у входа в отдел.", "Talk to Alice at the department entrance.", "去部门入口和爱丽丝交谈。");
-                var tasks = new List<string>();
-                if ((CompletedNodes & 1) == 0) tasks.Add(LocalizationDB.FormatT("Онбординг: жабычи {0}/3", "Onboarding: bug-frogs {0}/3", FrogsDelivered));
-                if ((CompletedNodes & 2) == 0) tasks.Add(RecordCount == 3
-                    ? LocalizationDB.T("Отнеси дела в архив", "File the records", "把档案送到档案室")
-                    : LocalizationDB.FormatT("Архив: дела {0}/3", "Archive: records {0}/3", RecordCount));
-                if ((CompletedNodes & 4) == 0) tasks.Add(InterviewVerified
-                    ? LocalizationDB.T("Подтверди собеседование", "Confirm the interview")
-                    : LocalizationDB.T("Раскрой удалёнщика кольцевой лампой", "Expose the remote worker with a ring light"));
-                return string.Join("   ", tasks);
+            string person = role switch
+            {
+                Floor2EmployeeRole.OfficeManager when stop == 1 => LocalizationDB.T(
+                    "Коуч в зелёном у матча-бара", "Coach in green at the matcha bar", "抹茶吧旁穿绿衣的教练"),
+                Floor2EmployeeRole.OfficeManager when stop == 0 => LocalizationDB.T(
+                    "Коуч в зелёном за стойкой Алисы", "Coach in green behind Alice’s desk", "爱丽丝柜台后穿绿衣的教练"),
+                Floor2EmployeeRole.OfficeManager => LocalizationDB.T(
+                    "Коуч в зелёном", "Coach in green", "穿绿衣的教练"),
+                Floor2EmployeeRole.FoosballChampion when stop == 1 => LocalizationDB.T(
+                    "Чемпион у стойки на кухне", "Champion by the kitchen counter", "厨房吧台旁的冠军"),
+                Floor2EmployeeRole.FoosballChampion => LocalizationDB.T(
+                    "Чемпион питчей", "Pitch champion", "路演冠军"),
+                Floor2EmployeeRole.PajamaSenior => LocalizationDB.T(
+                    "Лид дизайн-системы", "Design system lead", "设计系统主管"),
+                _ => LocalizationDB.T("Удалёнщик без камеры", "Camera-off remote worker", "没开摄像头的远程员工")
+            };
+            return person + "\n" + (seconds > 0
+                ? string.Format(LocalizationDB.T("[E] Взять подпись за {0} с", "[E] Get signature within {0}s", "[E] 请对方签字，剩余 {0} 秒"), seconds)
+                : LocalizationDB.T("[E] Оформить сотрудника", "[E] Process employee", "[E] 办理手续"));
+        }
+
+        private IntakeDirectory.Stop _destination;
+        internal IntakeDirectory.Stop Wayfinding
+        {
+            get
+            {
+                if (BossActive) return IntakeDirectory.Stop.None;
+                _ = Objective;
+                return _destination;
+            }
+        }
+
+        private string BuildObjective(out IntakeDirectory.Stop destination)
+        {
+            destination = IntakeDirectory.Stop.None;
+            if (Finished) return LocalizationDB.T("Этаж пройден. Лифт готов.", "Floor complete. The lift is ready.", "本层已完成。电梯已就绪。");
+            if (Boss && Boss.Defeated) return Verdict == 0
+                ? LocalizationDB.T("Подпиши акт у лифта за питч-ареной [E].", "Sign the report by the lift past the pitch arena [E].", "到路演区另一端的电梯旁签署报告 [E]。")
+                : LocalizationDB.T("Акт подписан. Вызови лифт [E].", "Report signed. Call the lift [E].", "报告已签署。呼叫电梯 [E]。");
+            if (ReadyForDirector) return LocalizationDB.T(
+                "Иди в конец коридора к питч-арене.\nЗапусти ретро на стойке [E].",
+                "Pitch arena, end of the hall.\nStart the retro at the desk [E].",
+                "去走廊尽头的路演区。\n在柜台启动复盘会 [E]。");
+
+            var contact = _objectiveKey.contact;
+            if (contact.role.HasValue)
+                return ContactObjective(contact.role.Value, contact.seconds, contact.stop);
+
+            // Finish a multi-step interaction where the player is, even if they skipped Alice.
+            if (InterviewVerified && (CompletedNodes & 4) == 0) return LocalizationDB.T(
+                "У входа в кабинку удалёнщика\nподтверди собеседование [E].",
+                "Confirm the interview [E] just inside\nthe remote worker’s booth.",
+                "在远程员工面试间的入口内侧\n确认面试 [E]。");
+            if (RecordCount == 3 && (CompletedNodes & 2) == 0) return LocalizationDB.T(
+                "Дела: 3/3. Отнеси их в архив.\nСдай у архивных шкафов [E].",
+                "Records: 3/3. Go to the archive.\nFile at the cabinets [E].",
+                "档案：3/3。前往档案室。\n在档案柜前提交 [E]。");
+
+            if ((CompletedNodes & 1) == 0)
+            {
+                int pocket = _objectiveKey.pocket;
+                bool enough = pocket >= 3 - FrogsDelivered;
+                destination = enough ? IntakeDirectory.Stop.Tray : !Briefed ? IntakeDirectory.Stop.Reception
+                    : pocket > 0 ? IntakeDirectory.Stop.Tray : IntakeDirectory.Stop.None;
+                if (!Briefed && CompletedNodes == 0 && EmployeeRecords == 0 && FrogsDelivered == 0 && pocket == 0)
+                    return LocalizationDB.T(
+                        "Направо к Алисе [E].\nИди шагом с сачком [1].",
+                        "Turn right for Alice [E].\nWalk with the net out [1].",
+                        "右转找爱丽丝 [E]。\n拿出捕虫网 [1]，别跑。");
+
+                string progress = string.Format(LocalizationDB.T(
+                    "Жабычи: сдано {0}/3, в кармане {1}",
+                    "Bug-frogs: {0}/3 turned in, {1} in pocket",
+                    "漏洞蛙：已交 {0}/3，口袋中 {1} 只"), FrogsDelivered, pocket);
+                string next;
+                if (enough)
+                    next = Briefed
+                        ? LocalizationDB.T("Сдай в лоток у Алисы [E].", "Use the tray at Alice’s desk [E].", "交到爱丽丝柜台的托盘里 [E]。")
+                        : LocalizationDB.T("Лоток у Алисы справа от лифта [E].", "Alice’s tray, right of the lift [E].", "去电梯右侧爱丽丝柜台的托盘提交 [E]。");
+                else
+                    next = Briefed
+                        ? LocalizationDB.T("Лови у стойки Алисы и в архиве [E].", "Catch near Alice or in the archive [E].", "去爱丽丝柜台旁或档案室捕捉 [E]。")
+                        : LocalizationDB.T("Спроси Алису справа от лифта [E].", "Ask Alice, right of the lift [E].", "询问电梯右侧的爱丽丝 [E]。");
+                return progress + "\n" + next;
+            }
+
+            if ((CompletedNodes & 2) == 0)
+            {
+                string progress = string.Format(LocalizationDB.T("Дела: {0}/3. ", "Records: {0}/3. ", "档案：{0}/3。"), RecordCount);
+                if ((EmployeeRecords & 1) == 0)
+                {
+                    destination = IntakeDirectory.Stop.Kitchen;
+                    return progress + LocalizationDB.T(
+                        "Коуч в зелёном.\nПопробуй микроволновку на кухне [E].",
+                        "Coach in green.\nTry the kitchen microwave [E].",
+                        "找穿绿衣的教练。\n先去厨房试试微波炉 [E]。");
+                }
+                if ((EmployeeRecords & 2) == 0) return progress + LocalizationDB.T(
+                    "Чемпион питчей.\nСыграй в настольный футбол в лаунже [E].",
+                    "Pitch champion.\nPlay foosball in the lounge [E].",
+                    "找路演冠军。\n去休息区玩桌上足球 [E]。");
+                return progress + LocalizationDB.T(
+                    "Лид дизайн-системы.\nПредложи ему плед в лаунже [E].",
+                    "Design system lead.\nOffer a blanket in the lounge [E].",
+                    "找设计系统主管。\n在休息区给他盖上毯子 [E]。");
+            }
+            return LocalizationDB.T(
+                "Иди в зону собеседований.\nВключи кольцевую лампу у стола [E].",
+                "Go to the interview booth.\nFlash the ring light by the desk [E].",
+                "去面试间。\n开启桌旁的环形闪光灯 [E]。");
         }
         public int RecordCount => ((EmployeeRecords & 1) != 0 ? 1 : 0) + ((EmployeeRecords & 2) != 0 ? 1 : 0) + ((EmployeeRecords & 4) != 0 ? 1 : 0);
 
@@ -104,12 +228,15 @@ namespace HowToVibeCoder.Floor2
         private void OnDestroy() { if (Instance == this) Instance = null; if (ReferenceEquals(CampaignHud.Source, this)) CampaignHud.Source = null; }
         private void Start()
         {
+            _staff = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None);
             ConfigureScene();
             Floor2InteractableStation.BindOfficeDetails(gameObject.scene);
         }
         public void ConfigureScene()
         {
             if (!EntryAnchor) EntryAnchor = GameObject.Find("F2_Entry")?.transform;
+            IntakeDirectory.Install(this);
+            _alisa = AlisaBriefingPose.Install(this);
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
             // VibeCodePromptSystem popup removed per owner feedback; Q returns to weapon quick-toggle.
             var gsm = GameStateManager.Instance;
@@ -123,7 +250,8 @@ namespace HowToVibeCoder.Floor2
         private void Update()
         {
             var gsm = GameStateManager.Instance;
-            if (!gsm || gsm.CurrentScreen != GameScreen.Playing || Finished) return;
+            if (!gsm || gsm.CurrentScreen != GameScreen.Playing || Finished ||
+                GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive) return;
             float dt = Time.deltaTime;
             Elapsed += dt;
             _frogSpawnTimer -= dt;
@@ -146,13 +274,14 @@ namespace HowToVibeCoder.Floor2
         public void Briefing()
         {
             Briefed = true;
+            if (_alisa) _alisa.IndicateTray();
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
             gsm.BaitStock = Mathf.Max(2, gsm.BaitStock);
             gsm.RequestBanner(LocalizationDB.T(
-                "Алиса: Макс запер лифт до конца ретро. Сдай жабычей, верни три дела и проведи собеседование. Нужны подписи без драки? Подсказки на доске в переговорной.",
-                "Alice: Max locked the lift until the retro ends. Turn in the bug-frogs, file three records and finish the interview. Want signatures without a fight? Check the meeting room board.",
-                "爱丽丝：麦克斯锁了电梯，复盘会结束才开。交出漏洞蛙，归档三份档案，再完成面试。想不动手就拿到签名？去看会议室的白板。"), 8f);
+                "Алиса: Без ретро лифт не откроют. Три жабыча в лоток, три дела в архив и одно собеседование. Порядок любой. Подсказки на доске в переговорной.",
+                "Alice: No retro, no lift. Three bug-frogs in the tray, three records in the archive and one interview. Any order. Hints on the meeting room board.",
+                "爱丽丝：复盘会结束电梯才开。往托盘里交三只漏洞蛙，归档三份档案，完成一次面试。顺序不限。会议室白板上有提示。"), 8f);
         }
         public bool SubmitFrogs()
         {
@@ -162,7 +291,7 @@ namespace HowToVibeCoder.Floor2
             if (gsm.PocketFrogCount <= 0)
             {
                 if (cleared) Banner("Онбординг уже закрыт. Пойманных жабычей можно сдать здесь.", "Onboarding is complete. You can still turn in bug-frogs here.", "入职已完成。仍可在此提交漏洞蛙。");
-                else Banner("Поймай жабычей сачком и принеси к стойке онбординга.", "Catch bug-frogs with the net and bring them to onboarding.");
+                else Banner("Лови жабычей [E] и приноси в лоток. Можно по одному.", "Catch bug-frogs [E] and bring them to the tray, even one at a time.", "捕捉漏洞蛙 [E] 并交到托盘里。可以分次提交。");
                 return false;
             }
 
@@ -193,7 +322,7 @@ namespace HowToVibeCoder.Floor2
             if (role == Floor2EmployeeRole.CatTeamLead) CatRecruited = true;
             var gsm = GameStateManager.Instance;
             if (gsm) gsm.AddCash(ScaleFloor2Payout(180), LocalizationDB.T("Кандидат оформлен", "Candidate processed", "候选人手续已办妥"));
-            Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.");
+            Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.", "候选人手续已办妥。档案已存入平板。");
         }
         public bool SubmitArchive()
         {
@@ -207,9 +336,9 @@ namespace HowToVibeCoder.Floor2
         public string MissingRecordHint()
         {
             if ((EmployeeRecords & 1) == 0)
-                return LocalizationDB.T("Не хватает подписи коуча. Разогрей рыбу и беги за стойку онбординга [E].",
-                    "Coach’s signature missing. Reheat the fish, then run past the onboarding desk [E].",
-                    "还缺教练的签名。加热鱼后，跑到入职服务台后面找教练 [E]。");
+                return LocalizationDB.T("Разогрей рыбу на кухне. Потом беги к коучу в зелёном за подписью [E]. Ищи у Алисы или у матча-бара.",
+                    "Reheat the fish in the kitchen. Run to the coach in green near Alice or the matcha bar for a signature [E].",
+                    "在厨房加热鱼，再跑去找穿绿衣的教练签字 [E]。去爱丽丝柜台旁或抹茶吧找他。");
             if ((EmployeeRecords & 2) == 0)
                 return LocalizationDB.T("Нет подписи чемпиона. Прерви его серию в настольном футболе и подойди за подписью [E].",
                     "Champion’s signature missing. Break the foosball streak, then get close for a signature [E].",
@@ -220,7 +349,7 @@ namespace HowToVibeCoder.Floor2
         }
         public bool SubmitInterview()
         {
-            if (!InterviewVerified) { Banner("Включи кольцевую лампу, раскрой удалёнщика и заверши оформление.", "Use a ring light to reveal the remote worker, then process them."); return false; }
+            if (!InterviewVerified) { Banner("Включи кольцевую лампу, раскрой удалёнщика и заверши оформление.", "Use a ring light to reveal the remote worker, then process them.", "用环形灯照出远程员工，再办理手续。"); return false; }
             return CompleteNode(2);
         }
         public bool CompleteNode(int node) => CompleteNode(node, 0, null);
@@ -238,13 +367,13 @@ namespace HowToVibeCoder.Floor2
                     gsm.AddCashWithBonus(frogPayout, frogReason, bonus,
                         LocalizationDB.T("Премия за онбординг 3/3", "Onboarding bonus 3/3", "入职奖励 3/3"));
                 else
-                    gsm.AddCash(bonus, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
+                    gsm.AddCash(bonus, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored", "部门系统已恢复"));
             }
             var audio = StudioAudioSystem.Instance;
             if (AudioListener.volume > 0f && audio) audio.PlaySfx("slot_win_fanfare", .75f);
             if (ReadyForDirector) gsm?.QueueBanner(LocalizationDB.T(
                 "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
-                "Pitch arena access granted. Max awaits the mandatory retrospective."));
+                "Pitch arena access granted. Max awaits the mandatory retrospective.", "路演区已开放。麦克斯在等你参加复盘会。"));
             return true;
         }
         public bool BeginBoss()

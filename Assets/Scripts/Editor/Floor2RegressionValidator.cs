@@ -79,6 +79,17 @@ namespace HowToVibeCoder.Editor
             Check(greetedFacingVisitor, "The model faces the visitor, not just its navigation root");
             Check(noticed && returned && coach.CaptureState().AlertRemaining == 0f,
                 "Quiet collector can watch the coach notice a live frog and resume paperwork: " + coach.OfficeActivity + " noticed=" + noticed + " position=" + coach.transform.position);
+            P.RestoreSavedPose(new Vector3(-12.15f, .08f, 8.53f), 0, 0, 100, 100);
+            Physics.SyncTransforms();
+            await loop.Frames(5);
+            Check(coach.OfficeActivity != "Encounter" && coach.CaptureState().AlertRemaining == 0f,
+                "A quiet visitor across the physical counter can listen to Alice");
+            var eye = new Vector3(-11.34f, 1.65f, 7.45f);
+            var front = new Vector3(-11.34f, .826f, 9.359f);
+            Check(Physics.Raycast(eye, (front - eye).normalized, out var badge, 3f, ~0, QueryTriggerInteraction.Collide)
+                && badge.collider.GetComponentInParent<Floor2InteractableStation>() == Station(Floor2StationKind.Intake),
+                "Looking at the onboarding badge addresses the real tray");
+            P.RestoreSavedPose(new Vector3(-10f, .05f, 6.65f), -40, 0, 100, 100);
             WeaponSystem.Instance.Equip(WeaponType.Belt);
             await loop.Frames(3);
             Check(coach.OfficeActivity == "Encounter", "Visible disturbance interrupts the same desk routine");

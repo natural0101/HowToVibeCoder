@@ -18,6 +18,7 @@ namespace HowToVibeCoder.Editor
         const string ScenePath = "Assets/Scenes/Floor2_HR.unity";
         const string ModelPath = "Assets/Models/Floor2_CAD/f2_sink_insert.glb";
         const string Wash = "Espresso task wash";
+        const string CupSupport = "Espresso cup rest";
         const float HalfWidth = .350f, HalfDepth = .210f;
         const float Deck = .863f;
         static readonly string[] Pieces = {
@@ -182,6 +183,7 @@ namespace HowToVibeCoder.Editor
                 var offset = new Vector3(i%2 == 0 ? -.127f : .103f, 0, -.738f + (i/2)*.195f);
                 Fit("Mug_" + i, "StonewareCup", deck + offset, 74f + 6f*(i%3));
             }
+            BindCupShelf(zone, deck);
             var previous = zone.Find(Wash);
             var lamp = previous ? previous.GetComponent<Light>() : new GameObject(Wash).AddComponent<Light>();
             Require(lamp, "light name collision");
@@ -264,9 +266,28 @@ namespace HowToVibeCoder.Editor
                 Require(Near(bounds.min.y, bridge.max.y) && bounds.min.x > bridge.min.x &&
                     bounds.max.x < bridge.max.x && bounds.min.z > bridge.min.z && bounds.max.z < bridge.max.z,
                     "floating serving ware: " + item);
+                if (item.StartsWith("Kitchen_Mug_", StringComparison.Ordinal))
+                    Require(!GameObjectUtility.AreStaticEditorFlagsSet(zone.Find(item).gameObject, StaticEditorFlags.BatchingStatic),
+                        "moveable cup included in a static mesh");
             }
+            var support = zone.Find(CupSupport).GetComponent<BoxCollider>();
+            Require(support.enabled && !support.isTrigger && Near(support.bounds.max.y, bridge.max.y) &&
+                Near(support.bounds.size.x, .715f) && Near(support.bounds.size.z, 2.30f), "cup rest");
             Require(zone.Cast<Transform>().Count(t => t.name == Wash) == 1 &&
                 zone.Find(Wash).GetComponent<Light>().enabled, "task lighting");
+        }
+
+        // Cups are loose objects. Preserve each one's transform and local mesh bounds
+        // so the office physics registry can fit their colliders independently.
+        static void BindCupShelf(Transform zone, Vector3 deck)
+        {
+            for (int i = 0; i < 6; i++)
+                GameObjectUtility.SetStaticEditorFlags(zone.Find("Kitchen_Mug_" + i).gameObject, 0);
+            var existing = zone.Find(CupSupport);
+            var support = existing ? existing.GetComponent<BoxCollider>() : new GameObject(CupSupport).AddComponent<BoxCollider>();
+            support.transform.SetParent(zone, false);
+            support.transform.position = deck + new Vector3(-.045f, -.019f, 0);
+            support.size = new Vector3(.715f, .038f, 2.30f);
         }
 
         static string[] Volumes(Scene scene) => scene.GetRootGameObjects()
@@ -285,14 +306,19 @@ namespace HowToVibeCoder.Editor
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Physics.SyncTransforms();
             var before = Volumes(scene);
-            Apply(Zone(scene));
-            Verify(Zone(scene));
-            Require(Volumes(scene).SequenceEqual(before), "an existing collider changed");
+            var zone = Zone(scene);
+            bool hadSupport = zone.Find(CupSupport);
+            Apply(zone);
+            Verify(zone);
+            var fitted = Volumes(scene);
+            Require(fitted.Length == before.Length + (hadSupport ? 0 : 1) &&
+                (hadSupport ? fitted.AsEnumerable() : fitted.Where(v => !v.StartsWith(CupSupport + ":", StringComparison.Ordinal)))
+                    .SequenceEqual(before), "an existing collider changed");
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException(ScenePath);
             scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Verify(Zone(scene));
-            Require(Volumes(scene).SequenceEqual(before), "collider changed after reload");
+            Require(Volumes(scene).SequenceEqual(fitted), "collider changed after reload");
             Debug.Log("TAXELLE_KITCHEN_OK: sink, mixer, espresso station, six cups; original movement and interactions preserved");
         }
     }

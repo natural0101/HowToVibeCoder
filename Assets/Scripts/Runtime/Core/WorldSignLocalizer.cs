@@ -156,7 +156,7 @@ namespace HowToVibeCoder.Core
             { "СОБЕСЕДОВАНИЯ", ("INTERVIEWS", "面试区") },
             { "ПИТЧ-АРЕНА", ("PITCH ARENA", "提案区") },
             { "МАТЧА И ПАУЗА", ("MATCHA BREAK", "抹茶休息区") },
-            { "АЛИСА / РЕСУРС-КОУЧ", ("ALISA / WELLNESS COACH", "阿丽莎 / 身心教练") },
+            { "АЛИСА / HR", ("ALICE / HR", "爱丽丝 / 人事") },
             { "ОБЯЗАТЕЛЬНОЕ РЕТРО / 18:00", ("MANDATORY RETRO / 18:00", "强制复盘 / 18:00") },
             { "ОТМЕНИТЬ СОЗВОНЫ", ("CANCEL CALLS", "取消会议") },
             { "СОХРАНИТЬ ЗАПИСЬ", ("KEEP RECORDING", "保留录音") },
