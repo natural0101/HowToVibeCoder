@@ -22,7 +22,11 @@ namespace HowToVibeCoder.Editor
             var siblings = parent ? parent.Cast<Transform>() : SceneManager.GetActiveScene().GetRootGameObjects().Select(root => root.transform);
             var existing = siblings.Where(child => child.name == terminalName && child.GetComponent<LunReserveTerminal>()).ToArray();
             GameObject terminal;
-            if (existing.Length == 0)
+            // LightingData restores the old desk's atlas by prefab identity on scene load.
+            // Re-instantiate this standalone prop once; keep the linked CAD and its portrait.
+            bool rebuild = existing.Length > 0 && existing[0].GetComponentsInChildren<MeshRenderer>(true)
+                .Any(r => r.lightmapIndex >= 0);
+            if (existing.Length == 0 || rebuild)
             {
                 var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor2_CAD/f2_laptop.glb");
                 if (!prefab) { Debug.LogWarning("[Lun] Optional terminal CAD missing; finale remains available."); return; }
@@ -33,14 +37,15 @@ namespace HowToVibeCoder.Editor
                 interaction.isTrigger=true;interaction.center=new Vector3(0,.14f,-.015f);
                 interaction.size=new Vector3(.38f,.30f,.29f);
                 terminal.AddComponent<LunReserveTerminal>();
+                if (rebuild) terminal.transform.SetSiblingIndex(existing[0].GetSiblingIndex());
             }
             else terminal = existing[0].gameObject;
 
-            // Separate left section of the real reception countertop (top=1.09m).
+            // Separate left section of the reception countertop.
             // Does not reuse the interview laptop or its station.
-            terminal.transform.SetPositionAndRotation(new Vector3(-13.25f,1.095f,9.82f),Quaternion.Euler(0,180,0));
+            TaxelleIntake.PlaceTerminal(terminal.transform);
             ApplyPortrait(terminal);
-            for (int i = 1; i < existing.Length; i++)
+            for (int i = rebuild ? 0 : 1; i < existing.Length; i++)
                 UnityEngine.Object.DestroyImmediate(existing[i].gameObject);
         }
         public static void ApplyPortrait(GameObject terminal)

@@ -20,6 +20,10 @@ namespace HowToVibeCoder.Floor2
 
         protected override Stop Destination() => _floor ? _floor.Wayfinding : Stop.None;
 
+        // The GLB's +Z faces the customer. The inset lettering faces -Z.
+        public static readonly Vector3 BadgeOffset = new(.498f, -.269f, .365f);
+        public static readonly Vector3 BadgeSize = new(1.028f, .219f, .035f);
+
         private void Build(Transform props)
         {
             _latin = Typeface(RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf"));
@@ -41,19 +45,11 @@ namespace HowToVibeCoder.Floor2
 
             var tray = props ? props.Find("f2_intake_tray") : null;
             if (!tray) return;
-            var lip = Node(transform, "Tray legend", tray.position + new Vector3(0,.078f,-.200f));
+            var lip = Node(tray, "Tray legend", new Vector3(0,.078f,.200f), 180f);
             Letter(lip, 0, .352f, .074f, Stop.Tray, "ЖАБЫЧИ  $1", "BUG-FROGS  $1", "漏洞蛙  $1");
             // Mounted directly to the flat mineral front, not to the curved end cap.
-            var badge = Node(transform, "Onboarding", new Vector3(-11.34f, .826f, 9.359f));
-            // Looking at the physical badge and looking into the tray address the same station.
-            var intake = props.Find("F2_Station_intake");
-            if (intake)
-            {
-                var target = Node(intake, "Onboarding front", intake.InverseTransformPoint(badge.position));
-                var hit = target.gameObject.AddComponent<BoxCollider>();
-                hit.isTrigger = true;
-                hit.size = new Vector3(1.028f, .219f, .035f);
-            }
+            // The station owns a matching physical trigger, fitted in the editor.
+            var badge = Node(tray, "Onboarding", BadgeOffset, 180f);
             Plate(badge, Vector3.zero, 1.028f, .219f, .024f, _trim);
             Plate(badge, Vector3.back*.012f, 1.012f, .203f, .006f, _ink);
             var front = Face(badge, 0, .016f);

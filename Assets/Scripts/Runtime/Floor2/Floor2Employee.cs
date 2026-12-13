@@ -137,10 +137,14 @@ namespace HowToVibeCoder.Floor2
             bool quiet = !player.IsSprinting && !Floor2PlungerPickup.IsPlungerEquipped && gear &&
                 (gear.EquippedWeapon == WeaponType.CaptureNet || gear.EquippedWeapon == WeaponType.BareHands);
             bool engage = Floor2OfficeRoutine.CanEngage(distance, visible, quiet, _alertRemaining > 0f);
-            // Seeing a quiet visitor over the reception desk isn't an intrusion into the workspace.
-            // Test the space between the two bodies, not the visitor's aim or the dialogue timer.
+            // The public approach includes the corner near the lift. Don't latch an alert
+            // there just because the waist-height line passes beside the desk.
             if (engage && quiet && _alertRemaining <= 0f && Role == Floor2EmployeeRole.OfficeManager)
-                engage = ClearSight(player.transform.position + Vector3.up * .72f, player.transform, height: .72f);
+            {
+                var director = Floor2Director.Instance;
+                engage = !(director && director.IsReceptionVisitor(player)) &&
+                    ClearSight(player.transform.position + Vector3.up * .72f, player.transform, height: .72f);
+            }
             if (!engage)
             {
                 _windup = 0f; _attack = Mathf.Max(_attack, 1f);

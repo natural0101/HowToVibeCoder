@@ -57,7 +57,8 @@ namespace HowToVibeCoder.Editor
                 .OrderBy(f => (f.transform.position - idle.Position).sqrMagnitude).First();
             var previousPosition = frog.transform.position;
             frog.enabled = false;
-            frog.transform.position = new Vector3(-9.53f, .01f, 10.68f);
+            // The coach must see the floor past the north end, not through the stone counter.
+            frog.transform.position = new Vector3(-10.2f, .01f, 13.7f);
             Physics.SyncTransforms();
             bool noticed = false, returned = false;
             bool greetedFacingVisitor = false;
@@ -79,13 +80,32 @@ namespace HowToVibeCoder.Editor
             Check(greetedFacingVisitor, "The model faces the visitor, not just its navigation root");
             Check(noticed && returned && coach.CaptureState().AlertRemaining == 0f,
                 "Quiet collector can watch the coach notice a live frog and resume paperwork: " + coach.OfficeActivity + " noticed=" + noticed + " position=" + coach.transform.position);
-            P.RestoreSavedPose(new Vector3(-12.15f, .08f, 8.53f), 0, 0, 100, 100);
+            P.RestoreSavedPose(new Vector3(-10.53f, .08f, 9.85f), 270, 0, 100, 100);
             Physics.SyncTransforms();
             await loop.Frames(5);
             Check(coach.OfficeActivity != "Encounter" && coach.CaptureState().AlertRemaining == 0f,
                 "A quiet visitor across the physical counter can listen to Alice");
-            var eye = new Vector3(-11.34f, 1.65f, 7.45f);
-            var front = new Vector3(-11.34f, .826f, 9.359f);
+            P.RestoreSavedPose(new Vector3(-11.231f, .08f, 12.674f), 210, 0, 100, 100);
+            Physics.SyncTransforms();
+            await loop.Frames(8);
+            Check(coach.OfficeActivity != "Encounter" && coach.CaptureState().AlertRemaining == 0f,
+                "The walk from the lift around the public corner does not provoke the coach");
+            P.RestoreSavedPose(new Vector3(-13.72f, .08f, 12.96f), 180, 0, 100, 100);
+            Physics.SyncTransforms();
+            await loop.Frames(4);
+            Check(coach.OfficeActivity == "Encounter", "Entering the workspace still provokes the coach");
+            coach.RestoreState(idle);
+            P.RestoreSavedPose(new Vector3(-10.53f, .08f, 9.85f), 270, 0, 100, 100);
+            Physics.SyncTransforms();
+            var eye = new Vector3(-9.45f, 1.65f, 10.66f);
+            var front = new Vector3(-11.359f, .826f, 10.66f);
+            var tray = D.EntryAnchor.parent.Find("f2_intake_tray");
+            var badgeText = tray.Find("Onboarding");
+            Check(badgeText && (badgeText.position - front).sqrMagnitude < .000001f &&
+                Vector3.Dot(-badgeText.forward, Vector3.right) > .999f, "Onboarding lettering faces the visitor");
+            var legend = tray.Find("Tray legend");
+            Check(legend && Vector3.Distance(legend.position, new Vector3(-11.524f, 1.173f, 11.158f)) < .001f &&
+                Vector3.Dot(-legend.forward, Vector3.right) > .999f, "Tray legend sits on the visitor edge");
             Check(Physics.Raycast(eye, (front - eye).normalized, out var badge, 3f, ~0, QueryTriggerInteraction.Collide)
                 && badge.collider.GetComponentInParent<Floor2InteractableStation>() == Station(Floor2StationKind.Intake),
                 "Looking at the onboarding badge addresses the real tray");

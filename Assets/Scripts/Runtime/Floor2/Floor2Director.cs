@@ -70,6 +70,18 @@ namespace HowToVibeCoder.Floor2
         // Keep only scene references. Opportunities and their clocks are owned (and saved) by the employees.
         private Floor2Employee[] _staff = Array.Empty<Floor2Employee>();
         private AlisaBriefingPose _alisa;
+        private Transform _reception;
+
+        // The aisle wraps around the rounded end of the counter. Here the visitor can
+        // speak to Alice without a solid panel separating them from the coach.
+        internal bool IsReceptionVisitor(PlayerFPSController visitor)
+        {
+            if (!_reception) return false;
+            Vector3 offset = visitor.transform.position - _reception.position;
+            offset.y = 0f;
+            return Vector3.Dot(offset, _reception.forward) <= 0f &&
+                   offset.sqrMagnitude <= visitor.InteractDistance * visitor.InteractDistance;
+        }
         private (Floor2EmployeeRole? role, int seconds, int stop) PendingContact()
         {
             Floor2Employee target = null;
@@ -235,6 +247,7 @@ namespace HowToVibeCoder.Floor2
         public void ConfigureScene()
         {
             if (!EntryAnchor) EntryAnchor = GameObject.Find("F2_Entry")?.transform;
+            _reception = EntryAnchor && EntryAnchor.parent ? EntryAnchor.parent.Find("F2_Intake") : null;
             IntakeDirectory.Install(this);
             _alisa = AlisaBriefingPose.Install(this);
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
