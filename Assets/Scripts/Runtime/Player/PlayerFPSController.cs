@@ -97,6 +97,7 @@ namespace HowToVibeCoder.Player
 
         public float ReviveHoldProgress => Mathf.Clamp01(_reviveHoldTimer / EconomyProgressionConfig.CoopReviveHoldSeconds);
 
+        private const float ImpulseDecayRate = 6.5f;
         private Vector3 _externalImpulseVel;
         private float _comedyRollTilt;
         private float _carryPartnerSyncTimer;
@@ -528,10 +529,9 @@ namespace HowToVibeCoder.Player
 
             Vector3 start = transform.position;
             Vector3 horizontalImpulse = new Vector3(_externalImpulseVel.x, 0f, _externalImpulseVel.z);
-            const float impulseDecayRate = 6.5f;
-            float impulseRetention = Mathf.Exp(-impulseDecayRate * dt);
+            float impulseRetention = Mathf.Exp(-ImpulseDecayRate * dt);
             // Integrate the decaying kick through the frame, not at its initial speed for the whole hitch.
-            Vector3 impulseTravel = horizontalImpulse * ((1f - impulseRetention) / impulseDecayRate);
+            Vector3 impulseTravel = horizontalImpulse * ((1f - impulseRetention) / ImpulseDecayRate);
             _externalImpulseVel *= impulseRetention;
             Vector3 velocity = moveDir * speed + Vector3.up * verticalStepSpeed;
             CollisionFlags contacts = _cc.Move(velocity * dt + impulseTravel);
@@ -1357,6 +1357,14 @@ namespace HowToVibeCoder.Player
             GameStateManager.Instance?.RequestBanner(
                 LocalizationDB.T("Напарник поднял тебя! (+65 HP)", "Partner revived you! (+65 HP)"),
                 3.0f);
+        }
+
+        // Distance in open space. Use normal controller movement so walls and
+        // player input can interrupt the recoil, without turning the camera.
+        internal void ApplyReleaseRecoil(Vector3 travel)
+        {
+            travel.y = 0f;
+            _externalImpulseVel += Vector3.ClampMagnitude(travel, 1.8f) * ImpulseDecayRate;
         }
 
         public void ApplySurfaceDrift(Vector3 velocityDelta)

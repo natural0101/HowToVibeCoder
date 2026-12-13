@@ -70,7 +70,8 @@ namespace HowToVibeCoder.Floor2
             UpdateClogFoam();
         }
 
-        private static readonly Vector3 CrabLanding = new Vector3(-8.55f, .01f, -12.15f);
+        // Centre of the stall opening, on the clear side of the door swing.
+        private static readonly Vector3 CrabLanding = new Vector3(-9.43f, .01f, -11.35f);
         private Vector3 CrabLaunch => _waterWorldPos + new Vector3(.32f, .04f, 0f);
 
         internal static Floor2ClaudeCrabToilet Stall(int index) =>

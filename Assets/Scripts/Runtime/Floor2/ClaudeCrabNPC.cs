@@ -46,6 +46,8 @@ namespace HowToVibeCoder.Floor2
         private Vector3 _launchStart, _launchLand;
         private float _launchTimer = -1f;
         private const float LaunchDuration = 0.46f;
+        private bool _releasePending;
+        private const float FirstStepTime = .75f;
 
         private float _scuttleTime;
         private float _strafeDir = 1f;
@@ -77,14 +79,14 @@ namespace HowToVibeCoder.Floor2
             public int Health;
             public Vector3 Position, LungeDirection, Knockback;
             public float Yaw, LaunchTime, StrafeDirection, StrafeTime, HitCooldown, FlashTime;
-            public float LungeCooldown, Windup, ActiveTime;
+            public float LungeCooldown, Windup, ActiveTime, ScuttleTime;
             public bool Landed, LungeHitApplied;
         }
 
         internal Snapshot CaptureState() => new Snapshot
         {
             Health = Health, Position = transform.position, Yaw = transform.eulerAngles.y,
-            LaunchTime = _launchTimer, Landed = HasLanded,
+            LaunchTime = _launchTimer, Landed = HasLanded, ScuttleTime = _scuttleTime,
             StrafeDirection = _strafeDir, StrafeTime = _strafeTimer,
             HitCooldown = _hitCooldown, FlashTime = _flashTimer, Knockback = _knockVel,
             LungeCooldown = _lungeCooldown, Windup = _lungeWindup, ActiveTime = _lungeActive,
@@ -109,6 +111,8 @@ namespace HowToVibeCoder.Floor2
             npc._launchStart = launch;
             npc._launchLand = landing;
             npc._launchTimer = Mathf.Clamp(saved.LaunchTime, 0f, LaunchDuration);
+            npc._releasePending = !saved.Landed;
+            npc._scuttleTime = Mathf.Max(0, saved.ScuttleTime);
             npc._strafeDir = saved.StrafeDirection < 0f ? -1f : 1f;
             npc._strafeTimer = saved.StrafeTime;
             npc._hitCooldown = saved.HitCooldown;
@@ -257,17 +261,29 @@ namespace HowToVibeCoder.Floor2
             _launchTimer = 0f;
             HasLanded = false;
 
-            var player = PlayerFPSController.Instance;
-            if (player != null)
-            {
-                Vector3 toPlayer = player.transform.position - _launchLand;
-                toPlayer.y = 0f;
-                if (toPlayer.sqrMagnitude > 0.01f)
-                    transform.rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
-            }
+            _releasePending = true;
+            transform.rotation = Quaternion.LookRotation(LaunchAxis, Vector3.up);
 
             CombatJuiceVFX.Instance?.SpawnBowlSpray(bowlRimPos, 1.32f);
             StudioAudioSystem.Instance?.PlaySfx("toilet_flush", 0.9f, 1.12f);
+        }
+
+        private Vector3 LaunchAxis => Vector3.ProjectOnPlane(_launchLand - _launchStart, Vector3.up).normalized;
+
+        // The plunger comes loose toward the aisle. Keep the landing in front
+        // of the player instead of sending the crab through their capsule.
+        // On load the player's pose is restored after the NPC, so measure the
+        // remaining clearance on the first live frame rather than in Awake.
+        private void ReleasePlunger()
+        {
+            _releasePending = false;
+            var player = PlayerFPSController.Instance;
+            if (!player) return;
+            Vector3 fromLanding = player.transform.position - _launchLand;
+            if (fromLanding.sqrMagnitude > 2.5f * 2.5f) return;
+            Vector3 axis = LaunchAxis;
+            float clearance = Vector3.Dot(fromLanding, axis);
+            if (clearance < 1.6f) player.ApplyReleaseRecoil(axis * (1.6f - clearance));
         }
 
         private void Update()
@@ -299,6 +315,7 @@ namespace HowToVibeCoder.Floor2
 
             if (_launchTimer >= 0f && !HasLanded)
             {
+                if (_releasePending) ReleasePlunger();
                 _launchTimer += dt;
                 float u = Mathf.Clamp01(_launchTimer / LaunchDuration);
                 Vector3 p = Vector3.Lerp(_launchStart, _launchLand, u);
@@ -376,7 +393,11 @@ namespace HowToVibeCoder.Floor2
                     else
                     {
                         float chaseSpeed = dist > 1.35f ? 2.15f : 0.4f;
-                        moveVec += (fwd * chaseSpeed + transform.right * (_strafeDir * 1.25f)) * dt;
+                        // Let the player see the landing and read the first tell.
+                        // Keep advancing immediately if they have backed away.
+                        float step = Mathf.SmoothStep(0f, 1f, (_scuttleTime - FirstStepTime) / .32f);
+                        moveVec += (fwd * chaseSpeed * (dist > 2f ? 1f : step)
+                            + transform.right * (_strafeDir * 1.25f * step)) * dt;
                     }
                 }
                 moveVec = LimitApproach(player, moveVec, fwd, dist);
