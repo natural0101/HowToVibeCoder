@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor4;
@@ -21,22 +22,34 @@ namespace HowToVibeCoder.Editor
     {
         [Serializable] private sealed class Report { public string utc, status = "RUNNING", failure; public int passed, exceptions; public List<string> checks = new(), errors = new(); }
         private static Report report;
-        private static BatchPlayModeLoop loop;
+        private static ReviewPlaySession loop;
         private static Keyboard keyboard;
         private static bool holdControl;
-        private static void Frames(int count)
+        // EditorApplication.update uses the editor input buffer. Drive and check
+        // the virtual keyboard in the player update, before the controller reads it.
+        private static bool? delivered;
+        private static void ApplyTestKeyboard()
         {
-            for (int i = 0; i < count; i++)
-            {
-                if (keyboard != null)
-                {
-                    keyboard.MakeCurrent();
-                    InputSystem.QueueStateEvent(keyboard, holdControl
-                        ? new KeyboardState(Key.LeftCtrl) : new KeyboardState());
-                }
-                DepartmentRegressionFixture.Frame(loop);
-            }
+            if (InputState.currentUpdateType != InputUpdateType.Dynamic ||
+                keyboard == null || !keyboard.added || !keyboard.enabled) return;
+            keyboard.MakeCurrent();
+            InputState.Change(keyboard, holdControl
+                ? new KeyboardState(Key.LeftCtrl) : new KeyboardState());
+            if (!GameStateManager.Instance || GameStateManager.Instance.CurrentFloor != 4 ||
+                GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+            VerifyControlDelivery(holdControl);
+            delivered = holdControl;
         }
+
+        private static async Task HoldControl(bool pressed)
+        {
+            delivered = null;
+            holdControl = pressed;
+            await Frames(15);
+            Check(delivered == pressed, "Player input received Ctrl " + (pressed ? "down" : "up"));
+        }
+
+        private static Task Frames(int count) => loop.Frames(count);
         // The live line is .06 m wide. Test its full width, not just a point sampled at the doorway.
         private const float BeamHalfWidth = .03f;
 
@@ -156,14 +169,14 @@ namespace HowToVibeCoder.Editor
                 failures.Count == 0 ? $"All {lasers.Length} F4 beams have clear emitter-to-receiver sightlines" : string.Join("; ", failures));
         }
 
-        private static void VerifyBeamPulse(F4LaserHazard laser, PlayerFPSController player, bool crouched)
+        private static async Task VerifyBeamPulse(F4LaserHazard laser, PlayerFPSController player, bool crouched)
         {
             bool sawWarning = false, sawLive = false;
             int hits = 0;
             for (int frame = 0; frame < 150; frame++)
             {
                 float health = player.Health;
-                Frames(1);
+                await Frames(1);
                 bool visible = laser.Line && laser.Line.enabled;
                 // The same visible width boundary used by the standalone campaign audit.
                 bool live = visible && laser.Line.startWidth >= .04f;
@@ -213,13 +226,15 @@ namespace HowToVibeCoder.Editor
             try
             {
                 EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity");
-                using (loop = new BatchPlayModeLoop())
+                await using (loop = new ReviewPlaySession())
                 {
-                    loop.Enter();
+                    await loop.Enter();
                     InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                     InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                     keyboard = InputSystem.AddDevice<Keyboard>(); InputSystem.EnableDevice(keyboard); keyboard.MakeCurrent();
-                    Frames(6);
+                    holdControl = false;
+                    InputSystem.onAfterUpdate += ApplyTestKeyboard;
+                    await Frames(6);
                     Check(GameStateManager.Instance && GameStateManager.Instance.CurrentFloor == 2 &&
                         GameStateManager.Instance.CurrentScreen == GameScreen.Playing, "Frog probes run in the active HR department");
                     var nests = new[] { new Vector3(-15, 0, -4), new Vector3(15, 0, -6), new Vector3(-12, 0, 9) };
@@ -230,7 +245,7 @@ namespace HowToVibeCoder.Editor
                     var landed = new bool[frogs.Length];
                     for (int frame = 0; frame < 220; frame++)
                     {
-                        Frames(1);
+                        await Frames(1);
                         for (int i = 0; i < frogs.Length; i++)
                         {
                             var pos = frogs[i].transform.position; var step = pos - previous[i]; step.y = 0;
@@ -245,8 +260,13 @@ namespace HowToVibeCoder.Editor
                     }
                     for (int i = 0; i < frogs.Length; i++)
                         Check(landed[i], $"Department frog {i + 1} took off and landed inside its own nest bounds");
-                    SceneManager.LoadScene("Floor4_Security"); Frames(8);
+                    SceneManager.LoadScene("Floor4_Security"); await Frames(8);
                     VerifyLaserSightlines(SceneManager.GetActiveScene(), Check);
+                    var ribbons = UnityEngine.Object.FindObjectsByType<F4LaserHazard>(FindObjectsSortMode.None);
+                    Check(ribbons.Length == 9 && ribbons.All(r => r.Line && r.Line.sharedMaterial &&
+                        r.Line.sharedMaterial.shader.name == "HowToVibeCoder/OpticalRibbon" &&
+                        r.Line.sharedMaterial.shader.isSupported && r.Line.textureMode == LineTextureMode.Stretch &&
+                        r.Line.positionCount == 2), "All nine F4 ribbons use supported two-point optical rendering");
                     var p = PlayerFPSController.Instance;
                     var director = Floor4Director.Instance;
                     Check(p && director && (director.LaserMask & 1) == 0, "Security player and enabled laser bank are available");
@@ -256,12 +276,12 @@ namespace HowToVibeCoder.Editor
                     var a = new GameObject("BeamStart").transform; var b = new GameObject("BeamEnd").transform;
                     a.SetParent(root.transform); b.SetParent(root.transform); a.position = new Vector3(-2, 1.5f, 20); b.position = new Vector3(2, 1.5f, 20);
                     laser.BeamStart = a; laser.BeamEnd = b;
-                    holdControl = true; Frames(15); VerifyControlDelivery(true);
+                    await HoldControl(true);
                     Check(p.IsCrouching && p.GetComponent<CharacterController>().height < 1.25f, "Actual Ctrl input lowers physical player capsule");
                     root.SetActive(true);
-                    VerifyBeamPulse(laser, p, true);
-                    holdControl = false; Frames(15); VerifyControlDelivery(false);
-                    VerifyBeamPulse(laser, p, false);
+                    await VerifyBeamPulse(laser, p, true);
+                    await HoldControl(false);
+                    await VerifyBeamPulse(laser, p, false);
                     int oldMask = director.LaserMask;
                     director.DisableLaser(laser.Index);
                     Check(director.LaserMask == (oldMask | (1 << laser.Index)), "Only the completed laser node is disabled");
@@ -269,7 +289,7 @@ namespace HowToVibeCoder.Editor
                     bool stayedDark = true;
                     for (int frame = 0; frame < 130; frame++)
                     {
-                        Frames(1);
+                        await Frames(1);
                         stayedDark &= laser.Line && !laser.Line.enabled;
                         if (p.Health != health)
                             throw new InvalidOperationException("Player took damage after disabling the beam");
@@ -282,6 +302,7 @@ namespace HowToVibeCoder.Editor
             finally
             {
                 AudioListener.volume = 0f;
+                InputSystem.onAfterUpdate -= ApplyTestKeyboard;
                 if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
                 keyboard = null; holdControl = false;
                 InputSystem.settings.editorInputBehaviorInPlayMode = oldRouting;

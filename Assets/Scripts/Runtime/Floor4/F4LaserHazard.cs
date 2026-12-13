@@ -28,6 +28,10 @@ namespace HowToVibeCoder.Floor4
         private static readonly Color AmberGlass = new Color(1f, .52f, .065f);
         private static Material _fallbackGlass;
         private MaterialPropertyBlock _lensFinish;
+        private static readonly int RibbonStart = Shader.PropertyToID("_RibbonStart");
+        private static readonly int RibbonEnd = Shader.PropertyToID("_RibbonEnd");
+        private MaterialPropertyBlock _ribbon;
+        private Vector3 _drawStart, _drawEnd;
         private Color _lastLensColor;
         private float _lastEmission = -1f;
         private LineRenderer _receiverSpark;
@@ -44,6 +48,12 @@ namespace HowToVibeCoder.Floor4
             }
             Line.useWorldSpace = true;
             Line.positionCount = 2;
+            Line.textureMode = LineTextureMode.Stretch;
+            if (Line.sharedMaterial && Line.sharedMaterial.HasProperty(RibbonStart))
+            {
+                _ribbon = new MaterialPropertyBlock();
+                Line.GetPropertyBlock(_ribbon);
+            }
             EmitterLens = ResolveLens(EmitterLens, BeamStart, BeamEnd);
             ReceiverLens = ResolveLens(ReceiverLens, BeamEnd, BeamStart);
             DarkenBeam();
@@ -131,6 +141,14 @@ namespace HowToVibeCoder.Floor4
             Line.enabled = true;
             Line.SetPosition(0, start);
             Line.SetPosition(1, end);
+            // The optical falloff is camera-facing, but its source stays fixed to
+            // the two lenses. Static gates upload their endpoints only once.
+            if (_ribbon != null && (_drawStart != start || _drawEnd != end))
+            {
+                _ribbon.SetVector(RibbonStart, _drawStart = start);
+                _ribbon.SetVector(RibbonEnd, _drawEnd = end);
+                Line.SetPropertyBlock(_ribbon);
+            }
             bool live = _cycle >= WarningSeconds;
             if (!live)
             {
