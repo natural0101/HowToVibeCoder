@@ -141,6 +141,7 @@ namespace HowToVibeCoder.Coop
 
         private UdpClient _gameSocket;
         private UdpClient _discoverySocket;
+        internal bool HasOpenUdpSocket => _gameSocket != null || _discoverySocket != null;
         private sealed class RoomInbox
         {
             private readonly Queue<(IPEndPoint ep, ulong sender, CoopPacketDto pkt)> _packets = new();
@@ -590,9 +591,9 @@ namespace HowToVibeCoder.Coop
         {
             try
             {
-                // CLI tests join localhost only. Never announce a test room on the user's LAN.
-                if (_cliLanTestRole == "HOST" || (GameProfile.ReviewRequested &&
-                    Array.IndexOf(Environment.GetCommandLineArgs(), "-lanReviewLoopback") >= 0))
+                // A review may exercise the ordinary lobby buttons as well as
+                // the CLI harness. Neither path should advertise a room.
+                if (GameProfile.ReviewRequested)
                 {
                     _gameSocket = new UdpClient(new IPEndPoint(IPAddress.Loopback, GameplayPort));
                     _gameSocket.Client.Blocking = false;
@@ -624,13 +625,21 @@ namespace HowToVibeCoder.Coop
                 _statusText = new CoopStatusMessage("Неверный IP-адрес. Проверь IPv4-адрес ведущего.", "Invalid IP address. Check the host's IPv4 address.", "IP 地址无效，请检查房主的 IPv4 地址。");
                 return;
             }
+            if (GameProfile.ReviewRequested && !IPAddress.IsLoopback(ip))
+            {
+                _statusText = new CoopStatusMessage("В режиме проверки доступен только этот ПК.",
+                    "Review sessions only connect to this PC.", "测试模式仅可连接本机。");
+                return;
+            }
             if (_hostEndpoint != null && _hostEndpoint.Address.Equals(ip)) return;
             ShutdownSession();
             EnsureSteamSubscriptions();
             try
             {
                 _hostEndpoint = new IPEndPoint(ip, GameplayPort);
-                _gameSocket = new UdpClient(0);
+                _gameSocket = GameProfile.ReviewRequested
+                    ? new UdpClient(new IPEndPoint(IPAddress.Loopback, 0))
+                    : new UdpClient(0);
                 _gameSocket.Client.Blocking = false;
                 _joinDeadline = Time.unscaledTime + PeerTimeout;
                 SendHelloPacket();
@@ -646,9 +655,10 @@ namespace HowToVibeCoder.Coop
 
         public void StartLanDiscoveryScan()
         {
+            if (GameProfile.ReviewRequested) return;
             try
             {
-                if (_discoverySocket != null || _gameSocket != null || Role != CoopRole.Offline) return;
+                if (HasOpenUdpSocket || Role != CoopRole.Offline) return;
                 _discoverySocket = new UdpClient(DiscoveryPort);
                 _discoverySocket.EnableBroadcast = true;
                 _discoverySocket.Client.ReceiveTimeout = 20;

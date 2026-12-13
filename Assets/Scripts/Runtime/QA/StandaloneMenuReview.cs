@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using HowToVibeCoder.Audio;
+using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.UI;
 using UnityEngine;
@@ -252,6 +253,11 @@ namespace HowToVibeCoder.QA
             }
             else
             {
+                // These are view-only fixtures in both menu and campaign
+                // reviews. A screenshot must not start Steam or LAN discovery.
+                if (GameProfile.IsCampaignAudit && (SteamCoopTransport.Instance?.IsSteamAvailable == true ||
+                    LanCoopSession.Instance?.HasOpenUdpSocket == true))
+                    throw new InvalidOperationException("Offline lobby preview opened a network session");
                 CheckVisibleText(card, "LobbyTitle");
                 CheckVisibleText(card, "LobbySquadKraft/PlayerSlot_0/PlayerName");
                 CheckVisibleText(card, "LobbyLanKraft/LanJoinHdr");

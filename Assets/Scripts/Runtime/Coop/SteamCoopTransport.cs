@@ -9,8 +9,8 @@ namespace HowToVibeCoder.Coop
 {
     /// <summary>
     /// Steamworks.NET P2P Transport & Friends Lobby manager for up to 3 players.
-    /// - Safely skips SteamAPI.Init() in Application.isBatchMode or when Steam client is closed,
-    ///   allowing seamless LAN / offline fallback without ever crashing.
+    /// - Skip native Steam startup in batch and review sessions. During ordinary
+    ///   play, fall back to LAN when Steam is unavailable.
     /// - Channel 0: UTF-8 JSON gameplay/state packets.
     /// - Channel 1: Compressed Steam Voice packets for SteamProximityVoice.
     /// </summary>
@@ -124,11 +124,11 @@ namespace HowToVibeCoder.Coop
 
         private void InitializeSteam()
         {
-            if (Application.isBatchMode)
+            if (Application.isBatchMode || GameProfile.ReviewRequested)
             {
                 IsSteamAvailable = false;
                 _lastStatus = new CoopStatusMessage("Steam отключён в этом режиме. Доступна локальная сеть.", "Steam is disabled in this mode. LAN is available.", "此模式已禁用 Steam，可使用局域网。");
-                Debug.Log("[SteamCoopTransport] Batchmode detected — skipping SteamAPI.Init().");
+                Debug.Log("[SteamCoopTransport] Batch or review session: native Steam startup skipped.");
                 return;
             }
 
