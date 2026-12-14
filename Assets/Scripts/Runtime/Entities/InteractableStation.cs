@@ -26,6 +26,20 @@ namespace HowToVibeCoder.Entities
         private enum RackStatus { Nominal, NeedsService, Outage }
         private const float RackServiceThreshold = 20f;
         private RackStatus _rackStatus;
+        private GameObject[] _rackLegend;
+
+        internal void BindRackLegend(GameObject nominal, GameObject service, GameObject outage)
+        {
+            _rackLegend = new[] { nominal, service, outage };
+            ShowRackLegend();
+        }
+
+        private void ShowRackLegend()
+        {
+            if (_rackLegend == null) return;
+            for (int i = 0; i < _rackLegend.Length; ++i)
+                if (_rackLegend[i]) _rackLegend[i].SetActive(i == (int)_rackStatus);
+        }
 
         private static readonly List<InteractableStation> Stations = new();
         private static InteractableStation _highlighted;
@@ -184,6 +198,7 @@ namespace HowToVibeCoder.Entities
                 state.TechDebt >= RackServiceThreshold ? RackStatus.NeedsService : RackStatus.Nominal;
             if (status == _rackStatus) return;
             _rackStatus = status;
+            ShowRackLegend();
 
             MaterialPropertyBlock block = null;
             if (status != RackStatus.Nominal)

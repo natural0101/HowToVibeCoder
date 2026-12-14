@@ -185,6 +185,11 @@ namespace HowToVibeCoder.UI
         private Text _shopGrant;
         private Text _slotHeadlineText;
         private Text _slotSubText;
+        private Text _slotReceiptText;
+        private Text _spinAgainText;
+        private Text _shopSpinStatus;
+        private string _slotRefusal;
+        private float _slotRefusalUntil;
         private GameObject _slotButtonsRow;
         private RectTransform _slotStripRoot;
         private readonly RectTransform[] _slotCardRects = new RectTransform[SlotCardCount];
@@ -3457,9 +3462,11 @@ namespace HowToVibeCoder.UI
                 RebuildShopEntries();
         }
 
-        private Texture2D GetUpgradePreviewTexture(Sidegrade s)
+        private RectTransform CreateUpgradeIllustration(GameObject host, Sidegrade item)
         {
-            int weaponRow = s switch
+            if (StockIllustration.Supports(item)) return StockIllustration.Create(host, item);
+
+            int weaponRow = item switch
             {
                 Sidegrade.Salt => 4,
                 Sidegrade.Negotiator => 4,
@@ -3470,10 +3477,11 @@ namespace HowToVibeCoder.UI
                 Sidegrade.NetPro90s => 0,
                 _ => -1
             };
-            if (weaponRow >= 0) return GetCachedWeaponTexture(weaponRow);
-            if (s == Sidegrade.Pager) return RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "indie_icon_audio.png");
-            if (s == Sidegrade.PortableCo2) return RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "indie_icon_settings.png");
-            return RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "indie_icon_char.png");
+            var art = host.AddComponent<RawImage>();
+            art.texture = weaponRow >= 0 ? GetCachedWeaponTexture(weaponRow)
+                : RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "indie_icon_char.png");
+            art.raycastTarget = false;
+            return art.rectTransform;
         }
 
         private void RebuildShopEntries()
@@ -3560,11 +3568,9 @@ namespace HowToVibeCoder.UI
                 var badge = CreateBox(cardTf, "StatusBadge", new Vector2(-8f, -8f), new Vector2(itemOwned ? 102f : 74f, 26f),
                     new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), badgeBg);
                 badge.GetComponent<Image>().raycastTarget = false;
-                var bOut = badge.AddComponent<Outline>();
-                bOut.effectColor = IndieInk;
-                bOut.effectDistance = new Vector2(1.4f, -1.4f);
+                TicketEdge.Cut(badge, IndieInk, 8f, 1.4f);
 
-                CreateIndieText(badge.transform, "BadgeLbl", badgeText, 14, badgeFg,
+                CreateIndieText(badge.transform, "BadgeLbl", badgeText, itemOwned ? 14 : 16, badgeFg,
                     Vector2.zero, new Vector2(itemOwned ? 86f : 58f, 22f),
                     TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
             }
@@ -3583,11 +3589,9 @@ namespace HowToVibeCoder.UI
 
                     var cardGo = CreateBox(_shopListRoot, "CatalogItem_" + i, pos, new Vector2(288f, 208f),
                         Vector2.up, Vector2.up, Vector2.up, isSel ? selectedPaper : paper);
-                    var cardOut = cardGo.AddComponent<Outline>();
-                    cardOut.effectColor = isSel ? IndieAmber : IndieInk;
-                    cardOut.effectDistance = isSel ? new Vector2(3.2f, -3.2f) : new Vector2(2f, -2f);
+                    TicketEdge.Cut(cardGo, isSel ? IndieAmber : IndieInk, 17f, isSel ? 3f : 2f);
 
-                    WeaponIllustration(cardGo.transform, i, new Vector2(0f, 16f), new Vector2(132f, 132f));
+                    WeaponIllustration(cardGo.transform, i, new Vector2(0f, 7f), new Vector2(116f, 116f));
                     AddPriceOrOwnedBadge(cardGo.transform, cardOwned, cardPrice, game.Cash >= cardPrice);
 
                     var lbl = CreateIndieText(cardGo.transform, "Label", LocalizationDB.Tr(product.TitleRu), 19, IndieInk,
@@ -3624,10 +3628,10 @@ namespace HowToVibeCoder.UI
                 contentRt.pivot = new Vector2(0.5f, 1f);
                 contentRt.anchoredPosition = Vector2.zero;
 
-                const float uCardW = 290f;
-                const float uCardH = 136f;
+                const float uCardW = 282f;
+                const float uCardH = 124f;
                 const float uGapX = 14f;
-                const float uGapY = 12f;
+                const float uGapY = 9f;
 
                 for (int i = 0; i < count; i++)
                 {
@@ -3636,27 +3640,19 @@ namespace HowToVibeCoder.UI
                     bool cardOwned = IsOwned(i);
                     int cardPrice = game.GetEffectivePrice(product);
                     bool isSel = i == _shopSelection;
-                    var pos = new Vector2(6f + (i % 2) * (uCardW + uGapX), -6f - (i / 2) * (uCardH + uGapY));
+                    var pos = new Vector2(8f + (i % 2) * (uCardW + uGapX), -10f - (i / 2) * (uCardH + uGapY));
 
                     var cardGo = CreateBox(contentRt, "UpgradeItem_" + i, pos, new Vector2(uCardW, uCardH),
                         Vector2.up, Vector2.up, Vector2.up, isSel ? selectedPaper : paper);
-                    var cardOut = cardGo.AddComponent<Outline>();
-                    cardOut.effectColor = isSel ? IndieAmber : IndieInk;
-                    cardOut.effectDistance = isSel ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
+                    TicketEdge.Cut(cardGo, isSel ? IndieAmber : IndieInk, 15f, isSel ? 3f : 2f);
 
                     // Mini weapon/gear icon on left
                     Sidegrade sg = game.GetUpgradeSidegrade(i);
                     var thumbGo = new GameObject("UpgradeThumb");
                     thumbGo.transform.SetParent(cardGo.transform, false);
-                    var thumbRaw = thumbGo.AddComponent<RawImage>();
-                    thumbRaw.texture = GetUpgradePreviewTexture(sg);
-                    thumbRaw.color = IndieInk;
-                    if (sg <= Sidegrade.DirectorBelt || sg == Sidegrade.NetReinforced || sg == Sidegrade.NetPro90s)
-                        thumbRaw.color = Color.white;
-                    thumbRaw.raycastTarget = false;
-                    var tRt = thumbRaw.rectTransform;
+                    var tRt = CreateUpgradeIllustration(thumbGo, sg);
                     tRt.anchorMin = tRt.anchorMax = tRt.pivot = new Vector2(0f, 0.5f);
-                    tRt.anchoredPosition = new Vector2(10f, -6f);
+                    tRt.anchoredPosition = new Vector2(10f, -15f);
                     tRt.sizeDelta = new Vector2(54f, 54f);
 
                     // Visible Price / КУПЛЕНО badge directly on card!
@@ -3664,7 +3660,7 @@ namespace HowToVibeCoder.UI
 
                     // Upgrade title
                     var lbl = CreateIndieText(cardGo.transform, "Label", LocalizationDB.Tr(product.TitleRu), 17, IndieInk,
-                        new Vector2(76f, -44f), new Vector2(198f, 80f), TextAnchor.MiddleLeft, heavy: true);
+                        new Vector2(72f, -38f), new Vector2(198f, 78f), TextAnchor.MiddleLeft, heavy: true);
                     lbl.horizontalOverflow = HorizontalWrapMode.Wrap;
                     lbl.resizeTextForBestFit = true;
                     lbl.resizeTextMinSize = 13;
@@ -3698,7 +3694,7 @@ namespace HowToVibeCoder.UI
                 var exhibit = CreateBox(_shopListRoot, "Exhibit", new Vector2(70f, -20f), new Vector2(710f, 360f),
                     Vector2.up, Vector2.up, Vector2.up, Color.clear);
                 exhibit.GetComponent<Image>().raycastTarget = false;
-                WeaponIllustration(exhibit.transform, _shopSelection, Vector2.zero, new Vector2(390f, 390f));
+                WeaponIllustration(exhibit.transform, _shopSelection, Vector2.zero, new Vector2(348f, 348f));
             }
             else
             {
@@ -3717,13 +3713,7 @@ namespace HowToVibeCoder.UI
 
                 var previewIconGo = new GameObject("UpgradeBigIcon");
                 previewIconGo.transform.SetParent(upCard.transform, false);
-                var previewRaw = previewIconGo.AddComponent<RawImage>();
-                previewRaw.texture = GetUpgradePreviewTexture(selSg);
-                previewRaw.color = (selSg <= Sidegrade.DirectorBelt || selSg == Sidegrade.NetReinforced || selSg == Sidegrade.NetPro90s)
-                    ? Color.white
-                    : IndieInk;
-                previewRaw.raycastTarget = false;
-                var prt = previewRaw.rectTransform;
+                var prt = CreateUpgradeIllustration(previewIconGo, selSg);
                 prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.44f);
                 prt.anchoredPosition = Vector2.zero;
                 prt.sizeDelta = new Vector2(196f, 196f);
@@ -3819,9 +3809,7 @@ namespace HowToVibeCoder.UI
             // LEFT PANEL: Weapon Level 1-10 + Visual Stage + Lv4 & Lv8 Mod Forks
             var leftCard = CreateBox(_shopListRoot, "ProgLeftCard", new Vector2(36f, -12f), new Vector2(880f, 692f),
                 Vector2.up, Vector2.up, Vector2.up, new Color32(22, 16, 15, 232));
-            var lOut = leftCard.AddComponent<Outline>();
-            lOut.effectColor = IndieInk;
-            lOut.effectDistance = new Vector2(2f, -2f);
+            TicketEdge.Cut(leftCard, IndieInk, 19f, 2f);
 
             var iconGo = new GameObject("ProgWeaponIcon");
             iconGo.transform.SetParent(leftCard.transform, false);
@@ -3905,13 +3893,12 @@ namespace HowToVibeCoder.UI
                 bool equipped = equippedOc != null && equippedOc.Id == oc.Id;
                 var cardGo = CreateBox(contentRt, "OcCard_" + oc.Id, new Vector2(8f, -ocTop), new Vector2(588f, 0f),
                     Vector2.up, Vector2.up, Vector2.up, equipped ? selectedPaper : paper);
-                var cOut = cardGo.AddComponent<Outline>();
-                cOut.effectColor = equipped ? IndieAmber : IndieInk;
-                cOut.effectDistance = equipped ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
+                TicketEdge.Cut(cardGo, equipped ? IndieAmber : IndieInk, 14f, equipped ? 3f : 2f);
 
                 // Tier badge
                 var tierBox = CreateBox(cardGo.transform, "TierTag", new Vector2(10f, -10f), new Vector2(190f, 26f),
                     Vector2.up, Vector2.up, Vector2.up, oc.TierBadgeColor);
+                TicketEdge.Cut(tierBox, IndieInk, 7f, 1.4f);
                 tierBox.GetComponent<Image>().raycastTarget = false;
                 CreateIndieText(tierBox.transform, "TierLbl", oc.LocalizedTierLabel, 13, IndieCream,
                     Vector2.zero, new Vector2(170f, 22f), TextAnchor.MiddleCenter,
@@ -4013,9 +4000,7 @@ namespace HowToVibeCoder.UI
                 bool active = current == branch;
                 var card = CreateBox(parent, $"ModCard_{(int)tier}_{b}", new Vector2(24f + b * 424f, yPos - 34f), new Vector2(408f, 156f),
                     Vector2.up, Vector2.up, Vector2.up, active ? selectedPaper : paper);
-                var o = card.AddComponent<Outline>();
-                o.effectColor = active ? IndieAmber : IndieInk;
-                o.effectDistance = active ? new Vector2(3f, -3f) : new Vector2(1.8f, -1.8f);
+                TicketEdge.Cut(card, active ? IndieAmber : IndieInk, 13f, active ? 3f : 2f);
 
                 CreateIndieText(card.transform, "ModName", (active ? "★ " : "") + modDef.LocalizedName, 17, IndieInk,
                     new Vector2(12f, -10f), new Vector2(384f, 30f), TextAnchor.MiddleLeft, heavy: true);
@@ -4066,27 +4051,51 @@ namespace HowToVibeCoder.UI
             // LEFT SUMMARY CARD
             var summary = CreateBox(_shopListRoot, "BuildSummaryCard", new Vector2(36f, -12f), new Vector2(880f, 692f),
                 Vector2.up, Vector2.up, Vector2.up, new Color32(22, 16, 15, 232));
-            var sOut = summary.AddComponent<Outline>();
-            sOut.effectColor = IndieInk;
-            sOut.effectDistance = new Vector2(2f, -2f);
+            TicketEdge.Cut(summary, IndieInk, 19f, 2f);
 
             CreateIndieText(summary.transform, "SumTitle",
                 LocalizationDB.T("СВОДКА БИЛДА И ШРЕДЕРА", "BUILD & SHREDDER SUMMARY", "配装与粉碎统计"),
                 26, IndieCream, new Vector2(24f, -22f), new Vector2(832f, 40f), TextAnchor.MiddleLeft, heavy: true);
 
-            string summaryLines = LocalizationDB.FormatT(
-                "Экипировано бейджей: {0} / {1}\nУтилизировано в шредере: {2} шт. (+${3})\n\nМножитель наград KPI: ×{4:0.00}\nДавление СБ: ×{5:0.00}  |  Темп Техдолга: ×{6:0.00}\nУдержание при вайпе: {7:0}%\nЗолотые скины: {8}\n\nКупоны автомата 777: {9}",
-                "Equipped Badges: {0} / {1}\nBadges Shredded: {2} (+${3})\n\nKPI Reward Multiplier: ×{4:0.00}\nSEC Pressure: ×{5:0.00}  |  Tech Debt Rate: ×{6:0.00}\nSoft-Wipe Cash Retention: {7:0}%\nGolden Skins Eligible: {8}\n\n777 Slot Coupons: {9}",
-                prog.EquippedBadgeIds.Count, WeaponProgressionState.MaxEquippedBadges,
-                prog.TotalBadgesShredded, prog.TotalShredCashEarned,
-                passive.RewardMultiplier, passive.SecurityMultiplier, passive.TechDebtMultiplier,
-                passive.SoftWipeRetention * 100f,
-                passive.GoldenSkinsEligible ? LocalizationDB.T("ДА", "YES", "是") : LocalizationDB.T("НЕТ", "NO", "否"),
-                game.SlotCoupons);
-            var sumTxt = CreateIndieText(summary.transform, "SumBody", summaryLines, 19, new Color32(236, 224, 198, 255),
-                new Vector2(24f, -84f), new Vector2(832f, 440f), TextAnchor.UpperLeft, heavy: false);
-            sumTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            var sheet = CreateBox(summary.transform, "SumBody", new Vector2(24f, -80f),
+                new Vector2(832f, 432f), Vector2.up, Vector2.up, Vector2.up, new Color32(54, 41, 32, 235));
+            sheet.GetComponent<Image>().raycastTarget = false;
+            TicketEdge.Cut(sheet, new Color32(132, 100, 66, 255), 12f, 1.6f);
 
+            void SummaryRow(int row, string label, string value)
+            {
+                float y = -8f - 52f * row;
+                if (row > 0)
+                {
+                    var rule = CreateBox(sheet.transform, "Rule_" + row, new Vector2(22f, y), new Vector2(788f, 1.5f),
+                        Vector2.up, Vector2.up, Vector2.up, new Color32(229, 200, 150, 68));
+                    rule.GetComponent<Image>().raycastTarget = false;
+                }
+                CreateIndieText(sheet.transform, "Metric_" + row, label, 21, IndieCream,
+                    new Vector2(22f, y), new Vector2(510f, 52f), TextAnchor.MiddleLeft);
+                var figure = CreateIndieText(sheet.transform, "Amount_" + row, value, 23, IndieAmber,
+                    new Vector2(540f, y), new Vector2(270f, 52f), TextAnchor.MiddleRight, heavy: true);
+                FitLabelWithinCell(figure, 17);
+            }
+
+            SummaryRow(0, LocalizationDB.T("Экипировано бейджей", "Equipped badges", "已装备徽章"),
+                $"{prog.EquippedBadgeIds.Count} / {WeaponProgressionState.MaxEquippedBadges}");
+            SummaryRow(1, LocalizationDB.T("Утилизировано в шредере", "Badges shredded", "已粉碎徽章"),
+                $"{prog.TotalBadgesShredded}  (+${prog.TotalShredCashEarned})");
+            SummaryRow(2, LocalizationDB.T("Множитель наград KPI", "KPI reward multiplier", "KPI 奖励倍率"),
+                $"×{passive.RewardMultiplier:0.00}");
+            SummaryRow(3, LocalizationDB.T("Давление СБ", "Security pressure", "安保压力"), $"×{passive.SecurityMultiplier:0.00}");
+            SummaryRow(4, LocalizationDB.T("Темп техдолга", "Tech debt rate", "技术债增长速度"), $"×{passive.TechDebtMultiplier:0.00}");
+            SummaryRow(5, LocalizationDB.T("Удержание при вайпе", "Soft-wipe cash retention", "重置时保留现金"),
+                $"{passive.SoftWipeRetention * 100f:0}%");
+            SummaryRow(6, LocalizationDB.T("Золотые скины", "Golden skins eligible", "可获得黄金皮肤"),
+                passive.GoldenSkinsEligible ? LocalizationDB.T("ДА", "YES", "是") : LocalizationDB.T("НЕТ", "NO", "否"));
+            SummaryRow(7, LocalizationDB.T("Купоны автомата 777", "777 slot coupons", "777 兑换券"), game.SlotCoupons.ToString());
+
+            _shopSpinStatus = CreateIndieText(summary.transform, "SpinStatus", string.Empty, 20,
+                new Color32(255, 183, 166, 255), new Vector2(464f, -536f), new Vector2(386f, 56f),
+                TextAnchor.MiddleLeft, heavy: false);
+            FitLabelWithinCell(_shopSpinStatus, 16);
             string spin777Label = game.SlotCoupons > 0
                 ? LocalizationDB.FormatT("КРУТИТЬ 777 (КУПОН: {0})", "SPIN 777 (COUPON: {0})", game.SlotCoupons)
                 : LocalizationDB.FormatT("КРУТИТЬ 777 — ${0}", "SPIN 777 — ${0}", PaidSlotSpinCost);
@@ -4139,9 +4148,7 @@ namespace HowToVibeCoder.UI
                     bool equipped = prog.IsBadgeEquipped(b.Id);
                     var card = CreateBox(contentRt, "Badge_" + b.Id, new Vector2(8f, y), new Vector2(588f, 0f),
                         Vector2.up, Vector2.up, Vector2.up, equipped ? selectedPaper : paper);
-                    var o = card.AddComponent<Outline>();
-                    o.effectColor = equipped ? IndieAmber : IndieInk;
-                    o.effectDistance = new Vector2(2f, -2f);
+                    TicketEdge.Cut(card, equipped ? IndieAmber : IndieInk, 14f, equipped ? 3f : 2f);
 
                     CreateIndieText(card.transform, "BName", (equipped ? "★ " : "") + b.LocalizedName, 18, IndieInk,
                         new Vector2(16f, -8f), new Vector2(556f, 32f), TextAnchor.MiddleLeft, heavy: true);
@@ -4199,6 +4206,7 @@ namespace HowToVibeCoder.UI
                 // 5 CONSUMABLES (PURCHASE ONLY — combat hotkeys [6]-[0])
                 var hotkeyBanner = CreateBox(contentRt, "ConsHotkeyHint", new Vector2(8f, y), new Vector2(588f, 56f),
                     Vector2.up, Vector2.up, Vector2.up, new Color32(34, 24, 20, 235));
+                TicketEdge.Cut(hotkeyBanner, IndieInk, 11f);
                 CreateIndieText(hotkeyBanner.transform, "ConsHotkeyTxt",
                     LocalizationDB.T("Боевые хоткеи расходников: [6]–[0] (применяются в бою, не в магазине)",
                                      "Combat consumable hotkeys: [6]-[0] (use in combat, not in shop)", "消耗品快捷键：[6]–[0]（仅限战斗时使用）"),
@@ -4216,9 +4224,7 @@ namespace HowToVibeCoder.UI
 
                     var card = CreateBox(contentRt, "Cons_" + c.Id, new Vector2(8f, y), new Vector2(588f, 0f),
                         Vector2.up, Vector2.up, Vector2.up, countHeld > 0 ? selectedPaper : paper);
-                    var o = card.AddComponent<Outline>();
-                    o.effectColor = IndieInk;
-                    o.effectDistance = new Vector2(2f, -2f);
+                    TicketEdge.Cut(card, IndieInk, 14f, 2f);
 
                     CreateIndieText(card.transform, "CName", $"{hk} {c.LocalizedName}   [{countHeld}/{c.MaxCarry}]", 18, IndieInk,
                         new Vector2(16f, -8f), new Vector2(556f, 32f), TextAnchor.MiddleLeft, heavy: true);
@@ -4255,9 +4261,7 @@ namespace HowToVibeCoder.UI
                     bool on = prog.IsKpiPactActive(p.Id);
                     var card = CreateBox(contentRt, "Pact_" + p.Id, new Vector2(8f, y), new Vector2(588f, 0f),
                         Vector2.up, Vector2.up, Vector2.up, on ? selectedPaper : paper);
-                    var o = card.AddComponent<Outline>();
-                    o.effectColor = on ? IndieAmber : IndieInk;
-                    o.effectDistance = on ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
+                    TicketEdge.Cut(card, on ? IndieAmber : IndieInk, 14f, on ? 3f : 2f);
 
                     CreateIndieText(card.transform, "PName", (on ? LocalizationDB.T("[ВКЛ] ", "[ON] ", "［已启用］") : "") + p.LocalizedName, 18, IndieInk,
                         new Vector2(16f, -8f), new Vector2(556f, 32f), TextAnchor.MiddleLeft, heavy: true);
@@ -4282,6 +4286,7 @@ namespace HowToVibeCoder.UI
                 var decor = HubDecorProgression.Instance;
                 var hdrBox = CreateBox(contentRt, "HubDecorHeader", new Vector2(8f, y), new Vector2(588f, 56f),
                     Vector2.up, Vector2.up, Vector2.up, new Color32(34, 24, 20, 235));
+                TicketEdge.Cut(hdrBox, IndieInk, 11f);
                 CreateIndieText(hdrBox.transform, "HubDecorHdrTxt",
                     LocalizationDB.T("ДЕКОР ХАБА «ЭНТРОПИК» — постоянные бонусы на весь цикл",
                                      "ENTROPIC HUB DECOR — permanent bonuses locked for the cycle", "熵能大厅装饰：加成在整个周期内生效"),
@@ -4297,9 +4302,7 @@ namespace HowToVibeCoder.UI
 
                     var card = CreateBox(contentRt, "HubDecor_" + def.Id, new Vector2(8f, y), new Vector2(588f, 0f),
                         Vector2.up, Vector2.up, Vector2.up, ownedDecor ? selectedPaper : paper);
-                    var o = card.AddComponent<Outline>();
-                    o.effectColor = ownedDecor ? IndieAmber : IndieInk;
-                    o.effectDistance = new Vector2(2f, -2f);
+                    TicketEdge.Cut(card, ownedDecor ? IndieAmber : IndieInk, 14f, ownedDecor ? 3f : 2f);
 
                     CreateIndieText(card.transform, "DName", (ownedDecor ? "★ " : "") + def.Title, 18, IndieInk,
                         new Vector2(16f, -8f), new Vector2(556f, 32f), TextAnchor.MiddleLeft, heavy: true);
@@ -4403,6 +4406,11 @@ namespace HowToVibeCoder.UI
             AddTextShadow(_slotSubText);
             FitLabelWithinCell(_slotSubText, 16);
 
+            _slotReceiptText = CreateIndieText(headerArea.transform, "SlotReceipt", string.Empty,
+                18, new Color32(255, 215, 136, 255), new Vector2(0f, 4f), new Vector2(708f, 30f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), heavy: false);
+            FitLabelWithinCell(_slotReceiptText, 15);
+
             // 2. RECESSED BEVELED BRASS REEL WINDOW (pixel-exact anchors inside slot_cabinet_777.png)
             var viewport = new GameObject("SlotReelViewport");
             viewport.transform.SetParent(cabinetGo.transform, false);
@@ -4429,7 +4437,7 @@ namespace HowToVibeCoder.UI
             cgRt.anchoredPosition = Vector2.zero;
             cgRt.sizeDelta = new Vector2(182f, 0f);
 
-            // Horizontal scrolling strip anchored dead-center of viewport; card i sits at x = i * SlotCardStride
+            // Horizontal strip with the first ticket centered on the pointer.
             var stripGo = new GameObject("SlotStrip");
             stripGo.transform.SetParent(viewport.transform, false);
             _slotStripRoot = stripGo.AddComponent<RectTransform>();
@@ -4445,7 +4453,10 @@ namespace HowToVibeCoder.UI
             // Pre-build 40 rich dark-obsidian collectible foil cards (tinted weapon + radial rarity spotlight!)
             for (int i = 0; i < SlotCardCount; i++)
             {
-                var cardRoot = CreateBox(_slotStripRoot, $"SlotCard_{i}", new Vector2(i * SlotCardStride, 0f),
+                // The last two tickets are beyond the glass even at the stop (35).
+                // Wrap their views to the left of zero. Ticket indices and travel stay unchanged.
+                int column = i >= SlotCardCount - 2 ? i - SlotCardCount : i;
+                var cardRoot = CreateBox(_slotStripRoot, $"SlotCard_{i}", new Vector2(column * SlotCardStride, 0f),
                     new Vector2(174f, 242f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), mid, new Color32(95, 76, 46, 255));
                 var borderImg = cardRoot.GetComponent<Image>();
                 borderImg.raycastTarget = false;
@@ -4499,6 +4510,7 @@ namespace HowToVibeCoder.UI
                     new Vector2(160f, 52f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                     new Color32(10, 8, 12, 204));
                 labelPlate.GetComponent<Image>().raycastTarget = false;
+                TicketEdge.Cut(labelPlate, new Color32(72, 53, 40, 235), 8f, 1.5f);
 
                 var lblGo = new GameObject("SkinName");
                 lblGo.transform.SetParent(labelPlate.transform, false);
@@ -4580,12 +4592,14 @@ namespace HowToVibeCoder.UI
                 Vector2.zero, new Vector2(260f, 60f), () => FinishSlotMachine(false),
                 iconFile: null, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
-            CreateIndieStickerButton(_slotButtonsRow.transform, "SpinAgain777",
+            var again = CreateIndieStickerButton(_slotButtonsRow.transform, "SpinAgain777",
                 LocalizationDB.FormatT("ЕЩЁ РАЗ (${0})", "SPIN AGAIN (${0})", PaidSlotSpinCost),
                 "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
                 Vector2.zero, new Vector2(220f, 60f), () => TryTriggerPaidSlotSpin(GameStateManager.Instance),
                 iconFile: null, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
+            _spinAgainText = again.transform.Find("Label").GetComponent<Text>();
+            FitLabelWithinCell(_spinAgainText, 15);
             _slotButtonsRow.SetActive(false);
             _slotStripPopulated = false;
             _slotLastTickIndex = -1;
@@ -4609,6 +4623,13 @@ namespace HowToVibeCoder.UI
             _slotStripPopulated = false;
 
             if (gsm == null || gsm.Slot == null || _slotStripRoot == null) return;
+
+            _slotRefusalUntil = 0f;
+            _slotReceiptText.text = string.Empty;
+            _slotSubText.rectTransform.anchoredPosition = new Vector2(0f, 14f);
+            _spinAgainText.text = gsm.SlotCoupons > 0
+                ? LocalizationDB.T("ЗА КУПОН", "USE COUPON", "使用兑换券")
+                : string.Format(LocalizationDB.T("ЕЩЁ РАЗ (${0})", "SPIN AGAIN (${0})", "再转一次 (${0})"), PaidSlotSpinCost);
 
             for (int i = 0; i < SlotCardCount; i++)
             {
@@ -4700,17 +4721,35 @@ namespace HowToVibeCoder.UI
                     _slotCardRects[winIdx].localScale = new Vector3(scale, scale, 1f);
                 }
 
-                _slotHeadlineText.text = skinId >= 10
-                    ? LocalizationDB.T("МЕГА-КРУТ — БАШКУ СНЕСЛО!", "MEGA SPIN — MIND BLOWN!")
-                    : LocalizationDB.T("НОВЫЙ СКИН ИЗ HR-КРУТИЛКИ!", "NEW HR WHEEL SKIN!");
+                bool duplicate = gsm.Slot.Cashback > 0;
+                _slotHeadlineText.text = duplicate
+                    ? LocalizationDB.T("ПОВТОРНЫЙ СКИН", "DUPLICATE SKIN", "重复皮肤") + "  +$" + gsm.Slot.Cashback
+                    : skinId >= 10
+                        ? LocalizationDB.T("МЕГА-КРУТ — БАШКУ СНЕСЛО!", "MEGA SPIN — MIND BLOWN!")
+                        : LocalizationDB.T("НОВЫЙ СКИН ИЗ HR-КРУТИЛКИ!", "NEW HR WHEEL SKIN!");
                 string skinName = LocalizationDB.Tr(GameStateManager.WeaponSkinNamesRu[skinId]);
                 string weaponName = LocalizationDB.Tr(GameStateManager.WeaponCatalog[wRow].TitleRu);
-                string extra = gsm.Slot.Cashback > 0 ? $"   (+${gsm.Slot.Cashback})" : string.Empty;
-                _slotSubText.text = $"{skinName} — {weaponName}{extra}";
+                _slotSubText.text = $"{skinName} — {weaponName}";
+                bool declined = Time.unscaledTime < _slotRefusalUntil;
+                _slotReceiptText.text = declined ? _slotRefusal : duplicate ? gsm.Slot.CurrentReceiptCaption : string.Empty;
+                _slotReceiptText.color = declined ? new Color32(255, 178, 166, 255) : new Color32(255, 215, 136, 255);
+                _slotSubText.rectTransform.anchoredPosition = new Vector2(0f, duplicate || declined ? 33f : 14f);
                 _slotButtonsRow.SetActive(true);
 
                 if (GameInput.GetKeyDown(KeyCode.Return) || GameInput.GetKeyDown(KeyCode.KeypadEnter)) FinishSlotMachine(true);
                 else if (GameInput.GetKeyDown(KeyCode.Escape)) FinishSlotMachine(false);
+            }
+        }
+
+        // The ordinary banner belongs to the hidden play HUD. Mirror refusals here too.
+        private void ShowSpinRefusal(GameStateManager gsm, string reason, float seconds)
+        {
+            if (gsm.CurrentScreen == GameScreen.Shop && _shopSpinStatus)
+                _shopSpinStatus.text = reason;
+            else if (gsm.CurrentScreen == GameScreen.SlotMachine)
+            {
+                _slotRefusal = reason;
+                _slotRefusalUntil = Time.unscaledTime + seconds;
             }
         }
 
@@ -4744,6 +4783,7 @@ namespace HowToVibeCoder.UI
                         "Лимит 777 в коопе: не более 20% кассы за этаж (лимит ${0}, потрачено ${1})!",
                         "Co-op 777 cap: max 20% of floor cash (cap ${0}, spent ${1})!",
                         maxCoopSpend, _slotCashSpentThisFloor), 3.4f);
+                    ShowSpinRefusal(gsm, LocalizationDB.T("Лимит 777 на этаже исчерпан", "Floor spin limit reached", "已达本层转盘上限"), 3.4f);
                     return false;
                 }
             }
@@ -4754,6 +4794,8 @@ namespace HowToVibeCoder.UI
                 gsm.RequestBanner(LocalizationDB.FormatT(
                     "Не хватает кэша для крутки 777 (нужно ${0}).",
                     "Not enough cash for 777 spin (need ${0}).", PaidSlotSpinCost), 2.4f);
+                ShowSpinRefusal(gsm, string.Format(LocalizationDB.T(
+                    "Недостаточно денег. Нужно ${0}", "Not enough cash. You need ${0}", "现金不足，需要 ${0}"), PaidSlotSpinCost), 2.4f);
                 return false;
             }
 
@@ -4831,9 +4873,7 @@ namespace HowToVibeCoder.UI
                 // Tactile pin button (46x46) centered on pinPos
                 var pinGo = CreateBox(box.transform, "Wire_" + i, pinPos + new Vector2(-23f, 23f), new Vector2(46f, 46f),
                     Vector2.up, Vector2.up, Vector2.up, i == 2 ? new Color32(198, 146, 42, 255) : new Color32(92, 62, 38, 255));
-                var pinOut = pinGo.AddComponent<Outline>();
-                pinOut.effectColor = IndieInk;
-                pinOut.effectDistance = new Vector2(2.4f, -2.4f);
+                TicketEdge.Cut(pinGo, IndieInk, 16f, 2.4f, pin: true);
 
                 var pinLbl = CreateIndieText(pinGo.transform, "Label", (i + 1).ToString(), 20, i == 2 ? IndieInk : IndieCream,
                     Vector2.zero, new Vector2(42f, 42f), TextAnchor.MiddleCenter, center, center, heavy: true);
@@ -5111,10 +5151,10 @@ namespace HowToVibeCoder.UI
             _dossierPages[0] = paper;
 
             CreateText(paper.transform, "DossierHeader", LocalizationDB.T("ЭТАЖ 01 — БАШНЯ «ЭНТРОПИК»", "FLOOR 01 — ENTROPIC TOWER"),
-                19, new Color32(96, 78, 62, 255), new Vector2(68f, -60f), new Vector2(584f, 36f), TextAnchor.MiddleLeft, true, keyline: IndieCream);
+                19, new Color32(96, 78, 62, 255), new Vector2(102f, -60f), new Vector2(432f, 36f), TextAnchor.MiddleLeft, true, keyline: IndieCream);
 
             // Tilted wet-ink crimson rubber stamp
-            var stampObj = CreateBox(paper.transform, "CrimsonStamp", new Vector2(-92f, -112f), new Vector2(310f, 48f),
+            var stampObj = CreateBox(paper.transform, "CrimsonStamp", new Vector2(-188f, -112f), new Vector2(310f, 48f),
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), Color.clear);
             stampObj.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, 5.5f);
             var stOut = stampObj.AddComponent<Outline>();
@@ -5124,9 +5164,9 @@ namespace HowToVibeCoder.UI
                 Vector2.zero, new Vector2(290f, 42f), TextAnchor.MiddleCenter, true, anchorCenter: true, keyline: IndieCream);
 
             _dossierTitleText = CreateText(paper.transform, "DossierTitle", "", 34, ColSepiaInk,
-                new Vector2(68f, -204f), new Vector2(584f, 100f), TextAnchor.UpperLeft, true, keyline: IndieCream);
+                new Vector2(68f, -204f), new Vector2(544f, 100f), TextAnchor.UpperLeft, true, keyline: IndieCream);
             _dossierLeadText = CreateText(paper.transform, "DossierLead", "", 22, ColSepiaInk,
-                new Vector2(68f, -316f), new Vector2(584f, 152f), TextAnchor.UpperLeft, false, keyline: IndieCream);
+                new Vector2(68f, -316f), new Vector2(584f, 76f), TextAnchor.UpperLeft, false, keyline: IndieCream);
 
             var b1 = CreateKeycapActionButton(paper.transform, "DossierOpt1", "1", "",
                 new Vector2(65,-480), new Vector2(590,150),
@@ -5178,19 +5218,21 @@ namespace HowToVibeCoder.UI
                 Vector2.up, Vector2.up, Vector2.up, Color.clear);
             _dossierPages[tab] = page;
             CreateText(page.transform, "PageTitle", LocalizationDB.Tr(title), 25, ColStampRed,
-                new Vector2(68f, -78f), new Vector2(584f, 62f), TextAnchor.MiddleLeft, true, keyline: IndieCream);
+                new Vector2(102f, -78f), new Vector2(432f, 62f), TextAnchor.MiddleLeft, true, keyline: IndieCream);
             CreateText(page.transform, "Subject", LocalizationDB.Tr(subject), 37, ColSepiaInk,
                 new Vector2(68f, -176f), new Vector2(584f, 122f), TextAnchor.MiddleLeft, true, keyline: IndieCream);
             CreateText(page.transform, "FirstHeading", LocalizationDB.Tr(firstHeading), 22, ColStampRed,
                 new Vector2(68f, -334f), new Vector2(584f, 54f), TextAnchor.MiddleLeft, true, keyline: IndieCream);
+            // HR has a one-line confidentiality notice and a much longer second entry.
+            float bringUp = tab == 2 ? 112f : 0f;
             CreateText(page.transform, "FirstBody", LocalizationDB.Tr(firstBody), 24, ColSepiaInk,
-                new Vector2(68f, -396f), new Vector2(584f, 192f), TextAnchor.UpperLeft, false, keyline: IndieCream);
+                new Vector2(68f, -396f), new Vector2(584f, 192f - bringUp), TextAnchor.UpperLeft, false, keyline: IndieCream);
             CreateText(page.transform, "SecondHeading", LocalizationDB.Tr(secondHeading), 22, ColStampRed,
-                new Vector2(68f, -603f), new Vector2(584f, 54f), TextAnchor.MiddleLeft, true, keyline: IndieCream);
+                new Vector2(68f, -603f + bringUp), new Vector2(584f, 54f), TextAnchor.MiddleLeft, true, keyline: IndieCream);
             // Leave room for the Chinese glossary's closing punctuation at 720p.
             float secondBodyWidth = tab == 4 && LocalizationDB.IsZh ? 608f : 584f;
             CreateText(page.transform, "SecondBody", LocalizationDB.Tr(secondBody), 24, ColSepiaInk,
-                new Vector2(68f, -666f), new Vector2(secondBodyWidth, 244f), TextAnchor.UpperLeft, false, keyline: IndieCream);
+                new Vector2(68f, -666f + bringUp), new Vector2(secondBodyWidth, 244f), TextAnchor.UpperLeft, false, keyline: IndieCream);
         }
 
         public void SelectDossierTab(int tab)
@@ -6555,7 +6597,18 @@ namespace HowToVibeCoder.UI
                         else RefreshContractsScreen(); // State may have changed since the board opened.
                     }, fontSize: 20, align: TextAnchor.MiddleCenter);
             }
-            var progress = CreateIndieText(card.transform, "ContractsProgress", "", 20, IndieInk,
+            // The yellow slip is already pinned to the cork texture. Use its blank
+            // face for the shift tally instead of covering the artwork with another panel.
+            var slip = CreateBox(cork.transform, "ContractTally", new Vector2(1347f, -568f),
+                new Vector2(136f, 90f), Vector2.up, Vector2.up, mid, Color.clear);
+            slip.GetComponent<Image>().raycastTarget = false;
+            slip.transform.localRotation = Quaternion.Euler(0f, 0f, -3f);
+            CreateIndieText(slip.transform, "TallyTitle", LocalizationDB.Tr("ГОТОВО"), 19, IndieInk,
+                new Vector2(0f, -8f), new Vector2(136f, 28f), TextAnchor.MiddleCenter);
+            CreateIndieText(slip.transform, "TallyValue", "", 32, IndieInk, new Vector2(0f, -35f),
+                new Vector2(136f, 42f), TextAnchor.MiddleCenter, overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
+
+            var progress = CreateIndieText(card.transform, "ContractsProgress", "", 23, IndieInk,
                 new Vector2(48f, -856f), new Vector2(1504f, 56f), TextAnchor.MiddleLeft, heavy: false);
             progress.horizontalOverflow = HorizontalWrapMode.Wrap;
             RefreshContractsScreen();
@@ -6569,6 +6622,7 @@ namespace HowToVibeCoder.UI
             if (!card) return;
             var progress = card.Find("ContractsProgress")?.GetComponent<UnityEngine.UI.Text>();
             if (progress) progress.text = gsm && gsm.ActiveContractIndex >= 0 ? gsm.ContractProgress() : "";
+            int finished = 0;
 
             for (int i = 0; i < GameStateManager.Contracts.Length; i++)
             {
@@ -6577,6 +6631,7 @@ namespace HowToVibeCoder.UI
                 var button = note.Find($"Contract_{i}")?.GetComponent<UnityEngine.UI.Button>();
                 if (!button) continue;
                 bool completed = gsm && (gsm.CompletedMask & (1 << i)) != 0;
+                if (completed) ++finished;
                 bool active = gsm && gsm.ActiveContractIndex == i;
                 bool available = gsm && gsm.CanAcceptContract(i);
                 button.interactable = available;
@@ -6585,6 +6640,7 @@ namespace HowToVibeCoder.UI
                 image.sprite = GetIndieSprite(sprite, new Vector4(28, 36, 32, 28));
                 image.type = UnityEngine.UI.Image.Type.Sliced;
                 image.color = ShellTheme.PaperColor(sprite, image.sprite != null);
+                if (!available && !active && !completed) image.color *= new Color32(215, 205, 190, 255);
                 var label = button.GetComponentInChildren<UnityEngine.UI.Text>();
                 label.color = completed || active || available ? IndieInk : IndieMuted;
                 label.text = completed ? LocalizationDB.T("ВЫПОЛНЕН", "COMPLETED", "已完成")
@@ -6603,11 +6659,17 @@ namespace HowToVibeCoder.UI
                         ? LocalizationDB.Tr("Нужен допуск к лифту")
                         : (i == 0 || i == 3) && !gsm.WestUnlocked
                             ? LocalizationDB.Tr("Запад закрыт") : "";
-                    int seconds = job.DurationSeconds;
                     int payout = gsm ? gsm.ContractRewardNow(i) : job.BaseReward;
-                    reward.text = completed ? "" : $"+${payout}   {seconds / 60}:{seconds % 60:00}";
+                    int seconds = active ? Mathf.Max(0, Mathf.CeilToInt(gsm.ActiveContractTimer)) : job.DurationSeconds;
+                    string clock = $"{seconds / 60}:{seconds % 60:00}";
+                    reward.text = completed ? "" : active ? $"+${payout}" : $"+${payout}   {clock}";
+                    access.color = active && seconds <= 10 ? ColStampRed : IndieInk;
+                    if (active) access.text = string.Format(LocalizationDB.T(
+                        "Осталось {0}", "{0} left", "剩余 {0}"), clock);
                 }
             }
+            var tally = card.Find("ContractsCork/ContractTally/TallyValue")?.GetComponent<Text>();
+            if (tally) tally.text = $"{finished}/{GameStateManager.Contracts.Length}";
         }
 
         // ============================================================
@@ -6641,9 +6703,7 @@ namespace HowToVibeCoder.UI
             var posterFrame = CreateBox(leftCol.transform, "EndingPosterFrame", new Vector2(20f, -62f), new Vector2(580f, 336f),
                 Vector2.up, Vector2.up, Vector2.up, IndieInk);
             posterFrame.GetComponent<Image>().raycastTarget = false;
-            var frameOut = posterFrame.AddComponent<Outline>();
-            frameOut.effectColor = new Color32(250, 243, 224, 215);
-            frameOut.effectDistance = new Vector2(2.2f, -2.2f);
+            TicketEdge.Cut(posterFrame, new Color32(250, 243, 224, 215), 10f, 2.2f);
 
             var posterMat = new GameObject("PosterSafeArea");
             posterMat.transform.SetParent(posterFrame.transform, false);
@@ -6683,8 +6743,8 @@ namespace HowToVibeCoder.UI
                 14, IndieMuted, new Vector2(16f, -54f), new Vector2(548f, 40f), TextAnchor.MiddleCenter, heavy: false);
             captionSub.horizontalOverflow = HorizontalWrapMode.Wrap;
             captionSub.resizeTextForBestFit = true;
-            captionSub.resizeTextMinSize = 12;
-            captionSub.resizeTextMaxSize = 14;
+            captionSub.resizeTextMinSize = 14;
+            captionSub.resizeTextMaxSize = 18;
 
             // ---- RIGHT COLUMN (460 x 540): STAMP + VERDICT + SHIFT RECEIPT + CTA BUTTONS ----
             var rightCol = CreateBox(card.transform, "VictoryRightColumn", new Vector2(668f, -68f), new Vector2(460f, 660f),
@@ -6741,19 +6801,27 @@ namespace HowToVibeCoder.UI
             _victoryShinyValue = CreateVictoryStatRow(receipt.transform, "RowShiny",
                 LocalizationDB.T("СИЯЮЩИЕ КАДРЫ", "SHINY DROPS", "闪光稀有掉落"), "0", IndieAmber, -322f, 424f);
 
-            // Two chunky Indie buttons cleanly stacked at bottom of Right Column
-            var continueButton = CreateIndieStickerButton(rightCol.transform, "Btn_VictoryFreeRoam",
+            // Move the mounts, not the animated buttons: each sticker keeps its local
+            // press/hover origin both on the illustrated receipt and on the compact one.
+            Transform Mount(string id)
+            {
+                var mount = CreateBox(rightCol.transform, id, Vector2.zero, new Vector2(460f, 62f),
+                    Vector2.up, Vector2.up, Vector2.up, Color.clear);
+                mount.GetComponent<Image>().raycastTarget = false;
+                return mount.transform;
+            }
+            var continueButton = CreateIndieStickerButton(Mount("ContinueMount"), "Btn_VictoryFreeRoam",
                 LocalizationDB.T("НА 2-Й ЭТАЖ", "TO FLOOR 2", "前往第2层"),
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
-                new Vector2(0f, -528f), new Vector2(460f, 62f),
+                Vector2.zero, new Vector2(460f, 62f),
                 ContinueCampaignFromVictory,
                 iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
             _victoryContinueText = continueButton.GetComponentInChildren<Text>();
 
-            CreateIndieStickerButton(rightCol.transform, "Btn_VictoryMainMenu",
+            CreateIndieStickerButton(Mount("MenuMount"), "Btn_VictoryMainMenu",
                 LocalizationDB.T("В ГЛАВНОЕ МЕНЮ", "MAIN MENU", "返回主菜单"),
                 "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
-                new Vector2(0f, -598f), new Vector2(460f, 62f),
+                Vector2.zero, new Vector2(460f, 62f),
                 () => GameStateManager.Instance?.SetScreen(GameScreen.MainMenu),
                 iconFile: "indie_icon_exit.png", fontSize: 20, tiltDeg: 0.6f, align: TextAnchor.MiddleCenter);
         }
@@ -6863,11 +6931,22 @@ namespace HowToVibeCoder.UI
                 var card = victoryPanel.transform.Find("VictoryReceiptCard") as RectTransform;
                 if (card)
                 {
-                    card.sizeDelta = new Vector2(floor == 1 ? 1160f : 524f, 800f);
+                    bool spread = floor == 1;
+                    card.sizeDelta = spread ? new Vector2(1160f, 756f) : new Vector2(524f, 800f);
                     var posterColumn = card.Find("VictoryPosterColumn");
                     if (posterColumn) posterColumn.gameObject.SetActive(floor == 1);
                     var receiptColumn = card.Find("VictoryRightColumn") as RectTransform;
-                    if (receiptColumn) receiptColumn.anchoredPosition = new Vector2(floor == 1 ? 668f : 32f, -68f);
+                    if (receiptColumn)
+                    {
+                        receiptColumn.anchoredPosition = new Vector2(spread ? 668f : 32f, -68f);
+                        ((RectTransform)receiptColumn.Find("ContinueMount")).anchoredPosition =
+                            new Vector2(0f, spread ? -562f : -528f);
+                        ((RectTransform)receiptColumn.Find("MenuMount")).anchoredPosition =
+                            spread ? new Vector2(-556f, -562f) : new Vector2(0f, -598f);
+                        ((RectTransform)receipt).anchoredPosition = new Vector2(0f, spread ? -146f : -118f);
+                        _victoryVerdictSub.rectTransform.sizeDelta = new Vector2(456f, spread ? 66f : 40f);
+                        _victoryVerdictSub.resizeTextMaxSize = spread ? 18 : 15;
+                    }
                 }
             }
             if (_victoryVerdictSub != null && floor >= 4)

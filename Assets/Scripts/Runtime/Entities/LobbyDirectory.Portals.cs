@@ -8,6 +8,7 @@ namespace HowToVibeCoder.Entities
         private void FitPortals(Transform architecture)
         {
             CrownShaft(architecture);
+            FinishNorthCar(architecture);
             // Complete the interior openings at the existing stone and glass
             // datums. The four leaves, readers, signs and solids are untouched.
             var bay = architecture.Find("WallBay_16_north_partition_inner");

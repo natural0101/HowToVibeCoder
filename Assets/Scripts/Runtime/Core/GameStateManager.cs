@@ -175,6 +175,26 @@ namespace HowToVibeCoder.Core
         public float Elapsed;
         public int Cashback;
         public string ConsolationRewardLabel = string.Empty;
+
+        // Preserve the receipt in its original language, but let the cabinet redraw
+        // the caption after a language change, without consulting the inventory again.
+        private enum ReceiptItem { None, Coffee, Bait }
+        private ReceiptItem _receiptItem;
+        private bool _showLuckyCaption;
+
+        internal string CurrentReceiptCaption
+        {
+            get
+            {
+                if (_receiptItem == ReceiptItem.None) return ConsolationRewardLabel;
+                var text = _receiptItem == ReceiptItem.Coffee
+                    ? LocalizationDB.T("+1 Купон 777 и +1 Кофе", "+1 777 Coupon & +1 Coffee", "+1 张 777 券、+1 杯咖啡")
+                    : LocalizationDB.T("+1 Купон 777 и +1 Wi-Fi наживка", "+1 777 Coupon & +1 Wi-Fi Bait", "+1 张 777 券、+1 个 Wi-Fi 诱饵");
+                return !_showLuckyCaption ? text : text +
+                    LocalizationDB.T(" [Дискета 3.5\": ×2!]", " [Lucky 3.5\": 2x!]", " [3.5 英寸软盘：×2！]");
+            }
+        }
+
         public int[] TicketWeaponRows = new int[40];
         public int[] TicketSkinIds = new int[40];
 
@@ -235,19 +255,20 @@ namespace HowToVibeCoder.Core
                 TicketSkinIds[WinnerIndex] = skin;
             }
 
+            _receiptItem = ReceiptItem.None;
+            _showLuckyCaption = false;
             ConsolationRewardLabel = string.Empty;
             if (gsm.HasWeaponSkin(wt, skin))
             {
                 Cashback = UnityEngine.Random.Range(45, 111);
                 var passives = gsm.GetActivePassiveStats();
                 bool hasLuckyFloppy = (passives.BadgeFlags & BadgeSpecialFlags.Lucky777DoubleChance) != 0;
-                string luckyTag = string.Empty;
                 if (hasLuckyFloppy)
                 {
                     if (UnityEngine.Random.value < 0.25f)
                     {
                         Cashback *= 2;
-                        luckyTag = LocalizationDB.T(" [Дискета 3.5\": ×2!]", " [Lucky 3.5\": 2x!]", " [3.5 英寸软盘：×2！]");
+                        _showLuckyCaption = true;
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.95f, 1.2f);
                     }
                     else
@@ -256,18 +277,17 @@ namespace HowToVibeCoder.Core
                     }
                 }
                 gsm.SlotCoupons++;
-                string itemNote;
                 if (gsm.CoffeeCharges < gsm.MaxCoffeeCharges)
                 {
                     gsm.CoffeeCharges++;
-                    itemNote = LocalizationDB.T("+1 Купон 777 и +1 Кофе", "+1 777 Coupon & +1 Coffee", "+1 张 777 券、+1 杯咖啡");
+                    _receiptItem = ReceiptItem.Coffee;
                 }
                 else
                 {
                     gsm.BaitStock++;
-                    itemNote = LocalizationDB.T("+1 Купон 777 и +1 Wi-Fi наживка", "+1 777 Coupon & +1 Wi-Fi Bait", "+1 张 777 券、+1 个 Wi-Fi 诱饵");
+                    _receiptItem = ReceiptItem.Bait;
                 }
-                ConsolationRewardLabel = itemNote + luckyTag;
+                ConsolationRewardLabel = CurrentReceiptCaption;
                 gsm.AddCash(Cashback, $"{LocalizationDB.T("Утешительный приз 777", "777 Consolation", "777 安慰奖")} ({ConsolationRewardLabel})");
             }
             else

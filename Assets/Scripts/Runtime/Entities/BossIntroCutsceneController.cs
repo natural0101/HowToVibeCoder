@@ -42,7 +42,9 @@ namespace HowToVibeCoder.Entities
         private const float GrabConnectU = 0.065f;
         private const float ThrowWindupU = 0.165f;
         private const float ShoveImpactU = 0.195f;
-        private const float VisorCloseupFov = 40f;
+        private const float VisorCloseupFov = 43f;
+        // Frame the actual visor, allowing for the lower letterbox and camera sway.
+        private const float VisorAim = 1.99f;
         // Front of the glass, just before the camera near plane reaches the pane on the throw.
         private const float GlassImpactU = 0.226f;
         private const float FloorLandU = 0.270f;
@@ -156,8 +158,6 @@ namespace HowToVibeCoder.Entities
             public LineRenderer JetTail;
             public Light GlowLight;
             public GameObject BlastRoot;
-            public Transform FireballMesh;
-            public Material FireballMat;
             public BossGroundWarning ShockwaveRing;
             public LineRenderer[] SparkRays;
             public Material SparkMat;
@@ -940,31 +940,18 @@ namespace HowToVibeCoder.Entities
                         if (!mv.BlastRoot.activeSelf) mv.BlastRoot.SetActive(true);
 
                         float e = Mathf.Clamp01(expElapsed / CutsceneMissileExplosionDur);
-                        float grow = 1f - Mathf.Pow(1f - Mathf.Min(1f, e * 2.4f), 3f);
                         float fade = 1f - SmoothStep((e - 0.28f) / 0.72f);
                         float wallBoost = (i == 1 || i == 2) ? 1.48f : 1.08f;
 
                         Vector3 blastCenter = target + Vector3.up * (0.48f + e * 0.72f);
                         mv.BlastRoot.transform.position = blastCenter;
 
-                        if (mv.FireballMesh != null)
-                        {
-                            float r = (0.75f + grow * 1.95f) * wallBoost;
-                            mv.FireballMesh.localScale = new Vector3(r, r * 0.88f, r);
-                            if (mv.FireballMat != null)
-                            {
-                                Color c = Color.Lerp(new Color(4.6f, 2.8f, 0.95f, fade * 0.95f), new Color(3.2f, 0.85f, 0.14f, fade * 0.85f), e);
-                                if (mv.FireballMat.HasProperty("_BaseColor")) mv.FireballMat.SetColor("_BaseColor", c);
-                                if (mv.FireballMat.HasProperty("_Color")) mv.FireballMat.SetColor("_Color", c);
-                            }
-                        }
-
                         if (mv.ShockwaveRing != null)
                         {
                             float maxRadius = 4.75f * wallBoost;
                             float radius = Mathf.Lerp(0.55f * wallBoost, maxRadius, 1f - Mathf.Pow(1f - e, 2.2f));
-                            float width = Mathf.Lerp(0.32f, 0.03f, e);
-                            Color color = new Color(4.5f, 1.9f, 0.45f, fade * 0.92f);
+                            float width = Mathf.Lerp(.1f, .012f, e);
+                            Color color = new Color(2.4f, 1.1f, .32f, fade * .42f);
                             var groundHint = new Vector3(target.x, NorthElevatorPos.y, target.z);
                             mv.ShockwaveRing.ShowRing(groundHint, radius, width, color, maxRadius);
                         }
@@ -1132,7 +1119,7 @@ namespace HowToVibeCoder.Entities
                 float clenchShake = Mathf.Sin(f * Mathf.PI) * Mathf.Exp(-f * 9f) * 0.075f;
                 pos += new Vector3(Mathf.Sin(u * 640f) * clenchShake, Mathf.Cos(u * 710f) * clenchShake, 0f);
 
-                tgt = bossPos + new Vector3(-0.02f, Mathf.Lerp(1.88f, 2.26f, hoist), -0.10f);
+                tgt = bossPos + new Vector3(-0.02f, Mathf.Lerp(1.88f, VisorAim, hoist), -0.10f);
                 rollRad = Mathf.Lerp(-0.08f, 0.105f, hoist) + Mathf.Sin(f * Mathf.PI * 2.2f) * 0.055f * sway;
                 fov = Mathf.Lerp(56f, VisorCloseupFov, hoist);
             }
@@ -1141,7 +1128,7 @@ namespace HowToVibeCoder.Entities
                 // BEAT 3C (u = 0.165..0.195): Wind-up anticipation cocked sideways before brutal hurl
                 float f = SmoothStep((u - ThrowWindupU) / (ShoveImpactU - ThrowWindupU));
                 pos = Vector3.Lerp(liftedInAir, windupPull, f);
-                tgt = bossPos + Vector3.Lerp(new Vector3(-0.02f, 2.26f, -0.10f), new Vector3(0.06f, 2.24f, -0.05f), f);
+                tgt = bossPos + Vector3.Lerp(new Vector3(-0.02f, VisorAim, -0.10f), new Vector3(0.06f, VisorAim, -0.05f), f);
                 rollRad = Mathf.Lerp(0.105f, 0.26f, f);
                 fov = Mathf.Lerp(VisorCloseupFov, 52f, f);
             }
@@ -1154,7 +1141,7 @@ namespace HowToVibeCoder.Entities
                 pos = Vector3.Lerp(windupPull, floorImpact, flight) + new Vector3(0f, arcY, 0f);
 
                 float skyWhip = Mathf.Sin(f * Mathf.PI) * 1.85f;
-                tgt = bossPos + Vector3.Lerp(new Vector3(0.06f, 2.24f, -0.05f), new Vector3(0.08f, 2.15f, 0f), flight) + Vector3.up * skyWhip;
+                tgt = bossPos + Vector3.Lerp(new Vector3(0.06f, VisorAim, -0.05f), new Vector3(0.08f, 2.15f, 0f), flight) + Vector3.up * skyWhip;
 
                 if (f < 0.38f)
                     rollRad = Mathf.Lerp(0.26f, -0.768f, SmoothStep(f / 0.38f));
@@ -2002,18 +1989,8 @@ namespace HowToVibeCoder.Entities
             mv.BlastRoot = new GameObject("MissileBlast");
             mv.BlastRoot.transform.SetParent(mv.Root.transform, false);
 
-            var fireball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            fireball.name = "FireballCore";
-            fireball.transform.SetParent(mv.BlastRoot.transform, false);
-            StripColliders(fireball);
-            mv.FireballMat = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(4.4f, 2.2f, 0.65f, 0.92f));
-            _ownedMaterials.Add(mv.FireballMat);
-            var fbRend = fireball.GetComponent<Renderer>();
-            fbRend.sharedMaterial = mv.FireballMat;
-            fbRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            fbRend.receiveShadows = false;
-            mv.FireballMesh = fireball.transform;
-
+            // The one-shot already has layered smoke, fragments and a flash.
+            // A second solid emissive shell filled the POV during the camera roll.
             mv.ShockwaveRing = BossGroundWarning.CreateRing(mv.BlastRoot.transform, "BlastShockwave");
 
             mv.SparkMat = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(5.2f, 2.9f, 0.65f, 1f));

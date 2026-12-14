@@ -141,7 +141,7 @@ namespace HowToVibeCoder.UI
             _scrim.color = ShellTheme.Scrim;
             _scrim.raycastTarget = true;
 
-            // Main 9-sliced cream cardstock panel (1020 x 820) matching showcase_settings_console.png
+            // Reserve enough room for five rows, then trim the sheet to the conversation.
             var card = CreateIndieSliced(_root.transform, "OnboardingMessengerCard",
                 "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
                 CardAtRest, new Vector2(1020f, 820f),
@@ -284,10 +284,31 @@ namespace HowToVibeCoder.UI
             Vector2 available = viewport.rect.size;
             if (available.x <= 0f || available.y <= 0f) return;
             // Preserve the five-row layout and space for the corner tape even on ultrawide canvases.
-            Vector2 size = _cardRect.rect.size + new Vector2(80f, 64f);
+            Vector2 size = new Vector2(_cardRect.rect.width + 80f, Mathf.Max(820f, _cardRect.rect.height) + 64f);
             float scale = Mathf.Min(1f, Mathf.Min(available.x / size.x, available.y / size.y));
             if (!Mathf.Approximately(_cardRect.localScale.x, scale))
+            {
                 _cardRect.localScale = Vector3.one * scale;
+                _cardRect.anchoredPosition = SheetPosition;
+            }
+        }
+
+        // Keep the header and earlier lines still. Only the paper below them unfolds.
+        private Vector2 SheetPosition => CardAtRest +
+            Vector2.up * (Mathf.Max(0f, 370f - _cardRect.rect.height * 0.5f) * _cardRect.localScale.y);
+
+        private void FitConversation()
+        {
+            var feed = (RectTransform)_messagesContainer;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(feed);
+            // 198 for header + keycaps, 28 for the feed margins. Reserve the typing
+            // slip now, so showing and replacing it never moves the controls twice.
+            float spare = _shownCount < Beats.Length && !_typingRow ? 84f : 8f;
+            float height = Mathf.Max(404f, 226f + Mathf.Ceil(LayoutUtility.GetPreferredHeight(feed)) + spare);
+            if (_shownCount > 1 || _typingRow) height = Mathf.Max(height, _cardRect.rect.height);
+            _cardRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            FitCardToCanvas();
+            _cardRect.anchoredPosition = SheetPosition;
         }
 
         public void Tick(float unscaledDt)
@@ -350,7 +371,7 @@ namespace HowToVibeCoder.UI
             _footerGroup.alpha = Mathf.SmoothStep(1f, 0f, progress / 0.4f);
             float paper = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.18f, 1f, progress));
             _cardGroup.alpha = 1f - paper;
-            _cardRect.anchoredPosition = CardAtRest + Vector2.down * (22f * _cardRect.localScale.y * paper);
+            _cardRect.anchoredPosition = SheetPosition + Vector2.down * (22f * _cardRect.localScale.y * paper);
         }
 
         private void RevealNextBeat()
@@ -366,6 +387,7 @@ namespace HowToVibeCoder.UI
             float charactersPerSecond = LocalizationDB.IsZh ? 7f : 20f;
             _readingDelay = Mathf.Max(beat.AutoDelay, 0.5f + bodyText.Length / charactersPerSecond);
             SpawnMessageBubble(beat, bodyText);
+            FitConversation();
             StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.55f);
 
             if (_shownCount < Beats.Length)
@@ -435,9 +457,10 @@ namespace HowToVibeCoder.UI
                 : next.FromHero
                     ? LocalizationDB.T("Ты набираешь ответ…", "You’re typing…", "你正在输入…")
                     : LocalizationDB.T("Вероника печатает…", "Veronika is typing…", "维罗妮卡正在输入…");
-            var label = MakeText(bubble.transform, "TypingIndicator", action, 15,
+            var label = MakeText(bubble.transform, "TypingIndicator", action, 17,
                 next.FromHero ? ShellTheme.HeroMeta : ShellTheme.Ink, GetBodyFont(), TextAnchor.MiddleLeft);
             FitBubbleWidth(bubble, label, 0f, 748f);
+            FitConversation();
         }
 
         private VerticalLayoutGroup CreateBubble(ChatBeat beat, string rowName, bool preview)
@@ -499,9 +522,9 @@ namespace HowToVibeCoder.UI
                 meta.childForceExpandWidth = meta.childForceExpandHeight = false;
                 Color32 ink = beat.FromHero ? ShellTheme.HeroMeta : ShellTheme.Ochre;
                 string sender = LocalizationDB.T(beat.SenderRu, beat.SenderEn, beat.SenderZh);
-                var name = MakeText(meta.transform, "Sender", sender, 14, ink, GetHeavyFont(), TextAnchor.MiddleLeft);
+                var name = MakeText(meta.transform, "Sender", sender, 16, ink, GetHeavyFont(), TextAnchor.MiddleLeft);
                 name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-                MakeText(meta.transform, "Time", beat.TimeLabel, 14, ink, GetBodyFont(), TextAnchor.MiddleRight);
+                MakeText(meta.transform, "Time", beat.TimeLabel, 16, ink, GetBodyFont(), TextAnchor.MiddleRight);
                 if (beat.FromHero)
                 {
                     _receiptDot = CreateStatusDot(meta.transform, "ReadDot");
@@ -509,7 +532,7 @@ namespace HowToVibeCoder.UI
                     slot.preferredWidth = slot.preferredHeight = 16f;
                     _receiptDot.enabled = false;
                     _pendingReceipt = MakeText(meta.transform, "Receipt", LocalizationDB.T("Прочитано", "Read", "已读"),
-                        14, ShellTheme.HeroMeta, GetBodyFont(), TextAnchor.MiddleRight);
+                        16, ShellTheme.HeroMeta, GetBodyFont(), TextAnchor.MiddleRight);
                     // Reserve the longer label so the timestamp stays put when the receipt changes.
                     float readWidth = _pendingReceipt.preferredWidth;
                     _pendingReceipt.text = LocalizationDB.T("Отправлено", "Sent", "已发送");
@@ -521,12 +544,12 @@ namespace HowToVibeCoder.UI
             }
 
             var body = MakeText(bubble.transform, "Body", bodyText,
-                beat.IsSystemBadge ? 16 : 17,
+                beat.IsSystemBadge ? 18 : 20,
                 beat.FromHero ? ShellTheme.Cream : ShellTheme.Ink,
                 beat.IsSystemBadge ? GetHeavyFont() : GetBoldFont(),
                 beat.IsSystemBadge ? TextAnchor.MiddleCenter : TextAnchor.UpperLeft);
             body.lineSpacing = LocalizationDB.IsZh ? 1.16f : 1.12f;
-            FitBubbleWidth(bubble, body, metaWidth, beat.IsSystemBadge ? 840f : 748f);
+            FitBubbleWidth(bubble, body, metaWidth, beat.IsSystemBadge ? 840f : 780f);
         }
 
         private static void FitBubbleWidth(VerticalLayoutGroup bubble, Text text, float metaWidth, float maxWidth)

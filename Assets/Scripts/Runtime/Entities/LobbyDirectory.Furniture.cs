@@ -78,6 +78,7 @@ namespace HowToVibeCoder.Entities
         {
             var props = transform.Find("OfficeProps_347");
             if (!props) return;
+            FitRackReadouts();
             var rugs = new List<Bounds>();
             foreach (var root in gameObject.scene.GetRootGameObjects())
             {

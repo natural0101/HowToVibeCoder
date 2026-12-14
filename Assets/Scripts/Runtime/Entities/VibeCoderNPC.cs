@@ -307,6 +307,8 @@ namespace HowToVibeCoder.Entities
                         crownMesh.transform.localPosition = _headPart ? new Vector3(0,.34f,0)
                             : _attentionHead ? new Vector3(0f,.196f,-.079f) : Vector3.up*1.86f;
                         crownMesh.transform.localRotation = Quaternion.identity;
+                        if (Application.isPlaying && OfficeRig == 2 && _attentionHead)
+                            FitGuruCrown(crownMesh.transform);
                         var glow = new GameObject("GuruCrownGlow").AddComponent<Light>();
                         glow.transform.SetParent(mount, false);
                         glow.transform.localPosition = crownMesh.transform.localPosition + Vector3.up * .19f;
