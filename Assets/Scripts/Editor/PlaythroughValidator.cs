@@ -517,7 +517,30 @@ namespace HowToVibeCoder.Editor
             if(P.Health<65 && G.CoffeeCharges>0) Keypress(Key.H);
             if (W.EquippedWeapon!=WeaponType.Belt) Keypress(Key.Digit2);
             WalkTo(npc);
-            Aim(npc.GetComponent<Collider>().bounds.center);
+            // A route ends at the old position. Closing the remaining gap at a
+            // walk never catches a runner. Track only a visible, fleeing hire
+            // with actual sprint input so stamina, obstacles and slows apply.
+            var bounds = npc.GetComponent<Collider>();
+            bool sprinting = false;
+            for (int tick = 0; tick < 40 && G.CurrentScreen == GameScreen.Playing &&
+                npc.State == CoderAIState.Fleeing; tick++)
+            {
+                Vector3 to = bounds.bounds.center - P.PlayerCamera.transform.position;
+                if (to.sqrMagnitude < 1.65f * 1.65f ||
+                    !P.WorldRay(new Ray(P.PlayerCamera.transform.position, to.normalized), 6f, out var seen) ||
+                    !seen.transform.IsChildOf(npc.transform)) break;
+                Aim(bounds.bounds.center);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.LeftShift));
+                Frames(1);
+                sprinting = true;
+            }
+            if (sprinting)
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                Frames(1);
+            }
+            if (G.CurrentScreen != GameScreen.Playing || npc.State == CoderAIState.Subdued) return;
+            Aim(bounds.bounds.center);
             InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(MouseButton.Left));
             Frames(1);
             InputSystem.QueueStateEvent(mouse,new MouseState());
@@ -738,9 +761,12 @@ namespace HowToVibeCoder.Editor
                     "Advance the reception briefing by E: " + line);
                 Keypress(Key.E);
             }
-            Verify(G.CurrentScreen == GameScreen.Playing && booth.GetPromptText() ==
-                LocalizationDB.T("[E] Магазин Вероники", "[E] Veronika’s shop", "[E] 维罗妮卡的商店"),
-                "Last answer offers the shop but does not open it");
+            // The counter yields to the demonstration until the player looks away.
+            Verify(G.CurrentScreen == GameScreen.Playing && ReferenceEquals(P.CurrentInteractable, booth) &&
+                string.IsNullOrEmpty(booth.GetPromptText()), "Last answer leaves the catch unobstructed");
+            Keypress(Key.E);
+            Verify(G.CurrentScreen == GameScreen.Playing && G.PocketFrogCount == 0 &&
+                string.IsNullOrEmpty(booth.GetPromptText()), "Double tap at reception cannot open the shop");
             // Match the live counter prompt, not FindObjectsByType's arbitrary first actor.
             string catchPrompt = LocalizationDB.T("[E] Поймать жабыча", "[E] Catch bug-frog", "[E] 抓住漏洞蛙");
             var demo = All<BugFrogNPC>().SingleOrDefault(frog => frog.GetPromptText() == catchPrompt);
@@ -748,6 +774,9 @@ namespace HowToVibeCoder.Editor
             Use(demo);
             Verify(G.PocketFrogCount == 1 && G.PocketFrogPayout == 1 && G.Onboarding == OnboardingStep.DepositFrogs,
                 "E on the shelf catches the frog without reopening the shop");
+            Verify(booth.GetPromptText() ==
+                LocalizationDB.T("[E] Магазин Вероники", "[E] Veronika’s shop", "[E] 维罗妮卡的商店"),
+                "The shop prompt returns after targeting the counter frog");
             Until(()=>All<BugFrogNPC>().Length + G.PocketFrogCount >= 3,600,"frog spawn");
             for(int attempt=0;attempt<20 && G.PocketFrogCount<3;attempt++)
             {
