@@ -743,6 +743,18 @@ namespace HowToVibeCoder.Entities
             if (cam != null)
             {
                 _badge.transform.rotation = cam.transform.rotation;
+                if (IsShiny && LocalHirePose && _badge.gameObject.activeSelf)
+                {
+                    // A second rare hire may stand behind the speaker. Fade only
+                    // overlapping labels, not the gold finish or the ground cue.
+                    Rect panel = _officeSpeech ? _officeSpeech.OfficeBounds : default;
+                    Vector3 label = cam.WorldToViewportPoint(_badge.transform.position);
+                    bool overlap = panel.width > 0 && label.x > panel.xMin - .10f &&
+                        label.x < panel.xMax + .10f && label.y > panel.yMin - .03f && label.y < panel.yMax + .03f;
+                    Color ink = _badge.color;
+                    float alpha = Mathf.MoveTowards(ink.a, overlap ? 0f : 1f, Time.deltaTime * 9f);
+                    if (ink.a != alpha) { ink.a = alpha; _badge.color = ink; }
+                }
             }
         }
 
@@ -960,8 +972,14 @@ namespace HowToVibeCoder.Entities
                     _aaaAnimation = aaaCoder.GetComponentInChildren<Animation>(true);
                     if (LocalHirePose) _officeWalk = _aaaAnimation["walk_loop_fit"];
                     _lastAaaClipKeyword = null;
+                    var idle = LocalHirePose ? _aaaAnimation["idle_loop_fit"] : null;
+                    // Legacy Animation starts the default clip after restoration.
+                    // "idle" matches the talking take first, so a stationary group
+                    // used to gesture in unison until each person walked again.
+                    if (idle != null) _aaaAnimation.clip = idle.clip;
+                    string introduction = idle != null ? idle.name : "idle|stand|breath";
                     float initSample = (SpeciesIndex * 0.27f) % 1.0f;
-                    AaaGlbMeshFixer.SampleAnimationForShowcase(aaaCoder, "idle|stand|breath", initSample, regroundY: false);
+                    AaaGlbMeshFixer.SampleAnimationForShowcase(aaaCoder, introduction, initSample, regroundY: false);
                     if (!AaaGlbMeshFixer.NormalizeSkinnedHeightAndGround(aaaCoder, 1.78f))
                     {
                         NormalizeAaaRuntimeModel(aaaCoder, 1.78f);
@@ -969,7 +987,14 @@ namespace HowToVibeCoder.Entities
                     AaaGlbMeshFixer.FixWindingAndMaterials(aaaCoder, aaaName);
                     if (Application.isPlaying)
                     {
-                        AaaGlbMeshFixer.EnsureAnimationPlaying(aaaCoder, "idle|stand|breath", initSample);
+                        AaaGlbMeshFixer.EnsureAnimationPlaying(aaaCoder, introduction, initSample);
+                        // The showcase sampler uses normalized speed. Playback
+                        // should use the authored 2.5 s cycle, not one second.
+                        if (idle != null)
+                        {
+                            idle.speed = 1f;
+                            _aaaAnimation.playAutomatically = false;
+                        }
                     }
                 }
                 else
@@ -1602,22 +1627,30 @@ namespace HowToVibeCoder.Entities
             Vector3 baitPos = gsm.ActiveBaitPosition;
             baitPos.y = 0f;
             float d = Vector3.Distance(transform.position, baitPos);
-            if (d > 1.75f)
+            if (d > LureRadius)
             {
                 float speed = MoveSpeed * .95f;
+                Vector3 approach = baitPos;
+                bool clearStride = false;
                 // Brake over the final stride instead of dropping full speed in one frame.
                 if (LocalHirePose)
                 {
+                    if (d <= 4.2f && TryLureApproach(baitPos, out Vector3 slot))
+                    {
+                        clearStride = true;
+                        approach = slot;
+                    }
+                    float remaining = clearStride ? Vector3.Distance(transform.position, _lureSlot) - LureInset : d - LureRadius;
                     // Walk the last few strides even when a pocket beacon
                     // draws the first hire from across the lobby.
                     if (gsm.TeachingFirstCatch)
                     {
                         float pace = gsm.TeachingDeskCatch ? 1.52f : Mathf.SmoothStep(1.52f, speed, (d - 4f) / 2f);
-                        speed = pace * Mathf.SmoothStep(.16f, 1f, (d - 1.75f) / .68f);
+                        speed = pace * Mathf.SmoothStep(.16f, 1f, remaining / .68f);
                     }
-                    else speed *= Mathf.SmoothStep(.07f, 1f, (d - 1.75f) / 1.12f);
+                    else speed *= Mathf.SmoothStep(.07f, 1f, remaining / 1.12f);
                 }
-                MoveToward(baitPos, speed, dt);
+                MoveToward(approach, speed, dt, clearStride: clearStride);
             }
             else
             {
@@ -2005,11 +2038,11 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        private void MoveToward(Vector3 target, float speed, float dt, Vector3? faceOverride = null)
+        private void MoveToward(Vector3 target, float speed, float dt, Vector3? faceOverride = null, bool clearStride = false)
         {
             var gsm = GameStateManager.Instance;
             Vector3 here = transform.position;
-            if (!IsEnforcer && !IsGuru && gsm != null && (Mathf.Abs(here.x) > 10f && Mathf.Sign(here.x) * target.x < 9.1f ||
+            if (!clearStride && !IsEnforcer && !IsGuru && gsm != null && (Mathf.Abs(here.x) > 10f && Mathf.Sign(here.x) * target.x < 9.1f ||
                 Mathf.Abs(here.x) < 9.1f && Mathf.Abs(target.x) > 10f))
             {
                 float side = Mathf.Abs(here.x) > 10f ? Mathf.Sign(here.x) : Mathf.Sign(target.x);
@@ -2020,15 +2053,17 @@ namespace HowToVibeCoder.Entities
 
             Vector3 diff = target - here;
             diff.y = 0f;
-            if (diff.sqrMagnitude < 0.01f) return;
+            if (diff.sqrMagnitude < (clearStride ? .0001f : .01f)) return;
 
             _isMovingThisFrame = true;
             Vector3 desiredDir = diff.normalized;
 
             // 1. Forward SphereCast obstacle lookahead & wall-avoidance steering
             Vector3 steerDir = desiredDir;
-            bool blockedDirectly = ProbeObstacleAhead(desiredDir, ObstacleLookAhead, out RaycastHit aheadHit)
-                || IsPointBlockedByBounds(here + desiredDir * 0.95f, gsm);
+            RaycastHit aheadHit = default;
+            if (clearStride) _avoidanceTimer = 0f;
+            bool blockedDirectly = !clearStride && (ProbeObstacleAhead(desiredDir, ObstacleLookAhead, out aheadHit)
+                || IsPointBlockedByBounds(here + desiredDir * 0.95f, gsm));
 
             if (_avoidanceTimer > 0f)
             {
@@ -2115,7 +2150,7 @@ namespace HowToVibeCoder.Entities
                 _stuckCheckPos = now;
                 _stuckCheckTimer = 0f;
 
-                if (movedDistSq < StuckMinDisplacement * StuckMinDisplacement)
+                if (!clearStride && movedDistSq < StuckMinDisplacement * StuckMinDisplacement)
                 {
                     _avoidanceSideSign = -_avoidanceSideSign;
                     _avoidanceDir = FindBestFreeDirection(desiredDir, Vector3.zero, preferTurn: true, gsm);
@@ -2781,6 +2816,7 @@ namespace HowToVibeCoder.Entities
         // A single, visible speaker gets the floor. Never queue stale reactions:
         // the player may already be carrying the speaker when the line appears.
         private static float _nextOfficeLine;
+        private static HologramSpeechBubbleEffect _officeSpeech;
         private void Speak(Vector3 point, string line, float duration)
         {
             var game = GameStateManager.Instance;
@@ -2791,10 +2827,22 @@ namespace HowToVibeCoder.Entities
                     (VeronikaBoothController.Instance && VeronikaBoothController.Instance.ExplainingLift)) return;
                 var player = PlayerFPSController.Instance;
                 if (!player || !player.PlayerCamera) return;
-                var view = player.PlayerCamera.WorldToViewportPoint(point);
+                bool follow = LocalHirePose;
+                var view = player.PlayerCamera.WorldToViewportPoint(follow
+                    ? transform.position + Vector3.up * HologramSpeechBubbleEffect.OfficeAnchor : point);
                 if (view.z < 1.7f || view.z > 13f || view.x < .1f || view.x > .9f ||
                     view.y < .1f || view.y > .96f) return;
                 _nextOfficeLine = Time.time + duration + .25f;
+                if (follow)
+                {
+                    var bubble = CombatJuiceVFX.Instance?.SpawnHologramBubble(point, line, duration, .65f);
+                    if (bubble)
+                    {
+                        _officeSpeech = bubble.GetComponent<HologramSpeechBubbleEffect>();
+                        _officeSpeech.TrackOfficeSpeaker(transform, player.PlayerCamera);
+                    }
+                    return;
+                }
             }
             CombatJuiceVFX.Instance?.SpawnHologramBubble(point, line, duration);
         }

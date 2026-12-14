@@ -12,6 +12,73 @@ namespace HowToVibeCoder.Entities
             GameStateManager.Instance && GameStateManager.Instance.CurrentFloor == 1 &&
             (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive);
 
+        // Keep the last clear approach, not a reservation: another hire or the
+        // player can still walk into it and invalidate the corridor.
+        private Vector3 _lureSlot;
+        private Vector3 _lureCentre;
+        private Vector3 _lureVia;
+        private float _nextLureSearch;
+        private const float LureRadius = 1.75f;
+        private const float LureInset = .08f;
+
+        private bool TryLureApproach(Vector3 centre, out Vector3 slot)
+        {
+            Vector3 origin = transform.position;
+            centre.y = origin.y;
+            slot = default;
+            if (_lureCentre == centre && _lureSlot != default)
+            {
+                if (ClearStride(origin, _lureSlot))
+                {
+                    _lureVia = default;
+                    slot = _lureSlot;
+                    return true;
+                }
+                if (_lureVia != default && (_lureVia - origin).sqrMagnitude > .09f &&
+                    ClearStride(origin, _lureVia))
+                {
+                    slot = _lureVia;
+                    return true;
+                }
+            }
+
+            // Under a completely blocked desk, let ordinary avoidance take
+            // a step before trying another sweep, not 17 probes every frame.
+            if (Time.time < _nextLureSearch) return false;
+            Vector3 outward = (origin - centre).normalized;
+            // Sweep towards both sides of the incoming path. Check the full
+            // body, but only to the stopping point, never through the crowd.
+            for (int i = 0; i <= 16; ++i)
+            {
+                int angle = ((i + 1) / 2) * (i % 2 == 0 ? 10 : -10);
+                Vector3 radial = Quaternion.AngleAxis(angle, Vector3.up) * outward;
+                Vector3 end = centre + radial * (LureRadius - LureInset);
+                slot = end;
+                if (!ClearStride(origin, end))
+                {
+                    // When a neighbour blocks the diagonal, pass their
+                    // shoulder before turning in. Cut the corner once clear.
+                    slot = end + radial * 1.15f;
+                    if ((slot - origin).sqrMagnitude < .09f || !ClearStride(origin, slot) ||
+                        !ClearStride(slot, end)) continue;
+                }
+                _lureCentre = centre;
+                _lureSlot = end;
+                _lureVia = slot != end ? slot : default;
+                return true;
+            }
+            _nextLureSearch = Time.time + .12f;
+            return false;
+
+            bool ClearStride(Vector3 start, Vector3 end)
+            {
+                Vector3 path = end - start;
+                return !IsPointBlockedByBounds(end, GameStateManager.Instance) &&
+                    !Physics.CapsuleCast(start + Vector3.up * .48f, start + Vector3.up * 1.38f,
+                        .41f, path.normalized, path.magnitude + .05f, ~0, QueryTriggerInteraction.Ignore);
+            }
+        }
+
         private Vector3 _handoffCentre;
         private Quaternion _handoffRotation;
         private float _handoffAge, _handoffDuration, _crouchAge;

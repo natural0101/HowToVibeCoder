@@ -2291,6 +2291,10 @@ namespace HowToVibeCoder.VFX
         private Transform _followTarget;
         private Vector3 _followOffset;
         private bool _cameraPlaneBillboard;
+        private Camera _officeView;
+        internal Rect OfficeBounds { get; private set; }
+        internal const float OfficeAnchor = 1.94f;
+        private const float BubbleWidth = 2.10f, BubbleHeight = .94f;
         private float _duration;
         private float _age;
         private static readonly int GlobalAlphaPropId = Shader.PropertyToID("_GlobalAlpha");
@@ -2324,8 +2328,8 @@ namespace HowToVibeCoder.VFX
             _age = 0f;
             transform.localScale = _baseScale * 0.72f;
 
-            const float width = 2.10f;
-            const float height = 0.94f;
+            const float width = BubbleWidth;
+            const float height = BubbleHeight;
             const float aspect = width / height;
 
             // 1. Procedural SDF Glowing Cyan Glass Speech Bubble Quad (VFX_HologramBubble.shader)
@@ -2403,6 +2407,43 @@ namespace HowToVibeCoder.VFX
             FaceActiveCamera();
         }
 
+        // Opt in only for nearby F1 hires. Keep the whole panel in the
+        // viewport as the player walks, not just its initial world anchor.
+        public void TrackOfficeSpeaker(Transform target, Camera view)
+        {
+            _officeView = view;
+            SetFollowTarget(target, Vector3.up * OfficeAnchor);
+        }
+
+        private float FitOfficeLine(float popScale)
+        {
+            OfficeBounds = default;
+            if (!_followTarget) return 0f;
+            Vector3 head = _officeView.WorldToViewportPoint(_basePos);
+            if (head.z <= 1.4f || head.y >= .88f || head.y <= .06f || head.x <= 0f || head.x >= 1f)
+                return 0f;
+
+            float span = 2f * head.z * Mathf.Tan(_officeView.fieldOfView * Mathf.Deg2Rad * .5f);
+            float height = Mathf.Min(.18f, .98f - head.y, BubbleHeight * 1.35f / span);
+            float width = height * (BubbleWidth / BubbleHeight) / _officeView.aspect;
+            float y = head.y + height * .5f;
+            // Keep the objective and style counters legible near the top edge.
+            float left = Mathf.Lerp(.02f, .255f, Mathf.InverseLerp(.80f, .86f, head.y + height));
+            float right = Mathf.Lerp(.98f, .805f, Mathf.InverseLerp(.88f, .94f, head.y + height));
+            float x = Mathf.Clamp(head.x + width * .10f, left + width * .5f, right - width * .5f);
+            float shift = (head.x - x) / width;
+            if (_bubbleMat && _bubbleMat.HasProperty(TailXPropId))
+                _bubbleMat.SetFloat(TailXPropId, Mathf.Clamp(shift - .04f, -.4f, .4f));
+
+            transform.SetPositionAndRotation(_officeView.ViewportToWorldPoint(new Vector3(x, y, head.z)),
+                _officeView.transform.rotation);
+            transform.localScale = Vector3.one * (height * span / BubbleHeight * popScale);
+            float visibility = Mathf.InverseLerp(.48f, .34f, Mathf.Abs(shift)) *
+                Mathf.InverseLerp(.10f, .14f, height) * Mathf.InverseLerp(1.4f, 1.9f, head.z);
+            if (visibility > .1f) OfficeBounds = new Rect(x - width * .5f, head.y, width, height);
+            return visibility;
+        }
+
         public void SetFollowTarget(Transform target, Vector3 worldOffset)
         {
             _followTarget = target;
@@ -2429,10 +2470,14 @@ namespace HowToVibeCoder.VFX
             {
                 _basePos = _followTarget.position + _followOffset;
             }
-            float rise = _followTarget != null ? 0.05f : 0.16f;
-            transform.position = _basePos + Vector3.up * (Mathf.Sin(_age * 2.2f) * 0.03f * _baseScale.y + t * rise * _baseScale.y);
-            transform.localScale = _baseScale * scale;
-            FaceActiveCamera();
+            if (_officeView) alpha *= FitOfficeLine(scale);
+            else
+            {
+                float rise = _followTarget != null ? 0.05f : 0.16f;
+                transform.position = _basePos + Vector3.up * (Mathf.Sin(_age * 2.2f) * 0.03f * _baseScale.y + t * rise * _baseScale.y);
+                transform.localScale = _baseScale * scale;
+                FaceActiveCamera();
+            }
 
             if (_bubbleMat != null && _bubbleMat.HasProperty(GlobalAlphaPropId))
             {

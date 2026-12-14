@@ -24,6 +24,7 @@ namespace HowToVibeCoder.QA
             int purchase = game.gameObject.scene.handle;
             EntryCheck(GameSaveSystem.SaveNow(), "cannot save the net purchase");
             yield return AuditPocketStart(keyboard);
+            yield return AuditCrowdedDock(player);
             EntryCheck(GameSaveSystem.LoadNow(), "cannot return to the net purchase");
             yield return WaitForEntryScene(purchase);
             game = GameStateManager.Instance;
@@ -227,6 +228,57 @@ namespace HowToVibeCoder.QA
                 GameObject.Find("GalleyDesk_0").GetComponent<InteractableStation>().IsOccupied,
                 "load lost the seat or deployed a laptop");
             _report.entryChecks.Add("portable beacon and occupied workstation survived Continue");
+        }
+
+        // Replay the two obstructed approaches from a full wave without
+        // waiting through six spawn timers. The purchase is reloaded afterwards.
+        private IEnumerator AuditCrowdedDock(PlayerFPSController player)
+        {
+            var dock = Require(GameObject.Find("MacBook_WiFi_BaitDesk"), "Beacon").transform.position;
+            GameStateManager.Instance.RestoreWifiBait(true, 20f, dock, WifiBaitOrigin.Desk, 0f);
+            AimPlayerAt(player, new Vector3(-8.93f, .05f, 6.56f), dock + Vector3.up * 1.03f);
+            var manager = VibeCoderManager.Instance;
+            VibeCoderManager.SavedCoder At(int species, float x, float z, float yaw) =>
+                new VibeCoderManager.SavedCoder {
+                    SpeciesIndex = species, State = CoderAIState.LuredAtBait, Health = 100, Ego = 100,
+                    Position = new Vector3(x, .01f, z), Rotation = Quaternion.Euler(0, yaw, 0),
+                    Shiny = species == 0
+                };
+            manager.RestorePopulation(new[] {
+                At(0, -12.64f, 5.98f, 8), At(1, -11.66f, 9.27f, 205),
+                At(2, -11.71f, 6.10f, 337), At(3, -12.53f, 9.43f, 176),
+                At(4, -10.75f, 11.45f, 204), At(5, -13.01f, 3.66f, 35)
+            }, new VibeCoderManager.ArrivalState { Recorded = true, WaveStarted = true, Remaining = 6f });
+            Physics.SyncTransforms();
+            var group = manager.ActiveCoders;
+            float northTurn = 0f, southTurn = 0f, separation = float.MaxValue;
+            float start = Time.time;
+            while (Time.time - start < 4.5f)
+            {
+                var north = group[4].transform.rotation;
+                var south = group[5].transform.rotation;
+                yield return new WaitForEndOfFrame();
+                northTurn += Quaternion.Angle(north, group[4].transform.rotation);
+                southTurn += Quaternion.Angle(south, group[5].transform.rotation);
+                for (int i = 4; i < 6; i++)
+                    for (int j = 0; j < i; j++)
+                        separation = Mathf.Min(separation,
+                            Vector3.Distance(group[i].transform.position, group[j].transform.position));
+            }
+            Debug.Log($"[Office] crowded beacon: turns {northTurn:F0}/{southTurn:F0}, clearance {separation:F3} m");
+            EntryCheck(separation > .81f && northTurn < 260f && southTurn < 260f, "crowded beacon: clipping or spinning");
+            for (int i = 4; i < 6; i++)
+                EntryCheck(group[i].State == CoderAIState.LuredAtBait &&
+                    Vector3.Distance(group[i].transform.position, dock) <= 1.76f,
+                    "crowded beacon: arrival missed");
+            for (int i = 0; i < 4; i++)
+            {
+                var animation = group[i].VisualRoot.GetComponentInChildren<Animation>();
+                EntryCheck(animation && animation.IsPlaying("idle_loop_fit") &&
+                    Mathf.Approximately(animation["idle_loop_fit"].speed, 1f), "restored hire stuck gesturing");
+            }
+            yield return CaptureFrame("f1_crowded_dock.png", GameScreen.Playing);
+            _report.entryChecks.Add("crowded beacon: two clear approaches past four waiting hires without spinning");
         }
 
         // Use the starting pocket item before ever interacting with the dock.
