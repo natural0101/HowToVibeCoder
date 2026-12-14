@@ -705,13 +705,22 @@ namespace HowToVibeCoder.Entities
             float width = Mathf.Clamp(shortSide * .05f, .012f, .042f);
             float x = footprint.extents.x + padding;
             float z = footprint.extents.z + padding;
-            float bevel = Mathf.Min(x, z) * .32f;
-            // XY in the line's drawing plane. Chamfered corners stay off adjacent narrow F4 controls.
-            Vector3[] corners =
+            // A tangent bend on each quadrant follows the casework; the
+            // keyline and light share one path even on a narrow control.
+            float radius = Mathf.Min(x, z) * .42f;
+            const int steps = 8;
+            var corners = new Vector3[4 * (steps + 1)];
+            for (int corner = 0; corner < 4; corner++)
             {
-                new(-x + bevel, -z), new(x - bevel, -z), new(x, -z + bevel), new(x, z - bevel),
-                new(x - bevel, z), new(-x + bevel, z), new(-x, z - bevel), new(-x, -z + bevel)
-            };
+                float cx = (corner == 1 || corner == 2 ? -1 : 1) * (x - radius);
+                float cy = (corner >= 2 ? -1 : 1) * (z - radius);
+                for (int j = 0; j <= steps; j++)
+                {
+                    float angle = (corner + j / (float)steps) * Mathf.PI * .5f;
+                    corners[corner * (steps + 1) + j] =
+                        new Vector3(cx + radius * Mathf.Cos(angle), cy + radius * Mathf.Sin(angle), 0);
+                }
+            }
             _rim = MakeLine(owner, "Station prompt inlay", corners, width);
             var plane = _rim.transform;
             float lift = footprint.size.y < .35f ? .006f : .042f;

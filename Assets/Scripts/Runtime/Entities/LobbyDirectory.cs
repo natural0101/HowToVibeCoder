@@ -19,6 +19,7 @@ namespace HowToVibeCoder.Entities
                 directory.Build();
                 directory.FitStairHall();
                 directory.SeatCounterProps();
+                directory.FinishWorksurfaces();
                 directory.BuildHrTurn();
                 directory.BuildNorthWay();
                 directory.BuildEastWay();
@@ -143,6 +144,7 @@ namespace HowToVibeCoder.Entities
                 target.isTrigger = true;
                 target.size = new Vector3(1.41f, .255f, .055f);
             }
+            Stockroom();
             var hall = transform.Find("Floor1_GroundHallAndTechStairs");
             if (hall)
             {

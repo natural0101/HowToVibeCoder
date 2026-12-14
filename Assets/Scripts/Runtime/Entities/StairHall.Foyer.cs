@@ -9,6 +9,7 @@ namespace HowToVibeCoder.Entities
         {
             Transform entry = hall.parent.Find("Floor1_OfficeEntranceFacade");
             if (!entry || !entry.Find("OfficeDoorLeaf_L") || !entry.Find("OfficeDoorLeaf_R")) return;
+            Material carpet = null;
             foreach (Transform item in entry)
             {
                 if (!item.TryGetComponent<Renderer>(out var part)) continue;
@@ -22,17 +23,33 @@ namespace HowToVibeCoder.Entities
                         part.enabled = false;
                         break;
                     case "FoyerSideSolidWall_West": case "FoyerSideSolidWall_East":
-                        part.sharedMaterial = plaster;
+                        FitWallReturn(entry, Mathf.Sign(item.localPosition.x));
+                        part.enabled = false;
                         break;
                     case "OfficeDoor_WelcomeMat":
-                        // End the mat at the brass ring instead of covering it.
-                        item.localPosition = new Vector3(0, .008f, 4.612f);
-                        item.localScale = new Vector3(3.55f, .016f, .856f);
+                        carpet = part.sharedMaterial;
+                        part.enabled = false;
                         break;
                 }
             }
 
             var metal = new ArchitecturalProfiles();
+            // The mat seats inside a rounded bronze retainer. Leave a clean
+            // strip of the stone field between it and the lift medallion.
+            if (carpet)
+            {
+                metal.Panel(bronze, new Vector3(0, .005f, 4.612f), new Vector3(3.536f, .854f, .01f),
+                    .133f, .0049f, Flat, 10);
+                metal.Panel(satin, new Vector3(0, .0105f, 4.612f), new Vector3(3.508f, .836f, .006f),
+                    .119f, .0029f, Flat, 10);
+                metal.Panel(carpet, new Vector3(0, .013f, 4.612f), new Vector3(3.477f, .807f, .009f),
+                    .106f, .004f, Flat, 10);
+                foreach (float z in new[] { 5.056f, 5.34f })
+                    metal.Panel(dark, new Vector3(0, .0203f, z), new Vector3(3.414f, .016f, .002f),
+                        .007f, .0009f, Flat, 4);
+                metal.Panel(satin, new Vector3(0, .0118f, 5.369f), new Vector3(3.554f, .02f, .022f),
+                    .009f, .006f, Flat, 5);
+            }
             // The broad radius belongs to the hall face. The inside rebate
             // has a tighter radius to clear the top corner of the open glass.
             void Casing(Material m, float r, float start, float end, float a, float b, float lip) =>
@@ -99,6 +116,40 @@ namespace HowToVibeCoder.Entities
             metal.Panel(satin, new Vector3(2.18f, 1.217f, 5.006f), new Vector3(.088f, .012f, .015f), .005f, .003f);
             metal.Install(entry, "Foyer / walnut portal and glazed leaves");
             FloorInsets(entry);
+        }
+
+        // Continue the lobby's stone courses, recessed dado and picture rail
+        // right up to the shutter jamb. The office side runs another 280 mm
+        // behind the perpendicular stone wall. No duplicate wall faces.
+        private void FitWallReturn(Transform parent, float side)
+        {
+            var panel = new ArchitecturalProfiles();
+            for (int face = -1; face <= 1; face += 2)
+            {
+                float end = face > 0 ? 5.34f : 5.06f;
+                void Course(Material mat, float lo, float hi, float thick, float bead,
+                    float start = 3.30f, float finish = 0)
+                {
+                    if (finish == 0) finish = end;
+                    var at = new Vector3(side * (9.6f + face * thick * .5f), (hi + lo) * .5f,
+                        (finish + start) * .5f);
+                    panel.Panel(mat, at, new Vector3(finish - start, hi - lo, thick),
+                        bead * 1.4f, bead, Across);
+                }
+                Course(dark, 0, .16f, .15f, .005f);
+                Course(walnut, .16f, 1.18f, .108f, .004f);
+                Course(bronze, 1.18f, 1.25f, .155f, .005f);
+                Course(stone, 1.25f, 4.1f, .12f, .004f);
+                Course(dark, 4.1f, 4.152f, .142f, .003f);
+                Course(bronze, 4.152f, 4.2f, .16f, .003f);
+                for (int i = 0; i < 2; i++)
+                {
+                    float z = 3.75f + .9f * i;
+                    panel.Panel(walnut, new Vector3(side * (9.6f + face * .118f), .67f, z),
+                        new Vector3(.048f, 1.02f, .024f), .005f, .003f, Across);
+                }
+            }
+            panel.Install(parent, side < 0 ? "West stone return" : "East stone return");
         }
 
         private void MarkGlass(Transform leaf)

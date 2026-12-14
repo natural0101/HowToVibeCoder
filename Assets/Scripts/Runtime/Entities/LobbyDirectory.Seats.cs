@@ -26,7 +26,20 @@ namespace HowToVibeCoder.Entities
             int index = 0;
             foreach (Transform desk in rows)
             {
-                if (!desk.name.EndsWith("_DualMonitorDesk", System.StringComparison.Ordinal)) continue;
+                bool paired = desk.name.EndsWith("_DualMonitorDesk", System.StringComparison.Ordinal);
+                if (paired || desk.name.EndsWith("_MeetingDesk", System.StringComparison.Ordinal))
+                {
+                    // Local datum of the 0.92-scale assembly. The badge clip
+                    // clears the PC feet; forms retain their original anchors.
+                    LayPass(desk, new Vector3(.46f, .752811f, -.18f), 158f);
+                    var pad = desk.Find("memo_pad");
+                    if (pad) pad.localPosition = new Vector3(-.531f, .7535f, -.282f);
+                }
+                if (!paired)
+                {
+                    if (desk.name.EndsWith("_MeetingDesk", System.StringComparison.Ordinal)) FitDesk(desk);
+                    continue;
+                }
                 var chair = desk.Find("f1_ergo_chair");
                 if (!chair || !desk.Find("f1_keyboard_75") || chair.Find("Desk form")) continue;
                 var form = new GameObject("Desk form").transform;
@@ -35,6 +48,7 @@ namespace HowToVibeCoder.Entities
                 form.localPosition = new Vector3(chair.localPosition.x * .3f, 0f, chair.localPosition.z);
                 form.SetParent(chair, true);
                 bool usingMouse = index++ % 3 == 1;
+                FitDesk(desk, usingMouse, chair.localPosition.x);
                 var near = Instantiate(usingMouse ? mouse : typing, form, false);
                 var far = Instantiate(usingMouse ? mouseFar : distant, form, false);
                 var lod = form.gameObject.AddComponent<LODGroup>();
@@ -60,6 +74,7 @@ namespace HowToVibeCoder.Entities
                 if (!desk.TryGetComponent<InteractableStation>(out var station) ||
                     station.Kind != StationKind.GalleyWorkstation || !desk.Find(InteractableStation.WorkSeat)) continue;
 
+                FitDesk(desk);
                 var anchor = desk.TransformPoint(new Vector3(-1.03f, 1.535f, .535f));
                 foreach (var post in posts)
                 {

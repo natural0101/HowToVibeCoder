@@ -122,6 +122,8 @@ namespace HowToVibeCoder.Entities
             Enclose();
             FitDoor();
             Foyer();
+            Reception();
+            WingPortals();
             SetOutMarble(deck);
         }
 

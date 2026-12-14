@@ -36,6 +36,8 @@ namespace HowToVibeCoder.Entities
         private float _lastCyan = -1f, _lastRed = -1f;
         private Transform _hologram;
         private Vector3 _hologramRest;
+        private Quaternion _hologramFace;
+        private bool _readingFromBehind;
         private readonly List<(Transform sign, Quaternion rest)> _placards = new();
         private bool _signsMoving;
 
@@ -47,6 +49,7 @@ namespace HowToVibeCoder.Entities
                 {
                     _hologram = part;
                     _hologramRest = part.localPosition;
+                    _hologramFace = part.localRotation;
                 }
                 else if (part.name.EndsWith("_Placard", StringComparison.Ordinal))
                     _placards.Add((part, part.localRotation));
@@ -101,6 +104,22 @@ namespace HowToVibeCoder.Entities
                 float hover = Mathf.Sin(_playingElapsed * 2.2f) * 0.018f * near;
                 Vector3 position = _hologramRest + Vector3.up * (hover - 0.024f * flash);
                 if (_hologram.localPosition != position) _hologram.localPosition = position;
+                // The projected lettering is a single transparent sheet. Change
+                // its reading side when seen edge-on rather than rotating the
+                // whole kiosk towards the viewer. Keep the menu composition.
+                var player = PlayerFPSController.Instance;
+                bool rear = false;
+                if (player && player.PlayerCamera && CanInteract())
+                {
+                    Vector3 eye = _hologram.parent.InverseTransformPoint(player.PlayerCamera.transform.position);
+                    float depth = Vector3.Dot(eye - position, _hologramFace * Vector3.forward);
+                    rear = depth < (_readingFromBehind ? .006f : -.006f);
+                }
+                if (_readingFromBehind != rear)
+                {
+                    _readingFromBehind = rear;
+                    _hologram.localRotation = rear ? _hologramFace * Quaternion.Euler(0, 180f, 0) : _hologramFace;
+                }
             }
             if (remaining > 0f || _signsMoving)
             {

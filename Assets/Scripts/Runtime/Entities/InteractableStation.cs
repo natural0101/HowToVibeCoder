@@ -118,6 +118,8 @@ namespace HowToVibeCoder.Entities
             return best;
         }
 
+        private bool OnDispenserBase => Kind == StationKind.WaterCooler && gameObject.scene.name == "Floor1_Entropic";
+
         private void ShowRing(float strength, bool focused)
         {
             if (!_proximityRing) CreateRing();
@@ -125,7 +127,7 @@ namespace HowToVibeCoder.Entities
             // A quiet bronze inlay on approach, warm ivory only when the E prompt actually targets it.
             Color ink = focused ? new Color(1f, .85f, .58f, .88f) : new Color(.82f, .60f, .32f, .52f * strength);
             _proximityRing.startColor = _proximityRing.endColor = ink;
-            _proximityRing.widthMultiplier = focused ? .043f : .03f;
+            _proximityRing.widthMultiplier = OnDispenserBase ? (focused ? .021f : .016f) : (focused ? .043f : .03f);
         }
 
         private void CreateRing()
@@ -139,6 +141,15 @@ namespace HowToVibeCoder.Entities
             Vector3 size = _footprint ? Vector3.Scale(_footprint.size, transform.lossyScale) : Vector3.one;
             float width = Mathf.Max(.48f, Mathf.Abs(size.x) * .5f + .18f);
             float depth = Mathf.Max(.48f, Mathf.Abs(size.z) * .5f + .18f);
+            // The water station's rubber foot is only 416 by 404 mm. The
+            // general interaction border used to light the neighbouring
+            // returns as well, and disappeared behind the wall.
+            if (OnDispenserBase)
+            {
+                width = .242f;
+                depth = .267f;
+                center.y = .011f;
+            }
             if (Kind == StationKind.NorthElevatorPanel) center.z -= depth;
             if (insideCabin) center.z += depth + .64f;
             Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
@@ -152,7 +163,7 @@ namespace HowToVibeCoder.Entities
             // Four rounded corners with straight runs between them; wide counters keep their footprint.
             const int cornerSteps = 8;
             ring.positionCount = 4 * (cornerSteps + 1);
-            float radius = Mathf.Min(width, depth) * .70f;
+            float radius = OnDispenserBase ? .067f : Mathf.Min(width, depth) * .70f;
             for (int corner = 0; corner < 4; corner++)
             {
                 float x = corner == 0 || corner == 3 ? width - radius : radius - width;
