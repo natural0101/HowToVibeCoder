@@ -353,27 +353,34 @@ namespace HowToVibeCoder.UI
             float scale = canvas && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
             float keyline = Mathf.Min(limit, Mathf.Max(1f, Mathf.Round(1.5f * scale)) / scale);
             float highlight = Mathf.Min(limit, Mathf.Max(2f, Mathf.Round(2.5f * scale)) / scale);
-            AddBand(mesh, rect, keyline, ShellTheme.Ink);
+            // An unbroken outer ink line with a warm enamel inset. Follow the
+            // sticker silhouette rather than drawing a square over its corners.
+            float radius = Mathf.Min(limit * 1.8f, 15f);
+            AddBand(mesh, rect, radius, keyline, ShellTheme.Ink);
             rect = Rect.MinMaxRect(rect.xMin + keyline, rect.yMin + keyline, rect.xMax - keyline, rect.yMax - keyline);
-            AddBand(mesh, rect, highlight, ShellTheme.Cream);
+            AddBand(mesh, rect, radius - keyline, highlight, ShellTheme.Amber);
         }
 
-        private static void AddBand(VertexHelper mesh, Rect rect, float width, Color32 color)
+        private static void AddBand(VertexHelper mesh, Rect rect, float radius, float width, Color32 color)
         {
+            const int steps = 7, count = 4 * (steps + 1);
             int start = mesh.currentVertCount;
-            for (int i = 0; i < 4; i++)
+            for (int corner = 0; corner < 4; ++corner)
             {
-                bool left = i < 2;
-                bool bottom = i == 0 || i == 3;
-                float x = left ? rect.xMin : rect.xMax;
-                float y = bottom ? rect.yMin : rect.yMax;
-                mesh.AddVert(new Vector2(x, y), color, Vector2.zero);
-                mesh.AddVert(new Vector2(x + (left ? width : -width), y + (bottom ? width : -width)), color, Vector2.zero);
+                Vector2 center = new Vector2(corner < 2 ? rect.xMin + radius : rect.xMax - radius,
+                    corner == 0 || corner == 3 ? rect.yMin + radius : rect.yMax - radius);
+                for (int i = 0; i <= steps; ++i)
+                {
+                    float angle = (-1f - corner - i / (float)steps) * Mathf.PI * .5f;
+                    Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                    mesh.AddVert(center + radius * dir, color, Vector2.zero);
+                    mesh.AddVert(center + Mathf.Max(0, radius - width) * dir, color, Vector2.zero);
+                }
             }
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < count; i++)
             {
                 int outer = start + i * 2;
-                int next = start + ((i + 1) % 4) * 2;
+                int next = start + ((i + 1) % count) * 2;
                 mesh.AddTriangle(outer, next, next + 1);
                 mesh.AddTriangle(outer, next + 1, outer + 1);
             }

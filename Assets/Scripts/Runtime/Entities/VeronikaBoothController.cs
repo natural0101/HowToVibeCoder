@@ -59,6 +59,7 @@ namespace HowToVibeCoder.Entities
         private Transform _receptionBody;
         private Animation _bodyAnimation;
         private Transform _keyboard, _lowerSpine, _head, _leftHand, _rightHand, _leftIndexTip, _rightIndexTip;
+        private Transform _leftPinky, _rightPinky;
         private bool KeyboardAtCounter => _keyboard != null && _keyboard.parent == transform && _keyboard.gameObject.activeInHierarchy;
         private float _typingWeight;
         private float _gazeYaw, _gazePitch, _torsoYaw;
@@ -88,6 +89,8 @@ namespace HowToVibeCoder.Entities
                         case "hand_r": _rightHand = bone; break;
                         case "index_04_leaf_l": _leftIndexTip = bone; break;
                         case "index_04_leaf_r": _rightIndexTip = bone; break;
+                        case "pinky_01_l": _leftPinky = bone; break;
+                        case "pinky_01_r": _rightPinky = bone; break;
                     }
                 }
             }
@@ -353,10 +356,10 @@ namespace HowToVibeCoder.Entities
             float t = _crystalPhase;
             float breath = Mathf.Sin(t * 1.63f);
             float keyColumn = Mathf.Sin(t * 2.2f);
-            // The work shelf sits at 0.855 m: hinge at the waist to reach it, not by stretching the arms.
+            // The keyboard now sits on the .967 m counter, not inside it.
             if (_lowerSpine != null)
             {
-                float lean = breath * 0.85f + 53f * _typingWeight;
+                float lean = breath * 0.85f + 23.5f * _typingWeight;
                 _lowerSpine.rotation = Quaternion.AngleAxis(_torsoYaw, transform.up)
                     * Quaternion.AngleAxis(lean, transform.right) * _lowerSpine.rotation;
             }
@@ -364,9 +367,10 @@ namespace HowToVibeCoder.Entities
             {
                 float glance = LipSync != null && LipSync.IsSpeaking ? 0f :
                     Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(Mathf.Repeat(t, 9.2f) - 6.4f) / 1.3f);
-                float deskYaw = Mathf.Lerp(8f * glance, 3f * keyColumn, _typingWeight);
+                float register = Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(Mathf.Repeat(t, 13.7f) - 2.67f) / .86f);
+                float deskYaw = Mathf.Lerp(8f * glance, 3f * keyColumn - 31f * register, _typingWeight);
                 float yaw = _gazeYaw - (_lowerSpine != null ? _torsoYaw : 0f) + deskYaw * (1f - _counterGlow);
-                float pitch = _gazePitch + 9f * _typingWeight - breath * 0.5f;
+                float pitch = _gazePitch + (19f - 15f * register) * _typingWeight - breath * 0.5f;
                 _head.rotation = Quaternion.AngleAxis(yaw, transform.up) * Quaternion.AngleAxis(pitch, transform.right) * _head.rotation;
             }
             float wave = Mathf.SmoothStep(0f, 1f, _salute);
@@ -377,7 +381,7 @@ namespace HowToVibeCoder.Entities
             float relax = .54f * _counterGlow * (1f - _typingWeight);
             foreach (var finger in _fingers)
             {
-                float open = finger.right ? Mathf.Lerp(relax, 1f, reach) : relax;
+                float open = Mathf.Max(.79f * _typingWeight, finger.right ? Mathf.Lerp(relax, 1f, reach) : relax);
                 finger.joint.localRotation = Quaternion.Slerp(finger.joint.localRotation, finger.open, open);
             }
             if (reach > 0f && _rightHand && _rightIndexTip)
@@ -448,9 +452,10 @@ namespace HowToVibeCoder.Entities
             if (hand == null || fingertip == null || hand.parent == null || hand.parent.parent == null) return;
             Transform shoulder = hand.parent.parent;
             float side = Mathf.Sign(Vector3.Dot(shoulder.position - _receptionBody.position, transform.right));
-            Vector3 key = _keyboard.position + transform.right * (side * 0.085f + keyColumn * 0.018f)
-                - transform.forward * 0.055f + transform.up * (0.05f - 0.012f * keystroke);
-            DeskReach.Place(hand, fingertip, key, transform.forward, transform.right, side, _typingWeight);
+            Vector3 key = _keyboard.position + transform.right * (side * .058f + keyColumn * .011f)
+                - transform.forward * 0.017f + transform.up * (0.045f - 0.012f * keystroke);
+            DeskReach.Place(hand, fingertip, key, transform.forward, transform.right, side, _typingWeight,
+                .385f, hand == _leftHand ? _leftPinky : _rightPinky);
         }
 
         public bool CanInteract()

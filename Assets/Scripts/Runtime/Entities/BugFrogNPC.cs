@@ -43,6 +43,10 @@ namespace HowToVibeCoder.Entities
             hit.center = Vector3.up * .136f;
             hit.radius = .226f;
             FinishDisplayToy();
+            var contact = GameObject.Find("ContactShadowAO");
+            if (contact) _counterShade = contact.GetComponent<MeshRenderer>()?.sharedMaterial;
+            _patch = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            _shelf = at - Vector3.up * .0024f;
         }
 
         private void FinishDisplayToy()
@@ -263,6 +267,35 @@ namespace HowToVibeCoder.Entities
                 accent.material.SetColor(accent.emission, accent.rest + accent.glint * strength);
         }
 
+        private Vector3 _shelf;
+        private Material _counterShade;
+        private Mesh _patch;
+
+        // Support plane of the winding toy at 1.55 scale. Mirror each pair
+        // of toes; a roll bears on one foot, a nod transfers to the next.
+        // Never displace the interaction target or the actual hop trajectory.
+        private void SupportToy(float weight)
+        {
+            Vector3 axis = Vector3.Scale(Quaternion.Inverse(_visualRoot.localRotation)
+                * Vector3.up, _visualRoot.localScale);
+            float roll = Mathf.Abs(axis.x);
+            float Sole(float x, float y, float z) => x * roll - y * axis.y - z * axis.z;
+            float front = Mathf.Max(Sole(.07750f, 0, .10540f), Sole(.08225f, .00094f, .11567f));
+            front = Mathf.Max(front, Sole(.07750f, .00094f, .11726f));
+            float back = Mathf.Max(Sole(.12090f, 0, -.00620f), Sole(.12640f, .00106f, -.02312f));
+            back = Mathf.Max(back, Sole(.13950f, .00078f, .03410f));
+            _visualRoot.localPosition = Vector3.up * ((Mathf.Max(front, back) - .0024f) * weight);
+        }
+
+        private void LateUpdate()
+        {
+            if (!_onCounter || _caught || !_counterShade || !_patch) return;
+            float size = Mathf.Clamp01(1f - (transform.position.y - _shelf.y - .0024f) * 11f);
+            if (size <= 0f) return;
+            Graphics.RenderMesh(new RenderParams(_counterShade), _patch, 0,
+                Matrix4x4.TRS(_shelf, Quaternion.Euler(90f, 0, 0), new Vector3(.457f * size, .324f * size, 1)));
+        }
+
         private void Update()
         {
             var gsm = GameStateManager.Instance;
@@ -288,6 +321,7 @@ namespace HowToVibeCoder.Entities
                     SetWindupGlint(Mathf.MoveTowards(_windupGlint, 0f, dt * 7f));
                     float inv = 1f / Mathf.Sqrt(stretch);
                     _visualRoot.localScale = new Vector3(inv, stretch, inv);
+                    if (_onCounter) SupportToy(1f - pushOff);
                 }
 
                 if (t >= 1f)
@@ -300,6 +334,7 @@ namespace HowToVibeCoder.Entities
                         _landingTimeLeft = LandingSettle;
                         _visualRoot.localScale = new Vector3(1.09f, 0.84f, 1.09f);
                         _visualRoot.localRotation = Quaternion.identity;
+                        if (_onCounter) SupportToy(1f);
                     }
                 }
             }
@@ -315,12 +350,13 @@ namespace HowToVibeCoder.Entities
                     float windup = Mathf.Clamp01(1f - _hopCooldown / WindupDuration);
                     float rise = Mathf.SmoothStep(0f, 1f, windup / 0.25f);
                     float crouch = Mathf.SmoothStep(0f, 1f, (windup - 0.25f) / 0.53f);
-                    idleSquash = Mathf.Lerp(Mathf.Lerp(idleSquash, 1.09f, rise), 0.67f, crouch);
+                    idleSquash = Mathf.Lerp(Mathf.Lerp(idleSquash, 1.09f, rise), _onCounter ? .78f : .67f, crouch);
                     float coilRock = Mathf.Sin(windup * Mathf.PI * 3f) * crouch;
                     _visualRoot.localRotation = Quaternion.Euler(Mathf.Lerp(-5f * rise, 9f, crouch), 0f, 2.4f * coilRock);
                     SetWindupGlint(crouch * (0.76f + 0.24f * coilRock) * (_onCounter ? .35f : 1f));
                     idleSquash = Mathf.Lerp(idleSquash, 0.84f, _landingTimeLeft / LandingSettle);
                     _visualRoot.localScale = new Vector3(1f / Mathf.Sqrt(idleSquash), idleSquash, 1f / Mathf.Sqrt(idleSquash));
+                    if (_onCounter) SupportToy(1f);
                 }
                 if (_hopCooldown <= 0f)
                 {

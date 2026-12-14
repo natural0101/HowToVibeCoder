@@ -26,7 +26,7 @@ namespace HowToVibeCoder.Soul
     /// - Follows the player, highlights nearest P1 outage / elevator panel / rare coder, and hauls subdued coders to
     ///   an open Open-Space desk or Veronika on [X].
     /// </summary>
-    public sealed class InternDroneCompanion : MonoBehaviour
+    public sealed partial class InternDroneCompanion : MonoBehaviour
     {
         public static InternDroneCompanion Instance { get; private set; }
 
@@ -116,7 +116,6 @@ namespace HowToVibeCoder.Soul
         private Transform _leftEye;
         private Transform _rightEye;
         private Transform _beaconSpinner;
-        private Transform _antennaTip;
         private Transform _cargoMount;
         private Transform _clampLeft;
         private Transform _clampRight;
@@ -211,7 +210,7 @@ namespace HowToVibeCoder.Soul
 
         private void OnDestroy()
         {
-            if (_visualRoot != null) Destroy(_visualRoot);
+            if (_suspension != null) Destroy(_suspension.gameObject);
             if (_poiMarkerRoot != null) Destroy(_poiMarkerRoot);
             for (int i = 0; i < _ownedMaterials.Count; i++)
             {
@@ -282,6 +281,7 @@ namespace HowToVibeCoder.Soul
             if (!_wasSoloVisible)
             {
                 if (State == InternDroneState.FollowPlayer) SnapNearPlayer(player.transform);
+                BindContact();
                 SetVisualsVisible(true);
                 _wasSoloVisible = true;
             }
@@ -293,6 +293,7 @@ namespace HowToVibeCoder.Soul
 
             UpdateDroneBehavior(player, gsm, Time.deltaTime);
             UpdatePoiScanner(player, gsm, Time.deltaTime);
+            SettleCarriage(gsm.CurrentFloor, player.transform.position, Time.deltaTime);
             UpdateProceduralAnimation(player, Time.deltaTime);
             KeepCarriedCoderOnTray();
         }
@@ -331,6 +332,7 @@ namespace HowToVibeCoder.Soul
             _bankDegrees = 0f;
             _bankVelocity = 0f;
             _sprungBody.localRotation = Quaternion.identity;
+            _landingRig.Reset();
         }
 
         private void HandleCommandKey(PlayerFPSController player, GameStateManager gsm)
@@ -913,21 +915,23 @@ namespace HowToVibeCoder.Soul
             if (_visualRoot == null || dt <= 0f) return;
 
             // Only the sprung chassis leans; wheels stay on the floor and the label stays level.
-            Vector3 delta = transform.position - _lastPosition;
-            _lastPosition = transform.position;
-            float travel = new Vector2(delta.x, delta.z).magnitude;
-            float yaw = transform.eulerAngles.y;
+            Vector3 delta = _suspension.position - _lastPosition;
+            _lastPosition = _suspension.position;
+            float travel = Vector3.Dot(delta, _suspension.forward);
+            float yaw = _suspension.eulerAngles.y;
             float yawRate = Mathf.DeltaAngle(_lastYaw, yaw) / dt;
             _lastYaw = yaw;
-            float speedWeight = Mathf.Clamp01(travel / (3.5f * dt));
+            float speedWeight = Mathf.Clamp01(Mathf.Abs(travel) / (3.5f * dt));
             float targetBank = Mathf.Clamp(-0.085f * yawRate, -9f, 9f) * speedWeight;
             _bankDegrees = Mathf.SmoothDamp(_bankDegrees, targetBank, ref _bankVelocity, 0.12f, Mathf.Infinity, dt);
             _sprungBody.localRotation = Quaternion.Euler(0f, 0f, _bankDegrees);
 
-            float wheelDeg = travel * Mathf.Rad2Deg / 0.075f;
             for (int i = 0; i < _wheels.Count; i++)
             {
-                if (_wheels[i] != null) _wheels[i].Rotate(0f, -wheelDeg, 0f, Space.Self);
+                var wheel = _wheels[i];
+                if (!wheel) continue;
+                float run = travel - wheel.localPosition.x * yawRate * dt * Mathf.Deg2Rad;
+                wheel.Rotate(0f, -run * Mathf.Rad2Deg / .075f, 0f, Space.Self);
             }
 
             // Happy salute spin when the player triggers the sync ritual.
@@ -950,11 +954,8 @@ namespace HowToVibeCoder.Soul
             }
 
             // Gentle antenna bob
-            if (_antennaTip != null)
-            {
-                float sway = Mathf.Sin(Time.time * 4.2f) * 0.03f;
-                _antennaTip.localPosition = new Vector3(sway, 0.34f, 0f);
-            }
+            if (_aerial != null)
+                _aerial.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 4.2f) * 5.06f);
 
             // Clamps close around cargo when hauling
             float clampAngle = IsHaulingCoder ? 18f : -22f;
@@ -975,8 +976,8 @@ namespace HowToVibeCoder.Soul
             {
                 _beaconLight.color = _highlightedPoiIsP1 ? new Color(1f, 0.25f, 0.15f) : new Color(1f, 0.72f, 0.2f);
                 _beaconLight.intensity = _highlightedPoiIsP1
-                    ? 2.2f + Mathf.Sin(Time.time * 12f) * 0.9f
-                    : 1.0f + Mathf.Sin(Time.time * 4f) * 0.35f;
+                    ? .67f + Mathf.Sin(Time.time * 12f) * .22f
+                    : .21f + Mathf.Sin(Time.time * 4f) * .062f;
             }
 
             // Floating status badge faces camera
@@ -1063,8 +1064,10 @@ namespace HowToVibeCoder.Soul
 
         private void BuildProceduralVisuals()
         {
+            _suspension = new GameObject("Carriage suspension").transform;
+            _suspension.SetParent(transform, false);
             _visualRoot = new GameObject("InternDrone_Visual");
-            _visualRoot.transform.SetParent(transform, false);
+            _visualRoot.transform.SetParent(_suspension, false);
 
             Material chassisMat = CreateUrpLitMaterial(new Color(0.76f, 0.74f, 0.67f), 0.15f, 0.42f); // 90s beige metal
             Material darkMetalMat = CreateUrpLitMaterial(new Color(0.18f, 0.20f, 0.23f), 0.65f, 0.55f);
@@ -1077,41 +1080,8 @@ namespace HowToVibeCoder.Soul
             _sprungBody = new GameObject("SprungChassis").transform;
             _sprungBody.SetParent(_visualRoot.transform, false);
 
-            // Lower rolling trolley tray
-            CreatePart("LowerTray", PrimitiveType.Cube, _visualRoot.transform,
-                new Vector3(0f, 0.18f, 0f), new Vector3(0.68f, 0.06f, 0.82f), Quaternion.identity, chassisMat);
-
-            // Upper trolley shelf
-            CreatePart("UpperTray", PrimitiveType.Cube, _sprungBody,
-                new Vector3(0f, 0.52f, 0f), new Vector3(0.66f, 0.06f, 0.78f), Quaternion.identity, accentBlueMat);
-
-            // 4 vertical corner struts
-            float sx = 0.28f;
-            float sz = 0.34f;
-            CreatePart("StrutFL", PrimitiveType.Cylinder, _sprungBody, new Vector3(-sx, 0.36f, sz), new Vector3(0.04f, 0.19f, 0.04f), Quaternion.identity, darkMetalMat);
-            CreatePart("StrutFR", PrimitiveType.Cylinder, _sprungBody, new Vector3(sx, 0.36f, sz), new Vector3(0.04f, 0.19f, 0.04f), Quaternion.identity, darkMetalMat);
-            CreatePart("StrutBL", PrimitiveType.Cylinder, _sprungBody, new Vector3(-sx, 0.36f, -sz), new Vector3(0.04f, 0.19f, 0.04f), Quaternion.identity, darkMetalMat);
-            CreatePart("StrutBR", PrimitiveType.Cylinder, _sprungBody, new Vector3(sx, 0.36f, -sz), new Vector3(0.04f, 0.19f, 0.04f), Quaternion.identity, darkMetalMat);
-
-            // Rear push handle
-            CreatePart("PushHandleL", PrimitiveType.Cylinder, _sprungBody, new Vector3(-0.26f, 0.68f, -0.37f), new Vector3(0.035f, 0.16f, 0.035f), Quaternion.Euler(-16f, 0f, 0f), darkMetalMat);
-            CreatePart("PushHandleR", PrimitiveType.Cylinder, _sprungBody, new Vector3(0.26f, 0.68f, -0.37f), new Vector3(0.035f, 0.16f, 0.035f), Quaternion.Euler(-16f, 0f, 0f), darkMetalMat);
-            CreatePart("PushHandleBar", PrimitiveType.Cylinder, _sprungBody, new Vector3(0f, 0.82f, -0.41f), new Vector3(0.038f, 0.28f, 0.038f), Quaternion.Euler(0f, 0f, 90f), rubberMat);
-
-            // 4 spinning caster wheels
-            Vector3[] wheelOffsets =
-            {
-                new Vector3(-0.28f, 0.08f, 0.30f),
-                new Vector3(0.28f, 0.08f, 0.30f),
-                new Vector3(-0.28f, 0.08f, -0.30f),
-                new Vector3(0.28f, 0.08f, -0.30f)
-            };
-            for (int i = 0; i < wheelOffsets.Length; i++)
-            {
-                var w = CreatePart($"Wheel_{i}", PrimitiveType.Cylinder, _visualRoot.transform,
-                    wheelOffsets[i], new Vector3(0.15f, 0.045f, 0.15f), Quaternion.Euler(0f, 0f, 90f), rubberMat);
-                _wheels.Add(w.transform);
-            }
+            Material satin = CreateUrpLitMaterial(new Color(.74f, .73f, .68f), .61f, .52f);
+            Chassis(chassisMat, darkMetalMat, accentBlueMat, rubberMat, satin);
 
             // Cargo mount + clamps for hauling subdued coders
             var mountGo = new GameObject("CargoMount");
@@ -1119,26 +1089,14 @@ namespace HowToVibeCoder.Soul
             mountGo.transform.localPosition = new Vector3(0f, 0.56f, 0.10f);
             _cargoMount = mountGo.transform;
 
-            _clampLeft = CreatePart("ClampL", PrimitiveType.Cube, _sprungBody,
-                new Vector3(-0.34f, 0.64f, 0.22f), new Vector3(0.05f, 0.12f, 0.34f), Quaternion.identity, darkMetalMat).transform;
-            _clampRight = CreatePart("ClampR", PrimitiveType.Cube, _sprungBody,
-                new Vector3(0.34f, 0.64f, 0.22f), new Vector3(0.05f, 0.12f, 0.34f), Quaternion.identity, darkMetalMat).transform;
-
             // CRT Monitor Head
             var headGo = new GameObject("CRT_Head");
             headGo.transform.SetParent(_sprungBody, false);
             headGo.transform.localPosition = new Vector3(0f, 0.78f, 0.06f);
             _headPivot = headGo.transform;
 
-            CreatePart("Neck", PrimitiveType.Cylinder, _headPivot, new Vector3(0f, -0.16f, 0f), new Vector3(0.09f, 0.10f, 0.09f), Quaternion.identity, darkMetalMat);
-            CreatePart("MonitorBody", PrimitiveType.Cube, _headPivot, Vector3.zero, new Vector3(0.42f, 0.32f, 0.34f), Quaternion.identity, chassisMat);
-            CreatePart("MonitorScreen", PrimitiveType.Cube, _headPivot, new Vector3(0f, 0f, 0.165f), new Vector3(0.34f, 0.24f, 0.03f), Quaternion.identity, _visorGlass);
-            _leftEye = CreatePart("EyeLeft", PrimitiveType.Cube, _headPivot, new Vector3(-0.085f, 0.02f, 0.184f), new Vector3(0.075f, 0.055f, 0.015f), Quaternion.identity, _eyeMaterial).transform;
-            _rightEye = CreatePart("EyeRight", PrimitiveType.Cube, _headPivot, new Vector3(0.085f, 0.02f, 0.184f), new Vector3(0.075f, 0.055f, 0.015f), Quaternion.identity, _eyeMaterial).transform;
-            CreatePart("SmileBar", PrimitiveType.Cube, _headPivot, new Vector3(0f, -0.06f, 0.184f), new Vector3(0.14f, 0.02f, 0.015f), Quaternion.identity, _eyeMaterial);
+            PictureTube(chassisMat, darkMetalMat, accentBlueMat, rubberMat, satin);
 
-            // Rotating emergency beacon (Мигалка) on top of CRT
-            CreatePart("BeaconBase", PrimitiveType.Cylinder, _headPivot, new Vector3(0f, 0.18f, 0f), new Vector3(0.14f, 0.03f, 0.14f), Quaternion.identity, darkMetalMat);
             var spinnerGo = new GameObject("BeaconSpinner");
             spinnerGo.transform.SetParent(_headPivot, false);
             spinnerGo.transform.localPosition = new Vector3(0f, 0.24f, 0f);
@@ -1150,17 +1108,12 @@ namespace HowToVibeCoder.Soul
             lightGo.transform.localPosition = new Vector3(0f, 0.06f, 0.06f);
             _beaconLight = lightGo.AddComponent<Light>();
             _beaconLight.type = LightType.Point;
-            _beaconLight.range = 5.5f;
+            _beaconLight.range = 2.88f;
             _beaconLight.intensity = 1.1f;
             _beaconLight.color = new Color(1f, 0.72f, 0.2f);
             _beaconLight.shadows = LightShadows.None;
 
-            // Telescopic antenna
-            var antRoot = new GameObject("AntennaRoot");
-            antRoot.transform.SetParent(_headPivot, false);
-            antRoot.transform.localPosition = new Vector3(0.16f, 0.16f, -0.08f);
-            CreatePart("AntennaMast", PrimitiveType.Cylinder, antRoot.transform, new Vector3(0f, 0.17f, 0f), new Vector3(0.016f, 0.17f, 0.016f), Quaternion.identity, darkMetalMat);
-            _antennaTip = CreatePart("AntennaTip", PrimitiveType.Sphere, antRoot.transform, new Vector3(0f, 0.34f, 0f), new Vector3(0.05f, 0.05f, 0.05f), Quaternion.identity, _eyeMaterial).transform;
+            Aerial(darkMetalMat, satin);
 
             // Compact floating status label (only shown when executing an order)
             var labelGo = new GameObject("StatusLabel");

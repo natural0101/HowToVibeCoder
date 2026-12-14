@@ -109,9 +109,16 @@ namespace HowToVibeCoder.Entities
         private void RefreshSeatIndicators(GameStateManager game)
         {
             bool carrying = game && game.CurrentFloor == 1 && (game.CarriedCoder as VibeCoderNPC);
-            foreach (var sign in _deskSigns)
+            for (int i = 0; i < _deskSigns.Count; i++)
             {
+                var sign = _deskSigns[i];
                 if (!sign.desk) continue;
+                if (_vacancy != null && i < _vacancy.Length && _vacancy[i])
+                {
+                    var r = _vacancy[i];
+                    var finish = sign.desk.IsOccupied ? _assigned : _free;
+                    if (r.sharedMaterial != finish) r.sharedMaterial = finish;
+                }
                 bool available = carrying && sign.desk.isActiveAndEnabled && !sign.desk.IsOccupied;
                 if (sign.lit.activeSelf == available) continue;
                 sign.idle.SetActive(!available);

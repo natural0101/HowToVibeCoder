@@ -17,10 +17,13 @@ namespace HowToVibeCoder.Entities
                 if (root.TryGetComponent<LobbyDirectory>(out _)) return;
                 var directory = root.AddComponent<LobbyDirectory>();
                 directory.Build();
+                directory.FitStairHall();
+                directory.SeatCounterProps();
                 directory.BuildHrTurn();
                 directory.BuildNorthWay();
                 directory.BuildEastWay();
                 directory.BuildSeatIndicators();
+                Millwork.FitOffice(root.transform);
                 directory.Refresh();
                 return;
             }

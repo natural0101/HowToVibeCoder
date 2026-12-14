@@ -14,7 +14,7 @@ namespace HowToVibeCoder.Player
     /// - Perfect Socket_Hat & Socket_Eyewear alignment matching hero_mpfb_meta.json.
     /// - Live skin/blazer/eye/eyewear/hat swapping, mouse drag & [A]/[D] turntable rotation, [R] randomize, [Esc] save.
     /// </summary>
-    public sealed class CharacterWardrobeStage : MonoBehaviour
+    public sealed partial class CharacterWardrobeStage : MonoBehaviour
     {
         public static CharacterWardrobeStage Instance { get; private set; }
 
@@ -144,15 +144,13 @@ namespace HowToVibeCoder.Player
                 }
             }
 
-            if (transform.Find("TailorSalonArchitecture") == null)
-            {
-                BuildTailorSalonArchitecture();
-            }
+            if (Application.isPlaying) FitPortraitStudio();
+            else if (transform.Find("TailorSalonArchitecture") == null) BuildTailorSalonArchitecture();
 
             // Camera faces -Z: key from screen left, fill across the face, rim behind the far shoulder.
-            ConfigureStudioLight("StudioLight_Key", new Vector3(1.80f, 2.50f, 2.20f), new Color(1f, 0.96f, 0.91f), 6.4f, 5.6f, 52f);
-            ConfigureStudioLight("StudioLight_Fill", new Vector3(-2.20f, 1.70f, 2.10f), new Color(0.83f, 0.91f, 1f), 1.8f, 5.5f, 66f);
-            ConfigureStudioLight("StudioLight_Rim", new Vector3(-1.30f, 2.30f, -1.50f), new Color(1f, 0.86f, 0.67f), 3.9f, 4.6f, 54f);
+            ConfigureStudioLight("StudioLight_Key", new Vector3(1.80f, 2.50f, 2.20f), new Color(1f, .96f, .91f), 7.8f, 5.9f, 56f);
+            ConfigureStudioLight("StudioLight_Fill", new Vector3(-2.20f, 1.70f, 2.10f), new Color(.83f, .91f, 1f), 3.6f, 5.5f, 68f);
+            ConfigureStudioLight("StudioLight_Rim", new Vector3(-1.30f, 2.30f, -1.50f), new Color(1f, .86f, .67f), 5.8f, 4.6f, 64f);
             var oldBounce = transform.Find("StudioLight_FloorBounce");
             if (oldBounce != null) oldBounce.gameObject.SetActive(false);
 
@@ -238,6 +236,7 @@ namespace HowToVibeCoder.Player
                 previous.SetActive(false);
                 DestroyImmediateSafe(previous);
             }
+            BindPortraitBones();
             replacement.SetActive(wasActive);
             return true;
         }
@@ -327,11 +326,11 @@ namespace HowToVibeCoder.Player
             }
 
             // Camera faces -Z (yaw = 180°), so camera.right = -X and camera.left = +X.
-            // Placing camera at X = -0.62f frames the Hero (at X = 0) cleanly on the LEFT half of the screen,
-            // leaving the RIGHT half completely open for the Wardrobe customization panel!
-            WardrobeCamera.transform.localPosition = new Vector3(-0.62f, 1.02f, 3.15f);
-            WardrobeCamera.transform.localRotation = Quaternion.Euler(1.8f, 180f, 0f);
-            WardrobeCamera.fieldOfView = 36f;
+            // Keep the entire turntable and the tallest fitted crown in the
+            // portrait bay. Do not pan or reframe when cycling accessories.
+            WardrobeCamera.transform.localPosition = new Vector3(-.79f, 1.10f, 3.15f);
+            WardrobeCamera.transform.localRotation = Quaternion.Euler(1.75f, 180f, 0f);
+            WardrobeCamera.fieldOfView = 40.5f;
             WardrobeCamera.nearClipPlane = 0.08f;
             WardrobeCamera.farClipPlane = 40f;
             WardrobeCamera.clearFlags = CameraClearFlags.SolidColor;
@@ -363,7 +362,10 @@ namespace HowToVibeCoder.Player
             l.color = col;
             l.intensity = intensity;
             l.range = range;
-            l.shadows = LightShadows.None;
+            l.shadows = label == "StudioLight_Key" ? LightShadows.Soft : LightShadows.None;
+            l.shadowStrength = .72f;
+            l.shadowBias = .045f;
+            l.shadowNormalBias = .14f;
         }
 
         private void ResolveAccessorySockets()
@@ -758,6 +760,7 @@ namespace HowToVibeCoder.Player
 
             float dt = HowToVibeCoder.Core.GameStateManager.UnscaledStep;
 
+            UpdatePortrait(dt);
             float keyDir = (GameInput.GetKey(KeyCode.D) || GameInput.GetKey(KeyCode.RightArrow) ? -1f : 0f) +
                            (GameInput.GetKey(KeyCode.A) || GameInput.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
             _yawDeg += keyDir * KeyRotateSpeed * dt;
@@ -823,7 +826,7 @@ namespace HowToVibeCoder.Player
         // The studio hero's scanned blazer atlas encodes fabric as partly metallic;
         // keep its weave and the selected outfit's roughness, not a tinted metal reflection.
         // Face roughness is a multiplier on the scan, so its local variation survives.
-        private void ApplyScannedSurfaceFinish(string nodeName, float? skinRoughness = null)
+        private void ApplyScannedSurfaceFinish(string nodeName, float? roughness = null)
         {
             var node = FindChildRecursive(HeroModelInstance.transform, nodeName);
             var surface = node != null ? node.GetComponentInChildren<Renderer>(true) : null;
@@ -834,10 +837,10 @@ namespace HowToVibeCoder.Player
             surface.GetPropertyBlock(finish, 0);
             if (material.HasProperty("metallicFactor")) finish.SetFloat("metallicFactor", 0f);
             if (material.HasProperty("_Metallic")) finish.SetFloat("_Metallic", 0f);
-            if (skinRoughness.HasValue)
+            if (roughness.HasValue)
             {
-                if (material.HasProperty("roughnessFactor")) finish.SetFloat("roughnessFactor", skinRoughness.Value);
-                if (material.HasProperty("_Smoothness")) finish.SetFloat("_Smoothness", 1f - skinRoughness.Value);
+                if (material.HasProperty("roughnessFactor")) finish.SetFloat("roughnessFactor", roughness.Value);
+                if (material.HasProperty("_Smoothness")) finish.SetFloat("_Smoothness", 1f - roughness.Value);
             }
             surface.SetPropertyBlock(finish, 0);
         }
@@ -849,7 +852,9 @@ namespace HowToVibeCoder.Player
             ResolveAccessorySockets();
             appearance.ApplyWardrobeMaterialsToCharacter(HeroModelInstance, SocketHat, SocketEyewear);
             ApplyScannedSurfaceFinish("Hero90s_Blazer_4K");
-            ApplyScannedSurfaceFinish("Hero90s_HeadBust_4K", 0.76f);
+            ApplyScannedSurfaceFinish("Hero90s_Trousers_4K", .87f);
+            ApplyScannedSurfaceFinish("Hero90s_HeadBust_4K", .76f);
+            MatchPortraitSkin(appearance);
 
             string desiredHat = appearance.HatAsset;
             if (_mountedHatName != desiredHat)
@@ -865,10 +870,7 @@ namespace HowToVibeCoder.Player
                     {
                         _activeHatInstance.transform.localPosition = Vector3.zero;
                         _activeHatInstance.transform.localRotation = Quaternion.identity;
-                        // The crown band and ushanka lining fit the hair, not the outer fur.
-                        _activeHatInstance.transform.localScale = desiredHat == "hat_crown"
-                            ? new Vector3(0.78f, 0.89f, 0.84f)
-                            : desiredHat == "hat_ushanka" ? new Vector3(0.85f, 0.94f, 0.94f) : Vector3.one;
+                        FitHeadwear(_activeHatInstance.transform, desiredHat);
                         foreach (var c in _activeHatInstance.GetComponentsInChildren<Collider>(true)) DestroyImmediateSafe(c);
                     }
                     else

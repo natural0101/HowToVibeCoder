@@ -2715,6 +2715,18 @@ namespace HowToVibeCoder.UI
             WeaponType.SawedOff
         };
 
+        // Share the existing rounded alpha mask. Keep input on the button,
+        // never on the selection mat behind it.
+        private static void FinishChip(Image image, bool interactive)
+        {
+            HotbarDockVisuals.Style(image);
+            image.raycastTarget = interactive;
+            image.pixelsPerUnitMultiplier = interactive ? 1.3f : 1f;
+            var edge = image.gameObject.AddComponent<Outline>();
+            edge.effectColor = IndieInk;
+            edge.effectDistance = new Vector2(1.7f, -1.7f);
+        }
+
         private void BuildWardrobeScreen()
         {
             var root = CreateFullScreenPanel("Screen_Wardrobe", Color.clear);
@@ -2793,10 +2805,7 @@ namespace HowToVibeCoder.UI
                 var ring = CreateBox(skinCard.transform, $"SkinRing_{i}", pos + new Vector2(-4f, 4f), new Vector2(96f, 64f),
                     Vector2.up, Vector2.up, Vector2.up, IndieAmber);
                 var ringImg = ring.GetComponent<Image>();
-                ringImg.raycastTarget = false;
-                var ringOut = ring.AddComponent<Outline>();
-                ringOut.effectColor = IndieInk;
-                ringOut.effectDistance = new Vector2(2f, -2f);
+                FinishChip(ringImg, false);
                 _wardrobeSkinRings[i] = ringImg;
 
                 var b = CreateButton(skinCard.transform, $"Skin_{i}", "", pos, new Vector2(88f, 56f),
@@ -2807,9 +2816,7 @@ namespace HowToVibeCoder.UI
                         GameAppearance.NotifyChanged();
                         RefreshWardrobeUI();
                     });
-                var bOut = b.gameObject.AddComponent<Outline>();
-                bOut.effectColor = IndieInk;
-                bOut.effectDistance = new Vector2(2f, -2f);
+                FinishChip(b.GetComponent<Image>(), true);
             }
 
             var blazerCard = CreateIndieSliced(pageLook.transform, "BlazerKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
@@ -2829,10 +2836,7 @@ namespace HowToVibeCoder.UI
                 var ring = CreateBox(blazerCard.transform, $"OutfitRing_{i}", pos + new Vector2(-4f, 4f), new Vector2(148f, 64f),
                     Vector2.up, Vector2.up, Vector2.up, IndieAmber);
                 var ringImg = ring.GetComponent<Image>();
-                ringImg.raycastTarget = false;
-                var ringOut = ring.AddComponent<Outline>();
-                ringOut.effectColor = IndieInk;
-                ringOut.effectDistance = new Vector2(2f, -2f);
+                FinishChip(ringImg, false);
                 _wardrobeOutfitRings[i] = ringImg;
 
                 var b = CreateButton(blazerCard.transform, $"Outfit_{i}", "", pos, new Vector2(140f, 56f),
@@ -2843,9 +2847,7 @@ namespace HowToVibeCoder.UI
                         GameAppearance.NotifyChanged();
                         RefreshWardrobeUI();
                     });
-                var bOut = b.gameObject.AddComponent<Outline>();
-                bOut.effectColor = IndieInk;
-                bOut.effectDistance = new Vector2(2f, -2f);
+                FinishChip(b.GetComponent<Image>(), true);
             }
 
             // Eyes & 3D Eyewear selector inside kraft card
@@ -5709,6 +5711,7 @@ namespace HowToVibeCoder.UI
                 Vector2.up, Vector2.up, Vector2.up,
                 DeveloperConsoleController.IsConsoleEnabledInSettings ? ShellTheme.Online : new Color32(76, 80, 90, 255));
             var devBtnImg = devBtnGo.GetComponent<Image>();
+            FinishChip(devBtnImg, true);
             var devBtnTxt = CreateIndieText(devBtnGo.transform, "Label",
                 DeveloperConsoleController.IsConsoleEnabledInSettings
                     ? LocalizationDB.T("ВКЛ  (~)", "ON  (~)", "开 (~)")
@@ -5934,10 +5937,7 @@ namespace HowToVibeCoder.UI
                 var roleBox = CreateBox(slotGo.transform, "RoleBadge", new Vector2(14f, 0f), new Vector2(96f, 52f),
                     new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), IndieInk);
                 var roleBg = roleBox.GetComponent<Image>();
-                roleBg.raycastTarget = false;
-                var roleOut = roleBox.AddComponent<Outline>();
-                roleOut.effectColor = IndieInk;
-                roleOut.effectDistance = new Vector2(1.8f, -1.8f);
+                FinishChip(roleBg, false);
                 var roleTxt = CreateIndieText(roleBox.transform, "RoleLbl", $"#{i + 1}", 16, IndieCream,
                     Vector2.zero, new Vector2(88f, 40f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
                 roleTxt.resizeTextForBestFit = true;
@@ -5960,10 +5960,7 @@ namespace HowToVibeCoder.UI
                 var readyBox = CreateBox(slotGo.transform, "ReadyBadge", new Vector2(-16f, 0f), new Vector2(134f, 38f),
                     new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Color32(22, 124, 58, 255));
                 var readyBg = readyBox.GetComponent<Image>();
-                readyBg.raycastTarget = false;
-                var readyOut = readyBox.AddComponent<Outline>();
-                readyOut.effectColor = IndieInk;
-                readyOut.effectDistance = new Vector2(1.6f, -1.6f);
+                FinishChip(readyBg, false);
                 var readyTxt = CreateIndieText(readyBox.transform, "ReadyLbl", "", 14, IndieWhite,
                     Vector2.zero, new Vector2(124f, 30f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
                 readyTxt.resizeTextForBestFit = true;
@@ -6413,9 +6410,9 @@ namespace HowToVibeCoder.UI
                 Vector2.up, Vector2.up, Vector2.up, Color.clear);
             row.GetComponent<Image>().raycastTarget = false;
 
-            CreateIndieText(row.transform, "Lbl", label, 19, IndieInk,
+            CreateIndieText(row.transform, "Lbl", label, 22, IndieInk,
                 new Vector2(0f, 0f), new Vector2(345f, 40f), TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), overrideFont: GetIndieBoldFont());
 
             float sliderW = 346f;
             var sliderHost = CreateBox(row.transform, "IndieSlider", new Vector2(356f, 0f), new Vector2(sliderW, 48f),
