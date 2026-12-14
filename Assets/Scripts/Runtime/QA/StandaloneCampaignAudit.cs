@@ -27,7 +27,7 @@ using UnityEngine.UI;
 namespace HowToVibeCoder.QA
 {
     [DefaultExecutionOrder(32000)]
-    public sealed class StandaloneCampaignAudit : MonoBehaviour
+    public sealed partial class StandaloneCampaignAudit : MonoBehaviour
     {
         [Serializable]
         private sealed class Report
@@ -1152,7 +1152,7 @@ namespace HowToVibeCoder.QA
         private IEnumerator RunEntryReplay()
         {
             EntryCheck(GameProfile.IsCampaignAudit && !_onlyNonCombatPages, "incompatible audit mode");
-            _report.auditModeNote = "F1 only. Fixed poses, raycast and queued E, counter frog and v5 checkpoints. Staged price boundaries and knockout. No full campaign claim.";
+            _report.auditModeNote = "F1 only. Fixed poses, raycast and queued E, counter frog, prepaid HR visit, v5 checkpoints, first hire and pocket beacon. Staged price boundaries and knockout. No full campaign claim.";
 #if ENABLE_INPUT_SYSTEM
             var background = InputSystem.settings.backgroundBehavior;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -1334,6 +1334,7 @@ namespace HowToVibeCoder.QA
                                 if (visit == 0) yield return ReloadEntry();
                             }
                             _report.entryChecks.Add("early tracker, skip, walk away, Continue mid-briefing, one dollar and one grant across two visits");
+                            yield return AuditOfficeLesson(keyboard, PressE);
                             continue;
                         }
                     }

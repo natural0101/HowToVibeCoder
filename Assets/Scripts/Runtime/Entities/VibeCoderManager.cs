@@ -154,7 +154,7 @@ namespace HowToVibeCoder.Entities
                 {
                     npc.State = CoderAIState.Carried;
                     gsm.CarriedCoder = npc;
-                    if (npc.VisualRoot) npc.VisualRoot.localScale = Vector3.one * .62f;
+                    if (npc.VisualRoot && !npc.LocalHirePose) npc.VisualRoot.localScale = Vector3.one * .62f;
                     foreach (var collider in npc.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
                 }
                 else if (data.State == CoderAIState.Subdued || data.State == CoderAIState.Carried)

@@ -23,7 +23,7 @@ namespace HowToVibeCoder.Editor
         const string EastPlanter = "OfficeProps_347/Prop_69_PottedFicus";
         const string WestPlanter = "OfficeProps_347/Prop_66_PottedFicus";
         const string EastCabinet = "OfficeProps_347/Prop_82_FilingCabinet";
-        const string Display = "YabloBook screen";
+        const string Display = "Wi-Fi receiver";
         const string Back = "Sofa backrest", Left = "Sofa left arm", Right = "Sofa right arm";
 
         static void Check(bool valid, string reason)
@@ -48,7 +48,7 @@ namespace HowToVibeCoder.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(box);
         }
 
-        static void Part(Transform parent, string name, Vector3 center, Vector3 size, bool screen = false)
+        static void Part(Transform parent, string name, Vector3 center, Vector3 size, bool trigger = false)
         {
             var child = parent.Find(name);
             if (!child)
@@ -60,9 +60,9 @@ namespace HowToVibeCoder.Editor
                 "unexpected child " + name);
             child.gameObject.layer = parent.gameObject.layer;
             child.localPosition = center;
-            child.localRotation = screen ? Quaternion.Euler(12.6f, 0, 0) : Quaternion.identity;
+            child.localRotation = Quaternion.identity;
             child.localScale = Vector3.one;
-            Box(child.GetComponent<BoxCollider>(), Vector3.zero, size, screen);
+            Box(child.GetComponent<BoxCollider>(), Vector3.zero, size, trigger);
         }
 
         internal static void Fit(Transform root)
@@ -73,12 +73,9 @@ namespace HowToVibeCoder.Editor
             Check(desk.TryGetComponent<InteractableStation>(out var station) &&
                 station.Kind == StationKind.MacBookBaitDesk, "lost Wi-Fi station");
 
-            // InteractableStation reads the root box for ClosestPoint and its floor
-            // ring. Keep the screen separate: an E ray includes triggers, while
-            // movement, obstacle casts and the quiet proximity cue ignore them.
-            Box(desk.GetComponent<BoxCollider>(), new Vector3(0, .47f, 0), new Vector3(2.49f, .94f, 1.45f));
-            Part(desk, Display, new Vector3(.06f, 1.178f, -.1985f),
-                new Vector3(.62f, .405f, .022f), true);
+            // The charging stand blocks movement, the small removable radio receives E rays.
+            Box(desk.GetComponent<BoxCollider>(), new Vector3(0, .469f, 0), new Vector3(.33f, .938f, .33f));
+            Part(desk, Display, new Vector3(0, 1.034f, 0), new Vector3(.154f, .192f, .216f), true);
 
             // Spawning at y=0 overwrote the GLB plinth translation. Fit to the imported
             // mesh, not to the GLB node offset: the feet were sunk into the stone.
@@ -181,16 +178,16 @@ namespace HowToVibeCoder.Editor
                     && ReferenceEquals(hit.collider.GetComponentInParent<IInteractable>(), station),
                     $"interaction ray missed {expected.name} from {eye}, got {hit.collider?.name} at {hit.point}");
             }
-            // Independent samples from the luminous LCD, not the hit box centre.
-            foreach (var eye in new[] { new Vector3(.06f, 1.66f, 1.65f), new Vector3(.06f, 1.66f, -1.5f),
-                                         new Vector3(2.04f, 1.66f, -1.45f) })
+            // Probe both sides of the radio face and the base, not an invisible desk-sized target.
+            foreach (var eye in new[] { new Vector3(1.7f, 1.66f, .4f), new Vector3(1.1f, 1.66f, -1.92f),
+                                         new Vector3(-1.6f, 1.66f, .7f) })
             {
-                Aim(eye, new Vector3(.06f, 1.178f, -.191f), screen);
-                Aim(eye, new Vector3(-.21f, 1.015f, -.227f), screen);
-                Aim(eye, new Vector3(.33f, 1.342f, -.154f), screen);
+                Aim(eye, new Vector3(.04f, 1.03f, 0), screen);
+                Aim(eye, new Vector3(.04f, .99f, -.076f), screen);
+                Aim(eye, new Vector3(.04f, 1.01f, .077f), screen);
             }
             foreach (int side in new[] { -1, 1 })
-                Aim(new Vector3(side, 1.66f, 1.65f), new Vector3(side, .94f, .5f), body);
+                Aim(new Vector3(side, 1.66f, 1.65f), new Vector3(0, .75f, 0), body);
 
             void Seat(float x, float z, float height)
             {
@@ -262,7 +259,7 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, Path)) throw new IOException(Path);
             Verify(EditorSceneManager.OpenScene(Path, OpenSceneMode.Single));
-            Debug.Log("LOBBY_FIXTURES_OK: 9 LCD rays, 2 counter edges, 4 sofa contacts, both approaches; verified on reload.");
+            Debug.Log("LOBBY_FIXTURES_OK: 9 radio rays, 2 stand approaches, 4 sofa contacts, both approaches; verified on reload.");
         }
     }
 }

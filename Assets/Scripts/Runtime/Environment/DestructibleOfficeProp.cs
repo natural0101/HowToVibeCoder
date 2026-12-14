@@ -47,9 +47,16 @@ namespace HowToVibeCoder.EnvironmentFX
             t.gameObject.AddComponent<DestructibleOfficeProp>();
         }
 
+        // Some authored chairs already have this component serialized on the
+        // wrapper, before Bind sees the child mesh. Guard the actual detach path.
+        bool FixedSeat => name == InteractableStation.WorkSeat || transform.Find("Desk form");
+
+        bool SoloLobby => gameObject.scene.name == "Floor1_Entropic" &&
+            (!Coop.LanCoopSession.Instance || !Coop.LanCoopSession.Instance.IsCoopActive);
+
         public bool ApplyDamage(DamageInfo hit)
         {
-            if (hit.Amount <= 0f) return false;
+            if (hit.Amount <= 0f || (SoloLobby && (hit.Kind == DamageKind.Net || FixedSeat))) return false;
             Scatter(hit.HitPoint,hit.HitDirection,3.5f);
             return true;
         }
@@ -232,7 +239,7 @@ namespace HowToVibeCoder.EnvironmentFX
                     col is CapsuleCollider || (col is MeshCollider mesh && mesh.convex);
                 var point = supportsClosestPoint ? col.ClosestPoint(center) : col.bounds.ClosestPoint(center);
                 var dir = (col.bounds.center - center).normalized;
-                if (prop && seen.Add(prop))
+                if (prop && seen.Add(prop) && !(prop.SoloLobby && prop.FixedSeat))
                     prop.Scatter(point, dir, Mathf.Lerp(6f, 2f, Vector3.Distance(point, center) / radius));
                 if (glass && seen.Add(glass))
                     glass.Shatter(point, dir);

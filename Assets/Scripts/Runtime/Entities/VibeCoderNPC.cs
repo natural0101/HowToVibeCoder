@@ -23,10 +23,10 @@ namespace HowToVibeCoder.Entities
     /// <summary>
     /// Floor 1 Vibe Coder NPC supporting all 12 species (vc_0..vc_11) with full 10-part hierarchical
     /// skeleton assembly & animation matching CoderArticulation.cs so every coder stands grounded at Y=0:
-    /// Patrolling -> Lured to MacBook Free Wi-Fi Bait -> Combat (throwing 3D office projectiles) / Fleeing ->
+    /// Patrolling -> Lured to Free Wi-Fi Bait -> Combat (throwing 3D office projectiles) / Fleeing ->
     /// Subdued (kneeling/dizzy, ready for [E] NDA capture) -> Carried -> Seated at Open-Space desk for passive cash!
     /// </summary>
-    public sealed class VibeCoderNPC : MonoBehaviour, IDamageable, IInteractable
+    public sealed partial class VibeCoderNPC : MonoBehaviour, IDamageable, IInteractable
     {
         [Header("Species & Stats")]
         public int SpeciesIndex;
@@ -749,6 +749,11 @@ namespace HowToVibeCoder.Entities
                 ApplyDeskPose();
             if (_attentionHead != null && gsm != null && gsm.CurrentScreen == GameScreen.Playing)
                 ApplyDistractionGaze(gsm);
+            if (gsm && gsm.CurrentScreen == GameScreen.Playing && LocalHirePose)
+            {
+                if (State == CoderAIState.Subdued && !IsThrown) LowerIntoCrouch();
+                if (seated) BlendHandoff(.09f);
+            }
             if (_isWindingUpThrow && State == CoderAIState.Combat &&
                 (IsEnforcer || IsGuru || Species.Rarity == VibeCoderRarity.Elite))
             {
@@ -835,7 +840,9 @@ namespace HowToVibeCoder.Entities
         {
             float review = DeskReviewWeight();
             SampleDeskMotion(review, out float breath, out float leftTap, out float rightTap);
-            VisualRoot.localPosition = Vector3.down * 0.35f;
+            // The ergonomic chair's cushion is at .51 m. Draw the torso up and
+            // forward to clear the seat pan and leave room for bent elbows.
+            VisualRoot.localPosition = LocalHirePose ? new Vector3(0f, -.217f, .083f) : Vector3.down * .35f;
             VisualRoot.localRotation = Quaternion.Euler((IsSlacking ? -6f : 5f - 7f * review) + breath * 0.65f,
                 IsSlacking ? 4f : 5f * review, 0f);
 
@@ -855,8 +862,16 @@ namespace HowToVibeCoder.Entities
             }
             Vector3 forward = transform.forward;
             Vector3 down = Vector3.down;
-            AimDeskLimb(_deskLeftFoot, forward + down * 0.17f, down);
-            AimDeskLimb(_deskRightFoot, forward + down * 0.17f, down);
+            if (LocalHirePose && _deskLeftFoot && _deskRightFoot)
+            {
+                PlantFoot(_deskLeftFoot, .43f);
+                PlantFoot(_deskRightFoot, .48f);
+            }
+            else
+            {
+                AimDeskLimb(_deskLeftFoot, forward + down * 0.17f, down);
+                AimDeskLimb(_deskRightFoot, forward + down * 0.17f, down);
+            }
             Vector3 elbow = down + forward * 0.55f;
             AimDeskLimb(_deskLeftHand, elbow, forward + down * (0.21f + 0.09f * leftTap));
             Vector3 mouse = transform.right * (0.38f * review);
@@ -1199,7 +1214,7 @@ namespace HowToVibeCoder.Entities
                     TickSubdued(dt);
                     break;
                 case CoderAIState.Carried:
-                    TickCarried();
+                    if (gsm.CarriedCoder != this || !LocalHirePose) TickCarried();
                     break;
                 case CoderAIState.SeatedAtDesk:
                     TickSeated(dt);
@@ -1428,6 +1443,15 @@ namespace HowToVibeCoder.Entities
 
         private string ResolveAaaAnimationKeyword()
         {
+            if (LocalHirePose)
+            {
+                // Both glTF rigs have an idle, a walk and a jog, but no kneel clip.
+                // Repeating the chest-hit clip makes the recruit flinch forever.
+                if (State == CoderAIState.Subdued || State == CoderAIState.Carried) return "idle|stand";
+                if (_isMovingThisFrame && _currentMoveSpeed > 2.1f) return "jog|run|walk";
+                if (_isMovingThisFrame && _currentMoveSpeed > .22f) return "walk|jog";
+                if (State == CoderAIState.LuredAtBait || State == CoderAIState.Fleeing) return "idle|stand";
+            }
             if (State == CoderAIState.Subdued) return "stun|hit|dizzy|crouch|kneel|idle";
             if (State == CoderAIState.SeatedAtDesk) return "sit|type|idle";
             if (State == CoderAIState.Fleeing || (_isMovingThisFrame && _cryptoDashTimer > 0f)) return "run|sprint|jog|walk|idle";
@@ -1544,7 +1568,10 @@ namespace HowToVibeCoder.Entities
             float d = Vector3.Distance(transform.position, baitPos);
             if (d > 1.75f)
             {
-                MoveToward(baitPos, MoveSpeed * 0.95f, dt);
+                float speed = MoveSpeed * .95f;
+                // Brake over the final stride instead of dropping full speed in one frame.
+                if (LocalHirePose) speed *= Mathf.SmoothStep(.07f, 1f, (d - 1.75f) / 1.12f);
+                MoveToward(baitPos, speed, dt);
             }
             else
             {
@@ -1836,6 +1863,7 @@ namespace HowToVibeCoder.Entities
 
         private void TickSubdued(float dt)
         {
+            if (LocalHirePose) return;
             if (_pelvisPivot == null && VisualRoot != null)
             {
                 VisualRoot.localPosition = new Vector3(0f, -0.32f, 0f);
@@ -2244,7 +2272,7 @@ namespace HowToVibeCoder.Entities
             if (tangled)
             {
                 _juniorStumbleTimer = .85f;
-                // Waiting at the laptop drains the panic cooldown. A successful
+                // Waiting at the beacon drains the panic cooldown. A successful
                 // teaching swing must not trigger a throw while the arm is caught.
                 _abilityCooldown = Mathf.Max(_abilityCooldown, _juniorStumbleTimer);
             }
@@ -2341,6 +2369,8 @@ namespace HowToVibeCoder.Entities
 
         public void DropFromCarry(Vector3 worldPos)
         {
+            _onShoulder = false;
+            _handoffDuration = _crouchAge = 0f;
             ClearActiveClassBuffs();
             IsThrown = false;
             _isWindingUpThrow = false;
@@ -2368,6 +2398,8 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void LaunchThrown(Vector3 origin, Vector3 velocity)
         {
+            _onShoulder = false;
+            _handoffDuration = _crouchAge = 0f;
             ClearActiveClassBuffs();
             var gsm = GameStateManager.Instance;
             if (gsm != null && gsm.CarriedCoder == this)
@@ -2804,6 +2836,7 @@ namespace HowToVibeCoder.Entities
 
             if (_stunArc) ClearStunArc();
 
+            if (LocalHirePose) BeginHandoff(.48f);
             State = CoderAIState.Carried;
             gsm.CarriedCoder = this;
             foreach (var c in GetComponentsInChildren<Collider>(true))
@@ -2814,7 +2847,7 @@ namespace HowToVibeCoder.Entities
             {
                 VisualRoot.localPosition = Vector3.zero;
                 VisualRoot.localRotation = Quaternion.identity;
-                VisualRoot.localScale = Vector3.one * 0.62f;
+                VisualRoot.localScale = LocalHirePose ? Vector3.one : Vector3.one * .62f;
             }
             StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.9f, 1.15f);
             if (gsm.Onboarding <= OnboardingStep.CaptureFirstCoder)
@@ -2832,6 +2865,8 @@ namespace HowToVibeCoder.Entities
         public void SeatAtWorkstation(Vector3 seatPos, Quaternion seatRot, float remaining = 0f, bool distracted = false)
         {
             if (_wasSeated) ClearDeskReflection();
+            if (_onShoulder && LocalHirePose) BeginHandoff(.52f);
+            _onShoulder = false;
             IsThrown = false;
             ClearActiveClassBuffs();
             State = CoderAIState.SeatedAtDesk;

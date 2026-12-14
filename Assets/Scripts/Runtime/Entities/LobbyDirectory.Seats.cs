@@ -8,8 +8,47 @@ namespace HowToVibeCoder.Entities
     {
         private readonly List<(InteractableStation desk, GameObject idle, GameObject lit)> _deskSigns = new();
 
+        // The regular office rows are scenery. No gameplay NPC, animator, update,
+        // AI quota, earnings or save entry. Only the four marked desks accept hires.
+        private void SeatOfficeForms()
+        {
+            var rows = transform.Find("OfficeProps_347");
+            if (!rows || LevelDesignStageConfig.HideAllCharacters) return;
+            var typing = Resources.Load<GameObject>("F1DeskFormType");
+            var mouse = Resources.Load<GameObject>("F1DeskFormMouse");
+            var distant = Resources.Load<GameObject>("F1DeskFormFar");
+            var mouseFar = Resources.Load<GameObject>("F1DeskFormMouseFar");
+            if (!typing || !mouse || !distant || !mouseFar)
+            {
+                Debug.LogError("Missing office mannequin meshes");
+                return;
+            }
+            int index = 0;
+            foreach (Transform desk in rows)
+            {
+                if (!desk.name.EndsWith("_DualMonitorDesk", System.StringComparison.Ordinal)) continue;
+                var chair = desk.Find("f1_ergo_chair");
+                if (!chair || !desk.Find("f1_keyboard_75") || chair.Find("Desk form")) continue;
+                var form = new GameObject("Desk form").transform;
+                form.SetParent(desk, false);
+                // Keep hands on the keys despite the small authored chair offset.
+                form.localPosition = new Vector3(chair.localPosition.x * .3f, 0f, chair.localPosition.z);
+                form.SetParent(chair, true);
+                bool usingMouse = index++ % 3 == 1;
+                var near = Instantiate(usingMouse ? mouse : typing, form, false);
+                var far = Instantiate(usingMouse ? mouseFar : distant, form, false);
+                var lod = form.gameObject.AddComponent<LODGroup>();
+                lod.SetLODs(new[] {
+                    new LOD(.086f, near.GetComponentsInChildren<Renderer>()),
+                    new LOD(.008f, far.GetComponentsInChildren<Renderer>())
+                });
+                lod.RecalculateBounds();
+            }
+        }
+
         private void BuildSeatIndicators()
         {
+            SeatOfficeForms();
             // The brass uprights belong to the shared glass spine, not the individual desks.
             var posts = new List<Transform>();
             foreach (Transform child in transform)
@@ -34,7 +73,7 @@ namespace HowToVibeCoder.Entities
         private void BuildDeskSign(InteractableStation station, Vector3 anchor, Material lens)
         {
             // Clamp the blade to the chair side of the upright. Turn it towards the
-            // approach from the laptop without covering the monitors or the sightline over the rail.
+            // approach from the beacon without covering the monitors or the sightline over the rail.
             var mount = Node(station.transform, "Desk reservation", anchor);
             Plate(mount, Vector3.back * .043f, .046f, .13f, .018f, _trim);
             Plate(mount, Vector3.back * .071f, .032f, .096f, .043f, _shell);

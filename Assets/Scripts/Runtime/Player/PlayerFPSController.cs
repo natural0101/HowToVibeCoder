@@ -371,6 +371,14 @@ namespace HowToVibeCoder.Player
             float bobY = Mathf.Sin(_bobPhase) * 0.026f * moveWeight + Mathf.Sin(Time.time * 2.1f) * 0.006f;
             float bobRoll = Mathf.Cos(_bobPhase * 0.5f) * 2.4f * moveWeight;
 
+            if (gsm.CarriedCoder is VibeCoderNPC hire && hire.LocalHirePose)
+            {
+                Vector3 shoulder = transform.position + right * .56f - forward * .155f +
+                    Vector3.up * (_currentEyeY - .25f + bobY);
+                hire.PlaceOnShoulder(shoulder, yawRot, bobRoll);
+                return;
+            }
+
             // Right-shoulder fireman's carry anchor: far right (+0.62m), slightly ahead of shoulder (+0.16m),
             // and well below eye level (1.00m vs 1.66m eye); pitched back (-112 deg) so body & legs drape
             // cleanly over the right shoulder toward the back — ZERO limbs in front of the face!
@@ -1002,7 +1010,7 @@ namespace HowToVibeCoder.Player
                         !Physics.Raycast(baitPos + Vector3.up * .55f, Vector3.down, out var support,
                             .85f, ~0, QueryTriggerInteraction.Ignore) ||
                         support.normal.y < .97f || Mathf.Abs(support.point.y - transform.position.y) > .3f ||
-                        Physics.CheckBox(support.point + Vector3.up * .15f, new Vector3(.21f, .13f, .15f),
+                        Physics.CheckBox(support.point + Vector3.up * .15f, gsm.CurrentFloor == 1 ? new Vector3(.11f, .1f, .08f) : new Vector3(.21f, .13f, .15f),
                             transform.rotation, ~0, QueryTriggerInteraction.Ignore))
                     {
                         gsm.RequestBanner(LocalizationDB.T("Для приманки нужен свободный ровный пол в офисе.",
@@ -1023,11 +1031,15 @@ namespace HowToVibeCoder.Player
                             employee.LureTo(baitPos, 12f);
                     StudioAudioSystem.Instance?.PlaySfx("bait_deploy", 0.9f);
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.65f, 1.25f);
-                    gsm.RequestBanner(LocalizationDB.T("Ноутбук с бесплатным Wi-Fi установлен здесь!", "Free Wi-Fi laptop bait deployed here!", "免费 Wi-Fi 诱饵笔记本已部署在此！"), 2.8f);
+                    gsm.RequestBanner(gsm.CurrentFloor == 1
+                        ? LocalizationDB.T("Маячок включён. Wi-Fi работает 35 секунд.", "Beacon on. Wi-Fi lasts 35 seconds.", "信标已开启。Wi-Fi 将持续 35 秒。")
+                        : LocalizationDB.T("Ноутбук с бесплатным Wi-Fi установлен здесь!", "Free Wi-Fi laptop bait deployed here!", "免费 Wi-Fi 诱饵笔记本已部署在此！"), 2.8f);
                 }
                 else
                 {
-                    gsm.RequestBanner(LocalizationDB.T("Нет наживки — пополни на столе ЯблоБука или у Вероники", "No bait — refill at the MacBook desk or Veronika", "没有诱饵——在笔记本桌或维罗妮卡处补充"), 2.2f);
+                    gsm.RequestBanner(gsm.CurrentFloor == 1
+                        ? LocalizationDB.T("Возьми приманки у маячка или у Вероники.", "Get more bait at the beacon or from Veronika.", "在信标处或维罗妮卡那里补充诱饵。")
+                        : LocalizationDB.T("Нет наживки — пополни на столе ЯблоБука или у Вероники", "No bait — refill at the MacBook desk or Veronika", "没有诱饵——在笔记本桌或维罗妮卡处补充"), 2.2f);
                 }
             }
 
@@ -1206,24 +1218,33 @@ namespace HowToVibeCoder.Player
             {
                 _deployedBaitProp = new GameObject("DeployedWifiBaitProp");
 
-                // Reuse authored CAD with embedded display; no primitive proxy or emissive floor disk.
-                var laptop = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "f2_laptop", _deployedBaitProp.transform);
-                if (laptop == null)
-                    Debug.LogError("Wi-Fi bait CAD missing from GameAssetRegistry: Floor2_CAD/f2_laptop");
+                bool pocket = GameStateManager.Instance.CurrentFloor == 1;
+                if (pocket)
+                {
+                    var radio = Resources.Load<GameObject>("F1PocketWifi");
+                    if (radio) Instantiate(radio, _deployedBaitProp.transform, false);
+                    else Debug.LogError("Missing pocket Wi-Fi beacon");
+                }
                 else
                 {
-                    laptop.name = "WifiBaitLaptopCAD";
-                    laptop.transform.localPosition = Vector3.up * .006f;
-                    foreach (var collider in laptop.GetComponentsInChildren<Collider>()) Destroy(collider);
+                    var laptop = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "f2_laptop", _deployedBaitProp.transform);
+                    if (laptop == null)
+                        Debug.LogError("Wi-Fi bait CAD missing from GameAssetRegistry: Floor2_CAD/f2_laptop");
+                    else
+                    {
+                        laptop.name = "WifiBaitLaptopCAD";
+                        laptop.transform.localPosition = Vector3.up * .006f;
+                        foreach (var collider in laptop.GetComponentsInChildren<Collider>()) Destroy(collider);
+                    }
                 }
 
                 var lightGo = new GameObject("WifiBeaconLight");
                 lightGo.transform.SetParent(_deployedBaitProp.transform, false);
-                lightGo.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+                lightGo.transform.localPosition = pocket ? new Vector3(0f, .10f, .094f) : new Vector3(0f, 0.35f, 0f);
                 _baitLight = lightGo.AddComponent<Light>();
                 _baitLight.type = LightType.Point;
                 _baitLight.color = new Color(0.25f, 0.90f, 1.0f);
-                _baitLight.range = 1.2f;
+                _baitLight.range = pocket ? .43f : 1.2f;
                 _baitLight.intensity = .22f;
                 _baitLight.shadows = LightShadows.None;
             }
@@ -1244,7 +1265,7 @@ namespace HowToVibeCoder.Player
             if (!_deployedBaitProp || !_deployedBaitProp.activeSelf)
                 SpawnOrMoveDeployedBaitProp(gsm.ActiveBaitPosition);
             if (_baitLight != null)
-                _baitLight.intensity = .20f + .035f * Mathf.Sin(Time.time * 3f);
+                _baitLight.intensity = (gsm.CurrentFloor == 1 ? .12f : 1f) * (.20f + .035f * Mathf.Sin(Time.time * 3f));
         }
 
         public void AddRecoil(float pitchKick, float yawKick)

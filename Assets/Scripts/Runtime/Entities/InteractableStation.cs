@@ -11,7 +11,7 @@ namespace HowToVibeCoder.Entities
 {
     /// <summary>
     /// Clean reusable interactive station component for Floor 1 landmarks:
-    /// Bug-Tracker Terminal, Espresso Machine, MacBook Wi-Fi Bait Desk, Water Coolers (kick -> electrified puddle!),
+    /// Bug-Tracker Terminal, Espresso Machine, Wi-Fi lure dock, Water Coolers (kick -> electrified puddle!),
     /// Open-Space Galley Desks (seat captured coders!), Arsenal Counter, Contract Board, and North Elevator.
     /// </summary>
     public sealed class InteractableStation : MonoBehaviour, IInteractable, IElectrifiable
@@ -50,8 +50,31 @@ namespace HowToVibeCoder.Entities
             if (_proximityRing) Destroy(_proximityRing.gameObject);
         }
 
+        private bool? _signalActive;
+
+        private void RefreshWifiSignal()
+        {
+            var game = GameStateManager.Instance;
+            bool live = game && game.FreeWifiBaitActive && game.ActiveBaitOrigin == WifiBaitOrigin.Desk;
+            if (_signalActive == live) return;
+            _signalActive = live;
+            // Keep the small radio legible before activation without a floating marker.
+            var display = GetComponent<MeshRenderer>();
+            if (!display) return;
+            var materials = display.sharedMaterials;
+            int signal = Array.FindIndex(materials, m => m && m.name.StartsWith("Signal", StringComparison.Ordinal));
+            if (signal < 0) return;
+            var block = new MaterialPropertyBlock();
+            display.GetPropertyBlock(block, signal);
+            var color = live ? new Color(.13f, 1f, .85f) : new Color(1f, .45f, .09f);
+            block.SetColor("baseColorFactor", color);
+            block.SetColor("emissiveFactor", color * (live ? 2.4f : .7f));
+            display.SetPropertyBlock(block, signal);
+        }
+
         private void LateUpdate()
         {
+            if (Kind == StationKind.MacBookBaitDesk) RefreshWifiSignal();
             // Pick once after the player's interaction ray. Adjacent desks never stack their rings.
             if (Stations[0] != this) return;
             var player = Player.PlayerFPSController.Instance;
@@ -61,7 +84,7 @@ namespace HowToVibeCoder.Entities
                 if (_highlighted && _highlighted._proximityRing) _highlighted._proximityRing.enabled = false;
                 _highlighted = station;
             }
-            if (station) station.ShowRing(strength, ReferenceEquals(player.CurrentInteractable, station));
+            if (station && station.Kind != StationKind.MacBookBaitDesk) station.ShowRing(strength, ReferenceEquals(player.CurrentInteractable, station));
         }
 
         private static InteractableStation FindHighlight(Player.PlayerFPSController player, out float strength)
@@ -319,7 +342,7 @@ namespace HowToVibeCoder.Entities
                 StationKind.CoffeeMachine => LocalizationDB.T("[E] Заварить эспрессо (полный запас)", "[E] Brew Espresso (full refill)"),
                 StationKind.MacBookBaitDesk when gsm && gsm.FreeWifiBaitActive && gsm.ActiveBaitOrigin == WifiBaitOrigin.Desk =>
                     LocalizationDB.T("[E] Продлить Wi-Fi", "[E] Extend Wi-Fi", "[E] 延长 Wi-Fi 时间"),
-                StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить бесплатный Wi-Fi на ЯблоБуке", "[E] Turn on free Wi-Fi at the laptop", "[E] 用笔记本电脑开启免费 Wi-Fi"),
+                StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить Wi-Fi и взять приманки", "[E] Enable Wi-Fi and collect bait", "[E] 开启 Wi-Fi 并领取诱饵"),
                 StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер", "[E] Tip over the water cooler", "[E] 推倒饮水机"),
                 StationKind.GalleyWorkstation => (gsm.CarriedCoder as VibeCoderNPC) != null
                     ? string.Format(LocalizationDB.T("[E] Посадить за стол: +${0}, +10% к выплатам, растёт техдолг", "[E] Seat coder: +${0}, +10% payouts, tech debt rises", "[E] 安排就座：+${0}，报酬 +10%，技术债务增加"), SeatingBonus)

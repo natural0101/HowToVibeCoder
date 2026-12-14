@@ -514,6 +514,7 @@ namespace HowToVibeCoder.Soul
                         float catchUp = Mathf.InverseLerp(6f, 10f, distToPlayer);
                         float speed = FollowSpeed * Mathf.Lerp(1f, 1.45f, catchUp);
                         Vector3 next = Vector3.SmoothDamp(current, desired, ref _followVelocity, 0.22f, speed, dt);
+                        if (gsm.CurrentFloor == 1) SteerAroundPlayer(player.transform, desired, ref next, dt);
                         next.y = Mathf.Lerp(current.y, ResolveGroundY(next, player.transform.position.y), 1f - Mathf.Exp(-10f * dt));
                         transform.position = next;
                         if (_followVelocity.sqrMagnitude > 0.04f)
@@ -521,6 +522,24 @@ namespace HowToVibeCoder.Soul
                     }
                     break;
             }
+        }
+
+        // A quick turn while delivering a hire puts the new follow point behind
+        // the player. A straight line to it takes the trolley through the camera.
+        private void SteerAroundPlayer(Transform player, Vector3 desired, ref Vector3 next, float dt)
+        {
+            const float clearance = 1.48f;
+            Vector3 offset = next - player.position;
+            offset.y = 0f;
+            if (offset.sqrMagnitude >= clearance * clearance) return;
+            Vector3 normal = offset.sqrMagnitude > .0001f ? offset.normalized : player.right;
+            Vector3 tangent = Vector3.Cross(Vector3.up, normal);
+            if (Vector3.Dot(desired - next, tangent) < 0f) tangent = -tangent;
+            // Glide around the personal space arc. Remove only inward velocity.
+            float inward = Mathf.Min(0f, Vector3.Dot(_followVelocity, normal));
+            _followVelocity -= inward * normal;
+            var arc = normal * clearance + tangent * (-inward * dt);
+            next += arc.normalized * clearance - offset;
         }
 
         private void AttachCargo(VibeCoderNPC coder)

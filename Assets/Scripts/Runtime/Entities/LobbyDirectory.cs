@@ -163,7 +163,7 @@ namespace HowToVibeCoder.Entities
             Plate(board, Vector3.back * .042f, 2.144f, .383f, .009f, _trim);
             Plate(board, Vector3.back * .048f, 2.12f, .36f, .006f, _ink);
             var side = Face(board, 0, .052f);
-            Letter(side, -.222f, 1.49f, .238f, Stop.Wireless, "ЯБЛОБУК", "WI-FI", "无线网络");
+            Letter(side, -.222f, 1.49f, .238f, Stop.Wireless, "WI-FI", "WI-FI", "无线网络");
             Arrow(side, 1, Finish(Ivory, false), .761f);
         }
     }

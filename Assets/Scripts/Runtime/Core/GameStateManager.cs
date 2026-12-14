@@ -1607,7 +1607,7 @@ namespace HowToVibeCoder.Core
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             bool available = false;
             bool subdued = false;
-            bool nearLaptop = false, approachingLaptop = false;
+            bool nearBeacon = false, approachingBeacon = false;
             for (int i = 0; coders != null && i < coders.Count; i++)
             {
                 var coder = coders[i];
@@ -1622,8 +1622,8 @@ namespace HowToVibeCoder.Core
                 available = true;
                 if (coder.State == CoderAIState.LuredAtBait)
                 {
-                    if ((coder.transform.position - ActiveBaitPosition).sqrMagnitude <= 9f) nearLaptop = true;
-                    else approachingLaptop = true;
+                    if ((coder.transform.position - ActiveBaitPosition).sqrMagnitude <= 9f) nearBeacon = true;
+                    else approachingBeacon = true;
                 }
             }
             if (subdued)
@@ -1638,9 +1638,9 @@ namespace HowToVibeCoder.Core
             if (CanSuggestBoard)
                 return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПодработка на доске слева от HR [E].",
                     "You need ${0} more for the pass.\nOptional jobs left of HR [E].", "通行证还差 ${0}。\n人事部左侧的公告板上有兼职 [E]。"), CurrentKeycardPrice - Cash);
-            if (TeachingDeskCatch && approachingLaptop && !nearLaptop)
-                return LocalizationDB.T("Следи за ЯблоБуком.\nДай кодеру подойти к нему.",
-                    "Watch the laptop.\nLet the coder come to it.", "看着笔记本电脑。\n等程序员走过去。");
+            if (TeachingDeskCatch && approachingBeacon && !nearBeacon)
+                return LocalizationDB.T("Следи за маячком.\nДай кодеру подойти к нему.",
+                    "Watch the beacon.\nLet the coder come to it.", "看着信标。\n等程序员走过去。");
             if (!available && FreeWifiBaitActive)
             {
                 var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
@@ -1650,9 +1650,9 @@ namespace HowToVibeCoder.Core
                     // Round up: the last step must never read "0 m" before the spawn.
                     int metres = Mathf.CeilToInt(gap);
                     return string.Format(ActiveBaitOrigin == WifiBaitOrigin.Desk
-                        ? LocalizationDB.T("Wi-Fi включён. Отойди к кофе ещё на {0} м,\nчтобы кодер вышел к ноутбуку.",
-                            "Wi-Fi is on. Back up {0} m toward the coffee bar\nto draw a coder to the laptop.",
-                            "Wi-Fi 已开启。朝咖啡机再退 {0} 米，\n程序员就会走向笔记本。")
+                        ? LocalizationDB.T("Wi-Fi включён. Отойди к кофе ещё на {0} м,\nчтобы кодер вышел к маячку.",
+                            "Wi-Fi is on. Back up {0} m toward the coffee bar\nto draw a coder to the beacon.",
+                            "Wi-Fi 已开启。朝咖啡机再退 {0} 米，\n程序员就会走向信标。")
                         : LocalizationDB.T("Отойди от приманки ещё на {0} м,\nчтобы вышел кодер.",
                             "Back away another {0} m from the bait\nto draw a coder out.", "离诱饵再远 {0} 米，程序员就会出来。"), metres);
                 }
@@ -1683,8 +1683,8 @@ namespace HowToVibeCoder.Core
             if (!available)
             {
                 if (WestUnlocked)
-                    return LocalizationDB.T("Мимо кофе в западное крыло.\nВключи Wi-Fi на ЯблоБуке [E].",
-                        "Past the coffee bar to the west wing.\nTurn on Wi-Fi at the laptop [E].", "经过咖啡机前往西翼。\n用笔记本电脑开启 Wi-Fi [E]。");
+                    return LocalizationDB.T("Мимо кофе в западное крыло.\nВключи Wi-Fi на маячке [E].",
+                        "Past the coffee bar to the west wing.\nTurn on Wi-Fi at the beacon [E].", "经过咖啡机前往西翼。\n在信标上开启 Wi-Fi [E]。");
                 return BaitStock > 0
                     ? LocalizationDB.T("Размести приманку с Wi-Fi [G] в холле на первом этаже.",
                         "Place Wi-Fi bait in the Floor 1 lobby [G].", "在一楼大厅放置 Wi-Fi 诱饵 [G]。")
@@ -1708,9 +1708,9 @@ namespace HowToVibeCoder.Core
                 if (!gear || gear.EquippedWeapon != WeaponType.CaptureNet)
                     return LocalizationDB.T("Достань сачок [1] и подойди к кодеру.",
                         "Equip your net [1] and approach a coder.", "装备捕网 [1]，靠近程序员。");
-                return TeachingDeskCatch && nearLaptop
-                    ? LocalizationDB.T("Подойди к кодеру у ЯблоБука.\nВзмахни сачком несколько раз [ЛКМ].",
-                        "Approach the coder by the laptop.\nSwing the net a few times [LMB].", "靠近笔记本旁的程序员。\n连续挥网几次 [左键]。")
+                return TeachingDeskCatch && nearBeacon
+                    ? LocalizationDB.T("Подойди к кодеру у маячка.\nВзмахни сачком несколько раз [ЛКМ].",
+                        "Approach the coder by the beacon.\nSwing the net a few times [LMB].", "靠近信标旁的程序员。\n连续挥网几次 [左键]。")
                     : LocalizationDB.T("Подойди к кодеру вплотную.\nВзмахни сачком несколько раз [ЛКМ].",
                         "Get close to a coder.\nSwing the net a few times [LMB].", "靠近程序员。\n连续挥网几次 [左键]。");
             }
