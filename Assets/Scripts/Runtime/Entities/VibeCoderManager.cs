@@ -44,7 +44,7 @@ namespace HowToVibeCoder.Entities
             // The western doorway frames the first approach. Backing all the way
             // to coffee puts a wall behind the player and hides the recruit.
             var game = GameStateManager.Instance;
-            bool tutorial = game && game.TeachingDeskCatch && bait == game.ActiveBaitPosition &&
+            bool tutorial = game && game.TeachingFirstCatch && bait == game.ActiveBaitPosition &&
                 (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive);
             return Mathf.Max(0f, (tutorial ? 3.65f : SafeBaitDistance) - offset.magnitude);
         }
@@ -77,7 +77,7 @@ namespace HowToVibeCoder.Entities
                 var npc = npcs[i];
                 saved[i] = new SavedCoder { SpeciesIndex = npc.SpeciesIndex, State = npc.State,
                     OfficeRig = npc.LocalHirePose ? npc.OfficeRig : 0,
-                    Position = npc.transform.position, Rotation = npc.transform.rotation,
+                    Position = npc.SavePosition, Rotation = npc.transform.rotation,
                     Delivery = InternDroneCompanion.Instance ? InternDroneCompanion.Instance.CaptureDelivery(npc) : default,
                     Health = npc.Health, Ego = npc.Ego, Shiny = npc.IsShiny,
                     DeskKey = npc.DeskKey, Distracted = npc.IsSlacking,
@@ -439,10 +439,26 @@ namespace HowToVibeCoder.Entities
             else if (!gsm.EastUnlocked) doorCount = 3;
             Vector3 pos = default;
             int door = 0;
-            // Teach the desk at the desk. Use the existing west exit first so a
-            // new player looking back from coffee can actually see the arrival.
-            int firstDoor = gsm.TeachingDeskCatch && _active.Count == 0 && doorCount >= 3
-                ? 2 : _nextSpeciesCursor % doorCount;
+            int firstDoor = _nextSpeciesCursor % doorCount;
+            if (gsm.TeachingFirstCatch && _active.Count == 0 && doorCount >= 3)
+            {
+                // The dock is by the west exit. For G, prefer the nearest open
+                // exit instead of making the player wait behind a partition.
+                firstDoor = 2;
+                if (!gsm.TeachingDeskCatch)
+                {
+                    float best = float.MaxValue;
+                    var player = PlayerFPSController.Instance;
+                    for (int i = 0; i < doorCount; i++)
+                    {
+                        if (player && (SpawnDoors[i] - player.transform.position).sqrMagnitude < 9f) continue;
+                        float dist = (SpawnDoors[i] - gsm.ActiveBaitPosition).sqrMagnitude;
+                        if (dist >= best) continue;
+                        best = dist;
+                        firstDoor = i;
+                    }
+                }
+            }
             for (; door < doorCount; door++)
                 if (TryFindSpawnPosition(SpawnDoors[(firstDoor + door) % doorCount], out pos)) break;
             if (door == doorCount) return null;

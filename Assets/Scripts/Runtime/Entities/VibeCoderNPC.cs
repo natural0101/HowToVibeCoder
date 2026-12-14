@@ -1608,11 +1608,14 @@ namespace HowToVibeCoder.Entities
                 // Brake over the final stride instead of dropping full speed in one frame.
                 if (LocalHirePose)
                 {
-                    // The first doorway is only a few strides away. Walk to the
-                    // beacon instead of playing a sprint between two abrupt stops.
-                    speed = gsm.TeachingDeskCatch
-                        ? 1.52f * Mathf.SmoothStep(.16f, 1f, (d - 1.75f) / .68f)
-                        : speed * Mathf.SmoothStep(.07f, 1f, (d - 1.75f) / 1.12f);
+                    // Walk the last few strides even when a pocket beacon
+                    // draws the first hire from across the lobby.
+                    if (gsm.TeachingFirstCatch)
+                    {
+                        float pace = gsm.TeachingDeskCatch ? 1.52f : Mathf.SmoothStep(1.52f, speed, (d - 4f) / 2f);
+                        speed = pace * Mathf.SmoothStep(.16f, 1f, (d - 1.75f) / .68f);
+                    }
+                    else speed *= Mathf.SmoothStep(.07f, 1f, (d - 1.75f) / 1.12f);
                 }
                 MoveToward(baitPos, speed, dt);
             }
@@ -1650,9 +1653,9 @@ namespace HowToVibeCoder.Entities
 
                     var player = PlayerFPSController.Instance;
                     // A first-time visitor cannot reach 3.35 m if the trainee
-                    // always bolts at 4.2 m. The first desk lure holds their
+                    // always bolts at 4.2 m. The first lure holds their
                     // attention until contact. Taking damage still breaks it.
-                    if (!gsm.TeachingDeskCatch && player != null &&
+                    if (!gsm.TeachingFirstCatch && player != null &&
                         Vector3.Distance(transform.position, player.transform.position) < 4.2f)
                     {
                         _baitResistance = 6f;
@@ -2311,7 +2314,7 @@ namespace HowToVibeCoder.Entities
             // Use the junior's existing stumble while caught in the mesh.
             // The learner must still aim and connect every swing.
             bool tangled = info.Kind == DamageKind.Net && Species.Archetype == CoderArchetype.JuniorPrompter &&
-                GameStateManager.Instance && GameStateManager.Instance.TeachingDeskCatch;
+                GameStateManager.Instance && GameStateManager.Instance.TeachingFirstCatch;
             if (tangled)
             {
                 _juniorStumbleTimer = .85f;
@@ -2441,7 +2444,12 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void LaunchThrown(Vector3 origin, Vector3 velocity)
         {
-            BeginShoulderFlight(origin, velocity);
+            BeginThrown(origin, velocity, false);
+        }
+
+        private void BeginThrown(Vector3 origin, Vector3 velocity, bool shoulder)
+        {
+            _shoulderFlight = shoulder;
             _onShoulder = false;
             _handoffDuration = _crouchAge = 0f;
             ClearActiveClassBuffs();
@@ -2471,11 +2479,10 @@ namespace HowToVibeCoder.Entities
                 VisualRoot.localScale = Vector3.one;
             }
 
-            // Re-enable colliders so teammates can even catch mid-air, while flight physics ignores self/thrower briefly
-            foreach (var c in GetComponentsInChildren<Collider>(true))
-            {
-                if (c != null) c.enabled = true;
-            }
+            // A solo shoulder pass is not catchable until landing.
+            if (!shoulder)
+                foreach (var c in GetComponentsInChildren<Collider>(true))
+                    if (c != null) c.enabled = true;
 
             StudioAudioSystem.Instance?.PlaySfxAtPoint("belt_whip", origin, 0.72f, 1.18f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", origin, 0.75f, 1.38f);
@@ -2484,6 +2491,11 @@ namespace HowToVibeCoder.Entities
         private void TickThrownFlight(float dt)
         {
             _thrownAge += dt;
+            if (_shoulderFlight)
+            {
+                TickShoulderFlight();
+                return;
+            }
             _thrownVelocity.y += ThrownGravity * dt;
 
             Vector3 curPos = transform.position;
@@ -2543,11 +2555,12 @@ namespace HowToVibeCoder.Entities
             }
 
             transform.position = nextPos;
-            if (!_shoulderFlight) transform.Rotate(_thrownSpinDeg * dt, Space.Self);
+            transform.Rotate(_thrownSpinDeg * dt, Space.Self);
         }
 
         private void LandFromThrown(Vector3 landPos)
         {
+            bool shoulder = _shoulderFlight;
             _shoulderFlight = false;
             IsThrown = false;
             _thrownVelocity = Vector3.zero;
@@ -2569,7 +2582,7 @@ namespace HowToVibeCoder.Entities
 
             StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", transform.position, 0.90f, 0.94f);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 0.14f, Vector3.up, 12, new Color(0.88f, 0.84f, 0.76f));
-            OfficePropChaos.TriggerBlast(transform.position, 2.2f, 4.2f);
+            if (!shoulder) OfficePropChaos.TriggerBlast(transform.position, 2.2f, 4.2f);
         }
 
         /// <summary>

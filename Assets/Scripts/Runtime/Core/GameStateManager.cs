@@ -907,8 +907,13 @@ namespace HowToVibeCoder.Core
         public bool WestUnlocked => MetVeronika && (HasWeapon(WeaponType.CaptureNet) || Onboarding >= OnboardingStep.ActivateBait);
         public bool EastUnlocked => Onboarding >= OnboardingStep.SeatFirstGalley || TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;
         public bool NorthUnlocked => HasSolderingIron && HasElevatorKeycard;
-        internal bool TeachingDeskCatch => CurrentFloor == 1 && MetVeronika && !EastUnlocked &&
-            HasWeapon(WeaponType.CaptureNet) && FreeWifiBaitActive && ActiveBaitOrigin == WifiBaitOrigin.Desk;
+        // The player already owns a pocket beacon. Using G instead of the dock
+        // must not skip the first net lesson and trigger panic outside net range.
+        internal bool TeachingFirstCatch => CurrentFloor == 1 && MetVeronika && !EastUnlocked &&
+            HasWeapon(WeaponType.CaptureNet) && FreeWifiBaitActive &&
+            (ActiveBaitOrigin == WifiBaitOrigin.Desk || (ActiveBaitOrigin == WifiBaitOrigin.Portable &&
+                (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive)));
+        internal bool TeachingDeskCatch => TeachingFirstCatch && ActiveBaitOrigin == WifiBaitOrigin.Desk;
 
         // A stray net catch isn't a new mission. Keep the tracker prominent for
         // the first deposit, or when cashing in would actually unlock a purchase.
@@ -1646,7 +1651,7 @@ namespace HowToVibeCoder.Core
             if (CanSuggestBoard)
                 return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПодработка на доске слева от HR [E].",
                     "You need ${0} more for the pass.\nOptional jobs left of HR [E].", "通行证还差 ${0}。\n人事部左侧的公告板上有兼职 [E]。"), CurrentKeycardPrice - Cash);
-            if (TeachingDeskCatch && approachingBeacon && !nearBeacon)
+            if (TeachingFirstCatch && approachingBeacon && !nearBeacon)
                 return LocalizationDB.T("Следи за маячком.\nДай кодеру подойти к нему.",
                     "Watch the beacon.\nLet the coder come to it.", "看着信标。\n等程序员走过去。");
             if (!available && FreeWifiBaitActive)
@@ -1720,7 +1725,7 @@ namespace HowToVibeCoder.Core
                 if (!gear || gear.EquippedWeapon != WeaponType.CaptureNet)
                     return LocalizationDB.T("Достань сачок [1] и подойди к кодеру.",
                         "Equip your net [1] and approach a coder.", "装备捕网 [1]，靠近程序员。");
-                return TeachingDeskCatch && nearBeacon
+                return TeachingFirstCatch && nearBeacon
                     ? LocalizationDB.T("Подойди к кодеру у маячка.\nВзмахни сачком несколько раз [ЛКМ].",
                         "Approach the coder by the beacon.\nSwing the net a few times [LMB].", "靠近信标旁的程序员。\n连续挥网几次 [左键]。")
                     : LocalizationDB.T("Подойди к кодеру вплотную.\nВзмахни сачком несколько раз [ЛКМ].",

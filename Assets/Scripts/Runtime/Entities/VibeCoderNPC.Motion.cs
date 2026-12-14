@@ -81,41 +81,125 @@ namespace HowToVibeCoder.Entities
         }
 
         private bool _shoulderFlight;
-        private Vector3 _releaseOffset;
+        private Vector3 _releaseStart, _landing;
         private Quaternion _releaseTurn;
-        private float _releaseTime;
+        private float _releaseTime, _arcHeight;
 
-        private void BeginShoulderFlight(Vector3 origin, Vector3 velocity)
+        // A save has no velocity. Use the same clear spot that the player will see
+        // at touchdown, never a point inside the thrower during the first few frames.
+        internal Vector3 SavePosition => IsThrown && _shoulderFlight ? _landing : transform.position;
+
+        internal bool TryReleaseFromShoulder(Player.PlayerFPSController carrier, Vector3 aim)
         {
-            _shoulderFlight = State == CoderAIState.Carried && LocalHirePose;
-            if (!_shoulderFlight) return;
+            var player = carrier.transform;
+            if (State != CoderAIState.Carried || !LocalHirePose || Mathf.Abs(player.position.y) > .3f ||
+                VibeCoderManager.OverStairwell(player.position)) return false;
+
+            // Sweep from the player, not from beyond the camera near plane. Keep a
+            // walkable corridor underneath, including at a desk or a closed door.
+            var start = player.position;
+            start.y = .01f;
+            var forward = player.forward;
+            float vertical = aim.y * 10.5f + 4.2f;
+            float gravity = -ThrownGravity;
+            float flight = (vertical + Mathf.Sqrt(vertical * vertical + 2f * gravity * 1.45f)) / gravity;
+            // A downward pass inherits the forward stride. Otherwise walking
+            // under the release puts the camera inside the hire before touchdown.
+            float stride = carrier.HorizontalSpeed * Mathf.Clamp01(GameInput.MoveAxis.y);
+            float reach = Mathf.Clamp(Vector3.ProjectOnPlane(aim, Vector3.up).magnitude *
+                (.85f + 10.5f * flight), 1.35f + .48f * stride, 10f);
+            if (!TryLanding(player, start, forward, reach, out _landing))
+            {
+                // In a narrow bay set down on the nearest free side, still in front.
+                if (!TryLanding(player, start, Quaternion.Euler(0, 52f, 0) * forward, 1.38f, out _landing) &&
+                    !TryLanding(player, start, Quaternion.Euler(0, -52f, 0) * forward, 1.38f, out _landing))
+                    return false;
+            }
+
+            _releaseStart = start;
             _handoffCentre = VisualRoot.position + VisualRoot.up * BodyCentre;
             _releaseTurn = VisualRoot.rotation;
-            Vector3 flat = Vector3.ProjectOnPlane(velocity, Vector3.up);
-            transform.rotation = flat.sqrMagnitude > .001f
-                ? Quaternion.LookRotation(flat) : Quaternion.identity;
-            // Keep the normal sweep and wall bounce. Its reference point was a foot,
-            // not a centre of mass: don't spin the whole rig around that point.
-            _releaseOffset = _handoffCentre - origin;
-            float gravity = -ThrownGravity;
-            _releaseTime = Mathf.Max(.12f, (velocity.y + Mathf.Sqrt(velocity.y * velocity.y +
-                2f * gravity * Mathf.Max(.01f, origin.y))) / gravity);
+            float distance = Vector3.Distance(start, _landing);
+            _releaseTime = Mathf.Max(.48f, distance / 10.5f + .11f);
+            _arcHeight = Mathf.Lerp(.11f, .85f, Mathf.InverseLerp(1.35f, 8f, distance));
+            transform.rotation = Quaternion.LookRotation(forward);
+            BeginThrown(start, Vector3.zero, true);
+            return true;
+        }
+
+        // The airborne solo rig has no solid collider. Ease only the component
+        // heading into its landing footprint. Strafing and retreat remain free.
+        internal Vector3 ClearLanding(Vector3 player, Vector3 step, float dt)
+        {
+            if (!_shoulderFlight) return step;
+            Vector3 toHire = Vector3.ProjectOnPlane(_landing - player, Vector3.up);
+            float distance = toHire.magnitude;
+            if (distance < .001f) return step;
+            Vector3 normal = toHire / distance;
+            float room = Mathf.Max(0f, distance - .94f);
+            float closing = Vector3.Dot(step, normal);
+            // Shift can start sprinting the frame the hands are free. Keep the
+            // first stride behind the arc, even before we start braking.
+            float passSpeed = Vector3.Distance(_releaseStart, _landing) / _releaseTime;
+            float limit = Mathf.Min(.66f * passSpeed * dt, room * Mathf.Min(1f, 5f * dt));
+            return step - normal * Mathf.Max(0f, closing - limit);
+        }
+
+        private static bool TryLanding(Transform player, Vector3 start, Vector3 direction, float distance, out Vector3 end)
+        {
+            end = start;
+            const float radius = .42f;
+            const float minRange = 1.06f;
+            const QueryTriggerInteraction solid = QueryTriggerInteraction.Ignore;
+            Vector3 bottom = start + Vector3.up * .48f;
+            Vector3 top = start + Vector3.up * 2.45f;
+            // CastAll can omit existing overlaps. Don't skip a wall when squeezed
+            // against it, or let the player's own controller hide the next hit.
+            foreach (var col in Physics.OverlapCapsule(bottom, top, radius, ~0, solid))
+                if (!col.transform.IsChildOf(player)) return false;
+            foreach (var hit in Physics.CapsuleCastAll(bottom, top, radius, direction, distance + .1f, ~0, solid))
+                if (!hit.collider.transform.IsChildOf(player)) distance = Mathf.Min(distance, hit.distance - .09f);
+
+            for (; distance >= minRange; distance -= .22f)
+            {
+                end = start + direction * distance;
+                if (VibeCoderManager.OverStairwell(end) || Mathf.Abs(end.x) > 34f || end.z < -34f || end.z > 18f)
+                    continue;
+                if (Physics.CheckCapsule(end + Vector3.up * .48f, end + Vector3.up * 1.42f, radius, ~0, solid))
+                    continue;
+                if (Physics.Raycast(end + Vector3.up * .1f, Vector3.down, out var floor, .16f, ~0, solid) &&
+                    floor.normal.y > .97f && Mathf.Abs(floor.point.y) < .05f) return true;
+            }
+            return false;
         }
 
         private void PoseShoulderFlight()
         {
             float t = Mathf.Clamp01(_thrownAge / _releaseTime);
-            float release = Mathf.SmoothStep(0f, 1f, _thrownAge / .18f);
-            // The outside shoulder clears the camera before moving into the aisle.
-            var side = Vector3.Project(_releaseOffset, transform.right);
-            var forward = Vector3.Project(_releaseOffset, transform.forward);
-            float across = Mathf.SmoothStep(0f, 1f, (_thrownAge - .065f) / .24f);
-            Vector3 centre = transform.position + forward * (1f - release) + side * (1f - across);
-            centre.y += Mathf.Lerp(_releaseOffset.y, BodyCentre, t);
-            // Unfold in the air so the shoes, not the head, arrive at floor level.
-            float settle = Mathf.SmoothStep(0f, 1f, t / .95f);
-            var turn = Quaternion.Slerp(_releaseTurn, transform.rotation, settle);
+            // Move past the camera before crossing the reticle. Both horizontal
+            // offsets and the turn end at the actual landing, even on a short pass.
+            var offset = _handoffCentre - _releaseStart;
+            var side = Vector3.Project(offset, transform.right);
+            var forward = Vector3.Project(offset, transform.forward);
+            float across = Mathf.SmoothStep(0f, 1f, (t - .12f) / .64f);
+            Vector3 centre = transform.position + forward * (1f - Mathf.SmoothStep(0, 1, t / .4f)) +
+                side * (1f - across);
+            centre.y += Mathf.SmoothStep(offset.y, BodyCentre, t);
+            var turn = Quaternion.Slerp(_releaseTurn, transform.rotation, Mathf.SmoothStep(0f, 1f, t / .95f));
             VisualRoot.SetPositionAndRotation(centre - turn * Vector3.up * BodyCentre, turn);
+        }
+
+        private void TickShoulderFlight()
+        {
+            float t = _thrownAge / _releaseTime;
+            if (t >= 1f)
+            {
+                LandFromThrown(_landing);
+                return;
+            }
+            float travel = t + .22f * t * (1f - t);
+            transform.position = Vector3.Lerp(_releaseStart, _landing, travel) +
+                Vector3.up * (4f * _arcHeight * t * (1f - t));
         }
 
         private void LowerIntoCrouch()

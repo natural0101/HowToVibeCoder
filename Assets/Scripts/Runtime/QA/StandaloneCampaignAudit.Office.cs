@@ -21,6 +21,16 @@ namespace HowToVibeCoder.QA
             var player = PlayerFPSController.Instance;
             EntryCheck(game.TryBuyWeapon(0) && game.WestUnlocked && game.Cash == 136, "cannot use the HR grant");
             WeaponSystem.Instance.Equip(WeaponType.CaptureNet);
+            int purchase = game.gameObject.scene.handle;
+            EntryCheck(GameSaveSystem.SaveNow(), "cannot save the net purchase");
+            yield return AuditPocketStart(keyboard);
+            EntryCheck(GameSaveSystem.LoadNow(), "cannot return to the net purchase");
+            yield return WaitForEntryScene(purchase);
+            game = GameStateManager.Instance;
+            player = PlayerFPSController.Instance;
+            EntryCheck(game.Cash == 136 && !game.FreeWifiBaitActive && game.HasWeapon(WeaponType.CaptureNet),
+                "G changed the purchase checkpoint");
+            WeaponSystem.Instance.Equip(WeaponType.CaptureNet);
             var station = Require(GameObject.Find("MacBook_WiFi_BaitDesk"), "Beacon").GetComponent<InteractableStation>();
             var desk = Require(GameObject.Find("GalleyDesk_0"), "First seat").GetComponent<InteractableStation>();
             var office = Require(station.transform.parent.Find("OfficeProps_347"), "Office rows");
@@ -99,20 +109,7 @@ namespace HowToVibeCoder.QA
             var feet = hire.transform.position + Vector3.back * 1.65f;
             feet.y = .05f;
             yield return View("first_hire", feet, hire.transform.position + Vector3.up);
-            var mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
-            for (int swing = 0; swing < 3; swing++)
-            {
-                float ego = hire.Ego;
-                AimPlayerAt(player, feet, hire.transform.position + Vector3.up * 1.04f);
-                yield return null;
-                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
-                yield return null;
-                InputSystem.QueueStateEvent(mouse, new MouseState());
-                float until = Time.time + .66f;
-                while (Time.time < until && hire.State != CoderAIState.Subdued) yield return null;
-                EntryCheck(hire.Ego < ego, "first hire missed swing " + (swing + 1));
-            }
-            EntryCheck(hire.State == CoderAIState.Subdued && player.Health == player.MaxHealth, "failed teaching catch");
+            yield return NetFirstHire(player, hire, feet);
             EntryCheck(seat.parent == desk.transform && Vector3.Distance(seat.position, seatStart) < .001f &&
                 desk.transform.Find("f1_keyboard_75") && desk.transform.Find("f1_monitor_27_vert") &&
                 desk.transform.Find("f1_monitor_38"), "teaching net swept away the workstation");
@@ -143,6 +140,41 @@ namespace HowToVibeCoder.QA
                 "load lost the shoulder pose or paid in advance");
             CheckCarryMarkers(hire, false);
             _report.entryChecks.Add("Continue while carrying preserved the unpaid hire at full scale");
+            // The western partition used to put the launch origin beyond the door.
+            var wall = new Vector3(-10.24f, .05f, 8.5f);
+            AimPlayerAt(player, wall, wall + Vector3.right * 5f + Vector3.up * 1.2f);
+            yield return WaitSeconds(.28f);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.F));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return WaitSeconds(.18f);
+            EntryCheck(game.CarriedCoder == hire && !hire.IsThrown && hire.State == CoderAIState.Carried,
+                "F lost the hire through the partition");
+            yield return CaptureFrame("f1_blocked.png", GameScreen.Playing);
+
+            // Save at release, let the pass finish, and compare the actual touchdown
+            // with the restored hire before picking them back up using the player ray.
+            scene = game.gameObject.scene.handle;
+            yield return WatchRelease(keyboard, player, hire, shortPass: true);
+            var landed = hire.transform.position;
+            EntryCheck(GameSaveSystem.LoadNow(), "cannot restore the short pass");
+            yield return WaitForEntryScene(scene);
+            game = GameStateManager.Instance;
+            player = PlayerFPSController.Instance;
+            desk = Require(GameObject.Find("GalleyDesk_0"), "Unpaid seat").GetComponent<InteractableStation>();
+            var restored = VibeCoderManager.Instance.ActiveCoders;
+            EntryCheck(restored.Count == 1 && !game.CarriedCoder && game.Cash == beforeLoad &&
+                Vector3.Distance(restored[0].transform.position, landed) < .04f &&
+                restored[0].OfficeRig == rig && restored[0].CanInteract(), "Continue lost the landing or duplicated the hire");
+            hire = restored[0];
+            AimPlayerAt(player, player.transform.position, landed + Vector3.up * .94f);
+            yield return WaitSeconds(.4f);
+            yield return CaptureFrame("f1_recover.png", GameScreen.Playing);
+            yield return pressE(hire);
+            yield return WaitSeconds(.55f);
+            EntryCheck(game.CarriedCoder == hire && game.Cash == beforeLoad, "failed to recover the hire");
+            _report.entryChecks.Add("closed partition, short pass, mid-flight Continue and second pickup");
+
             AimPlayerAt(player, new Vector3(-10.8f, .05f, 6.17f), desk.transform.position + Vector3.up * .83f);
             yield return WaitSeconds(.2f);
             EntryCheck(!ReferenceEquals(player.CurrentInteractable, desk), "offered a seat across the aisle");
@@ -197,6 +229,73 @@ namespace HowToVibeCoder.QA
             _report.entryChecks.Add("portable beacon and occupied workstation survived Continue");
         }
 
+        // Use the starting pocket item before ever interacting with the dock.
+        // The previous lesson only applied to the dock: the first junior would
+        // flee at 4.2 m, outside the 3.35 m reach of an unmodified net.
+        private IEnumerator AuditPocketStart(Keyboard keyboard)
+        {
+            var game = GameStateManager.Instance;
+            var player = PlayerFPSController.Instance;
+            var feet = new Vector3(-5f, .05f, 7.1f);
+            AimPlayerAt(player, feet, feet + Vector3.left * 1.4f + Vector3.up);
+            yield return WaitSeconds(.28f);
+            int stock = game.BaitStock;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.G));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return WaitSeconds(.22f);
+            var coders = VibeCoderManager.Instance.ActiveCoders;
+            var bait = game.ActiveBaitPosition;
+            EntryCheck(stock > 0 && game.BaitStock == stock - 1 && game.TeachingFirstCatch && !game.TeachingDeskCatch &&
+                game.ActiveBaitOrigin == WifiBaitOrigin.Portable && coders.Count == 0, "G skipped the first lesson");
+            float start = Time.time;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
+            while (coders.Count == 0 && Time.time - start < 2f) yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            EntryCheck(coders.Count == 1 && Vector3.Distance(player.transform.position, bait) < 4.6f,
+                "G required a retreat past the aisle");
+            var hire = coders[0];
+            while (Vector3.Distance(hire.transform.position, bait) > 1.8f && Time.time - start < 6.5f)
+                yield return null;
+            EntryCheck(Vector3.Distance(hire.transform.position, bait) < 1.85f, "first hire missed pocket Wi-Fi");
+            yield return CaptureFrame("f1_pocket_arrival.png", GameScreen.Playing);
+            AimPlayerAt(player, player.transform.position, hire.transform.position + Vector3.up);
+            yield return null;
+            start = Time.time;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+            while (Vector3.Distance(player.transform.position, hire.transform.position) > 1.84f && Time.time - start < 2f)
+            {
+                yield return null;
+                EntryCheck(player.transform.position.y < .16f, "player climbed a planter on approach");
+            }
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return WaitSeconds(.25f);
+            EntryCheck(hire.State == CoderAIState.LuredAtBait &&
+                Vector3.Distance(player.transform.position, hire.transform.position) < 2.2f,
+                "pocket hire fled before net range");
+            yield return NetFirstHire(player, hire, player.transform.position);
+            _report.entryChecks.Add("pocket first: G, retreat, approach within net range and three swings");
+        }
+
+        private IEnumerator NetFirstHire(PlayerFPSController player, VibeCoderNPC hire, Vector3 feet)
+        {
+            var mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            for (int swing = 0; swing < 3; swing++)
+            {
+                float ego = hire.Ego;
+                AimPlayerAt(player, feet, hire.transform.position + Vector3.up * 1.04f);
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                float until = Time.time + .66f;
+                while (Time.time < until && hire.State != CoderAIState.Subdued) yield return null;
+                EntryCheck(hire.Ego < ego, "first hire missed swing " + (swing + 1));
+            }
+            EntryCheck(hire.State == CoderAIState.Subdued && player.Health == player.MaxHealth, "failed teaching catch");
+        }
+
         private void CheckCarryMarkers(VibeCoderNPC hire, bool visible)
         {
             if (!hire.IsShiny) return;
@@ -206,29 +305,35 @@ namespace HowToVibeCoder.QA
                     "incorrect rarity marker during shoulder transfer: " + marker);
         }
 
-        private IEnumerator WatchRelease(Keyboard keyboard, PlayerFPSController player, VibeCoderNPC hire)
+        private IEnumerator WatchRelease(Keyboard keyboard, PlayerFPSController player, VibeCoderNPC hire, bool shortPass = false)
         {
             var spot = new Vector3(-10.78f, .05f, 6.17f);
-            AimPlayerAt(player, spot, spot + Vector3.forward * 9f + Vector3.up * 1.05f);
+            AimPlayerAt(player, spot, spot + (shortPass ? Vector3.forward * .15f : Vector3.forward * 9f + Vector3.up * 1.05f));
             yield return WaitSeconds(.3f);
             var body = hire.VisualRoot;
             var previous = body.position + body.up;
+            var turn = body.rotation;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.F));
             yield return null;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             EntryCheck(hire.IsThrown && !GameStateManager.Instance.CarriedCoder, "F missed the release");
+            if (shortPass) EntryCheck(GameSaveSystem.SaveNow(), "cannot save a moving hire");
             float start = Time.time;
             do
             {
                 yield return new WaitForEndOfFrame();
                 CheckCarryMarkers(hire, !hire.IsThrown);
                 var centre = body.position + body.up;
-                EntryCheck(centre.y > .55f && Vector3.Distance(previous, centre) < .1f + Time.deltaTime * 22f &&
+                EntryCheck(centre.y > .55f && Vector3.Distance(previous, centre) < .08f + Time.deltaTime * (shortPass ? 8f : 16f) &&
+                    Quaternion.Angle(turn, body.rotation) < 3f + Time.deltaTime * 410f &&
                     (!hire.IsThrown || !hire.CanInteract()), "release snapped, sank or offered a mid-air solo pickup");
+                turn = body.rotation;
                 previous = centre;
             } while (hire.IsThrown && Time.time - start < 3f);
-            EntryCheck(!hire.IsThrown && hire.CanInteract() &&
-                Vector3.Distance(hire.transform.position, spot) > 4f, "hire did not land back in the aisle");
+            float range = Vector3.Distance(hire.transform.position, spot);
+            EntryCheck(!hire.IsThrown && hire.CanInteract() && Mathf.Abs(hire.transform.position.y) < .05f &&
+                (shortPass ? range > 1f && range < 1.8f : range > 4f), "hire did not land back in the aisle");
+            if (shortPass) yield break;
             yield return WaitSeconds(.45f);
             yield return CaptureFrame("f1_landing.png", GameScreen.Playing);
             _report.entryChecks.Add("shoulder release, continuous flight and grounded recovery");

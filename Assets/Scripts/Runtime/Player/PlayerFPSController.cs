@@ -59,6 +59,7 @@ namespace HowToVibeCoder.Player
         public bool ReviewForceCrouch { get; set; }
         public bool IsSprinting { get; private set; }
         public float HorizontalSpeed { get; private set; }
+        private VibeCoderNPC _passingHire;
         public bool IsGrounded => _cc != null && _cc.isGrounded;
         public float CurrentYaw => transform.eulerAngles.y;
         public float CurrentPitch => _pitch;
@@ -106,6 +107,7 @@ namespace HowToVibeCoder.Player
         private Vector3 _remoteCarrierShoulderPos;
 
         private CharacterController _cc;
+        private float _authoredStep;
         private Collider[] _headroomHits = new Collider[16];
         private float _pushSpeed;
         private float _pitch;
@@ -221,6 +223,7 @@ namespace HowToVibeCoder.Player
             }
             Instance = this;
             _cc = GetComponent<CharacterController>();
+            _authoredStep = _cc.stepOffset;
             _currentEyeY = StandEyeY;
             _baseMaxHealth = MaxHealth;
             _baseMaxStamina = MaxStamina;
@@ -454,6 +457,15 @@ namespace HowToVibeCoder.Player
                 return;
             }
 
+            // The flat office has only low thresholds. The controller's usual
+            // stair step plus the round foot can climb a 48 cm planter mid-catch.
+            // Keep the authored rise on the service stairs and outside solo F1.
+            bool office = gsm && gsm.CurrentFloor == 1 && transform.position.y >= -.15f &&
+                !VibeCoderManager.OverStairwell(transform.position) &&
+                (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive);
+            float rise = office ? Mathf.Min(.12f, _authoredStep) : _authoredStep;
+            if (_cc.stepOffset != rise) _cc.stepOffset = rise;
+
             Vector2 input = GameInput.MoveAxis;
             // Clearance can change while rising or when a downed player is revived.
             IsCrouching = !IsDowned && (GameInput.GetKey(KeyCode.LeftControl)
@@ -543,7 +555,11 @@ namespace HowToVibeCoder.Player
             Vector3 impulseTravel = horizontalImpulse * ((1f - impulseRetention) / ImpulseDecayRate);
             _externalImpulseVel *= impulseRetention;
             Vector3 velocity = moveDir * speed + Vector3.up * verticalStepSpeed;
-            CollisionFlags contacts = _cc.Move(velocity * dt + impulseTravel);
+            Vector3 step = velocity * dt + impulseTravel;
+            if (_passingHire && _passingHire.IsThrown)
+                step = _passingHire.ClearLanding(start, step, dt);
+            else _passingHire = null;
+            CollisionFlags contacts = _cc.Move(step);
             if ((contacts & CollisionFlags.Above) != 0 && _verticalVel > 0f) _verticalVel = 0f;
 
             bool groundedNow = _cc.isGrounded;
@@ -970,27 +986,37 @@ namespace HowToVibeCoder.Player
             {
                 Camera cam = PlayerCamera != null ? PlayerCamera : Camera.main;
                 Vector3 camFwd = cam != null ? cam.transform.forward : transform.forward;
-                Vector3 eyePos = cam != null ? cam.transform.position : (transform.position + Vector3.up * 1.45f);
-
-                float spawnDist = 0.85f;
-                if (Physics.Raycast(eyePos, camFwd, out RaycastHit wallHit, 1.2f, ~0, QueryTriggerInteraction.Ignore))
+                if (carried.LocalHirePose)
                 {
-                    if (!wallHit.transform.IsChildOf(transform))
-                        spawnDist = Mathf.Max(0.35f, wallHit.distance - 0.30f);
+                    if (!carried.TryReleaseFromShoulder(this, camFwd))
+                    {
+                        gsm.RequestBanner(LocalizationDB.T("Мало места. Отойди от стены или повернись к проходу.",
+                            "No room. Step back or face an open aisle.", "空间不足。请后退或面向通道。"), 1.8f);
+                        return;
+                    }
+                    _passingHire = carried;
                 }
-
-                Vector3 throwOrigin = eyePos + camFwd * spawnDist;
-                Vector3 throwVelocity = camFwd * 10.5f + Vector3.up * 4.2f;
-
-                gsm.CarriedCoder = null;
-                carried.LaunchThrown(throwOrigin, throwVelocity);
-                LanCoopSession.Instance?.BroadcastCoderThrow(carried.NetId, throwOrigin, throwVelocity);
-                WeaponSystem.Instance?.RestoreWeaponAfterCarry();
-                if (!carried.LocalHirePose)
+                else
                 {
+                    Vector3 eyePos = cam != null ? cam.transform.position : (transform.position + Vector3.up * 1.45f);
+
+                    float spawnDist = 0.85f;
+                    if (Physics.Raycast(eyePos, camFwd, out RaycastHit wallHit, 1.2f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        if (!wallHit.transform.IsChildOf(transform))
+                            spawnDist = Mathf.Max(0.35f, wallHit.distance - 0.30f);
+                    }
+
+                    Vector3 throwOrigin = eyePos + camFwd * spawnDist;
+                    Vector3 throwVelocity = camFwd * 10.5f + Vector3.up * 4.2f;
+
+                    gsm.CarriedCoder = null;
+                    carried.LaunchThrown(throwOrigin, throwVelocity);
+                    LanCoopSession.Instance?.BroadcastCoderThrow(carried.NetId, throwOrigin, throwVelocity);
                     StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.85f, 1.32f);
                     StudioAudioSystem.Instance?.PlaySfx("land_thud", 0.55f, 1.25f);
                 }
+                WeaponSystem.Instance?.RestoreWeaponAfterCarry();
                 AddRecoil(1.1f, 0f);
                 AddFovKick(1.4f);
                 if (!carried.LocalHirePose)
