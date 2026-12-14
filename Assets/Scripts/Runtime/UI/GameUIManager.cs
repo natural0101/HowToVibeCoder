@@ -6542,9 +6542,14 @@ namespace HowToVibeCoder.UI
                 var objective = CreateIndieText(note.transform, "Objective", LocalizationDB.Tr(contract.ObjectiveRu),
                     20, IndieInk, new Vector2(40f, -108f), new Vector2(376f, 64f), TextAnchor.UpperLeft, heavy: false);
                 objective.horizontalOverflow = HorizontalWrapMode.Wrap;
-                var price = CreateIndieText(note.transform, "Reward", "", 21, IndieInk,
-                    new Vector2(40f, -176f), new Vector2(376f, 32f));
+                // The payout and clock change with the shift. Give the access
+                // condition its own translated cell, independent of digit widths.
+                var price = CreateIndieText(note.transform, "Reward", "", 20, IndieInk,
+                    new Vector2(40f, -176f), new Vector2(154f, 32f));
                 FitLabelWithinCell(price, 16);
+                var access = CreateIndieText(note.transform, "Access", "", 18, IndieInk,
+                    new Vector2(204f, -176f), new Vector2(212f, 32f), TextAnchor.MiddleRight, heavy: false);
+                FitLabelWithinCell(access, 15);
                 CreateIndieStickerButton(note.transform, $"Contract_{i}", "", "indie_btn_cream.png",
                     new Vector4(28, 36, 32, 28), IndieInk, new Vector2(24f, -216f), new Vector2(408f, 60f), () =>
                     {
@@ -6597,13 +6602,14 @@ namespace HowToVibeCoder.UI
                 if (reward)
                 {
                     var job = GameStateManager.Contracts[i];
-                    string warning = !available ? "" : i == 4 && !gsm.NorthUnlocked
-                        ? LocalizationDB.T("Нужен допуск к лифту", "Lift access needed", "需要电梯权限")
+                    var access = note.Find("Access").GetComponent<UnityEngine.UI.Text>();
+                    access.text = !available ? "" : i == 4 && !gsm.NorthUnlocked
+                        ? LocalizationDB.Tr("Нужен допуск к лифту")
                         : (i == 0 || i == 3) && !gsm.WestUnlocked
-                            ? LocalizationDB.T("Запад закрыт", "West wing locked", "西翼未开放") : "";
+                            ? LocalizationDB.Tr("Запад закрыт") : "";
                     int seconds = job.DurationSeconds;
                     int payout = gsm ? gsm.ContractRewardNow(i) : job.BaseReward;
-                    reward.text = completed ? "" : $"+${payout}     {seconds / 60}:{seconds % 60:00}     {warning}";
+                    reward.text = completed ? "" : $"+${payout}   {seconds / 60}:{seconds % 60:00}";
                 }
             }
         }
