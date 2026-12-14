@@ -1245,7 +1245,7 @@ namespace HowToVibeCoder.QA
                 LocalizationDB.SetLanguage(LocalizationDB.LangRu);
                 _report.entryChecks.Add("lift status RU EN ZH");
                 var atDesk = new Vector3(0f, .05f, 12f);
-                foreach (bool tried in new[] { true, false })
+                foreach (var (tried, prepaid) in new[] { (true, false), (false, true), (false, false) })
                 {
                     if (!tried)
                     {
@@ -1276,7 +1276,7 @@ namespace HowToVibeCoder.QA
                         AimPlayerAt(PlayerFPSController.Instance, atDesk, frog.GetComponent<Collider>().bounds.center);
                         yield return null;
                         yield return null;
-                        yield return CaptureFrame("f1_early_frog.png", GameScreen.Playing);
+                        yield return CaptureFrame(prepaid ? "f1_prepaid_frog.png" : "f1_early_frog.png", GameScreen.Playing);
                         yield return PressE(frog);
                         EntryCheck(!BugFrogManager.Instance.HasDeskFrog && GameStateManager.Instance.PocketFrogPayout == 1 &&
                             !GameStateManager.Instance.MetVeronika, "early E did not catch one frog before HR");
@@ -1285,6 +1285,57 @@ namespace HowToVibeCoder.QA
                         yield return null;
                         yield return ReloadEntry(legacy: true);
                         booth = Require(VeronikaBoothController.Instance, "Legacy reception");
+                        if (prepaid)
+                        {
+                            var terminal = Require(GameObject.Find("Bug_Tracker_Terminal"), "Bug tracker").GetComponent<InteractableStation>();
+                            var counter = terminal.GetComponent<Collider>().bounds.center;
+                            AimPlayerAt(PlayerFPSController.Instance, new Vector3(counter.x, .05f, counter.z - 1.5f), counter);
+                            yield return null;
+                            yield return null;
+                            yield return PressE(terminal);
+                            var paid = GameStateManager.Instance;
+                            EntryCheck(!paid.MetVeronika && paid.Cash == 1 && paid.TotalEarned == 1 &&
+                                paid.PocketFrogCount == 0 && paid.Onboarding == OnboardingStep.BuyNet,
+                                "early tracker failed to settle one frog");
+                            yield return ReloadEntry();
+                            AimPlayerAt(PlayerFPSController.Instance, atDesk, face);
+                            yield return null;
+                            yield return null;
+                            booth = Require(VeronikaBoothController.Instance, "Prepaid reception");
+                            yield return PressE(booth);
+                            yield return PressE(booth);
+                            AimPlayerAt(PlayerFPSController.Instance, new Vector3(0f, .05f, 9f), Vector3.back);
+                            yield return null;
+                            yield return null;
+                            EntryCheck(booth.ExplainingLift && !ReferenceEquals(PlayerFPSController.Instance.CurrentInteractable, booth),
+                                "expected to leave during the briefing");
+                            yield return CaptureFrame("f1_leave_briefing.png", GameScreen.Playing);
+                            yield return ReloadEntry();
+                            paid = GameStateManager.Instance;
+                            booth = Require(VeronikaBoothController.Instance, "Interrupted reception");
+                            EntryCheck(!booth.ExplainingLift && !paid.NeedsTrackerVisit && !BugFrogManager.Instance.HasDeskFrog &&
+                                paid.GetCurrentObjectiveText().Contains("магазин") && paid.Cash == 1 && paid.TotalEarned == 1,
+                                "Continue lost the grant objective or repeated the catch");
+                            yield return CaptureFrame("f1_prepaid_continue.png", GameScreen.Playing);
+                            for (int visit = 0; visit < 2; visit++)
+                            {
+                                AimPlayerAt(PlayerFPSController.Instance, atDesk, face);
+                                yield return null;
+                                yield return null;
+                                yield return PressE(VeronikaBoothController.Instance);
+                                paid = GameStateManager.Instance;
+                                int grant = EconomyProgressionConfig.MicroGrantFloor1Amount;
+                                EntryCheck(paid.CurrentScreen == GameScreen.Shop && paid.CurrentShopGrant == (visit == 0 ? grant : 0) &&
+                                    paid.Cash == 1 + grant && paid.TotalEarned == 1 && paid.PocketFrogCount == 0 &&
+                                    paid.SuggestedShopItem == 0, "missing or repeated grant, visit " + visit);
+                                if (visit == 0) yield return CaptureFrame("f1_prepaid_grant.png", GameScreen.Shop);
+                                paid.SetScreen(GameScreen.Playing);
+                                yield return null;
+                                if (visit == 0) yield return ReloadEntry();
+                            }
+                            _report.entryChecks.Add("early tracker, skip, walk away, Continue mid-briefing, one dollar and one grant across two visits");
+                            continue;
+                        }
                     }
                     var g = GameStateManager.Instance;
                     EntryCheck(booth.GetPromptText().Contains("Поговорить"), "first visit advertised a shop");
