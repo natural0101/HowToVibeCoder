@@ -41,7 +41,12 @@ namespace HowToVibeCoder.Entities
         {
             Vector3 offset = player - bait;
             offset.y = 0f;
-            return Mathf.Max(0f, SafeBaitDistance - offset.magnitude);
+            // The western doorway frames the first approach. Backing all the way
+            // to coffee puts a wall behind the player and hides the recruit.
+            var game = GameStateManager.Instance;
+            bool tutorial = game && game.TeachingDeskCatch && bait == game.ActiveBaitPosition &&
+                (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive);
+            return Mathf.Max(0f, (tutorial ? 3.65f : SafeBaitDistance) - offset.magnitude);
         }
 
         private const float ArrivalInterval = 6.5f;
@@ -51,6 +56,7 @@ namespace HowToVibeCoder.Entities
         public sealed class SavedCoder
         {
             public int SpeciesIndex;
+            public int OfficeRig;
             public InternDroneCompanion.SavedDelivery Delivery;
             public CoderAIState State;
             public Vector3 Position;
@@ -70,6 +76,7 @@ namespace HowToVibeCoder.Entities
             {
                 var npc = npcs[i];
                 saved[i] = new SavedCoder { SpeciesIndex = npc.SpeciesIndex, State = npc.State,
+                    OfficeRig = npc.LocalHirePose ? npc.OfficeRig : 0,
                     Position = npc.transform.position, Rotation = npc.transform.rotation,
                     Delivery = InternDroneCompanion.Instance ? InternDroneCompanion.Instance.CaptureDelivery(npc) : default,
                     Health = npc.Health, Ego = npc.Ego, Shiny = npc.IsShiny,
@@ -131,7 +138,9 @@ namespace HowToVibeCoder.Entities
                 var npc = new GameObject(data.BossRogue ? "RogueCoder" : "VibeCoder_Restored").AddComponent<VibeCoderNPC>();
                 var location = data.State == CoderAIState.Carried || data.State == CoderAIState.SeatedAtDesk
                     ? data.Position : SupportedPosition(data.Position);
-                npc.Initialize(data.SpeciesIndex, location, data.Guru, data.Enforcer, data.Shiny);
+                npc.Initialize(data.SpeciesIndex, location, data.Guru, data.Enforcer, data.Shiny,
+                    gsm.CurrentFloor == 1 && (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive)
+                        ? data.OfficeRig : 0);
                 npc.transform.SetPositionAndRotation(location, data.Rotation);
                 FloorThreatDirector.InitializeThreatHealth(npc);
                 npc.Health = Mathf.Clamp(data.Health, 1f, npc.MaxHealth);
@@ -359,7 +368,7 @@ namespace HowToVibeCoder.Entities
             _lastBaitRemaining = gsm.FreeWifiBaitTimer;
             _lastBaitPosition = gsm.ActiveBaitPosition;
 
-            // Coders only emerge from doors once the player steps back to a safe ambush distance (>= 7.5m from bait).
+            // Both the objective and arrivals use the same retreat threshold.
             var player = PlayerFPSController.Instance;
             if (!player) return;
             if (RetreatRemaining(player.transform.position, gsm.ActiveBaitPosition) > 0f)

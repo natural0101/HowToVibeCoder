@@ -63,23 +63,36 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("f1_dock_active.png", GameScreen.Playing);
             _report.entryChecks.Add(rows + " seated forms, vacant hire station and small Wi-Fi dock");
 
-            AimPlayerAt(player, new Vector3(-4.14f, .05f, 6.83f), top);
+            EntryCheck(VibeCoderManager.Instance.ActiveCoders.Count == 0, "arrival without stepping back");
+            float retreat = Time.time;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.S));
+            while (VibeCoderManager.Instance.ActiveCoders.Count == 0 && Time.time - retreat < 3f) yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            EntryCheck(Vector3.Distance(player.transform.position, dock) < 4.5f &&
+                VibeCoderManager.Instance.ActiveCoders.Count == 1, "retreat blocked before the first arrival");
             float start = Time.time;
             var coders = VibeCoderManager.Instance.ActiveCoders;
-            while (coders.Count == 0 && Time.time - start < 4f) yield return null;
-            EntryCheck(coders.Count == 1, "expected one west arrival");
             var hire = coders[0];
-            float moved = 0f, slowest = float.MaxValue;
+            var joints = hire.VisualRoot.GetComponentsInChildren<Transform>(true);
+            Transform Joint(string name) => Require(Array.Find(joints, t => t.name == name), name);
+            var left = Joint("foot_l");
+            var right = Joint("foot_r");
+            float moved = 0f, slowest = float.MaxValue, floating = 0f;
             while (Time.time - start < 4.2f)
             {
                 Vector3 before = hire.transform.position;
                 yield return null;
                 float step = Vector3.Distance(hire.transform.position, before);
                 moved += step;
+                // The old sprint held both ankles high for most of each stride.
+                if (Mathf.Min(left.position.y, right.position.y) > hire.transform.position.y + .24f)
+                    floating += Time.deltaTime;
                 if (step > .0001f && Time.deltaTime > 0 && Vector3.Distance(hire.transform.position, dock) < 2.2f)
                     slowest = Mathf.Min(slowest, step / Time.deltaTime);
             }
-            EntryCheck(hire.State == CoderAIState.LuredAtBait && moved > 2f && slowest < 1.5f &&
+            EntryCheck(floating < .15f, "first hire floated above the aisle");
+            EntryCheck(hire.State == CoderAIState.LuredAtBait && moved > 2f && slowest < .8f &&
                 Vector3.Distance(hire.transform.position, dock) < 1.85f, "hire did not brake at the beacon");
             var seat = Require(desk.transform.Find(InteractableStation.WorkSeat), "Seat anchor");
             var seatStart = seat.position;
@@ -109,30 +122,53 @@ namespace HowToVibeCoder.QA
             EntryCheck(game.CarriedCoder == hire && hire.State == CoderAIState.Carried, "pickup failed");
             yield return WatchHandoff(hire, "pickup");
             yield return View("walking_hire", new Vector3(-12.2f, 0f, 7f), new Vector3(-14.5f, 1.66f, 5.5f));
-            int species = hire.SpeciesIndex;
+            bool shiny = hire.IsShiny;
+            CheckCarryMarkers(hire, false);
+            int species = hire.SpeciesIndex, rig = hire.OfficeRig;
             int beforeLoad = game.Cash;
             int scene = game.gameObject.scene.handle;
-            EntryCheck(GameSaveSystem.SaveNow() && GameSaveSystem.LoadNow(), "cannot save a carried hire");
+            EntryCheck(GameSaveSystem.SaveNow(), "cannot save a carried hire");
+            yield return WatchRelease(keyboard, player, hire);
+            EntryCheck(GameSaveSystem.LoadNow(), "cannot restore the shoulder checkpoint");
             yield return WaitForEntryScene(scene);
             game = GameStateManager.Instance;
             player = PlayerFPSController.Instance;
             desk = Require(GameObject.Find("GalleyDesk_0"), "Restored seat").GetComponent<InteractableStation>();
             hire = Require(game.CarriedCoder as VibeCoderNPC, "Restored hire");
             yield return new WaitForEndOfFrame();
-            EntryCheck(hire.State == CoderAIState.Carried && hire.SpeciesIndex == species &&
-                hire.VisualRoot.localScale == Vector3.one && game.Cash == beforeLoad &&
+            EntryCheck(hire.State == CoderAIState.Carried && hire.SpeciesIndex == species && rig > 0 && hire.OfficeRig == rig &&
+                hire.IsShiny == shiny && hire.VisualRoot.localScale == Vector3.one && game.Cash == beforeLoad &&
                 !desk.IsOccupied && game.SeatedCodersCount == 0 &&
                 Vector3.Distance(hire.VisualRoot.position + hire.VisualRoot.up, player.PlayerCamera.transform.position) < 1f,
                 "load lost the shoulder pose or paid in advance");
+            CheckCarryMarkers(hire, false);
             _report.entryChecks.Add("Continue while carrying preserved the unpaid hire at full scale");
-            yield return View("seat_offer", desk.transform.TransformPoint(new Vector3(1.35f, 0, -1.25f)),
-                desk.transform.position + Vector3.up * .76f);
+            AimPlayerAt(player, new Vector3(-10.8f, .05f, 6.17f), desk.transform.position + Vector3.up * .83f);
+            yield return WaitSeconds(.2f);
+            EntryCheck(!ReferenceEquals(player.CurrentInteractable, desk), "offered a seat across the aisle");
+            var approach = player.transform.position;
+            float walk = Time.time;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+            while (!ReferenceEquals(player.CurrentInteractable, desk) && Time.time - walk < 2f)
+                yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            EntryCheck(Vector3.Distance(approach, player.transform.position) > 1f &&
+                Vector3.Distance(desk.SeatPosition, player.transform.position) < 2.25f,
+                "could not carry the hire to the chair");
+            yield return CaptureFrame("f1_seat_offer.png", GameScreen.Playing);
             int cash = game.Cash;
             yield return pressE(desk);
             EntryCheck(!game.CarriedCoder && desk.IsOccupied && game.SeatedCodersCount == 1 &&
                 hire.State == CoderAIState.SeatedAtDesk && game.Cash == cash + InteractableStation.SeatingBonus,
                 "hire was lost or paid twice");
             yield return WatchHandoff(hire, "placement");
+            joints = hire.VisualRoot.GetComponentsInChildren<Transform>(true);
+            var keys = desk.transform.Find("f1_keyboard_75").position;
+            EntryCheck(Vector3.Distance(Joint("index_04_leaf_l").position, keys) < .20f &&
+                Vector3.Distance(Joint("index_04_leaf_r").position, keys) < .40f &&
+                Joint("foot_l").position.y < .21f && Joint("foot_r").position.y < .21f,
+                "seated hire lost the keyboard or the floor");
             _report.entryChecks.Add("braking, three real net swings, full-scale pickup and single paid seat");
 
             AimPlayerAt(player, new Vector3(-5f, .05f, 7.1f), new Vector3(-7f, 0, 7.1f));
@@ -148,6 +184,9 @@ namespace HowToVibeCoder.QA
             EntryCheck(GameSaveSystem.SaveNow() && GameSaveSystem.LoadNow(), "cannot save placement");
             yield return WaitForEntryScene(previous);
             game = GameStateManager.Instance;
+            var seated = Array.Find(FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None),
+                c => c.State == CoderAIState.SeatedAtDesk);
+            EntryCheck(seated && seated.IsShiny == shiny && seated.OfficeRig == rig && seated.SpeciesIndex == species, "Continue changed the seated employee");
             var radio = Require(GameObject.Find("DeployedWifiBaitProp"), "Restored pocket beacon");
             var model = Require(radio.GetComponentInChildren<MeshRenderer>(), "Radio mesh");
             EntryCheck(model.bounds.size.magnitude < .36f && Vector3.Distance(radio.transform.position, placed) < .02f &&
@@ -156,6 +195,43 @@ namespace HowToVibeCoder.QA
                 GameObject.Find("GalleyDesk_0").GetComponent<InteractableStation>().IsOccupied,
                 "load lost the seat or deployed a laptop");
             _report.entryChecks.Add("portable beacon and occupied workstation survived Continue");
+        }
+
+        private void CheckCarryMarkers(VibeCoderNPC hire, bool visible)
+        {
+            if (!hire.IsShiny) return;
+            EntryCheck(!hire.transform.Find("ShinyBeaconHalo"), "rarity orbit crosses the crouched face");
+            foreach (string marker in new[] { "Status", "ShinySparkleParticles", "ShinyAuraRing" })
+                EntryCheck(Require(hire.transform.Find(marker), marker).gameObject.activeSelf == visible,
+                    "incorrect rarity marker during shoulder transfer: " + marker);
+        }
+
+        private IEnumerator WatchRelease(Keyboard keyboard, PlayerFPSController player, VibeCoderNPC hire)
+        {
+            var spot = new Vector3(-10.78f, .05f, 6.17f);
+            AimPlayerAt(player, spot, spot + Vector3.forward * 9f + Vector3.up * 1.05f);
+            yield return WaitSeconds(.3f);
+            var body = hire.VisualRoot;
+            var previous = body.position + body.up;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.F));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            EntryCheck(hire.IsThrown && !GameStateManager.Instance.CarriedCoder, "F missed the release");
+            float start = Time.time;
+            do
+            {
+                yield return new WaitForEndOfFrame();
+                CheckCarryMarkers(hire, !hire.IsThrown);
+                var centre = body.position + body.up;
+                EntryCheck(centre.y > .55f && Vector3.Distance(previous, centre) < .1f + Time.deltaTime * 22f &&
+                    (!hire.IsThrown || !hire.CanInteract()), "release snapped, sank or offered a mid-air solo pickup");
+                previous = centre;
+            } while (hire.IsThrown && Time.time - start < 3f);
+            EntryCheck(!hire.IsThrown && hire.CanInteract() &&
+                Vector3.Distance(hire.transform.position, spot) > 4f, "hire did not land back in the aisle");
+            yield return WaitSeconds(.45f);
+            yield return CaptureFrame("f1_landing.png", GameScreen.Playing);
+            _report.entryChecks.Add("shoulder release, continuous flight and grounded recovery");
         }
 
         private IEnumerator WatchHandoff(VibeCoderNPC hire, string step)

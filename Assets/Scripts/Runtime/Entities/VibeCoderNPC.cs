@@ -191,6 +191,7 @@ namespace HowToVibeCoder.Entities
         private float _walkPhase;
         private bool _isMovingThisFrame;
         private Animation _aaaAnimation;
+        private AnimationState _officeWalk;
         private string _lastAaaClipKeyword;
         private Transform _attentionHead;
         private Quaternion _headFacingAtRest;
@@ -234,7 +235,11 @@ namespace HowToVibeCoder.Entities
             "proj_taser_dart"
         };
 
-        public void Initialize(int speciesIdx, Vector3 spawnPos, bool guru = false, bool enforcer = false, bool isShiny = false)
+        // Appearance is not identity: a fresh NetId is assigned whenever a save is loaded.
+        // Zero is the legacy/unspecified value, not one of the two authored rigs.
+        internal int OfficeRig { get; private set; }
+
+        public void Initialize(int speciesIdx, Vector3 spawnPos, bool guru = false, bool enforcer = false, bool isShiny = false, int officeRig = 0)
         {
             if (NetId <= 0)
             {
@@ -285,7 +290,7 @@ namespace HowToVibeCoder.Entities
             _juniorStumbleCooldown = UnityEngine.Random.Range(2.4f, 3.8f);
             _juniorBaitBubbleCooldown = UnityEngine.Random.Range(1.5f, 3.0f);
 
-            BuildVisualModel();
+            BuildVisualModel(officeRig);
             CacheVisualMaterials();
             PickNextPatrolPoint();
             if (guru || enforcer)
@@ -497,8 +502,7 @@ namespace HowToVibeCoder.Entities
             lr.useWorldSpace = false;
             lr.loop = true;
             lr.positionCount = segs;
-            lr.startWidth = 0.12f;
-            lr.endWidth = 0.12f;
+            lr.startWidth = lr.endWidth = LocalHirePose ? .022f : .12f;
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             lr.receiveShadows = false;
             for (int i = 0; i < segs; i++)
@@ -507,6 +511,9 @@ namespace HowToVibeCoder.Entities
                 lr.SetPosition(i, new Vector3(Mathf.Cos(ang) * 0.82f, 0f, Mathf.Sin(ang) * 0.82f));
             }
             _shinyAuraRing = ringGo;
+            // Keep the rare hire readable at net distance. An orbit at 1.35 m
+            // crosses the face as the knees bend and covers the aiming point.
+            if (LocalHirePose) return;
 
             // Orbiting upper golden-neon halo ring around torso/head for long-distance silhouette visibility
             var haloGo = new GameObject("ShinyBeaconHalo");
@@ -542,7 +549,8 @@ namespace HowToVibeCoder.Entities
             main.duration = 2.0f;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.95f, 1.55f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.12f, 0.30f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.09f, 0.18f);
+            main.startSize = LocalHirePose ? new ParticleSystem.MinMaxCurve(.045f, .09f)
+                : new ParticleSystem.MinMaxCurve(.09f, .18f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.96f, 0.56f, 1f), new Color(1f, 0.78f, 0.16f, 1f));
             main.maxParticles = 52;
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
@@ -550,7 +558,7 @@ namespace HowToVibeCoder.Entities
 
             var emission = _shinySparkles.emission;
             emission.enabled = true;
-            emission.rateOverTime = 26f;
+            emission.rateOverTime = LocalHirePose ? 12f : 26f;
 
             var shape = _shinySparkles.shape;
             shape.enabled = true;
@@ -640,23 +648,21 @@ namespace HowToVibeCoder.Entities
             return _cachedStarSparkleMat;
         }
 
-        private void UpdateMaterialFeedback()
+        private void UpdateRarityBeacon(float shinyWave, bool hideCarryFx)
         {
-            if (_visualMaterials.Count == 0 && _shinyLight == null && _shinyAuraRing == null) return;
-
-            float flashT = _hitFlashTimer > 0f ? Mathf.Clamp01(_hitFlashTimer / HitFlashDuration) : 0f;
-            float shinyWave = Mathf.Sin(Time.time * 3.8f + SpeciesIndex);
-            float shinyPulse = IsShiny ? (0.85f + 0.35f * shinyWave) : 0f;
-
             // The moving recruit needs a beacon. At a desk the orbit cuts through
             // the face and both screens; the badge and gold finish identify the worker.
             bool seated = State == CoderAIState.SeatedAtDesk;
-            bool beacon = !seated && State != CoderAIState.Carried;
-            if (_shinySparkles && _shinySparkles.gameObject.activeSelf != !seated)
-                _shinySparkles.gameObject.SetActive(!seated);
+            // On the shoulder the HUD already identifies rarity. A world-space
+            // label and particles at this distance obscure the seat and the reticle.
+            bool sparkle = !seated && !hideCarryFx;
+            bool beacon = sparkle && State != CoderAIState.Carried;
+            if (_shinySparkles && _shinySparkles.gameObject.activeSelf != sparkle)
+                _shinySparkles.gameObject.SetActive(sparkle);
             if (_shinyLight != null)
             {
-                float stateScale = State == CoderAIState.Carried ? 0.35f : (seated ? 0.12f : 1.0f);
+                float stateScale = hideCarryFx ? .08f : State == CoderAIState.Carried ? .35f :
+                    seated ? .12f : LocalHirePose ? .32f : 1f;
                 _shinyLight.intensity = (3.2f + 0.65f * shinyWave) * stateScale;
             }
 
@@ -680,6 +686,17 @@ namespace HowToVibeCoder.Entities
                     _shinyBeaconHalo.transform.localPosition = new Vector3(0f, 1.32f + 0.10f * shinyWave, 0f);
                 }
             }
+        }
+
+        private void UpdateMaterialFeedback()
+        {
+            if (_visualMaterials.Count == 0 && _shinyLight == null && _shinyAuraRing == null) return;
+
+            float flashT = _hitFlashTimer > 0f ? Mathf.Clamp01(_hitFlashTimer / HitFlashDuration) : 0f;
+            float shinyWave = Mathf.Sin(Time.time * 3.8f + SpeciesIndex);
+            float shinyPulse = IsShiny ? (0.85f + 0.35f * shinyWave) : 0f;
+
+            if (IsShiny && !LocalHirePose) UpdateRarityBeacon(shinyWave, false);
 
             if (!IsShiny && flashT <= 0f && !_hitFlashActive) return;
 
@@ -731,8 +748,15 @@ namespace HowToVibeCoder.Entities
 
         private void LateUpdate()
         {
-            OrientBadgeToCamera();
             var gsm = GameStateManager.Instance;
+            if (IsShiny && LocalHirePose)
+            {
+                // Sample after input, including the frame that changes ownership.
+                bool hide = gsm.CarriedCoder == this || _shoulderFlight;
+                if (_badge && _badge.gameObject.activeSelf == hide) _badge.gameObject.SetActive(!hide);
+                UpdateRarityBeacon(Mathf.Sin(Time.time * 3.8f + SpeciesIndex), hide);
+            }
+            OrientBadgeToCamera();
             bool seated = State == CoderAIState.SeatedAtDesk;
             if (seated != _wasSeated)
             {
@@ -751,7 +775,8 @@ namespace HowToVibeCoder.Entities
                 ApplyDistractionGaze(gsm);
             if (gsm && gsm.CurrentScreen == GameScreen.Playing && LocalHirePose)
             {
-                if (State == CoderAIState.Subdued && !IsThrown) LowerIntoCrouch();
+                if (IsThrown && _shoulderFlight) PoseShoulderFlight();
+                else if (State == CoderAIState.Subdued && !IsThrown) LowerIntoCrouch();
                 if (seated) BlendHandoff(.09f);
             }
             if (_isWindingUpThrow && State == CoderAIState.Combat &&
@@ -904,7 +929,7 @@ namespace HowToVibeCoder.Entities
             middle.rotation = Quaternion.FromToRotation(tip.position - middle.position, lowerDirection) * middle.rotation;
         }
 
-        private void BuildVisualModel()
+        private void BuildVisualModel(int officeRig)
         {
             if (VisualRoot == null)
             {
@@ -915,7 +940,8 @@ namespace HowToVibeCoder.Entities
 
             if (VisualRoot.childCount == 0)
             {
-                bool preferVariant2 = (NetId % 2 == 0) || (SpeciesIndex % 2 == 1);
+                bool preferVariant2 = officeRig is 1 or 2 ? officeRig == 2 :
+                    (NetId % 2 == 0) || (SpeciesIndex % 2 == 1);
                 string aaaName = preferVariant2 ? "f1_char_vibecoder_v2" : "f1_char_vibecoder";
                 GameObject aaaCoder = RuntimeModelLoader.TryInstantiateModel("Floor1_AAA", aaaName, VisualRoot);
                 if (aaaCoder == null && preferVariant2)
@@ -925,12 +951,14 @@ namespace HowToVibeCoder.Entities
                 }
                 if (aaaCoder != null)
                 {
+                    OfficeRig = aaaName == "f1_char_vibecoder_v2" ? 2 : 1;
                     foreach (var c in aaaCoder.GetComponentsInChildren<Collider>(true))
                     {
                         if (Application.isPlaying) Destroy(c);
                         else DestroyImmediate(c);
                     }
                     _aaaAnimation = aaaCoder.GetComponentInChildren<Animation>(true);
+                    if (LocalHirePose) _officeWalk = _aaaAnimation["walk_loop_fit"];
                     _lastAaaClipKeyword = null;
                     float initSample = (SpeciesIndex * 0.27f) % 1.0f;
                     AaaGlbMeshFixer.SampleAnimationForShowcase(aaaCoder, "idle|stand|breath", initSample, regroundY: false);
@@ -1447,10 +1475,18 @@ namespace HowToVibeCoder.Entities
             {
                 // Both glTF rigs have an idle, a walk and a jog, but no kneel clip.
                 // Repeating the chest-hit clip makes the recruit flinch forever.
-                if (State == CoderAIState.Subdued || State == CoderAIState.Carried) return "idle|stand";
+                // "idle" alone matches the talking take first, even on the shoulder.
+                const string rest = "idle_loop|stand|idle";
+                if (State == CoderAIState.Subdued || State == CoderAIState.Carried ||
+                    State == CoderAIState.SeatedAtDesk) return rest;
                 if (_isMovingThisFrame && _currentMoveSpeed > 2.1f) return "jog|run|walk";
-                if (_isMovingThisFrame && _currentMoveSpeed > .22f) return "walk|jog";
-                if (State == CoderAIState.LuredAtBait || State == CoderAIState.Fleeing) return "idle|stand";
+                if (_isMovingThisFrame && _currentMoveSpeed > .38f)
+                {
+                    // Both rigs cover roughly 1.3 m in their 1.33 s walking cycle.
+                    if (_officeWalk != null) _officeWalk.speed = Mathf.Clamp(_currentMoveSpeed, .68f, 1.62f);
+                    return "walk|jog";
+                }
+                if (State == CoderAIState.LuredAtBait || State == CoderAIState.Fleeing) return rest;
             }
             if (State == CoderAIState.Subdued) return "stun|hit|dizzy|crouch|kneel|idle";
             if (State == CoderAIState.SeatedAtDesk) return "sit|type|idle";
@@ -1570,7 +1606,14 @@ namespace HowToVibeCoder.Entities
             {
                 float speed = MoveSpeed * .95f;
                 // Brake over the final stride instead of dropping full speed in one frame.
-                if (LocalHirePose) speed *= Mathf.SmoothStep(.07f, 1f, (d - 1.75f) / 1.12f);
+                if (LocalHirePose)
+                {
+                    // The first doorway is only a few strides away. Walk to the
+                    // beacon instead of playing a sprint between two abrupt stops.
+                    speed = gsm.TeachingDeskCatch
+                        ? 1.52f * Mathf.SmoothStep(.16f, 1f, (d - 1.75f) / .68f)
+                        : speed * Mathf.SmoothStep(.07f, 1f, (d - 1.75f) / 1.12f);
+                }
                 MoveToward(baitPos, speed, dt);
             }
             else
@@ -2398,6 +2441,7 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void LaunchThrown(Vector3 origin, Vector3 velocity)
         {
+            BeginShoulderFlight(origin, velocity);
             _onShoulder = false;
             _handoffDuration = _crouchAge = 0f;
             ClearActiveClassBuffs();
@@ -2499,11 +2543,12 @@ namespace HowToVibeCoder.Entities
             }
 
             transform.position = nextPos;
-            transform.Rotate(_thrownSpinDeg * dt, Space.Self);
+            if (!_shoulderFlight) transform.Rotate(_thrownSpinDeg * dt, Space.Self);
         }
 
         private void LandFromThrown(Vector3 landPos)
         {
+            _shoulderFlight = false;
             IsThrown = false;
             _thrownVelocity = Vector3.zero;
             State = CoderAIState.Subdued;
@@ -2808,7 +2853,7 @@ namespace HowToVibeCoder.Entities
         public bool CanInteract()
         {
             var gsm = GameStateManager.Instance;
-            return gsm != null && gsm.CarriedCoder == null &&
+            return gsm != null && gsm.CarriedCoder == null && !(IsThrown && _shoulderFlight) &&
                 (State == CoderAIState.Subdued || (State == CoderAIState.SeatedAtDesk && IsSlacking));
         }
 

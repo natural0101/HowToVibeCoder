@@ -1606,12 +1606,17 @@ namespace HowToVibeCoder.Core
 
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             bool available = false;
-            bool subdued = false;
+            bool subdued = false, airborne = false;
             bool nearBeacon = false, approachingBeacon = false;
             for (int i = 0; coders != null && i < coders.Count; i++)
             {
                 var coder = coders[i];
                 if (!coder || coder.State == CoderAIState.SeatedAtDesk || coder.State == CoderAIState.Carried) continue;
+                if (coder.IsThrown && coder.LocalHirePose)
+                {
+                    airborne = true;
+                    continue;
+                }
                 if (coder.State == CoderAIState.Subdued && !coder.IsThrown)
                 {
                     if (FulfillsHire(coder.Species, true))
@@ -1629,6 +1634,9 @@ namespace HowToVibeCoder.Core
             if (subdued)
                 return LocalizationDB.T("Подойди к оглушённому кодеру и возьми его [E].",
                     "Approach the stunned coder and pick them up [E].", "靠近被击晕的程序员，按 [E] 抱起。");
+            if (airborne && !available)
+                return LocalizationDB.T("Подбери кодера после приземления [E].",
+                    "Pick up the coder after landing [E].", "等程序员落地后再抱起 [E]。");
             bool guru = handled && !HasElevatorKeycard && !HasGuruAccessChip &&
                 FloorThreatDirector.Instance && FloorThreatDirector.Instance.Guru;
             int withChip = guru ? EconomyProgressionConfig.GetKeycardPrice(true,
@@ -1649,6 +1657,10 @@ namespace HowToVibeCoder.Core
                 {
                     // Round up: the last step must never read "0 m" before the spawn.
                     int metres = Mathf.CeilToInt(gap);
+                    if (TeachingDeskCatch && (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive))
+                        return string.Format(LocalizationDB.T("Wi-Fi включён. Отойди ещё на {0} м.\nСмотри на маячок из дверей.",
+                            "Wi-Fi is on. Step back {0} m.\nWatch the beacon from the doorway.",
+                            "Wi-Fi 已开启。再后退 {0} 米。\n从门口观察信标。"), metres);
                     return string.Format(ActiveBaitOrigin == WifiBaitOrigin.Desk
                         ? LocalizationDB.T("Wi-Fi включён. Отойди к кофе ещё на {0} м,\nчтобы кодер вышел к маячку.",
                             "Wi-Fi is on. Back up {0} m toward the coffee bar\nto draw a coder to the beacon.",

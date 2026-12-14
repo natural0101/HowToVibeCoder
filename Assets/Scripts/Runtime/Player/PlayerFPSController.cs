@@ -761,6 +761,15 @@ namespace HowToVibeCoder.Player
                 var interactable = hit.collider.GetComponentInParent<IInteractable>();
                 if (interactable != null && interactable.CanInteract())
                 {
+                    // The station ray can touch a monitor across the aisle, several metres
+                    // from the seat itself. Keep its vacancy sign but only offer a nearby handoff.
+                    if (interactable is InteractableStation { Kind: StationKind.GalleyWorkstation } desk &&
+                        GameStateManager.Instance.CarriedCoder is VibeCoderNPC hire && hire.LocalHirePose &&
+                        (desk.SeatPosition - transform.position).sqrMagnitude > 2.2f * 2.2f)
+                    {
+                        ClearInteraction();
+                        return;
+                    }
                     // Resolve aim, eligibility and input every frame. Only throttle rebuilding HUD strings.
                     bool refresh = interactable != CurrentInteractable || _promptLanguage != LocalizationDB.CurrentLanguage
                         || Time.unscaledTime >= _nextPromptRefresh;
@@ -977,13 +986,17 @@ namespace HowToVibeCoder.Player
                 carried.LaunchThrown(throwOrigin, throwVelocity);
                 LanCoopSession.Instance?.BroadcastCoderThrow(carried.NetId, throwOrigin, throwVelocity);
                 WeaponSystem.Instance?.RestoreWeaponAfterCarry();
-                StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.85f, 1.32f);
-                StudioAudioSystem.Instance?.PlaySfx("land_thud", 0.55f, 1.25f);
+                if (!carried.LocalHirePose)
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.85f, 1.32f);
+                    StudioAudioSystem.Instance?.PlaySfx("land_thud", 0.55f, 1.25f);
+                }
                 AddRecoil(1.1f, 0f);
                 AddFovKick(1.4f);
-                gsm.RequestBanner(
-                    LocalizationDB.T("Бросок кадра! Напарник, лови!", "Coder tossed! Catch, partner!", "投出程序员！队友接住！"),
-                    2.4f);
+                if (!carried.LocalHirePose)
+                    gsm.RequestBanner(
+                        LocalizationDB.T("Бросок кадра! Напарник, лови!", "Coder tossed! Catch, partner!", "投出程序员！队友接住！"),
+                        2.4f);
             }
 
             // [G] Deploy Free Wi-Fi Bait at player's forward floor position

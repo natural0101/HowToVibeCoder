@@ -80,6 +80,44 @@ namespace HowToVibeCoder.Entities
             BlendHandoff(.11f);
         }
 
+        private bool _shoulderFlight;
+        private Vector3 _releaseOffset;
+        private Quaternion _releaseTurn;
+        private float _releaseTime;
+
+        private void BeginShoulderFlight(Vector3 origin, Vector3 velocity)
+        {
+            _shoulderFlight = State == CoderAIState.Carried && LocalHirePose;
+            if (!_shoulderFlight) return;
+            _handoffCentre = VisualRoot.position + VisualRoot.up * BodyCentre;
+            _releaseTurn = VisualRoot.rotation;
+            Vector3 flat = Vector3.ProjectOnPlane(velocity, Vector3.up);
+            transform.rotation = flat.sqrMagnitude > .001f
+                ? Quaternion.LookRotation(flat) : Quaternion.identity;
+            // Keep the normal sweep and wall bounce. Its reference point was a foot,
+            // not a centre of mass: don't spin the whole rig around that point.
+            _releaseOffset = _handoffCentre - origin;
+            float gravity = -ThrownGravity;
+            _releaseTime = Mathf.Max(.12f, (velocity.y + Mathf.Sqrt(velocity.y * velocity.y +
+                2f * gravity * Mathf.Max(.01f, origin.y))) / gravity);
+        }
+
+        private void PoseShoulderFlight()
+        {
+            float t = Mathf.Clamp01(_thrownAge / _releaseTime);
+            float release = Mathf.SmoothStep(0f, 1f, _thrownAge / .18f);
+            // The outside shoulder clears the camera before moving into the aisle.
+            var side = Vector3.Project(_releaseOffset, transform.right);
+            var forward = Vector3.Project(_releaseOffset, transform.forward);
+            float across = Mathf.SmoothStep(0f, 1f, (_thrownAge - .065f) / .24f);
+            Vector3 centre = transform.position + forward * (1f - release) + side * (1f - across);
+            centre.y += Mathf.Lerp(_releaseOffset.y, BodyCentre, t);
+            // Unfold in the air so the shoes, not the head, arrive at floor level.
+            float settle = Mathf.SmoothStep(0f, 1f, t / .95f);
+            var turn = Quaternion.Slerp(_releaseTurn, transform.rotation, settle);
+            VisualRoot.SetPositionAndRotation(centre - turn * Vector3.up * BodyCentre, turn);
+        }
+
         private void LowerIntoCrouch()
         {
             // Recover each authored ankle in standing space before lowering the hips.
