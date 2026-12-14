@@ -1612,7 +1612,7 @@ namespace HowToVibeCoder.Core
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             bool available = false;
             bool subdued = false, airborne = false;
-            bool nearBeacon = false, approachingBeacon = false;
+            bool nearBeacon = false, approachingBeacon = false, catchInProgress = false;
             for (int i = 0; coders != null && i < coders.Count; i++)
             {
                 var coder = coders[i];
@@ -1635,6 +1635,11 @@ namespace HowToVibeCoder.Core
                     if ((coder.transform.position - ActiveBaitPosition).sqrMagnitude <= 9f) nearBeacon = true;
                     else approachingBeacon = true;
                 }
+                // A hit makes the first hire leave the lure. Another hire still
+                // walking in must not turn a live catch back into a wait prompt.
+                else if (coder.Ego < 100f && coder.LocalHirePose &&
+                    (coder.State == CoderAIState.Fleeing || coder.State == CoderAIState.Combat))
+                    catchInProgress = true;
             }
             if (subdued)
                 return LocalizationDB.T("Подойди к оглушённому кодеру и возьми его [E].",
@@ -1651,7 +1656,7 @@ namespace HowToVibeCoder.Core
             if (CanSuggestBoard)
                 return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПодработка на доске слева от HR [E].",
                     "You need ${0} more for the pass.\nOptional jobs left of HR [E].", "通行证还差 ${0}。\n人事部左侧的公告板上有兼职 [E]。"), CurrentKeycardPrice - Cash);
-            if (TeachingFirstCatch && approachingBeacon && !nearBeacon)
+            if (TeachingFirstCatch && approachingBeacon && !nearBeacon && !catchInProgress)
                 return LocalizationDB.T("Следи за маячком.\nДай кодеру подойти к нему.",
                     "Watch the beacon.\nLet the coder come to it.", "看着信标。\n等程序员走过去。");
             if (!available && FreeWifiBaitActive)
@@ -1725,6 +1730,9 @@ namespace HowToVibeCoder.Core
                 if (!gear || gear.EquippedWeapon != WeaponType.CaptureNet)
                     return LocalizationDB.T("Достань сачок [1] и подойди к кодеру.",
                         "Equip your net [1] and approach a coder.", "装备捕网 [1]，靠近程序员。");
+                if (TeachingFirstCatch && catchInProgress)
+                    return LocalizationDB.T("Держись рядом с кодером.\nПродолжай ловить сачком [ЛКМ].",
+                        "Stay close to the coder.\nKeep swinging the net [LMB].", "跟紧程序员。\n继续挥网 [左键]。");
                 return TeachingFirstCatch && nearBeacon
                     ? LocalizationDB.T("Подойди к кодеру у маячка.\nВзмахни сачком несколько раз [ЛКМ].",
                         "Approach the coder by the beacon.\nSwing the net a few times [LMB].", "靠近信标旁的程序员。\n连续挥网几次 [左键]。")

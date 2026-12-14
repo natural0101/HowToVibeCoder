@@ -429,6 +429,10 @@ namespace HowToVibeCoder.Entities
             return false;
         }
 
+        // The central gap, not the west office wall, leads to the upper landing.
+        internal static bool BehindCoffeeWall(Vector3 bait) =>
+            bait.x > -6.8f && bait.x < 1.75f && bait.z > .6f && bait.z < 5.2f;
+
         public VibeCoderNPC SpawnNextCoder()
         {
             var gsm = GameStateManager.Instance;
@@ -452,7 +456,13 @@ namespace HowToVibeCoder.Entities
                     for (int i = 0; i < doorCount; i++)
                     {
                         if (player && (SpawnDoors[i] - player.transform.position).sqrMagnitude < 9f) continue;
-                        float dist = (SpawnDoors[i] - gsm.ActiveBaitPosition).sqrMagnitude;
+                        var bait = gsm.ActiveBaitPosition;
+                        float dist = Vector3.Distance(SpawnDoors[i], bait);
+                        if (i == 2 && BehindCoffeeWall(bait))
+                        {
+                            var gap = new Vector3(0f, 0f, 6f);
+                            dist = Vector3.Distance(SpawnDoors[i], gap) + Vector3.Distance(gap, bait);
+                        }
                         if (dist >= best) continue;
                         best = dist;
                         firstDoor = i;

@@ -789,7 +789,9 @@ namespace HowToVibeCoder.Entities
             {
                 if (IsThrown && _shoulderFlight) PoseShoulderFlight();
                 else if (State == CoderAIState.Subdued && !IsThrown) LowerIntoCrouch();
+                else if (!IsThrown && !seated && State != CoderAIState.Carried) GroundJog();
                 if (seated) BlendHandoff(.09f);
+                else if (!IsThrown && State != CoderAIState.Carried) UpdateSoles();
             }
             if (_isWindingUpThrow && State == CoderAIState.Combat &&
                 (IsEnforcer || IsGuru || Species.Rarity == VibeCoderRarity.Elite))
@@ -992,6 +994,7 @@ namespace HowToVibeCoder.Entities
                         // should use the authored 2.5 s cycle, not one second.
                         if (idle != null)
                         {
+                            BindOfficeJog();
                             idle.speed = 1f;
                             _aaaAnimation.playAutomatically = false;
                         }
@@ -1314,7 +1317,8 @@ namespace HowToVibeCoder.Entities
                 if (!string.Equals(_lastAaaClipKeyword, desiredKeyword, StringComparison.Ordinal) || !_aaaAnimation.isPlaying)
                 {
                     _lastAaaClipKeyword = desiredKeyword;
-                    AaaGlbMeshFixer.EnsureAnimationPlaying(_aaaAnimation.gameObject, desiredKeyword, -1f);
+                    if (!LocalHirePose || !BlendOfficeStride(desiredKeyword))
+                        AaaGlbMeshFixer.EnsureAnimationPlaying(_aaaAnimation.gameObject, desiredKeyword, -1f);
                 }
             }
 
@@ -1504,7 +1508,12 @@ namespace HowToVibeCoder.Entities
                 const string rest = "idle_loop|stand|idle";
                 if (State == CoderAIState.Subdued || State == CoderAIState.Carried ||
                     State == CoderAIState.SeatedAtDesk) return rest;
-                if (_isMovingThisFrame && _currentMoveSpeed > 2.1f) return "jog|run|walk";
+                if (_isMovingThisFrame && _currentMoveSpeed > 2.1f)
+                {
+                    if (_officeJog != null)
+                        _officeJog.speed = Mathf.Clamp(_currentMoveSpeed * _officeJog.length / 1.94f, 1.15f, 1.68f);
+                    return "jog|run|walk";
+                }
                 if (_isMovingThisFrame && _currentMoveSpeed > .38f)
                 {
                     // Both rigs cover roughly 1.3 m in their 1.33 s walking cycle.
@@ -1632,13 +1641,20 @@ namespace HowToVibeCoder.Entities
                 float speed = MoveSpeed * .95f;
                 Vector3 approach = baitPos;
                 bool clearStride = false;
+                bool viaAisle = false;
                 // Brake over the final stride instead of dropping full speed in one frame.
                 if (LocalHirePose)
                 {
+                    float aisleLimit = float.MaxValue;
                     if (d <= 4.2f && TryLureApproach(baitPos, out Vector3 slot))
                     {
                         clearStride = true;
                         approach = slot;
+                    }
+                    else if (TryLureAisle(baitPos, out Vector3 corner, out aisleLimit))
+                    {
+                        viaAisle = true;
+                        approach = corner;
                     }
                     float remaining = clearStride ? Vector3.Distance(transform.position, _lureSlot) - LureInset : d - LureRadius;
                     // Walk the last few strides even when a pocket beacon
@@ -1649,8 +1665,9 @@ namespace HowToVibeCoder.Entities
                         speed = pace * Mathf.SmoothStep(.16f, 1f, remaining / .68f);
                     }
                     else speed *= Mathf.SmoothStep(.07f, 1f, remaining / 1.12f);
+                    if (viaAisle) speed = Mathf.Min(speed, aisleLimit);
                 }
-                MoveToward(approach, speed, dt, clearStride: clearStride);
+                MoveToward(approach, speed, dt, clearStride: clearStride || viaAisle);
             }
             else
             {
@@ -2278,7 +2295,21 @@ namespace HowToVibeCoder.Entities
                 return false;
             int overlaps = Physics.OverlapCapsuleNonAlloc(next + Vector3.up * 0.47f, next + Vector3.up * 1.38f, 0.35f, _movementHits, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < overlaps; i++)
-                if (!_movementHits[i].transform.IsChildOf(transform)) return false;
+            {
+                var other = _movementHits[i];
+                if (other.transform.IsChildOf(transform)) continue;
+                // The frog picked a clear landing before the hire walked
+                // underneath it. Neither can leave if every overlapping
+                // step is rejected. Permit only separating motion.
+                if (other is SphereCollider && LocalHirePose && other.TryGetComponent<BugFrogNPC>(out _))
+                {
+                    Vector3 away = p - other.bounds.center;
+                    away.y = 0f;
+                    if (Vector3.Dot(away, direction) >= -.00001f) continue;
+                    hitNormal = away.normalized;
+                }
+                return false;
+            }
             transform.position = new Vector3(Mathf.Clamp(next.x, -34f, 34f), 0.01f, Mathf.Clamp(next.z, -34f, 18f));
             return true;
         }
