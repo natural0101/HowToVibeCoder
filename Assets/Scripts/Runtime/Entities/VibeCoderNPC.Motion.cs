@@ -208,56 +208,113 @@ namespace HowToVibeCoder.Entities
         private Transform[] _handoffJoints;
         private Quaternion[] _handoffFrom;
         private Vector3 _handoffSide;
+        private Vector3 _pickupOffset;
+        private Quaternion _pickupLean;
+        private float _pickupHeading;
         private const float BodyCentre = .94f;
+        private const float ShoulderPitch = 106f, ShoulderYaw = 9f;
 
-        private void BeginHandoff(float seconds)
+        private void RememberHandoffJoints()
         {
             if (_handoffJoints == null)
             {
+                _deskLeftFoot = FindPart(VisualRoot, "foot_l");
+                _deskRightFoot = FindPart(VisualRoot, "foot_r");
+                _deskLeftHand = FindPart(VisualRoot, "hand_l");
+                _deskRightHand = FindPart(VisualRoot, "hand_r");
                 _handoffJoints = new Transform[8];
                 _handoffFrom = new Quaternion[_handoffJoints.Length];
                 int index = 0;
-                foreach (string part in new[] { "foot_l", "foot_r", "hand_l", "hand_r" })
+                foreach (var end in new[] { _deskLeftFoot, _deskRightFoot, _deskLeftHand, _deskRightHand })
                 {
-                    var end = FindPart(VisualRoot, part);
                     _handoffJoints[index++] = end ? end.parent : null;
                     _handoffJoints[index++] = end && end.parent ? end.parent.parent : null;
                 }
             }
             for (int i = 0; i < _handoffJoints.Length; i++)
                 if (_handoffJoints[i]) _handoffFrom[i] = _handoffJoints[i].localRotation;
+        }
+
+        private void BeginHandoff(float seconds)
+        {
+            RememberHandoffJoints();
             var player = Player.PlayerFPSController.Instance;
             _handoffSide = player ? player.transform.right : Vector3.zero;
             _handoffCentre = VisualRoot.position + VisualRoot.up * BodyCentre;
             _handoffRotation = VisualRoot.rotation;
+            if (!_onShoulder && player)
+            {
+                // Capture before the player can turn. Keep the world pose above for
+                // a release in this very frame, before the first shoulder update.
+                var inverseYaw = Quaternion.AngleAxis(-player.CurrentYaw, Vector3.up);
+                _pickupOffset = inverseYaw * (_handoffCentre - player.transform.position);
+                var facing = inverseYaw * _handoffRotation;
+                var forward = facing * Vector3.forward;
+                float heading = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+                // Unwrap once towards the inside shoulder; turning the view
+                // mid-lift must not reverse a half-finished pivot.
+                _pickupHeading = -60f + Mathf.DeltaAngle(-60f, heading);
+                _pickupLean = Quaternion.AngleAxis(-heading, Vector3.up) * facing;
+            }
             _handoffAge = 0f;
             _handoffDuration = seconds;
         }
 
         // Blend about the body, not the feet: rotating an upright person around the
         // floor anchor sweeps the head through the camera. Never delay logical ownership.
-        private void BlendHandoff(float lift)
+        private float BlendHandoff(float lift, Quaternion yaw = default, float roll = 0f)
         {
-            if (_handoffDuration <= 0f) return;
+            if (_handoffDuration <= 0f) return 1f;
             _handoffAge += Time.deltaTime;
             if (_handoffAge >= _handoffDuration)
             {
                 _handoffDuration = 0f;
-                return;
+                return 1f;
             }
             float t = Mathf.SmoothStep(0f, 1f, _handoffAge / _handoffDuration);
             Vector3 end = VisualRoot.position + VisualRoot.up * BodyCentre;
-            // Lift to the outside of the shoulder instead of pulling through the reticle.
-            Vector3 arc = _handoffSide * (_onShoulder ? .32f : .16f) + Vector3.up * lift;
-            Vector3 center = Vector3.Lerp(_handoffCentre, end, t) + arc * (4f * t * (1f - t));
-            BlendHandoffJoints(t);
-            Quaternion rotation = Quaternion.Slerp(_handoffRotation, VisualRoot.rotation, t);
+            float arc = 4f * t * (1f - t);
+            Vector3 center;
+            Quaternion rotation;
+            if (_onShoulder)
+            {
+                // Keep both ends of the lift in the same moving frame, not just
+                // the shoulder. Give the elbows room before drawing the hire in.
+                var start = Player.PlayerFPSController.Instance.transform.position + yaw * _pickupOffset;
+                center = Vector3.Lerp(start, end, t) + arc * (Vector3.up * lift +
+                    yaw * new Vector3(.35f, 0f, .14f));
+                rotation = yaw * PickupRotation(t, roll);
+            }
+            else
+            {
+                // A workstation stays put even when the carrier turns away.
+                center = Vector3.Lerp(_handoffCentre, end, t) + arc * (_handoffSide * .16f + Vector3.up * lift);
+                rotation = Quaternion.Slerp(_handoffRotation, VisualRoot.rotation, t);
+            }
+            BlendHandoffJoints(t, 0, _onShoulder ? FirstArmJoint : _handoffJoints.Length);
             VisualRoot.SetPositionAndRotation(center - rotation * Vector3.up * BodyCentre, rotation);
+            return t;
         }
 
-        private void BlendHandoffJoints(float t)
+        private Quaternion PickupRotation(float t, float roll)
         {
-            for (int i = 0; i < _handoffJoints.Length; i++)
+            // Lead with one shoulder in profile. A single slerp can swing the
+            // feet across the camera or fold the head behind the collar.
+            const float lead = -162f;
+            float facing = (1f - t) * (_pickupHeading * (1f - t) + 2f * lead * t);
+            var tilt = Quaternion.Euler(ShoulderPitch * t * t, ShoulderYaw * t * t, 0f);
+            // The outside hip leads the final roll onto the shoulder.
+            float bank = 16f * (6.75f * t * t * (1f - t));
+            var pivot = Quaternion.AngleAxis(bank, Vector3.forward) * Quaternion.AngleAxis(facing, Vector3.up);
+            var lean = Quaternion.Slerp(_pickupLean, Quaternion.identity, t);
+            return tilt * pivot * lean * Quaternion.AngleAxis((roll - 5f) * t, Vector3.forward);
+        }
+
+        private const int FirstArmJoint = 4;
+
+        private void BlendHandoffJoints(float t, int start, int end)
+        {
+            for (int i = start; i < end; i++)
             {
                 var joint = _handoffJoints[i];
                 if (joint) joint.localRotation = Quaternion.Slerp(_handoffFrom[i], joint.localRotation, t);
@@ -267,17 +324,45 @@ namespace HowToVibeCoder.Entities
         internal void PlaceOnShoulder(Vector3 shoulder, Quaternion yaw, float roll)
         {
             _onShoulder = true;
-            Quaternion pose = yaw * Quaternion.Euler(106f, 9f, roll - 5f);
+            Quaternion pose = yaw * Quaternion.Euler(ShoulderPitch, ShoulderYaw, roll - 5f);
             transform.SetPositionAndRotation(shoulder - pose * Vector3.up * 1.01f, pose);
             VisualRoot.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             VisualRoot.localScale = Vector3.one;
-            BlendHandoff(.11f);
+            if (_handoffJoints == null) RememberHandoffJoints(); // Restored directly on the shoulder.
+            DrapeLimbs(yaw, roll, shoulder.y - Player.PlayerFPSController.Instance.transform.position.y);
+        }
+
+        // The idle take straightens the legs and pins the hands to the hips.
+        // Bend the thighs over the shoulder, letting the shins trail behind.
+        // Gravity keeps the forearms down as the carrier's weight shifts.
+        private void DrapeLimbs(Quaternion yaw, float roll, float height)
+        {
+            var forward = yaw * Vector3.forward;
+            var right = yaw * Vector3.right;
+            float sway = .028f * Mathf.Sin(Time.time * 2.1f + NetId) + .023f * roll;
+            var down = Vector3.down;
+            AimDeskLimb(_deskLeftFoot, down - forward * (.76f + sway) - right * .15f,
+                down * (.34f + sway) - forward);
+            AimDeskLimb(_deskRightFoot, down - forward * (.88f + sway) + right * .14f,
+                down * (.41f + sway) - forward);
+            // Pose the arms after the torso turns, not in the destination
+            // frame: they hang under their sockets throughout the lift.
+            float t = BlendHandoff(.11f, yaw, roll);
+            // Tuck the elbows when the carrier crouches. Use the actual
+            // shoulder height so hands never snap at the change of stance.
+            float fold = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.14f, .86f, height));
+            AimDeskLimb(_deskLeftHand, down - forward * (.55f - sway) - right * .14f,
+                down + forward * (.28f + sway + 1.48f * fold) - right * .08f);
+            AimDeskLimb(_deskRightHand, down - forward * (.61f - sway) + right * .15f,
+                down + forward * (.46f + sway + 1.62f * fold) + right * .07f);
+            if (t < 1f)
+                BlendHandoffJoints(Mathf.SmoothStep(0f, 1f, t * 1.6f), FirstArmJoint, _handoffJoints.Length);
         }
 
         private bool _shoulderFlight;
         private Vector3 _releaseStart, _landing;
         private Quaternion _releaseTurn;
-        private float _releaseTime, _arcHeight, _releaseLift;
+        private float _releaseTime, _arcHeight;
 
         // A save has no velocity. Use the same clear spot that the player will see
         // at touchdown, never a point inside the thrower during the first few frames.
@@ -313,9 +398,9 @@ namespace HowToVibeCoder.Entities
             _releaseStart = start;
             // F can interrupt E even in the same frame. Keep the visible
             // crouch instead of snapping the legs to a standing animation.
-            _releaseLift = _handoffDuration > 0f ? Mathf.SmoothStep(0f, 1f, _handoffAge / _handoffDuration) : 1f;
-            if (_releaseLift > 0f)
+            if (_handoffDuration <= 0f || _handoffAge > 0f)
             {
+                RememberHandoffJoints();
                 _handoffCentre = VisualRoot.position + VisualRoot.up * BodyCentre;
                 _releaseTurn = VisualRoot.rotation;
             }
@@ -388,8 +473,11 @@ namespace HowToVibeCoder.Entities
             float advance = Vector3.Dot(offset, transform.forward) > 0f
                 ? ReleaseProgress(t) : Mathf.SmoothStep(0f, 1f, t / .4f);
             Vector3 centre = transform.position + forward * (1f - advance) + side * (1f - across);
-            if (_releaseLift < 1f)
-                BlendHandoffJoints(Mathf.SmoothStep(_releaseLift, 1f, t / .65f));
+            if (t < .65f)
+            {
+                float release = Mathf.SmoothStep(0f, 1f, t / .65f);
+                BlendHandoffJoints(release, 0, _handoffJoints.Length);
+            }
             centre.y += Mathf.SmoothStep(offset.y, BodyCentre, t);
             var turn = Quaternion.Slerp(_releaseTurn, transform.rotation, Mathf.SmoothStep(0f, 1f, t / .95f));
             VisualRoot.SetPositionAndRotation(centre - turn * Vector3.up * BodyCentre, turn);

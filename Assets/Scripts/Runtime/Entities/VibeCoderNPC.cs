@@ -661,7 +661,9 @@ namespace HowToVibeCoder.Entities
                 _shinySparkles.gameObject.SetActive(sparkle);
             if (_shinyLight != null)
             {
-                float stateScale = hideCarryFx ? .08f : State == CoderAIState.Carried ? .35f :
+                // The root beacon passes through the visible coat during
+                // a solo lift. The gold fabric and HUD still identify rarity.
+                float stateScale = hideCarryFx ? 0f : State == CoderAIState.Carried ? .35f :
                     seated ? .12f : LocalHirePose ? .32f : 1f;
                 _shinyLight.intensity = (3.2f + 0.65f * shinyWave) * stateScale;
             }
@@ -987,6 +989,7 @@ namespace HowToVibeCoder.Entities
                         NormalizeAaaRuntimeModel(aaaCoder, 1.78f);
                     }
                     AaaGlbMeshFixer.FixWindingAndMaterials(aaaCoder, aaaName);
+                    if (LocalHirePose && Application.isPlaying) OfficeCoat.Fit(aaaCoder, OfficeRig);
                     if (Application.isPlaying)
                     {
                         AaaGlbMeshFixer.EnsureAnimationPlaying(aaaCoder, introduction, initSample);
