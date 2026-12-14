@@ -6102,14 +6102,13 @@ namespace HowToVibeCoder.UI
                         gsm.StartNewShift(coop != null && coop.Role == CoopRole.Guest);
                     }
                 },
-                iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter, anchor: Vector2.right);
+                iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleLeft, anchor: Vector2.right);
             _lobbyStartBtnBg = startBtn.GetComponent<Image>();
             _lobbyStartBtnLabel = startBtn.transform.Find("Label")?.GetComponent<Text>();
-            _lobbyStartBtnLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
-            _lobbyStartBtnLabel.verticalOverflow = VerticalWrapMode.Truncate;
-            _lobbyStartBtnLabel.resizeTextForBestFit = true;
-            _lobbyStartBtnLabel.resizeTextMinSize = 13;
-            _lobbyStartBtnLabel.resizeTextMaxSize = 21;
+            // Keep the play icon in its own column. A shrink-wrapped shift
+            // label loses the last glyph's overhang at fractional UI scales.
+            _lobbyStartBtnLabel.alignment = TextAnchor.MiddleCenter;
+            FitLabelWithinCell(_lobbyStartBtnLabel, 13);
         }
 
         private void CloseCoopLobbyToMenu()
@@ -6548,7 +6547,7 @@ namespace HowToVibeCoder.UI
                     new Vector2(40f, -176f), new Vector2(154f, 32f));
                 FitLabelWithinCell(price, 16);
                 var access = CreateIndieText(note.transform, "Access", "", 18, IndieInk,
-                    new Vector2(204f, -176f), new Vector2(212f, 32f), TextAnchor.MiddleRight, heavy: false);
+                    new Vector2(204f, -176f), new Vector2(216f, 32f), TextAnchor.MiddleCenter, heavy: false);
                 FitLabelWithinCell(access, 15);
                 CreateIndieStickerButton(note.transform, $"Contract_{i}", "", "indie_btn_cream.png",
                     new Vector4(28, 36, 32, 28), IndieInk, new Vector2(24f, -216f), new Vector2(408f, 60f), () =>
