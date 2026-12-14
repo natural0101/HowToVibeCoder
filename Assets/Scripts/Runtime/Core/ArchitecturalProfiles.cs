@@ -343,6 +343,12 @@ namespace HowToVibeCoder.Core
             return mesh;
         }
 
+        public Mesh CreateMesh(string label, out Material[] materials)
+        {
+            materials = finishes.ToArray();
+            return CreateMesh(label);
+        }
+
         public GameObject Install(Transform parent, string label, bool shadows = true)
         {
             var mesh = CreateMesh(label);

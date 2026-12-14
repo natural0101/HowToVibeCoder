@@ -243,6 +243,38 @@ namespace HowToVibeCoder.Core
             BuildCityLifeIfNeeded();
         }
 
+        // The street scene also supplies the view from the office above it.
+        // Set the entire opposite frontage behind the west curtain wall before
+        // allocating lit windows, roof caps, or the rooftop signal lights.
+        private static void AlignLobbyStreet(Scene scene)
+        {
+            if (scene.name != "Floor1_Entropic") return;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name != "Floor1_Props_And_Stations") continue;
+                var street = root.transform.Find("Floor1_GroundHallAndTechStairs/LobbyNightCityBackdrop");
+                var slab = root.transform.Find("Floor1_SplitFloorWithStairwell/FloorSlab_West");
+                if (!street || !slab || !slab.TryGetComponent<Renderer>(out var deck)) return;
+
+                static bool Frontage(string id) =>
+                    id.StartsWith("LobbyCityTower_", StringComparison.Ordinal) ||
+                    id.StartsWith("LobbyTowerFin_", StringComparison.Ordinal) ||
+                    id.StartsWith("LobbyTowerCornice_", StringComparison.Ordinal);
+
+                float nearest = float.NegativeInfinity;
+                foreach (Transform item in street)
+                    if (Frontage(item.name) && item.TryGetComponent<Renderer>(out var facade))
+                        nearest = Mathf.Max(nearest, facade.bounds.max.x);
+
+                // Two carriageways and both pavements, measured from the glazing.
+                float shift = nearest - (deck.bounds.min.x - 19.5f);
+                if (shift <= .001f) return;
+                foreach (Transform item in street)
+                    if (Frontage(item.name)) item.position += Vector3.left * shift;
+                return;
+            }
+        }
+
         public void BuildCityLifeIfNeeded()
         {
             if (_built) return;
@@ -260,6 +292,7 @@ namespace HowToVibeCoder.Core
             _lifeRoot = new GameObject("SkylineLifeRoot").transform;
             _lifeRoot.SetParent(transform, false);
 
+            AlignLobbyStreet(gameObject.scene);
             var sceneRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.InstanceID);
             BuildOccupiedOffices(sceneRenderers);
             if (IsUpperCityFloor(gameObject.scene))

@@ -23,6 +23,8 @@ namespace HowToVibeCoder.Entities
                 directory.BuildHrTurn();
                 directory.BuildNorthWay();
                 directory.BuildEastWay();
+                directory.FitWestService();
+                directory.FurnishBays();
                 directory.BuildSeatIndicators();
                 Millwork.FitOffice(root.transform);
                 directory.Refresh();
