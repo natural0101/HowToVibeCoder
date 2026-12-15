@@ -179,6 +179,7 @@ namespace HowToVibeCoder.Core
                 {
                     WriteCheckpoint(SavePath, data);
                     gsm.ReportNeedsSave = false;
+                    HubDecorProgression.Instance?.ConfirmInventory(data.HubDecorOwnedMask);
                 }
                 return true;
             }

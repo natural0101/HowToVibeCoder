@@ -37,13 +37,8 @@ namespace HowToVibeCoder.Soul
     }
 
     /// <summary>
-    /// Functional Hub Decor Progression for How to Vibe Coder:
-    /// - 5 iconic 90s/IT office decor items bought for Cash (Wall Carpet, Coffee Bar, Golden Bug Aquarium,
-    ///   "Entropic" Neon Sign, CRT Monitor Cactus).
-    /// - Grants small permanent bonuses (-5% TechDebt, +5% Rare coder luck, +1 free 777 reroll, +1 Coffee charge).
-    /// - Anti-save-scum & anti-unequip-abuse: active bonuses and consumed free 777 rerolls are locked to the
-    ///   current cycle ID in PlayerPrefs with an integrity signature (no mid-cycle unequip/swap or reload-reroll).
-    /// - Spawns procedural URP Lit 3D hub props near Reception (purchased in Veronika's native UGUI Arsenal).
+    /// Reception purchases work immediately. The permanent inventory follows the
+    /// paid checkpoint; a second visit to the same shift never reloads a used sign.
     /// </summary>
     public sealed class HubDecorProgression : MonoBehaviour
     {
@@ -165,7 +160,11 @@ namespace HowToVibeCoder.Soul
         private int _rerollsUsedInCycle;
         private float _lastObservedTechDebt = -1f;
         private GameStateManager _coffeeBonusOwner;
-        private float _lastShiftTimer = -1f;
+        private (int owned, int locked, int cycle, int used) _profile;
+        private bool _newCycle, _purchasing, _profileDirty;
+        internal static readonly bool InstantDecor =
+            Array.IndexOf(Environment.GetCommandLineArgs(), "-storyInstantDecor") >= 0;
+        internal bool NeedsSave(HubDecorId id) => IsOwned(id) && (_profile.owned & (1 << (int)id)) == 0;
         private GameObject _hubPropsRoot;
         private Transform _goldenBugPivot;
         private static readonly Color RerollPink = new Color(1f, 0.24f, 0.76f);
@@ -203,7 +202,6 @@ namespace HowToVibeCoder.Soul
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             ClearHubProps();
             _lastObservedTechDebt = -1f;
-            _lastShiftTimer = -1f;
         }
 
         private void OnDestroy()
@@ -215,7 +213,6 @@ namespace HowToVibeCoder.Soul
         {
             if (mode == LoadSceneMode.Additive) return;
             _lastObservedTechDebt = -1f;
-            _lastShiftTimer = -1f;
             ClearHubProps();
         }
 
@@ -227,35 +224,38 @@ namespace HowToVibeCoder.Soul
             return (LockedCycleBonusMask & bit) != 0;
         }
 
-        /// <summary>
-        /// Advances to a fresh cycle (called automatically when a brand-new shift starts).
-        /// Locks owned decor into the new cycle and resets per-cycle free 777 reroll counter.
-        /// </summary>
+        // A guest can bring a coffee bar, but can't start a new personal prize
+        // cycle. Starting an unsaved run must not reset Continue's neon either.
         public void BeginNewCycle()
         {
+            RestoreProfile();
+            if (GameSaveSystem.PersonalSlotProtected) return;
             CurrentCycleId = CurrentCycleId == int.MaxValue ? 1 : CurrentCycleId + 1;
             LockedCycleBonusMask = OwnedMask;
             _rerollsUsedInCycle = 0;
             IsCycleLocked = true;
+            _newCycle = true;
             RefreshRerollLight();
+        }
+
+        // Called only after the shift and its debited wallet reached the disk.
+        internal void ConfirmInventory(int capturedMask)
+        {
+            if (GameSaveSystem.PersonalSlotProtected || capturedMask != OwnedMask) return;
+            if (!_profileDirty && !_newCycle && _profile.owned == OwnedMask) return;
             SavePersistentState();
         }
 
-        /// <summary>
-        /// Buys a decor item for Cash. Purchase is permanent (non-refundable) and locks its effect
-        /// into the active cycle immediately, preventing save-scum or unequip-swap exploits.
-        /// </summary>
         public bool TryPurchaseDecor(HubDecorId id)
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null) return false;
-            if (IsOwned(id)) return false;
+            if (gsm == null || !gsm.HasStartedShift || GameSaveSystem.IsLoadPending ||
+                GameSaveSystem.PersonalSlotProtected || _purchasing) return false;
 
             int idx = (int)id;
-            if (idx < 0 || idx >= Catalog.Length) return false;
+            if (idx < 0 || idx >= Catalog.Length || IsOwned(id)) return false;
             HubDecorDef def = Catalog[idx];
-
-            if (!gsm.TrySpendCash(def.Price))
+            if (gsm.Cash < def.Price)
             {
                 if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.65f, 0.72f);
                 gsm.RequestBanner(LocalizationDB.FormatT(
@@ -264,15 +264,23 @@ namespace HowToVibeCoder.Soul
                 return false;
             }
 
-            int bit = 1 << idx;
-            OwnedMask |= bit;
-            // One-way cycle lock: newly bought item activates for this cycle and cannot be unequipped/refunded.
-            LockedCycleBonusMask |= bit;
-            IsCycleLocked = true;
-            SavePersistentState();
-
-            if (id == HubDecorId.CoffeeBar) ApplyCoffeeBar(gsm, pour: true);
-            RebuildHubPropsIfReceptionPresent();
+            // TrySpendCash notifies the shop synchronously. Its observers must
+            // already see the paid item, all its cups and the final balance.
+            _purchasing = true;
+            try
+            {
+                if (!gsm.TrySpendCash(def.Price, () =>
+                {
+                    int bit = 1 << idx;
+                    OwnedMask |= bit;
+                    LockedCycleBonusMask |= bit;
+                    IsCycleLocked = true;
+                    if (id == HubDecorId.CoffeeBar) ApplyCoffeeBar(gsm, pour: true);
+                    if (InstantDecor) ConfirmInventory(OwnedMask);
+                })) return false;
+                RebuildHubPropsIfReceptionPresent();
+            }
+            finally { _purchasing = false; }
 
             if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.85f, 1.1f);
             gsm.RequestBanner(LocalizationDB.FormatT(
@@ -283,19 +291,21 @@ namespace HowToVibeCoder.Soul
             return true;
         }
 
-        /// <summary>
-        /// Consumes 1 free 777 slot reroll for the current cycle. Persisted immediately to PlayerPrefs
-        /// keyed by CurrentCycleId so reloading a save in the same cycle cannot restore the reroll.
-        /// </summary>
         public bool TryConsumeFreeSlotReroll()
         {
-            if (FreeSlotRerollsRemaining <= 0) return false;
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || !gsm.HasStartedShift || GameSaveSystem.PersonalSlotProtected ||
+                GameSaveSystem.IsLoadPending || FreeSlotRerollsRemaining <= 0) return false;
             _rerollsUsedInCycle++;
             RefreshRerollLight();
-            SavePersistentState();
+            // The sign may already be permanent while another item is still
+            // awaiting its first checkpoint. Don't write that purchase here.
+            if (!_newCycle && !NeedsSave(HubDecorId.EntropicNeonSign))
+                WriteProfile(_profile.owned, LockedCycleBonusMask & _profile.owned);
             GameStateManager.Instance?.RequestBanner(LocalizationDB.T(
-                "Неоновая вывеска «Энтропик»: использован бесплатный реролл 777!",
-                "\"Entropic\" Neon Sign: free 777 reroll used!"), 2.8f);
+                "Неон поймал дубль. Крутим ещё раз!",
+                "Neon caught a duplicate. One more spin!",
+                "霓虹灯发现重复，免费再转一次！"), 2.8f);
             return true;
         }
 
@@ -304,22 +314,8 @@ namespace HowToVibeCoder.Soul
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
 
-            // Detect brand-new shift start (ShiftTimer reset to near 0 while HasStartedShift is true)
             if (gsm.HasStartedShift && gsm.CurrentScreen == GameScreen.Playing && !GameSaveSystem.IsLoadPending)
             {
-                if (_lastShiftTimer > 5f && gsm.ShiftTimer < 1.5f)
-                {
-                    BeginNewCycle();
-                }
-                _lastShiftTimer = gsm.ShiftTimer;
-
-                if (!IsCycleLocked)
-                {
-                    LockedCycleBonusMask = OwnedMask;
-                    IsCycleLocked = true;
-                    SavePersistentState();
-                }
-
                 ApplyTechDebtReduction(gsm);
                 EnsureHubPropsSpawned();
             }
@@ -331,9 +327,11 @@ namespace HowToVibeCoder.Soul
         // the bar before clamping the saved count, even if a report opens first.
         internal void RestoreForArrival(GameStateManager gsm, int savedMask)
         {
-            int valid = Mathf.Max(0, savedMask) & ((1 << Catalog.Length) - 1);
+            RestoreProfile();
+            int valid = GameSaveSystem.PersonalSlotProtected ? 0
+                : Mathf.Max(0, savedMask) & ((1 << Catalog.Length) - 1);
             int owned = OwnedMask | valid;
-            if (owned != OwnedMask || owned != LockedCycleBonusMask)
+            if (owned != OwnedMask || (owned != LockedCycleBonusMask && !GameSaveSystem.PersonalSlotProtected))
             {
                 OwnedMask = LockedCycleBonusMask = owned;
                 IsCycleLocked = owned != 0;
@@ -569,6 +567,7 @@ namespace HowToVibeCoder.Soul
 
         private void LoadPersistentState()
         {
+            _newCycle = false;
             CurrentCycleId = Mathf.Max(1, PlayerPrefs.GetInt(PrefCycleId, 1));
             OwnedMask = Mathf.Max(0, PlayerPrefs.GetInt(PrefOwnedMask, 0)) & ((1 << Catalog.Length) - 1);
             LockedCycleBonusMask = Mathf.Max(0, PlayerPrefs.GetInt(PrefLockedMask, OwnedMask)) & OwnedMask;
@@ -581,20 +580,50 @@ namespace HowToVibeCoder.Soul
                 // Anti-tamper fallback: keep owned items, lock rerolls as spent for this cycle.
                 LockedCycleBonusMask = OwnedMask;
                 _rerollsUsedInCycle = TotalFreeSlotRerollsPerCycle;
-                SavePersistentState();
+                if (!GameSaveSystem.PersonalSlotProtected) SavePersistentState();
             }
+            _profile = (OwnedMask, LockedCycleBonusMask, CurrentCycleId, _rerollsUsedInCycle);
             IsCycleLocked = LockedCycleBonusMask != 0 || _rerollsUsedInCycle > 0;
+        }
+
+        private void RestoreProfile()
+        {
+            // Discard the unsaved run, never the older shift's spent charge.
+            OwnedMask = _profile.owned;
+            LockedCycleBonusMask = _profile.locked;
+            CurrentCycleId = _profile.cycle;
+            _rerollsUsedInCycle = _profile.used;
+            IsCycleLocked = LockedCycleBonusMask != 0 || _rerollsUsedInCycle > 0;
+            _newCycle = false;
         }
 
         private void SavePersistentState()
         {
-            int sig = ComputeIntegritySignature(CurrentCycleId, OwnedMask, LockedCycleBonusMask, _rerollsUsedInCycle);
-            PlayerPrefs.SetInt(PrefCycleId, CurrentCycleId);
-            PlayerPrefs.SetInt(PrefOwnedMask, OwnedMask);
-            PlayerPrefs.SetInt(PrefLockedMask, LockedCycleBonusMask);
-            PlayerPrefs.SetInt(PrefRerollsUsed, _rerollsUsedInCycle);
-            PlayerPrefs.SetInt(PrefIntegritySig, sig);
-            PlayerPrefs.Save();
+            WriteProfile(OwnedMask, LockedCycleBonusMask);
+            _newCycle = false;
+        }
+
+        private void WriteProfile(int owned, int locked)
+        {
+            _profile = (owned, locked, CurrentCycleId, _rerollsUsedInCycle);
+            try
+            {
+                int sig = ComputeIntegritySignature(CurrentCycleId, owned, locked, _rerollsUsedInCycle);
+                PlayerPrefs.SetInt(PrefCycleId, CurrentCycleId);
+                PlayerPrefs.SetInt(PrefOwnedMask, owned);
+                PlayerPrefs.SetInt(PrefLockedMask, locked);
+                PlayerPrefs.SetInt(PrefRerollsUsed, _rerollsUsedInCycle);
+                PlayerPrefs.SetInt(PrefIntegritySig, sig);
+                PlayerPrefs.Save();
+                _profileDirty = false;
+            }
+            catch (Exception ex)
+            {
+                // A failed preference write must not interrupt a paid draw or an
+                // already written checkpoint. Retry on the next personal save.
+                _profileDirty = true;
+                Debug.LogWarning($"[HubDecor] Profile mirror: {ex.Message}");
+            }
         }
 
         private static int ComputeIntegritySignature(int cycleId, int owned, int locked, int rerollsUsed)

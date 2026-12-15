@@ -754,7 +754,9 @@ namespace HowToVibeCoder.UI
                     if (GameInput.GetKeyDown(KeyCode.Escape)) CloseSettingsReturn();
                     break;
                 case GameScreen.Shop:
-                    if (_shopTab == 3 && SpinPriceChanged(gsm)) RebuildShopEntries();
+                    if (_shopTab == 3 && (SpinPriceChanged(gsm) ||
+                        (_shopBadgeSubTab == 3 && _decorReadOnly != GameSaveSystem.PersonalSlotProtected)))
+                        RebuildShopEntries();
                     if (GameInput.GetKeyDown(KeyCode.Escape)) gsm.SetScreen(GameScreen.Playing);
                     break;
                 case GameScreen.Contracts:
@@ -3504,6 +3506,8 @@ namespace HowToVibeCoder.UI
         private int _shopProgWeaponIndex = 1; // 0..4 in GameStateManager.WeaponOrder
         private int _shopBadgeSubTab; // 0=Badges, 1=Consumables, 2=KPI-Pact, 3=HubDecor
         private RectTransform _badgeCatalog;
+        private int _catalogPage = -1;
+        private bool _decorReadOnly;
         private const int PaidSlotSpinCost = 100;
 
         private void RefreshShopIfOpen()
@@ -3538,7 +3542,7 @@ namespace HowToVibeCoder.UI
         {
             var game = GameStateManager.Instance;
             if (!game || !_shopListRoot) return;
-            float badgeOffset = _badgeCatalog && _shopTab == 3 && _shopBadgeSubTab == 0
+            float badgeOffset = _badgeCatalog && _shopTab == 3 && _shopBadgeSubTab == _catalogPage
                 ? _badgeCatalog.anchoredPosition.y : 0f;
             _badgeCatalog = null;
             ClearChildren(_shopListRoot);
@@ -4086,6 +4090,35 @@ namespace HowToVibeCoder.UI
                 : LocalizationDB.T("ШРЕДЕР +${0}", "SHRED +${0}", "粉碎 +${0}"), credited);
         }
 
+        private static string DecorTerms(bool shared)
+        {
+            if (shared) return LocalizationDB.T(
+                "В гостях твой декор остаётся при тебе. Покупки и неон только в своей смене.",
+                "Your decor travels with you. Buy and use neon in your own shift.",
+                "做客时保留个人装饰。购买和霓虹灯重转仅限自己的班次。");
+            return HubDecorProgression.InstantDecor
+                ? LocalizationDB.T("Покупки остаются на следующие смены.", "Purchases carry over to future shifts.", "购买的装饰会保留到以后的班次。")
+                : LocalizationDB.T("Бонус сразу. Чтобы оставить декор навсегда, сохрани смену в меню паузы.",
+                    "Bonus active now. Save from the pause menu to keep the decor.",
+                    "加成立即生效。请在暂停菜单保存班次，永久保留装饰。");
+        }
+
+        private static string DecorAction(HubDecorProgression decor, HubDecorDef def, bool owned, bool active, bool shared)
+        {
+            if (!owned) return shared
+                ? LocalizationDB.T("В СВОЕЙ СМЕНЕ", "OWN SHIFT ONLY", "仅限自己的班次") + "  $" + def.Price
+                : LocalizationDB.FormatT("КУПИТЬ — ${0}", "BUY — ${0}", def.Price);
+            if (decor.NeedsSave(def.Id)) return LocalizationDB.T("УЖЕ РАБОТАЕТ. СОХРАНИ СМЕНУ", "ACTIVE. SAVE TO KEEP", "已生效，请保存班次");
+            if (active && def.Id == HubDecorId.EntropicNeonSign)
+            {
+                if (shared) return LocalizationDB.T("БЕРЕЖЁМ ДЛЯ СВОЕЙ СМЕНЫ", "RESERVED FOR YOUR SHIFT", "已为自己的班次保留");
+                return decor.FreeSlotRerollsRemaining > 0
+                    ? LocalizationDB.T("ЖДЁТ ПЕРВОГО ДУБЛЯ", "READY FOR THE FIRST DUPLICATE", "等待首次重复")
+                    : LocalizationDB.T("СРАБОТАЕТ В НОВОЙ СМЕНЕ", "RECHARGES NEXT SHIFT", "下个班次充能");
+            }
+            return LocalizationDB.T("УСТАНОВЛЕНО", "INSTALLED", "已安装");
+        }
+
         private void BuildShopBadgesAndConsumablesTab(GameStateManager game, Color32 paper, Color32 selectedPaper, float badgeOffset)
         {
             var prog = WeaponProgressionState.EnsureInstance();
@@ -4361,12 +4394,12 @@ namespace HowToVibeCoder.UI
             {
                 // NATIVE UGUI HUB DECOR SECTION (5 items from HubDecorProgression.Instance — zero IMGUI!)
                 var decor = HubDecorProgression.Instance;
+                _decorReadOnly = GameSaveSystem.PersonalSlotProtected;
                 var hdrBox = CreateBox(contentRt, "HubDecorHeader", new Vector2(8f, y), new Vector2(588f, 56f),
                     Vector2.up, Vector2.up, Vector2.up, new Color32(34, 24, 20, 235));
                 TicketEdge.Cut(hdrBox, IndieInk, 11f);
                 CreateIndieText(hdrBox.transform, "HubDecorHdrTxt",
-                    LocalizationDB.T("ДЕКОР ХАБА «ЭНТРОПИК» — постоянные бонусы на весь цикл",
-                                     "ENTROPIC HUB DECOR — permanent bonuses locked for the cycle", "熵能大厅装饰：加成在整个周期内生效"),
+                    DecorTerms(_decorReadOnly),
                     14, IndieAmber, new Vector2(16f, -6f), new Vector2(556f, 44f), TextAnchor.MiddleLeft, heavy: true);
                 y -= 68f;
 
@@ -4375,7 +4408,7 @@ namespace HowToVibeCoder.UI
                     HubDecorDef def = HubDecorProgression.Catalog[di];
                     bool ownedDecor = decor != null && decor.IsOwned(def.Id);
                     bool activeCycle = decor != null && decor.IsActiveForCurrentCycle(def.Id);
-                    bool canBuyDecor = decor != null && !ownedDecor && game.Cash >= def.Price;
+                    bool canBuyDecor = !_decorReadOnly && decor != null && !ownedDecor && game.Cash >= def.Price;
 
                     var card = CreateBox(contentRt, "HubDecor_" + def.Id, new Vector2(8f, y), new Vector2(588f, 0f),
                         Vector2.up, Vector2.up, Vector2.up, ownedDecor ? selectedPaper : paper);
@@ -4385,9 +4418,7 @@ namespace HowToVibeCoder.UI
                         new Vector2(16f, -8f), new Vector2(556f, 32f), TextAnchor.MiddleLeft, heavy: true);
                     float actionTop = LayoutCatalogEffect(card, "DBonus", def.Bonus, 46f, 42f);
 
-                    string btnText = ownedDecor
-                        ? (activeCycle ? LocalizationDB.T("АКТИВЕН В ЦИКЛЕ", "ACTIVE IN CYCLE", "本周期已生效") : LocalizationDB.T("КУПЛЕНО", "OWNED"))
-                        : LocalizationDB.FormatT("КУПИТЬ — ${0}", "BUY — ${0}", def.Price);
+                    string btnText = DecorAction(decor, def, ownedDecor, activeCycle, _decorReadOnly);
                     string btnSprite = ownedDecor ? "indie_btn_ink.png" : (canBuyDecor ? "indie_btn_green.png" : "indie_btn_ink.png");
                     Color btnColor = ownedDecor ? IndieEmerald : (canBuyDecor ? IndieInk : new Color32(210, 148, 142, 255));
 
@@ -4395,10 +4426,8 @@ namespace HowToVibeCoder.UI
                         btnSprite, new Vector4(28, 36, 32, 28), btnColor,
                         new Vector2(16f, -actionTop), new Vector2(556f, CatalogActionHeight), () =>
                         {
-                            if (HubDecorProgression.Instance != null && HubDecorProgression.Instance.TryPurchaseDecor(def.Id))
-                            {
-                                RebuildShopEntries();
-                            }
+                            if (HubDecorProgression.Instance == null || !HubDecorProgression.Instance.TryPurchaseDecor(def.Id))
+                                RebuildShopEntries(); // Success already refreshed via OnEconomyChanged.
                         }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
                     decorBtn.interactable = canBuyDecor;
                     y -= ((RectTransform)card.transform).rect.height + 12f;
@@ -4406,8 +4435,9 @@ namespace HowToVibeCoder.UI
             }
 
             contentRt.sizeDelta = new Vector2(0f, Mathf.Max(610f, Mathf.Abs(y) + 16f));
-            if (_shopBadgeSubTab == 0)
+            if (_shopBadgeSubTab == 0 || _shopBadgeSubTab == 3)
             {
+                _catalogPage = _shopBadgeSubTab;
                 _badgeCatalog = contentRt;
                 float bottom = Mathf.Max(0f, contentRt.sizeDelta.y - vpImg.rectTransform.rect.height);
                 contentRt.anchoredPosition = new Vector2(0f, Mathf.Clamp(badgeOffset, 0f, bottom));

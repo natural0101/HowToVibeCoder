@@ -1401,6 +1401,7 @@ namespace HowToVibeCoder.Core
             HasStartedShift = true;
             ShiftTimer = 0f;
             FloorSpinSpend = 0;
+            HubDecorProgression.Instance?.BeginNewCycle();
             HubDecorProgression.Instance?.ApplyCoffeeBar(this, pour: true);
             HowToVibeCoder.Player.PlayerFPSController.Instance?.TeleportToEntranceSpawn();
             SetScreen(skipIntroComic ? GameScreen.Playing : GameScreen.Eyecatch);
@@ -1468,10 +1469,11 @@ namespace HowToVibeCoder.Core
             OnEconomyChanged?.Invoke();
         }
 
-        public bool TrySpendCash(int amount)
+        public bool TrySpendCash(int amount, Action onPaid = null)
         {
             if (amount < 0 || Cash < amount) return false;
             Cash -= amount;
+            onPaid?.Invoke();
             OnEconomyChanged?.Invoke();
             return true;
         }
