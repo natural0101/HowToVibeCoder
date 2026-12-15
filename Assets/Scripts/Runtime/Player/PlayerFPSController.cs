@@ -985,6 +985,7 @@ namespace HowToVibeCoder.Player
                     Health = Mathf.Min(MaxHealth, Health + 35f);
                     Stamina = Mathf.Min(MaxStamina, Stamina + 40f);
                     StudioAudioSystem.Instance?.PlaySfx("coffee_sip", 0.9f);
+                    Soul.SatirePointerAndRitual.ShowDrink(this);
                     gsm.RequestBanner(LocalizationDB.T("Эспрессо зарядил +35 HP", "Espresso restored +35 HP"), 2.0f);
                 }
                 else if (gsm.CoffeeCharges <= 0)
@@ -1249,6 +1250,7 @@ namespace HowToVibeCoder.Player
                 ? PlayerCamera.transform.position + PlayerCamera.transform.forward * 2.2f
                 : transform.position + transform.forward * 2.2f;
             if (!prog.UseConsumable(id, origin)) return;
+            if (id == ConsumableId.Coffee3In1) Soul.SatirePointerAndRitual.ShowDrink(this);
 
             gsm.NotifyPlayerActivity();
             string sfx = id switch

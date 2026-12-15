@@ -14,6 +14,7 @@ namespace HowToVibeCoder.Player
         const float ClearGraceSeconds = .06f;
         const uint WeaponRimLayer = 1u << 7; // URP Light Layer 7, separate from the camera culling layer.
         public Camera OverlayCamera { get; private set; }
+        internal Transform HandAnchor => _anchor;
         public float ObstructionWeight { get; private set; }
         readonly RaycastHit[] _hits = new RaycastHit[24];
         readonly Collider[] _overlaps = new Collider[24];
