@@ -72,6 +72,7 @@ namespace HowToVibeCoder.Floor2
         private Vector3 _bumperRestLocalPos;
         private bool _hasBumperRest;
         private float _bumperRecoil;
+        private VacuumHousing _fittedChassis;
 
         private RaycastHit[] _rayHits = new RaycastHit[16];
 
@@ -98,6 +99,7 @@ namespace HowToVibeCoder.Floor2
                 _litRingMaterial.EnableKeyword("_EMISSION");
             }
             if (sideBrushes == null || sideBrushes.Length < 2) Array.Resize(ref sideBrushes, 2);
+            _fittedChassis = VacuumHousing.Fit(transform, ledRingRenderer, bumperVisual, sideBrushes);
             for (int i = 0; i < 2; i++)
             {
                 if (sideBrushes[i] != null) continue;
@@ -151,7 +153,7 @@ namespace HowToVibeCoder.Floor2
         {
             var outlet = new GameObject("BrushDust").transform;
             outlet.SetParent(transform, false);
-            outlet.localPosition = new Vector3(0f, -0.048f, -0.22f);
+            outlet.localPosition = new Vector3(0f, _fittedChassis != null ? VacuumHousing.Ground + .014f : -.048f, -.22f);
             outlet.localRotation = Quaternion.LookRotation(Vector3.back + Vector3.up * 0.45f);
             _brushDust = outlet.gameObject.AddComponent<ParticleSystem>();
             var main = _brushDust.main;
@@ -234,11 +236,11 @@ namespace HowToVibeCoder.Floor2
                 sideBrushes[i].Rotate(Vector3.up, dir * sweepSpeed * dt, Space.Self);
             }
 
-            for (int i = 0; i < driveWheels.Length; i++)
-            {
-                if (driveWheels[i] == null) continue;
-                driveWheels[i].Rotate(Vector3.right, speed * 520f * dt, Space.Self);
-            }
+            if (_fittedChassis != null)
+                _fittedChassis.Roll(driveWheels);
+            else
+                foreach (var wheel in driveWheels)
+                    if (wheel) wheel.Rotate(Vector3.right, speed * 520f * dt, Space.Self);
 
             if (_hasBumperRest && bumperVisual != null)
             {
@@ -451,7 +453,11 @@ namespace HowToVibeCoder.Floor2
 
             TriggerBumpAlert(0.75f);
             if (hardKick)
-                ShowScrapeSparks(transform.position - flatDir * 0.22f, -flatDir, playerSpeed);
+            {
+                var contact = transform.position - flatDir * .22f;
+                if (_fittedChassis != null) contact.y += VacuumHousing.Ground + .064f;
+                ShowScrapeSparks(contact, -flatDir, playerSpeed);
+            }
             PlayBumpChirp(hardKick);
         }
 

@@ -145,6 +145,7 @@ namespace HowToVibeCoder.Floor2
             }
 
             if (!props) return;
+            StudioFitout.Install(props);
             Personnel(props);
             Retro(props);
             var tray = props.Find("f2_intake_tray");
