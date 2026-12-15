@@ -53,11 +53,17 @@ namespace HowToVibeCoder.Floor2
         private Transform _leftHand, _rightHand, _head;
         private GameObject _coffeeCup, _slate;
         private OfficeGesture _lastPose;
-        private float _gestureTime, _nextStartle, _folioTime;
+        private float _gestureTime, _nextStartle;
+        private OfficeHands _hands;
         private bool _armedPass;
         private Floor2OfficeRoutine _routine;
         private TeamLeadStride _stride;
         private TeamLeadSkin _leadSkin;
+        private OfficeStride _walk;
+        private OfficeTailoring _tailoring;
+        private Transform _spine;
+        private StillFrame _pause;
+        private float _flinch;
         private List<OfficePoint> _route;
         private int _officeStop, _routeStep;
         private float _officeWait, _repathWait;
@@ -75,10 +81,17 @@ namespace HowToVibeCoder.Floor2
             {
                 _visualRest = VisualRoot.localRotation;
                 var bones = VisualRoot.GetComponentsInChildren<Transform>(true);
+                _spine = Array.Find(bones, bone => bone.name == "Spine");
+                if (_spine) _pause = new StillFrame(bones);
                 if (Role == Floor2EmployeeRole.CatTeamLead)
                 {
                     _leadSkin = new TeamLeadSkin(VisualRoot);
                     _stride = new TeamLeadStride(VisualRoot, bones);
+                }
+                else
+                {
+                    _tailoring = new OfficeTailoring(VisualRoot);
+                    _walk = new OfficeStride(VisualRoot, bones, Role, _tailoring.Fingers);
                 }
                 _head = Array.Find(bones, bone => bone.name == "Head");
                 _leftHand = Array.Find(bones, bone => bone.name == "LeftHand");
@@ -95,6 +108,8 @@ namespace HowToVibeCoder.Floor2
                         _coffeeCup.SetActive(false);
                     }
                 }
+                if (_slate || _coffeeCup)
+                    _hands = new OfficeHands(Role, _spine, _head, _leftHand, _rightHand, _slate, _coffeeCup, _tailoring);
             }
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 1.8f; c.radius = .34f; c.center = Vector3.up * .9f; }
         }
@@ -108,7 +123,9 @@ namespace HowToVibeCoder.Floor2
         };
         private void Update()
         {
+            _pause?.Release();
             _stride?.Release();
+            _walk?.Release();
             _gesture = OfficeGesture.None;
             var gsm = GameStateManager.Instance;
             if (GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive ||
@@ -487,26 +504,87 @@ namespace HowToVibeCoder.Floor2
         }
         private void LateUpdate()
         {
-            if (_stride != null)
+            if (!VisualRoot || VisualRoot == transform) return;
+            bool playing = GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing
+                && !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive && Time.deltaTime > 0f;
+            if (!playing && _pause != null && _pause.Show()) return;
+            float elapsed = playing ? Time.deltaTime : 0f;
+            _stride?.Pose(transform.position, elapsed);
+            OfficeStop? desk = Role == Floor2EmployeeRole.CameraOffRemote && _gesture == OfficeGesture.Typing
+                && !Resolved && !Subdued && _stun <= 0f && _lureTime <= 0f
+                && _officeWait > .55f && _routine.Stops[_officeStop].Gesture == OfficeGesture.Typing ? _routine.Stops[_officeStop] : null;
+            bool coffee = _gesture == OfficeGesture.Coffee && _routine.Stops[_officeStop].Gesture == OfficeGesture.Coffee
+                && !Resolved && !Subdued && _stun <= 0f && _lureTime <= 0f;
+            Vector3? bar = coffee ? Role == Floor2EmployeeRole.OfficeManager
+                ? new Vector3(-18, 0, 8) : new Vector3(19, 0, 9.925f) : null;
+            _walk?.Pose(transform.position, elapsed, desk, bar);
+            if (!playing) return;
+            if (_spine && (_recoilAngle > 0f || _flinch > 0f))
             {
-                bool playing = GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing
-                    && !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive;
-                _stride.Pose(transform.position, playing ? Time.deltaTime : 0f);
+                // Yield from the chest. Tilting the whole rig levers both
+                // feet off their contacts, and makes a held cup miss the lips.
+                _flinch = Mathf.Lerp(_flinch, 1.56f * _recoilAngle, 1f - Mathf.Exp(-32f * elapsed));
+                _spine.rotation = Quaternion.AngleAxis(_flinch, transform.TransformDirection(_recoilAxis)) * _spine.rotation;
+                _recoilAngle *= Mathf.Exp(-14f * elapsed);
+                if (_flinch < .05f && _recoilAngle < .05f) ClearRecoil();
             }
-            if (!VisualRoot || VisualRoot == transform || !GameStateManager.Instance ||
-                GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
-            PoseOfficeGesture();
-            if (_recoilAngle <= 0f) return;
-            VisualRoot.localRotation = Quaternion.AngleAxis(_recoilAngle, _recoilAxis) * _visualRest;
-            _recoilAngle *= Mathf.Exp(-14f * Time.deltaTime);
-            if (_recoilAngle < .12f) ClearRecoil();
+            PoseOfficeGesture(coffee);
+            _pause?.Capture();
         }
-        private void ClearRecoil()
+
+        // Animation may sample the authored idle again during pause. Show the
+        // actual last pose, including fingers on props, without advancing IK.
+        private sealed class StillFrame
         {
-            if (_recoilAngle > 0f && VisualRoot) VisualRoot.localRotation = _visualRest;
-            _recoilAngle = 0f;
+            readonly Transform[] bones;
+            readonly Pose[] held, source;
+            bool valid, showing;
+
+            internal StillFrame(Transform[] bones)
+            {
+                this.bones = bones;
+                held = new Pose[bones.Length];
+                source = new Pose[bones.Length];
+            }
+
+            internal void Capture()
+            {
+                valid = true;
+                for (int i = 1; i < bones.Length; i++)
+                    if (bones[i]) held[i] = new Pose(bones[i].localPosition, bones[i].localRotation);
+            }
+
+            internal bool Show()
+            {
+                if (!valid) return false;
+                for (int i = 1; i < bones.Length; i++)
+                {
+                    if (!bones[i]) continue;
+                    source[i] = new Pose(bones[i].localPosition, bones[i].localRotation);
+                    bones[i].SetLocalPositionAndRotation(held[i].position, held[i].rotation);
+                }
+                showing = true;
+                return true;
+            }
+
+            internal void Release()
+            {
+                if (!showing) return;
+                showing = false;
+                for (int i = 1; i < bones.Length; i++)
+                    if (bones[i]) bones[i].SetLocalPositionAndRotation(source[i].position, source[i].rotation);
+            }
+
+            internal void Reset()
+            {
+                Release();
+                valid = false;
+            }
         }
-        private void PoseOfficeGesture()
+
+        private void ClearRecoil() => _recoilAngle = _flinch = 0f;
+
+        private void PoseOfficeGesture(bool coffee)
         {
             if (_stun > 0f || Subdued || Resolved || (_lureTime > 0f && _gesture != OfficeGesture.InspectingBait))
                 _gesture = OfficeGesture.None;
@@ -519,14 +597,11 @@ namespace HowToVibeCoder.Floor2
             bool watching = _gesture == OfficeGesture.WatchingFrog && _noticedFrog;
             bool holding = _slate && (_gesture == OfficeGesture.Typing ||
                 (watching && _routine.Stops[_officeStop].Gesture == OfficeGesture.Typing));
-            _folioTime = holding ? Mathf.Min(.34f, _folioTime + Time.deltaTime) : 0f;
-            if (_slate && _slate.activeSelf && !holding) _slate.SetActive(false);
-            bool sipping = _gesture == OfficeGesture.Coffee && _head && _rightHand && _coffeeCup;
-            if (_coffeeCup && _coffeeCup.activeSelf != sipping) _coffeeCup.SetActive(sipping);
+            if (_hands != null) _hands.Pose(_walk.Facing, Time.deltaTime, holding, watching, coffee, _officeWait);
             if (_gesture == OfficeGesture.None) { _gestureTime = 0f; return; }
             _gestureTime += Time.deltaTime;
             float blend = Mathf.SmoothStep(0f, 1f, _gestureTime * 3f);
-            Vector3 forward = VisualRoot.forward, right = VisualRoot.right;
+            var right = VisualRoot.right;
             bool bait = _gesture == OfficeGesture.InspectingBait;
             if (_head && (bait || watching))
             {
@@ -535,113 +610,29 @@ namespace HowToVibeCoder.Floor2
                 float tilt = Mathf.Clamp(down, 0f, 27f) * blend * Mathf.SmoothStep(0f, 1f, (bait ? _lureTime : _frogLook) * 3f);
                 _head.rotation = Quaternion.AngleAxis(tilt, right) * _head.rotation;
             }
-            else if (sipping)
-            {
-                // Lift from the waist, linger at the lip, lower, then rest between sips.
-                float t = Mathf.Repeat(_gestureTime, 5.2f);
-                float lift = Mathf.SmoothStep(0f, 1f, (t - .65f) / .8f)
-                    * (1f - Mathf.SmoothStep(0f, 1f, (t - 2.05f) / .95f));
-                // The two imported skeletons differ markedly in the length of
-                // the palm and the offset of the lips from the head joint.
-                bool coach = Role == Floor2EmployeeRole.OfficeManager;
-                Vector3 mouth = _head.position + Vector3.up * (coach ? -.004f : .042f)
-                    + forward * (coach ? .091f : .1005f);
-                var cradle = Quaternion.AngleAxis(-23f * lift, right) * VisualRoot.rotation;
-                // The aperture in this lid faces local +Z, back towards the lips.
-                Vector3 rim = cradle * new Vector3(0, .068f, -.041f);
-                Vector3 grip = coach ? new(.1055f, -.056f, -.107f) : new(.0585f, -.037f, -.037f);
-                Vector3 low = _head.position - Vector3.up * .45f + right * .16f + forward * .34f;
-                Vector3 cup = Vector3.Lerp(low, mouth - rim, lift);
-                ReachWithHand(_rightHand, cup + cradle * grip, right, blend);
-                var palm = coach
-                    ? Quaternion.LookRotation(new(.563f, .764f, -.316f), new(-.067f, .423f, .904f))
-                    : Quaternion.LookRotation(new(-.195f, .967f, .165f), new(-.201f, -.203f, .958f));
-                _rightHand.rotation = Quaternion.Slerp(_rightHand.rotation, cradle * palm, blend);
-                // The wrist is still turning while the elbow comes up. Ride
-                // the actual palm through that arc rather than the end pose.
-                var held = _rightHand.rotation * Quaternion.Inverse(palm);
-                _coffeeCup.transform.SetPositionAndRotation(_rightHand.position - held * grip,
-                    held * Quaternion.Euler(0, 180, 0));
-            }
-            if ((holding || _gesture == OfficeGesture.Typing) && _leftHand && _rightHand && _head)
-            {
-                float t = _gestureTime + (int)Role * .71f;
-                float phrase = Mathf.Repeat(t, 3.8f);
-                float burst = watching ? 0f : 1f - Mathf.SmoothStep(0f, 1f, (phrase - 1.9f) / .28f);
-                Vector3 keys = _head.position - Vector3.up * .55f + forward * .34f;
-                float leftTap = burst * Mathf.Max(0f, Mathf.Sin(t * 19f));
-                float rightTap = burst * Mathf.Max(0f, Mathf.Sin(t * 23f + 1.8f));
-                if (holding)
-                {
-                    blend = Mathf.SmoothStep(0f, 1f, _folioTime * 3f);
-                    bool coach = Role == Floor2EmployeeRole.OfficeManager;
-                    // Wrist offsets and local finger axes measured in the two
-                    // rigs. The edge fits between the thumb and finger pads.
-                    float span = coach ? .2296f : .1468f;
-                    Vector3 grip = _head.position - Vector3.up * .345f + forward * .296f;
-                    var slope = Quaternion.AngleAxis(-26f, right) * VisualRoot.rotation;
-                    void Hold(Transform hand, int side, float tap)
-                    {
-                        Vector3 edge = right * side;
-                        ReachWithHand(hand, grip + edge * span - Vector3.up * (.003f * tap), edge, blend);
-                        var fingers = coach
-                            ? Quaternion.LookRotation(new(.097f * side, .959f, .268f), new(-.214f * side, -.243f, .946f))
-                            : Quaternion.LookRotation(new(.209f * side, .906f, -.369f), new(.029f * side, .372f, .928f));
-                        hand.rotation = Quaternion.Slerp(hand.rotation, slope * fingers, blend);
-                    }
-                    Hold(_leftHand, -1, leftTap);
-                    Hold(_rightHand, 1, rightTap);
-                    if (!_slate.activeSelf && blend > .9f) _slate.SetActive(true);
-                    Vector3 centre = (_leftHand.position + _rightHand.position) * .5f;
-                    var offset = new Vector3(0, coach ? .056f : .0985f, coach ? .117f : .0765f);
-                    var gripAngle = Quaternion.Euler(coach ? 10.6f : -6.2f, 0, 0);
-                    _slate.transform.SetPositionAndRotation(centre + slope * offset, slope * gripAngle);
-                }
-                else
-                {
-                    ReachWithHand(_leftHand, keys - right * .11f - Vector3.up * (.045f * leftTap), -right, blend);
-                    ReachWithHand(_rightHand, keys + right * .11f - Vector3.up * (.045f * rightTap), right, blend);
-                }
-                // The authored idle keys the head every frame, before this pass.
-                if (!watching) _head.rotation = Quaternion.AngleAxis((3f + 7f * burst) * blend, right) * _head.rotation;
-            }
-        }
-
-        private static void ReachWithHand(Transform hand, Vector3 target, Vector3 outward, float blend)
-        {
-            // Two-link reach keeps the wrist on its target without stretching the skinned mesh.
-            var elbow = hand.parent;
-            var shoulder = elbow ? elbow.parent : null;
-            if (!shoulder) return;
-            float upper = Vector3.Distance(shoulder.position, elbow.position);
-            float lower = Vector3.Distance(elbow.position, hand.position);
-            Vector3 reach = target - shoulder.position;
-            if (upper < .01f || lower < .01f || reach.sqrMagnitude < .0001f) return;
-            Vector3 axis = reach.normalized;
-            float length = Mathf.Clamp(reach.magnitude, Mathf.Abs(upper - lower) + .001f, upper + lower - .001f);
-            float along = (upper * upper - lower * lower + length * length) / (2f * length);
-            Vector3 bend = Vector3.ProjectOnPlane(Vector3.down + outward * .45f, axis).normalized;
-            Vector3 toElbow = axis * along + bend * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
-            var upperTurn = Quaternion.FromToRotation(elbow.position - shoulder.position, toElbow);
-            shoulder.rotation = Quaternion.Slerp(Quaternion.identity, upperTurn, blend) * shoulder.rotation;
-            var lowerTurn = Quaternion.FromToRotation(hand.position - elbow.position, shoulder.position + axis * length - elbow.position);
-            elbow.rotation = Quaternion.Slerp(Quaternion.identity, lowerTurn, blend) * elbow.rotation;
         }
 
         private void ClearOfficePose()
         {
+            _pause?.Reset();
             _stride?.Reset();
+            _walk?.Reset();
             ClearRecoil();
             if (_coffeeCup) _coffeeCup.SetActive(false);
             if (_slate) _slate.SetActive(false);
             _lastPose = OfficeGesture.None;
-            _folioTime = 0f;
+            _hands?.Reset();
             _gesture = OfficeGesture.None;
             _gestureTime = _nextStartle = 0f;
             _armedPass = false;
         }
         private void OnDisable() => ClearOfficePose();
-        private void OnDestroy() => _leadSkin?.Dispose();
+        private void OnDestroy()
+        {
+            _leadSkin?.Dispose();
+            _tailoring?.Dispose();
+        }
+
         private void Subdue()
         {
             Subdued = true; _windup = 0f;
