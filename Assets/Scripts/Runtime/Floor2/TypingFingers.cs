@@ -103,6 +103,13 @@ namespace HowToVibeCoder.Floor2
             body.SetBlendShapeWeight(first + finger, value);
         }
 
+        internal void Lift(float dt)
+        {
+            if (body)
+                for (int i = 0; i < 10; i++)
+                    Set(i, Mathf.Max(0f, .01f * previous[i] - 8f * dt));
+        }
+
         internal void Rest()
         {
             if (body)

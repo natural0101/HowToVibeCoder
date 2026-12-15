@@ -276,7 +276,11 @@ namespace HowToVibeCoder.Floor2
             head.rotation = Yaw(-10f * stride + 8f * swivel + .5f * catchUp)
                 * Quaternion.AngleAxis(-1.6f * sway, forward)
                 * Quaternion.AngleAxis(-1.6f * effort - 4.5f * rush, across) * head.rotation;
-            keyboard?.Reach();
+            if (keyboard != null)
+            {
+                keyboard.Reach();
+                if (dt > 0f) keyboard.FollowThrough(dt);
+            }
         }
 
 
@@ -534,7 +538,11 @@ namespace HowToVibeCoder.Floor2
             readonly TypingFingers fingers;
             Vector3 offset, seat;
             Quaternion frame;
-            float approach, phrase;
+            float approach, phrase, release;
+            float follow;
+            Quaternion look;
+            bool sampled;
+
             internal float Lean { get; private set; }
 
             internal Keyboard(Transform[] bones, OfficeStride body, TypingFingers fingers)
@@ -552,7 +560,8 @@ namespace HowToVibeCoder.Floor2
             {
                 fingers?.Rest();
                 offset = Vector3.zero;
-                approach = Lean = phrase = 0f;
+                approach = Lean = phrase = release = follow = 0f;
+                sampled = false;
             }
 
             internal Vector3 Align(Vector3 origin, OfficeStop? station, float facing, float dt)
@@ -571,12 +580,40 @@ namespace HowToVibeCoder.Floor2
                     && Mathf.Abs(Mathf.DeltaAngle(facing, frame.eulerAngles.y)) < 14f;
                 approach = Mathf.MoveTowards(approach, square ? 1f : 0f, dt / (square ? .77f : .52f));
                 Lean = Ease(.027f, .86f, approach);
-                if (approach <= .01f) fingers?.Rest();
-                phrase = approach > .96f ? phrase + dt : 0f;
+                // Keep the last gaze and row while the hands leave the keys.
+                // Restarting the typing clip here snapped the gaze down and
+                // dragged a still-loaded finger sideways across a key.
+                if (approach <= .01f)
+                {
+                    fingers?.Rest();
+                    phrase = release = 0f;
+                }
+                else
+                {
+                    release = Mathf.MoveTowards(release, square ? 0f : .52f, dt);
+                    if (release > 0f) fingers?.Lift(dt);
+                    else if (approach > .96f) phrase += dt;
+                }
                 return origin + offset;
             }
 
             internal float Face(float direction) => Lean > 0f ? Mathf.LerpAngle(direction, frame.eulerAngles.y, Lean) : direction;
+
+            internal void FollowThrough(float dt)
+            {
+                if (release > 0f && Lean > 0f) follow = .43f;
+                else follow = Mathf.Max(0f, follow - dt);
+                bool trailing = sampled && follow > 0f;
+                if (trailing)
+                {
+                    float speed = Mathf.Lerp(900f, 358f, Ease(0f, .29f, follow));
+                    head.rotation = Quaternion.RotateTowards(look, head.rotation, speed * dt);
+                }
+                look = head.rotation;
+                left.Coast(sampled && (trailing || approach <= 0f), dt);
+                right.Coast(sampled && (trailing || approach <= 0f), dt);
+                sampled = true;
+            }
 
             internal void Bend()
             {
@@ -596,12 +633,23 @@ namespace HowToVibeCoder.Floor2
                 float line = Ease(.31f, 2.45f, cycle) * (1f - Ease(3.2f, 4.89f, cycle));
                 spine.rotation = Quaternion.Slerp(spine.rotation, frame * Quaternion.Euler(44f, 0, 0), Lean);
                 chest.rotation = Quaternion.Slerp(chest.rotation, frame * Quaternion.Euler(48.5f - read, 0, 0), Lean);
+                float gaze = Lean * (1f - Ease(.017f, .40f, release));
                 head.rotation = Quaternion.Slerp(head.rotation,
-                    frame * Quaternion.Euler(39f - 19f * read, (2f * line - 1f) * 4f, -1.5f * read), Lean);
+                    frame * Quaternion.Euler(39f - 19f * read, (2f * line - 1f) * 4f, -1.5f * read), gaze);
                 float reach = Ease(.012f, .973f, approach);
+                float keyDown = 1f - Ease(0f, .099f, release);
+                // Clear the rim before the turning shoulder reaches full
+                // extension. Leave the hands behind the shoulders on exit.
+                var contact = seat;
+                if (release > 0f)
+                {
+                    float exit = Ease(.014f, .35f, release);
+                    contact += Plane(hips.position - seat) * (.97f * Ease(.018f, .093f, release));
+                    reach *= 1f - .25f * exit;
+                }
                 if (reach <= 0f) return;
-                left.Type(seat, frame, reach, cycle, read, fingers);
-                right.Type(seat, frame, reach, cycle, read, fingers);
+                left.Type(contact, frame, reach, cycle, read, keyDown, fingers);
+                right.Type(contact, frame, reach, cycle, read, keyDown, fingers);
             }
 
             sealed class Typist
@@ -612,6 +660,24 @@ namespace HowToVibeCoder.Floor2
                 readonly float upper, lower;
                 readonly Vector3 sample;
                 readonly float handWeight;
+                Vector3 prior;
+
+                internal void Coast(bool trailing, float dt)
+                {
+                    if (!wrist || !shoulder) return;
+                    if (trailing)
+                    {
+                        // Swing the already solved arm around its shoulder.
+                        // Preserve the elbow and both segment lengths even
+                        // when the body takes off in the opposite direction.
+                        var next = Vector3.MoveTowards(prior, wrist.position, 4.65f * dt);
+                        var arm = wrist.position - shoulder.position;
+                        var goal = next - shoulder.position;
+                        if (arm.sqrMagnitude > .01f && goal.sqrMagnitude > .01f)
+                            shoulder.rotation = Quaternion.FromToRotation(arm, goal) * shoulder.rotation;
+                    }
+                    prior = wrist.position;
+                }
                 static Quaternion Basis(Vector3 along, Vector3 across) =>
                     Quaternion.LookRotation(Vector3.Cross(across, along), along);
 
@@ -656,18 +722,18 @@ namespace HowToVibeCoder.Floor2
                     return 0f;
                 }
 
-                internal void Type(Vector3 seat, Quaternion frame, float amount, float cycle, float read, TypingFingers fingers)
+                internal void Type(Vector3 seat, Quaternion frame, float amount, float cycle, float read, float keyDown, TypingFingers fingers)
                 {
                     if (!shoulder || !elbow || !wrist || upper < .01f || lower < .01f) return;
-                    float index = Stroke(cycle, side < 0 ? 0 : 2);
-                    float middleTap = Stroke(cycle, side < 0 ? 1 : 3);
+                    float index = keyDown * Stroke(cycle, side < 0 ? 0 : 2);
+                    float middleTap = keyDown * Stroke(cycle, side < 0 ? 1 : 3);
                     float pulse = Mathf.Max(index, middleTap);
                     float row = side < 0 ? Ease(.91f, 1.16f, cycle) - Ease(1.97f, 2.26f, cycle)
                         : Ease(.58f, .81f, cycle) - Ease(1.79f, 2.08f, cycle);
                     float across = .179f - .0235f * row;
                     var aim = new Vector3(side * across, side < 0 ? .85f : .846f,
                         .7565f + .007f * middleTap + .001f * row);
-                    float plane = .79765f - .00235f * pulse + .008f * read;
+                    float plane = .79765f - .00235f * pulse + .008f * read + .032f * (1f - keyDown);
                     var start = Quaternion.Inverse(frame) * (shoulder.position - seat);
                     Vector3 middle = default;
                     Quaternion forearm = Quaternion.identity;
@@ -696,7 +762,7 @@ namespace HowToVibeCoder.Floor2
                     float lift = Ease(.08f, .51f, amount) * (1f - Ease(.69f, 1f, amount));
                     lift = Mathf.Max(lift, Mathf.Min(Ease(.08f, .51f, amount), 3f * (1f - amount)));
                     elbow.rotation = Quaternion.AngleAxis(-35f * lift, frame * Vector3.right) * elbow.rotation;
-                    fingers?.Press(side, index * amount, middleTap * amount);
+                    if (keyDown >= 1f) fingers?.Press(side, index * amount, middleTap * amount);
                 }
             }
         }
