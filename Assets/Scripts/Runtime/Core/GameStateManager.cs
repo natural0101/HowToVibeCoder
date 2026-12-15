@@ -918,7 +918,7 @@ namespace HowToVibeCoder.Core
                 float baseDebtPerSec = _seatedTechDebtPerSec > 0.001f
                     ? _seatedTechDebtPerSec
                     : SeatedCodersCount * (EconomyProgressionConfig.CommonEconomy.TechDebtPerMinute / 60f);
-                double debtRate = (double)baseDebtPerSec * EconomyProgressionConfig.GetTechDebtScale() * passives.TechDebtMultiplier * (asleep ? 1.25f : 1f);
+                double debtRate = (double)baseDebtPerSec * EconomyProgressionConfig.GetTechDebtScale() * DeskDebtMultiplier(passives.TechDebtMultiplier) * (asleep ? 1.25f : 1f);
                 TechDebt = (float)Math.Min(100d, TechDebt + debtRate * dt);
 
                 if (TechDebt >= 100f)
@@ -1019,6 +1019,11 @@ namespace HowToVibeCoder.Core
 
         public int CompletedContracts { get; private set; }
         public int CompletedMask { get; private set; }
+        // Reduce the increment before testing the P1 threshold, not the
+        // displayed total after the outage and its payout penalty already fired.
+        internal static float DeskDebtMultiplier(float personal) =>
+            personal * (HubDecorProgression.Instance?.TechDebtMultiplier ?? 1f);
+
         public bool InOutage => ProdStability < 35f || TechDebt >= 100f;
         public bool WestUnlocked => MetVeronika && (HasWeapon(WeaponType.CaptureNet) || Onboarding >= OnboardingStep.ActivateBait);
         public bool EastUnlocked => Onboarding >= OnboardingStep.SeatFirstGalley || TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;

@@ -24,16 +24,18 @@ namespace HowToVibeCoder.Soul
         public HubDecorId Id;
         public string TitleRu;
         public string TitleEn;
+        public string TitleZh;
         public string BonusRu;
         public string BonusEn;
+        public string BonusZh;
         public int Price;
         public float TechDebtReduction;
         public float RareLuckBonus;
         public int ExtraCoffeeCharges;
         public int FreeSlotRerolls;
 
-        public string Title => LocalizationDB.T(TitleRu, TitleEn);
-        public string Bonus => LocalizationDB.T(BonusRu, BonusEn);
+        public string Title => LocalizationDB.T(TitleRu, TitleEn, TitleZh);
+        public string Bonus => LocalizationDB.T(BonusRu, BonusEn, BonusZh);
     }
 
     /// <summary>
@@ -55,20 +57,24 @@ namespace HowToVibeCoder.Soul
             new HubDecorDef
             {
                 Id = HubDecorId.WallCarpet,
-                TitleRu = "Ковёр на стену «Узор-94»",
-                TitleEn = "90s Wall Carpet 'Pattern-94'",
-                BonusRu = "−5% к росту Техдолга на цикл",
-                BonusEn = "-5% TechDebt growth per cycle",
+                TitleRu = "Ковёр «На созвоне»",
+                TitleEn = "On a Call: Wall Rug",
+                TitleZh = "通话中挂毯",
+                BonusRu = "Техдолг от столов растёт на 5% медленнее. С кактусом — на 10%.",
+                BonusEn = "Desk debt grows 5% slower. With the cactus: 10% slower.",
+                BonusZh = "工位技术债增长减慢5%。搭配仙人掌共减慢10%。",
                 Price = 180,
                 TechDebtReduction = 0.05f
             },
             new HubDecorDef
             {
                 Id = HubDecorId.CoffeeBar,
-                TitleRu = "Кофе-бар «Эспрессо-98»",
-                TitleEn = "90s Espresso Coffee Bar",
-                BonusRu = "+1 к макс. запасу кофе в смене",
-                BonusEn = "+1 max coffee charge per shift",
+                TitleRu = "Кофе-бар «С собой»",
+                TitleEn = "Coffee to Go",
+                TitleZh = "外带咖啡吧",
+                BonusRu = "Запас до 4 чашек. По чашке в подарок при покупке и в начале смены.",
+                BonusEn = "Carry 4 cups. One extra now and at the start of each shift.",
+                BonusZh = "最多携带4杯。购买时和每个班次开始时各加1杯。",
                 Price = 260,
                 ExtraCoffeeCharges = 1
             },
@@ -77,28 +83,34 @@ namespace HowToVibeCoder.Soul
                 Id = HubDecorId.GoldenBugAquarium,
                 TitleRu = "Аквариум с золотым багом",
                 TitleEn = "Golden Bug Aquarium",
-                BonusRu = "+5% удачи на редких и шайни кодеров",
-                BonusEn = "+5% luck for rare & shiny coders",
+                TitleZh = "金色程序虫水族箱",
+                BonusRu = "Вместо обычного кодера с шансом 5% придёт редкий или лучше. На сияние не влияет.",
+                BonusEn = "5% chance to replace a Common hire with Rare or better. Shiny odds stay the same.",
+                BonusZh = "普通程序员有5%概率换成稀有或更高等级。不影响闪耀概率。",
                 Price = 320,
                 RareLuckBonus = 0.05f
             },
             new HubDecorDef
             {
                 Id = HubDecorId.EntropicNeonSign,
-                TitleRu = "Неоновая вывеска «Энтропик»",
-                TitleEn = "\"Entropic\" Neon Sign",
-                BonusRu = "+1 бесплатный реролл автомата 777 на цикл",
-                BonusEn = "+1 free 777 slot reroll per cycle",
+                TitleRu = "Неон «Энтропик 777»",
+                TitleEn = "Entropic 777 Neon",
+                TitleZh = "熵能 777 霓虹灯",
+                BonusRu = "Первый дубль за смену автомат перекрутит сам. Бесплатно. Может снова выпасть дубль.",
+                BonusEn = "The first duplicate each shift gets a free automatic retry. It can still be a duplicate.",
+                BonusZh = "每班次首次重复时自动免费重转一次。仍有可能重复。",
                 Price = 400,
                 FreeSlotRerolls = 1
             },
             new HubDecorDef
             {
                 Id = HubDecorId.MonitorCactus,
-                TitleRu = "Кактус у ЭЛТ-монитора",
-                TitleEn = "CRT Monitor Cactus",
-                BonusRu = "−5% Техдолга (гасит излучение прода)",
-                BonusEn = "-5% TechDebt (absorbs prod radiation)",
+                TitleRu = "Кактус «Не трогай, работает»",
+                TitleEn = "Do Not Touch: Cactus",
+                TitleZh = "运行中，请勿碰触仙人掌",
+                BonusRu = "Техдолг от столов растёт на 5% медленнее. С ковром — на 10%.",
+                BonusEn = "Desk debt grows 5% slower. With the wall rug: 10% slower.",
+                BonusZh = "工位技术债增长减慢5%。搭配挂毯共减慢10%。",
                 Price = 150,
                 TechDebtReduction = 0.05f
             }
@@ -158,7 +170,6 @@ namespace HowToVibeCoder.Soul
         public event Action<HubDecorId> OnDecorPurchased;
 
         private int _rerollsUsedInCycle;
-        private float _lastObservedTechDebt = -1f;
         private GameStateManager _coffeeBonusOwner;
         private (int owned, int locked, int cycle, int used) _profile;
         private bool _newCycle, _purchasing, _profileDirty;
@@ -201,7 +212,6 @@ namespace HowToVibeCoder.Soul
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             ClearHubProps();
-            _lastObservedTechDebt = -1f;
         }
 
         private void OnDestroy()
@@ -212,7 +222,6 @@ namespace HowToVibeCoder.Soul
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (mode == LoadSceneMode.Additive) return;
-            _lastObservedTechDebt = -1f;
             ClearHubProps();
         }
 
@@ -316,7 +325,6 @@ namespace HowToVibeCoder.Soul
 
             if (gsm.HasStartedShift && gsm.CurrentScreen == GameScreen.Playing && !GameSaveSystem.IsLoadPending)
             {
-                ApplyTechDebtReduction(gsm);
                 EnsureHubPropsSpawned();
             }
 
@@ -348,23 +356,6 @@ namespace HowToVibeCoder.Soul
             if (pour && _coffeeBonusOwner != gsm && gsm.CoffeeCharges < gsm.MaxCoffeeCharges)
                 gsm.CoffeeCharges++;
             _coffeeBonusOwner = gsm;
-        }
-
-        private void ApplyTechDebtReduction(GameStateManager gsm)
-        {
-            float reduction = TechDebtReduction;
-            if (reduction <= 0f)
-            {
-                _lastObservedTechDebt = gsm.TechDebt;
-                return;
-            }
-
-            if (_lastObservedTechDebt >= 0f && gsm.TechDebt > _lastObservedTechDebt)
-            {
-                float increase = gsm.TechDebt - _lastObservedTechDebt;
-                gsm.TechDebt = Mathf.Max(_lastObservedTechDebt, gsm.TechDebt - increase * reduction);
-            }
-            _lastObservedTechDebt = gsm.TechDebt;
         }
 
         private void EnsureHubPropsSpawned()

@@ -4122,7 +4122,7 @@ namespace HowToVibeCoder.UI
         private void BuildShopBadgesAndConsumablesTab(GameStateManager game, Color32 paper, Color32 selectedPaper, float badgeOffset)
         {
             var prog = WeaponProgressionState.EnsureInstance();
-            var passive = prog.GetAggregatedPassiveStats();
+            var passive = game.GetActivePassiveStats();
 
             // Sub-tab buttons on top-right: Badges / Consumables / KPI-Pact / Hub Decor
             string[] subLabels =
@@ -4181,7 +4181,7 @@ namespace HowToVibeCoder.UI
             SummaryRow(2, LocalizationDB.T("Множитель наград KPI", "KPI reward multiplier", "KPI 奖励倍率"),
                 $"×{passive.RewardMultiplier:0.00}");
             SummaryRow(3, LocalizationDB.T("Давление СБ", "Security pressure", "安保压力"), $"×{passive.SecurityMultiplier:0.00}");
-            SummaryRow(4, LocalizationDB.T("Темп техдолга", "Tech debt rate", "技术债增长速度"), $"×{passive.TechDebtMultiplier:0.00}");
+            SummaryRow(4, LocalizationDB.T("Темп техдолга", "Tech debt rate", "技术债增长速度"), $"×{GameStateManager.DeskDebtMultiplier(passive.TechDebtMultiplier):0.00}");
             SummaryRow(5, LocalizationDB.T("Удержание при вайпе", "Soft-wipe cash retention", "重置时保留现金"),
                 $"{passive.SoftWipeRetention * 100f:0}%");
             SummaryRow(6, LocalizationDB.T("Золотые скины", "Golden skins eligible", "可获得黄金皮肤"),
