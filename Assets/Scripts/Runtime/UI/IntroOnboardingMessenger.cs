@@ -57,7 +57,7 @@ namespace HowToVibeCoder.UI
                 "09:00",
                 "Здесь мы платы паяли. Гляжу, одна до небес выросла. Завода нет, а доля моя осталась.",
                 "We soldered boards right here. Looks like one grew into a skyscraper. Factory’s gone. My share isn’t.",
-                "当年我们就在这儿焊电路板。瞧，有一块都长成摩天楼了。厂没了，我的股份可还在。",
+                "我们在这儿焊过电路板。瞧，一块长成了大楼！厂没了，我的股份还在。",
                 4.0f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
