@@ -1401,6 +1401,9 @@ namespace HowToVibeCoder.Coop
                             }
                             else
                             {
+                                // Even a legacy cash-only packet cannot rewrite a final receipt.
+                                var security = Floor4Director.Instance;
+                                if (security && (security.Finished || security.HasHostReport)) break;
                                 var gsm = GameStateManager.Instance;
                                 if (gsm != null)
                                 {

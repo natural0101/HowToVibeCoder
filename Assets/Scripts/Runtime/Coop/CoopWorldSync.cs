@@ -399,8 +399,10 @@ namespace HowToVibeCoder.Coop
             var farm = Floor3Director.Instance;
             _outgoingSnapshot.farmTasks = gsm.CurrentFloor == 3 && farm ? farm.CaptureTeamTasks() : default;
             _outgoingSnapshot.securityTasks = gsm.CurrentFloor == 4 && security ? security.CaptureTeamTasks() : default;
-            _outgoingSnapshot.finalReport = gsm.CurrentFloor == 4 && gsm.CurrentScreen == GameScreen.Victory &&
-                security && security.Finished && security.Boss && security.Boss.Defeated
+            // The host can leave the receipt before the guest's doors open.
+            // A signature alone is not the ending; crossing the exit is.
+            _outgoingSnapshot.finalReport = gsm.CurrentFloor == 4 && security && security.Finished &&
+                security.Boss && security.Boss.Defeated && security.Verdict is 1 or 2
                 ? new SharedFinalReport
                 {
                     verdict = security.Verdict, earned = gsm.TotalEarned, sold = gsm.TotalCodersSoldToHr,
@@ -558,7 +560,8 @@ namespace HowToVibeCoder.Coop
                 gsm.ReceiveLiftAct((ElevatorBossState)snap.bossState);
             ApplyCodersSnapshot(snap.coders, gsm);
             if (snap.farmTasks.present && Floor3Director.Instance) Floor3Director.Instance.ApplyTeamTasks(snap.farmTasks);
-            if (snap.securityTasks.present && security) security.ApplyTeamTasks(snap.securityTasks, AppliedSnapshots == 0);
+            if (snap.securityTasks.present && security) security.ApplyTeamTasks(
+                snap.securityTasks, AppliedSnapshots == 0, snap.finalReport.verdict != 0);
             if (snap.finalReport.verdict != 0) security.ReceiveEnding(snap.finalReport, snap.cash);
             AppliedSnapshots++;
         }

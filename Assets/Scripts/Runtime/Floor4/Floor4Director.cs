@@ -167,7 +167,7 @@ namespace HowToVibeCoder.Floor4
             logs = AuditMask, keys = KeyMask, lasers = LaserMask, kitsIssued = _kitsIssued
         };
 
-        internal void ApplyTeamTasks(TeamTasks tasks, bool firstSnapshot)
+        internal void ApplyTeamTasks(TeamTasks tasks, bool firstSnapshot, bool ending = false)
         {
             if (Finished || HasHostReport) return;
             // Do not call interaction or reward methods on the replica. Moving a reader
@@ -181,21 +181,29 @@ namespace HowToVibeCoder.Floor4
             EvidenceChoice = LeaksSealed ? 2 : 0;
             bool signed = Verdict != tasks.verdict;
             bool cleared = tasks.cleared && Boss && !Boss.Defeated;
+            bool reopened = !tasks.cleared && Boss && (Boss.Defeated || (Boss.Active && !ReadyForBoss));
             Verdict = tasks.verdict;
-            if (cleared)
+            if (reopened)
+            {
+                Boss.RestoreState(null);
+                if (Arena) Arena.RestoreAfterLoad();
+            }
+            else if (cleared)
             {
                 Boss.RestoreState(new NDAWardenBoss.Snapshot { Defeated = true });
                 if (Arena) Arena.RestoreAfterLoad();
                 StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
             }
+            if (signed && Verdict == 0 && ExitPresentation) ExitPresentation.ResetAfterLoad();
             if (updateReaders || signed) RefreshStations();
             // The first snapshot is a baseline, not a purchase. Reconnecting cannot refill supplies.
             bool issued = !firstSnapshot && tasks.kitsIssued > _kitsIssued;
             _kitsIssued = firstSnapshot ? tasks.kitsIssued : Math.Max(tasks.kitsIssued, _kitsIssued);
             if (issued) GiveTacticalKit(GameStateManager.Instance, PlayerFPSController.Instance, WeaponProgressionState.EnsureInstance());
             var game = GameStateManager.Instance;
-            if (!game || game.CurrentScreen != GameScreen.Playing) return;
-            if (cleared || signed) game.RequestBanner(HostExitHint, 4f);
+            if (!game || ending || game.CurrentScreen != GameScreen.Playing) return;
+            if (reopened) game.RequestBanner(ObjectiveText, 3f);
+            else if (cleared || (signed && tasks.cleared)) game.RequestBanner(HostExitHint, 4f);
             else if (advanced) game.QueueBanner(ObjectiveText, 3f);
         }
 
@@ -226,8 +234,13 @@ namespace HowToVibeCoder.Floor4
         {
             var g = GameStateManager.Instance;
             if (!g || g.CurrentScreen != GameScreen.Playing) return;
-            // Keep a pending result while the guest is in a menu, even if the host leaves.
-            if (HasHostReport && !Finished) { ShowSharedEnding(g); return; }
+            // The room can resume traffic while the lift still owns the canvases.
+            // Finish restores Playing, so present only after it releases the scene.
+            if (HasHostReport && !Finished)
+            {
+                if (!GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive) ShowSharedEnding(g);
+                return;
+            }
             _securityPanel.Tick(Time.deltaTime, LaserMask);
             if (Finished) return;
             // Golden audit frogs can be turned in at the arsenal outside combat.
@@ -424,6 +437,8 @@ namespace HowToVibeCoder.Floor4
 
         private static bool WaitForHost()
         {
+            // A change of host must not turn a queued receipt into a local signature.
+            if (Instance && Instance.HasHostReport) return true;
             if (!GameSaveSystem.HostOwnsCheckpoint) return false;
             GameStateManager.Instance?.RequestBanner(HostExitHint, 4f);
             return true;

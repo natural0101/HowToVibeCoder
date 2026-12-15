@@ -26,6 +26,8 @@ namespace HowToVibeCoder.Core
                         "主角：克里斯蒂娜在交易终端旁。以前发工资，钞票沙沙响。现在工资还得靠风扇散热。");
                     break;
                 case 4:
+                    var security = Floor4.Floor4Director.Instance;
+                    if (security && (security.HasHostReport || security.Finished)) return false;
                     line = LocalizationDB.T(
                         "Герой: Бюро допуска справа. Наш вахтёр меня в лицо знал. Даже без интернета.",
                         "Hero: Reception’s on the right. Our old guard knew my face. Worked offline, too.",
