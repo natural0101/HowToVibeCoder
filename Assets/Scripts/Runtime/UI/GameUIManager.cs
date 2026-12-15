@@ -31,7 +31,7 @@ namespace HowToVibeCoder.UI
     /// - Manila Paper Escape / Decommissioning Dossier
     /// - Pause, Settings (RU/EN + Audio Mixer + Sensitivity), Contracts & LAN Co-op controls.
     /// </summary>
-    public sealed class GameUIManager : MonoBehaviour
+    public sealed partial class GameUIManager : MonoBehaviour
     {
         public static GameUIManager Instance { get; private set; }
 
@@ -469,6 +469,7 @@ namespace HowToVibeCoder.UI
             BuildSettingsScreen();
             BuildCoopLobbyScreen();
             BuildContractsScreen();
+            if (TicketSeventeen.Enabled) BuildDispatchScreen();
             BuildVictoryScreen();
             BuildKnockoutScreen();
         }
@@ -628,6 +629,7 @@ namespace HowToVibeCoder.UI
             {
                 RefreshKnockoutScreen();
             }
+            if (TicketSeventeen.Enabled) ShowDispatch(screen);
             ApplyShellTheme(screen);
         }
 
@@ -1521,10 +1523,10 @@ namespace HowToVibeCoder.UI
             checkHlg.childForceExpandWidth = false;
             checkHlg.childForceExpandHeight = false;
             _checkIronBox = CreateChecklistBox(checkRow.transform, "CheckIronBox");
-            CreateChecklistLabel(checkRow.transform, "CheckIronLbl", LocalizationDB.T("Паяльник ($90)", "Soldering Iron ($90)", "电烙铁 ($90)"), 180f);
+            _taskLeft = CreateChecklistLabel(checkRow.transform, "CheckIronLbl", LocalizationDB.T("Паяльник ($90)", "Soldering Iron ($90)", "电烙铁 ($90)"), 180f);
             CreateHudSpacer(checkRow.transform, 6f);
             _checkCardBox = CreateChecklistBox(checkRow.transform, "CheckCardBox");
-            CreateChecklistLabel(checkRow.transform, "CheckCardLbl", LocalizationDB.T("Пропуск СБ", "Security Pass", "安保通行证"), 148f);
+            _taskRight = CreateChecklistLabel(checkRow.transform, "CheckCardLbl", LocalizationDB.T("Пропуск СБ", "Security Pass", "安保通行证"), 148f);
 
             var divLine = CreateBox(objCard.transform, "ObjDivider", new Vector2(18f, -61f), new Vector2(400f, 1.5f),
                 Vector2.up, Vector2.up, Vector2.up, new Color32(250, 243, 224, 42));
@@ -2063,6 +2065,7 @@ namespace HowToVibeCoder.UI
                     GameStateManager.Arrival.Climb => LocalizationDB.T("СЛУЖЕБНАЯ ЛЕСТНИЦА", "SERVICE STAIRS", "员工楼梯"),
                     GameStateManager.Arrival.Reception => LocalizationDB.T("ОТДЕЛ КАДРОВ", "HUMAN RESOURCES", "人事部"),
                     _ when upperFloor => FloorLabel(),
+                    _ when TicketSeventeen.Running(gsm) => TicketSeventeen.Heading,
                     _ when !gsm.WestUnlocked && !checklist && !gsm.IsFloor2Unlocked => LocalizationDB.T("ПЕРВАЯ СМЕНА", "FIRST SHIFT", "首次值班"),
                     _ => LocalizationDB.T("НА ВТОРОЙ ЭТАЖ", "REACH FLOOR 2", "前往二楼")
                 };
@@ -2160,16 +2163,7 @@ namespace HowToVibeCoder.UI
                 }
             }
 
-            if (_checkIronBox != null)
-            {
-                _checkIronBox.sprite = gsm.HasSolderingIron ? _checkBoxCheckedSprite : _checkBoxEmptySprite;
-                _checkIronBox.color = gsm.HasSolderingIron ? IndieEmerald : IndieAmber;
-            }
-            if (_checkCardBox != null)
-            {
-                _checkCardBox.sprite = gsm.HasElevatorKeycard ? _checkBoxCheckedSprite : _checkBoxEmptySprite;
-                _checkCardBox.color = gsm.HasElevatorKeycard ? IndieEmerald : IndieAmber;
-            }
+            UpdateTaskItems(gsm);
 
             // Conditional [F] Drop Coder hint when carrying a coder (ZERO "Лифт 1/9" spam!)
             if (_hudDropCoderRow != null)
@@ -2625,7 +2619,9 @@ namespace HowToVibeCoder.UI
             // Damage and phase callouts can arrive after this HUD's Update.
             // Sample the bar only once, after all gameplay Updates, before canvas rendering.
             var game = GameStateManager.Instance;
-            if (!game || game.CurrentScreen != GameScreen.Playing) return;
+            if (!game) return;
+            if (TicketSeventeen.Enabled) DispatchInput(game);
+            if (game.CurrentScreen != GameScreen.Playing) return;
             UpdateBossBar();
             // Always sample department prices AFTER Player.Update has processed
             // E against the previous frame, regardless of component order.
@@ -7040,6 +7036,7 @@ namespace HowToVibeCoder.UI
                         else RefreshContractsScreen(); // State may have changed since the board opened.
                     }, fontSize: 20, align: TextAnchor.MiddleCenter);
             }
+            if (TicketSeventeen.Enabled) BuildDispatchSlip(cork.transform);
             // The yellow slip is already pinned to the cork texture. Use its blank
             // face for the shift tally instead of covering the artwork with another panel.
             var slip = CreateBox(cork.transform, "ContractTally", new Vector2(1347f, -568f),
@@ -7063,6 +7060,7 @@ namespace HowToVibeCoder.UI
             var gsm = GameStateManager.Instance;
             var card = panel.transform.Find("ContractsCard");
             if (!card) return;
+            if (TicketSeventeen.Enabled) RefreshDispatchSlip(gsm);
             var progress = card.Find("ContractsProgress")?.GetComponent<UnityEngine.UI.Text>();
             if (progress) progress.text = gsm && gsm.ActiveContractIndex >= 0 ? gsm.ContractProgress() : "";
             int finished = 0;

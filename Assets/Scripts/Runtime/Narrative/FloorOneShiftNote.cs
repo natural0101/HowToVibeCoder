@@ -8,6 +8,9 @@ namespace HowToVibeCoder.Narrative
     {
         private bool _isPrintout;
         private bool _isChat;
+        private bool _isLocker;
+        private static FloorOneShiftNote _counter, _locker;
+        internal static bool HasPair => _counter && _locker && _counter.isActiveAndEnabled && _locker.isActiveAndEnabled;
 
         internal static void Bind(Scene scene)
         {
@@ -41,18 +44,39 @@ namespace HowToVibeCoder.Narrative
                 // The west copier already has a solid hitbox; don't change its collision.
                 var copier = root.transform.Find("OfficeProps_347/Prop_182_XeroxPhotocopier");
                 if (copier && copier.GetComponent<IInteractable>() == null)
-                    copier.gameObject.AddComponent<FloorOneShiftNote>()._isPrintout = true;
+                {
+                    _counter = copier.gameObject.AddComponent<FloorOneShiftNote>();
+                    _counter._isPrintout = true;
+                }
+                var cabinet = root.transform.Find("OfficeProps_347/Prop_81_FilingCabinet");
+                if (TicketSeventeen.Enabled && cabinet && cabinet.GetComponent<IInteractable>() == null)
+                {
+                    var panel = new GameObject("Locker17");
+                    panel.transform.SetParent(cabinet, false);
+                    panel.transform.localPosition = new Vector3(.56f, 1.22f, 0);
+                    var front = panel.AddComponent<BoxCollider>();
+                    front.isTrigger = true;
+                    front.size = new Vector3(.16f, .74f, 1.04f);
+                    _locker = panel.AddComponent<FloorOneShiftNote>();
+                    _locker._isLocker = true;
+                }
                 break;
             }
         }
 
+        internal bool AtStation(bool cabinet) => cabinet ? _isLocker : _isPrintout;
+
         public bool CanInteract()
         {
             var state = GameStateManager.Instance;
-            return state && state.CurrentScreen == GameScreen.Playing;
+            return state && state.CurrentScreen == GameScreen.Playing &&
+                (!_isLocker || (TicketSeventeen.InOffice(state) && Player.PlayerFPSController.Instance &&
+                 Player.PlayerFPSController.Instance.transform.position.z < transform.position.z));
         }
 
-        public string GetPromptText() => _isChat
+        public string GetPromptText() => (_isLocker || _isPrintout) && TicketSeventeen.InOffice(GameStateManager.Instance)
+            ? TicketSeventeen.Prompt(GameStateManager.Instance, _isLocker)
+            : _isChat
             ? LocalizationDB.T("[E] Прочитать переписку с Вероникой", "[E] Read messages from Veronika", "[E] 查看与维罗妮卡的聊天记录")
             : _isPrintout
             ? LocalizationDB.T("[E] Прочитать пометку на копии", "[E] Read the handwritten note", "[E] 阅读复印件上的批注")
@@ -64,6 +88,11 @@ namespace HowToVibeCoder.Narrative
             if (_isChat)
             {
                 GameStateManager.Instance.SetScreen(GameScreen.IntroComic);
+                return;
+            }
+            if ((_isPrintout || _isLocker) && TicketSeventeen.InOffice(GameStateManager.Instance))
+            {
+                TicketSeventeen.Use(GameStateManager.Instance, _isLocker);
                 return;
             }
             string text = _isPrintout

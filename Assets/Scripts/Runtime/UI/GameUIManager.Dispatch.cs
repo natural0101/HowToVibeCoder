@@ -1,0 +1,571 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+#endif
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Narrative;
+using HowToVibeCoder.Player;
+using static HowToVibeCoder.Core.LocalizationDB;
+using Job = HowToVibeCoder.Narrative.TicketSeventeen;
+using Leg = HowToVibeCoder.Narrative.TicketSeventeen.Leg;
+using View = HowToVibeCoder.Narrative.TicketSeventeen.View;
+
+namespace HowToVibeCoder.UI
+{
+    public sealed partial class GameUIManager
+    {
+        private GameObject _jobOffer, _jobSheet, _jobPad, _jobStub, _jobArrow;
+        private Text _jobOfferLabel, _jobRule, _jobHelp, _jobPin, _jobAction, _jobPocket, _jobWhere, _jobSign;
+        private Button _jobAccept, _jobPrimary;
+        private RectTransform _jobChevron;
+        private Text _jobLimit, _taskLeft, _taskRight;
+        private string _usualTaskLeft, _usualTaskRight;
+        private bool _showingKit;
+        private View _jobView;
+        private string _jobDigits = "";
+        private int _jobHint, _jobFrame, _jobClick = -1;
+        private bool _jobWrong, _jobFirstNote, _replaceRejectedPin;
+        private Button _jobFlip;
+        private Text _jobBy, _jobFlipLabel;
+        private const int Erase = 10, Send = 11, Assist = 12, Leave = 13, Flip = 14;
+
+        private readonly int[] _lockKeys = new int[32];
+        private int _lockCount;
+
+        private void BuildDispatchSlip(Transform cork)
+        {
+            // Not a timed contract. Leave the existing fifth job and tally in place.
+            _jobOffer = CreateBox(cork, "Dispatch17", new Vector2(1022, -354), new Vector2(417, 142),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(222, 237, 224, 255));
+            TicketEdge.Cut(_jobOffer, IndieInk, 12, 2);
+            var t = _jobOffer.transform;
+            CreateIndieText(t, "Ticket", T("ЗАЯВКА 17   /   $250", "TICKET 17   /   $250", "工单 17   /   $250"),
+                21, IndieInk, new Vector2(25, -13), new Vector2(368, 33));
+            CreateIndieText(t, "Detail", T("Шесть заявок на один лифт", "Six tickets for one lift", "一台电梯，六张工单"),
+                20, IndieMuted, new Vector2(25, -44), new Vector2(368, 30), heavy: false);
+            _jobAccept = CreateIndieStickerButton(t, "TrackDispatch17", "", "indie_btn_amber.png",
+                new Vector4(28, 36, 32, 28), IndieInk, new Vector2(19, -79), new Vector2(380, 54),
+                () =>
+                {
+                    if (t && _jobOffer && _jobOffer.transform == t && t.gameObject.activeInHierarchy &&
+                        !JobInputBlocked() && !Job.Pin(GameStateManager.Instance))
+                        RefreshContractsScreen();
+                }, fontSize: 18, align: TextAnchor.MiddleCenter);
+            _jobOfferLabel = _jobAccept.transform.Find("Label").GetComponent<Text>();
+        }
+
+        private void RefreshDispatchSlip(GameStateManager game)
+        {
+            if (!_jobOffer) return;
+            _jobOffer.SetActive(Job.Available(game));
+            if (!_jobOffer.activeSelf) return;
+            var step = Job.Step(game);
+            _jobAccept.interactable = step != Leg.Paid;
+            _jobOfferLabel.text = step == Leg.Paid ? T("АКТ СДАН", "FILED", "已提交") :
+                step == Leg.Idle ? T("К ЗАПАДНОМУ КСЕРОКСУ", "FIND WEST COPIER", "前往西翼复印机") :
+                T("ПРОДОЛЖИТЬ ЗАЯВКУ", "RESUME TICKET", "继续处理工单");
+        }
+
+        private void BuildDispatchScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Dispatch", new Color32(18, 16, 14, 173));
+            _panels[GameScreen.Dispatch] = root;
+            var mid = Vector2.one * .5f;
+            var top = Vector2.up;
+            var rim = new Vector4(28, 36, 32, 28);
+
+            GameObject Panel(string name, float x, float w, Color tint)
+            {
+                var page = CreateBox(root.transform, name, new Vector2(x, 0), new Vector2(w, 754),
+                    mid, mid, new Vector2(0, .5f), tint);
+                TicketEdge.Cut(page, IndieInk, 18, 3);
+                return page;
+            }
+
+            Button Key(Transform parent, string name, string label, int key, float x, float y, float w, float h,
+                string face = "cream", int size = 22)
+            {
+                var button = CreateIndieStickerButton(parent, name, label, "indie_btn_" + face + ".png", rim,
+                    IndieInk, new Vector2(x, -y), new Vector2(w, h), () =>
+                    {
+                        if (root && _jobSheet && root == _jobSheet && root.activeInHierarchy &&
+                            Time.frameCount != _jobFrame && _jobClick < 0 && !JobInputBlocked())
+                            _jobClick = key;
+                    }, fontSize: size, align: TextAnchor.MiddleCenter);
+                return button;
+            }
+
+            _jobSheet = root;
+            var paper = Panel("DutySlip", -707, 815, IndieCream).transform;
+            AddIndieTapeStrip(paper, "Clip", new Vector2(8, -5), new Vector2(.5f, 1), -3, 206);
+            CreateIndieText(paper, "Ticket", Job.Title, 37, IndieInk, new Vector2(48, -45), new Vector2(448, 57));
+            CreateIndieText(paper, "Archive", T("ДИСПЕТЧЕРСКАЯ", "FACILITIES", "物业服务台"), 19, ColStampRed,
+                new Vector2(490, -55), new Vector2(275, 40), TextAnchor.MiddleRight);
+            CreateBox(paper, "Rule", new Vector2(47, -118), new Vector2(721, 3), top, top, top, IndieInk);
+            void LogLine(string hour, string line, int y, Color color)
+            {
+                CreateIndieText(paper, "Hour" + y, hour, 27, color, new Vector2(48, -y),
+                    new Vector2(141, 45), overrideFont: LocalizationDB.GetMonoFont());
+                CreateIndieText(paper, "Entry" + y, line, 26, color, new Vector2(185, -y),
+                    new Vector2(582, 45), heavy: false);
+            }
+            LogLine("08:42", T("Входной холл. Лифт встал.", "Entrance hall. Lift stopped.", "入口大厅。电梯停运。"), 144, IndieInk);
+            LogLine("08:43", T("Бот: «Исправлено».", "Bot: “Fixed.”", "机器人：“已修复。”"), 197, ColStampRed);
+            LogLine("08:44", T("Напечатано: 6 копий.", "Six copies printed.", "打印了六份副本。"), 250, IndieInk);
+            var memo = CreateBox(paper, "Pencil", new Vector2(44, -325), new Vector2(727, 277), top, top, top,
+                new Color32(250, 221, 143, 255));
+            TicketEdge.Cut(memo, new Color32(174, 123, 53, 255), 8, 1.5f);
+            memo.transform.localRotation = Quaternion.Euler(0, 0, -.75f);
+            _jobBy = CreateIndieText(memo.transform, "By", T("ОТ ВЕРОНИКИ", "FROM VERONIKA", "维罗妮卡的留言"), 21,
+                ColStampRed, new Vector2(32, -19), new Vector2(355, 42));
+            _jobFlip = Key(memo.transform, "ReadOtherSide", "", Flip, 399, 10, 302, 50, "cream", 16);
+            _jobFlipLabel = _jobFlip.transform.Find("Label").GetComponent<Text>();
+            _jobRule = CreateIndieText(memo.transform, "Writing", "", 25, IndieInk, new Vector2(32, -65),
+                new Vector2(663, 187), TextAnchor.UpperLeft, heavy: false);
+            CreateIndieText(paper, "Inventory", T("ПРЕДМЕТЫ", "ITEMS", "任务物品"), 17, IndieMuted,
+                new Vector2(48, -634), new Vector2(701, 32));
+            _jobPocket = CreateIndieText(paper, "Contents", "", 23, IndieInk, new Vector2(48, -666), new Vector2(714, 53));
+
+            _jobStub = Panel("WorkOrder", 143, 564, new Color32(214, 235, 222, 255));
+            var stub = _jobStub.transform;
+            CreateIndieText(stub, "Step", T("ПОРУЧЕНИЕ", "ASSIGNMENT", "委托"), 26, IndieInk,
+                new Vector2(39, -57), new Vector2(485, 54));
+            CreateIndieText(stub, "Sub", T("Сверка дубликатов    $250", "Duplicate check    $250", "核对重复工单    $250"),
+                23, ShellTheme.Online, new Vector2(39, -127), new Vector2(485, 51));
+            _jobLimit = CreateIndieText(stub, "Deadline",
+                T("До начала ремонта лифта", "Before lift repairs start", "请在维修电梯前完成"), 21, ColStampRed,
+                new Vector2(39, -176), new Vector2(485, 42), heavy: false);
+            _jobWhere = CreateIndieText(stub, "Next", "", 27, IndieInk, new Vector2(39, -223), new Vector2(485, 231),
+                TextAnchor.UpperLeft, heavy: false);
+            CreateIndieText(stub, "Replay", T("[N] Перечитать записки в игре", "[N] Reread notes in the office", "[N] 在办公室重读便条"),
+                21, IndieMuted, new Vector2(39, -466), new Vector2(485, 58), heavy: false);
+            _jobPrimary = Key(stub, "DispatchConfirm", "", Send, 32, 551, 500, 79, "amber");
+            _jobAction = _jobPrimary.transform.Find("Label").GetComponent<Text>();
+            Key(stub, "DispatchClose", T("ЗАКРЫТЬ   [Esc]", "CLOSE   [Esc]", "关闭   [Esc]"), Leave, 32, 641, 500, 73);
+
+            _jobPad = Panel("LockerKeypad", 143, 564, new Color32(35, 38, 40, 255));
+            var pad = _jobPad.transform;
+            CreateIndieText(pad, "Header", T("ЯЧЕЙКА 17    /    ПИН", "LOCKER 17    /    PIN", "17 号柜    /    密码"),
+                23, IndieCream, new Vector2(43, -30), new Vector2(478, 45));
+            var display = CreateBox(pad, "Glass", new Vector2(38, -88), new Vector2(486, 78), top, top, top, IndieInk);
+            TicketEdge.Cut(display, new Color32(97, 108, 108, 255), 9, 2);
+            _jobPin = CreateIndieText(display.transform, "Digits", "", 42, IndieEmerald, new Vector2(10, -5),
+                new Vector2(468, 66), TextAnchor.MiddleCenter, overrideFont: LocalizationDB.GetMonoFont());
+            _jobHelp = CreateIndieText(pad, "Feedback", "", 21, IndieCream, new Vector2(44, -176), new Vector2(471, 94),
+                TextAnchor.MiddleLeft, heavy: false);
+            for (int i = 0; i < 10; ++i)
+            {
+                int cell = i == 0 ? 10 : i - 1;
+                Key(pad, "DispatchDigit" + i, i.ToString(), i, 36 + cell % 3 * 165, 286 + cell / 3 * 84, 155, 74, "cream", 29);
+            }
+            Key(pad, "DispatchDelete", T("СТЕРЕТЬ", "DELETE", "删除"), Erase, 36, 538, 155, 74, "cream", 18);
+            Key(pad, "DispatchEnter", T("ВВОД", "ENTER", "确认"), Send, 366, 538, 155, 74, "amber");
+            Key(pad, "DispatchHelp", T("ПОДСКАЗКА [H]", "HINT [H]", "提示 [H]"), Assist, 36, 646, 235, 65, "cream", 17);
+            Key(pad, "DispatchExit", T("НАЗАД [Esc]", "BACK [Esc]", "返回 [Esc]"), Leave, 284, 646, 237, 65, "cream", 17);
+            BuildDispatchArrow();
+        }
+
+        internal void OpenDispatch(View page)
+        {
+            var game = GameStateManager.Instance;
+            if (!_jobSheet || !Job.Available(game) || game.CurrentScreen != GameScreen.Playing) return;
+            _jobView = page;
+            _jobFirstNote = false;
+            _jobDigits = "";
+            _jobWrong = _replaceRejectedPin = false;
+            _jobHint = 0;
+            game.SetScreen(GameScreen.Dispatch);
+        }
+
+        private static string DispatchRule(GameStateManager game, bool door)
+        {
+            if (door)
+                return string.Format(T(
+                    "Для ПИНа возьми номер заявки и минуты, когда лифт встал. Каждую цифру используй один раз.\nПервые две в сумме дают {0}.\nПоследняя вдвое больше второй.",
+                    "Use the ticket number and the minutes when the lift stopped. Use each digit once.\nThe first two add up to {0}.\nThe last is twice the second.",
+                    "取工单号和电梯停运时的分钟数。\n每个数字只能用一次。\n前两位之和是 {0}。\n最后一位是第二位的两倍。"), Job.Sum(game));
+            return T("Петрович, бот завёл шесть заявок на одну поломку! Оставь одну.\nБери контрольный бланк. Ключ-печать в шкафу 17. На дверце записала, как вспомнить ПИН.",
+                "Six tickets for one broken lift, Petrovich! Leave just one open.\nTake the control form. The stamp key is in locker 17. I left a PIN reminder on the door.",
+                "一台电梯坏了，机器人开了六张工单！彼得罗维奇，保留一张就行。\n拿上核对表，去 17 号柜拿印章钥匙。柜门上有密码提示。");
+        }
+
+        private static string DispatchPocket(Leg step) => step switch
+        {
+            Leg.Sheet or Leg.Unlocked or Leg.Docked => T("Контрольный бланк", "Control form", "核对表"),
+            Leg.CarryBoth => T("Контрольный бланк и ключ-печать", "Control form and stamp key", "核对表和印章钥匙"),
+            Leg.Printed => T("Бланк и ключ в ксероксе", "Form and key in the copier", "核对表和钥匙已放入复印机"),
+            Leg.Paid => T("Квитанция о сверке", "Filing receipt", "核对回执"),
+            _ => T("Пока ничего", "Nothing yet", "暂无物品")
+        };
+
+        private void ShowDispatch(GameScreen screen)
+        {
+            _jobClick = -1;
+            _jobFrame = Time.frameCount;
+            ListenToLock(screen == GameScreen.Dispatch && _jobView == View.Lock && isActiveAndEnabled);
+            if (!_jobSheet || screen != GameScreen.Dispatch) return;
+            var game = GameStateManager.Instance;
+            if (!Job.CanRead(game, _jobView)) return;
+            var step = Job.Step(game);
+            bool pad = _jobView == View.Lock;
+            _jobStub.SetActive(!pad);
+            _jobPad.SetActive(pad);
+            _jobPocket.text = DispatchPocket(step);
+            _jobLimit.gameObject.SetActive(step != Leg.Paid);
+            bool door = Job.SawLock(game) && !_jobFirstNote;
+            _jobBy.text = door ? T("НА ДВЕРЦЕ", "ON THE LOCKER", "柜门上的便条") :
+                T("ОТ ВЕРОНИКИ", "FROM VERONIKA", "维罗妮卡的留言");
+            _jobFlip.gameObject.SetActive(Job.SawLock(game));
+            _jobFlipLabel.text = door ? T("ПЕРВАЯ ЗАПИСКА [Q]", "FIRST NOTE [Q]", "第一张便条 [Q]") :
+                T("ЗАПИСКА С ПИНОМ [Q]", "PIN REMINDER [Q]", "密码提示 [Q]");
+            _jobRule.text = DispatchRule(game, door);
+            if (pad) RefreshDispatchPin(game);
+            else
+            {
+                _jobWhere.text = _jobView == View.Counter
+                    ? T("Возьми бланк с ксерокса. Маршрут приведёт к шкафу 17 за ключом-печатью.",
+                        "Take the form from the copier. Follow the marker to locker 17 for the stamp key.",
+                        "取走复印机上的核对表。跟随标记前往 17 号柜取印章钥匙。")
+                    : Job.Directions(game);
+                _jobPrimary.gameObject.SetActive(step != Leg.Paid);
+                _jobAction.text = _jobView == View.Counter
+                    ? T("ВЗЯТЬ БЛАНК   [E]", "TAKE FORM   [E]", "拿取核对表   [E]")
+                    : Job.Paused(game)
+                        ? T("ВЕРНУТЬ МАРШРУТ   [E]", "RESUME ROUTE   [E]", "恢复路线   [E]")
+                        : T("ОТЛОЖИТЬ ЗАЯВКУ   [E]", "SET ASIDE   [E]", "暂缓处理   [E]");
+            }
+        }
+
+        private static string DispatchAdvice(int hint, int sum) => hint switch
+        {
+            1 => T("Бот ответил позже. Бери минуты первой записи и номер заявки.",
+                "The bot replied later. Use the minutes in the first entry and the ticket number.",
+                "机器人回复得晚一些。取第一条记录的分钟数和工单号。"),
+            2 => string.Format(T("У тебя 1, 7, 4, 2. Какие две дают {0}? У второй должна быть пара вдвое больше.",
+                "Which two of 1, 7, 4, 2 add up to {0}? Double the second for the last digit.",
+                "1、7、4、2 中哪两个相加等于 {0}？最后一位是第二位的两倍。"), sum),
+            3 => sum switch
+            {
+                5 => T("4 + 1 = 5. Удвоим 1, получим 2 в конце. На третье место осталась 7.",
+                    "4 + 1 = 5. Double 1 for a final 2. That leaves 7 in third place.", "4 + 1 = 5。1 的两倍是 2，放在末尾。\n第三位只剩 7。"),
+                8 => T("7 + 1 = 8. Удвоим 1, получим 2 в конце. На третье место осталась 4.",
+                    "7 + 1 = 8. Double 1 for a final 2. That leaves 4 in third place.", "7 + 1 = 8。1 的两倍是 2，放在末尾。\n第三位只剩 4。"),
+                _ => T("7 + 2 = 9. Удвоим 2, получим 4 в конце. На третье место осталась 1.",
+                    "7 + 2 = 9. Double 2 for a final 4. That leaves 1 in third place.", "7 + 2 = 9。2 的两倍是 4，放在末尾。\n第三位只剩 1。")
+            },
+            _ => T("Введи четыре цифры и нажми Enter. Исправить цифру: Backspace.",
+                "Enter four digits and press Enter. Backspace removes one digit.",
+                "输入四位数字后按 Enter。按退格键删除一位。")
+        };
+
+        private void RefreshDispatchPin(GameStateManager game)
+        {
+            _jobPin.text = string.Join("  ", _jobDigits.PadRight(4, '_').ToCharArray());
+            _jobPin.color = _jobWrong ? IndieAmber : IndieEmerald;
+            _jobHelp.text = !_jobWrong ? DispatchAdvice(_jobHint, Job.Sum(game)) :
+                _jobDigits.Length != 4 ? T("Нужно четыре цифры.", "Four digits needed.", "请输入四位数字。") :
+                T("Неверно. Начни заново или сотри одну цифру. Подсказка: H.",
+                    "Not quite. Retype or erase one digit. Hint: H.", "不正确。重新输入或删除一位数字。\n按 H 查看提示。");
+        }
+
+        private static bool JobInputBlocked() => DeveloperConsoleController.IsOpen ||
+            DeveloperConsoleController.IsFloorChangePending || DeveloperConsoleController.InputTransitionFrame == Time.frameCount;
+
+        private void OnDisable() => ListenToLock(false);
+
+        private void OnEnable()
+        {
+            var game = GameStateManager.Instance;
+            if (game && game.CurrentScreen == GameScreen.Dispatch && _jobView == View.Lock)
+                ListenToLock(true);
+        }
+
+        private void ListenToLock(bool listen)
+        {
+            _lockCount = 0;
+#if ENABLE_INPUT_SYSTEM
+            InputSystem.onEvent -= CollectLockKeys;
+            if (listen) InputSystem.onEvent += CollectLockKeys;
+#endif
+        }
+
+        private void EnqueueLock(int command)
+        {
+            if (_lockCount < _lockKeys.Length) _lockKeys[_lockCount++] = command;
+        }
+
+#if ENABLE_INPUT_SYSTEM
+        // KeyboardState can change several times before one Update. Read rising
+        // edges in event order; polling each key once loses repeats and order.
+        private void CollectLockKeys(InputEventPtr evt, InputDevice device)
+        {
+            if (device is not Keyboard kb || !(evt.IsA<StateEvent>() || evt.IsA<DeltaStateEvent>())) return;
+            bool Down(UnityEngine.InputSystem.Key key)
+            {
+                var control = kb[key];
+                return !control.isPressed && control.ReadValueFromEvent(evt, out float value) && value > .5f;
+            }
+            if (Down(UnityEngine.InputSystem.Key.Backspace)) EnqueueLock(Erase);
+            for (int digit = 0; digit < 10; ++digit)
+            {
+                // This package orders the number row 1..9,0 and the keypad 0..9.
+                if (Down(digit == 0 ? UnityEngine.InputSystem.Key.Digit0 : UnityEngine.InputSystem.Key.Digit1 + digit - 1))
+                    EnqueueLock(digit);
+                if (Down(UnityEngine.InputSystem.Key.Numpad0 + digit)) EnqueueLock(digit);
+            }
+            if (Down(UnityEngine.InputSystem.Key.Enter) || Down(UnityEngine.InputSystem.Key.NumpadEnter))
+                EnqueueLock(Send);
+        }
+#endif
+
+        private int DispatchKeys(bool pad, int click, int events)
+        {
+            // Esc beats a pending key or click. Enter can also submit a selected
+            // uGUI button, so never replay that synthetic click after typing.
+            if (GameInput.GetKeyDown(KeyCode.Escape) || GameInput.GetKeyDown(KeyCode.N))
+                return Single(Leave);
+            if (pad && events > 0) return events;
+            bool enter = GameInput.GetKeyDown(KeyCode.Return) || GameInput.GetKeyDown(KeyCode.KeypadEnter);
+            if (!pad && (enter || GameInput.GetKeyDown(KeyCode.E))) return Single(Send);
+            if (GameInput.GetKeyDown(KeyCode.Q)) return Single(Flip);
+            if (pad)
+            {
+                int count = 0;
+                if (GameInput.GetKeyDown(KeyCode.Backspace)) _lockKeys[count++] = Erase;
+                for (int digit = 0; digit < 10; ++digit)
+                    if (GameInput.GetKeyDown(KeyCode.Alpha0 + digit) || GameInput.GetKeyDown(KeyCode.Keypad0 + digit))
+                        _lockKeys[count++] = digit;
+                if (enter) _lockKeys[count++] = Send;
+                if (count > 0) return count;
+                if (GameInput.GetKeyDown(KeyCode.H)) return Single(Assist);
+            }
+            return click < 0 ? 0 : Single(click);
+
+            int Single(int command)
+            {
+                _lockKeys[0] = command;
+                return 1;
+            }
+        }
+
+        private void DispatchInput(GameStateManager game)
+        {
+            int events = _lockCount;
+            _lockCount = 0;
+            if (!_jobSheet) return;
+            if (game.CurrentScreen == GameScreen.Playing)
+            {
+                RefreshDispatchArrow(game);
+                if (game.ScreenChangedFrame != Time.frameCount && !JobInputBlocked() &&
+                    GameInput.GetKeyDown(KeyCode.N)) Job.Diary(game);
+                return;
+            }
+            if (game.CurrentScreen != GameScreen.Dispatch) return;
+            int click = _jobClick;
+            _jobClick = -1;
+            if (!Job.CanRead(game, _jobView))
+            {
+                if (!GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive) game.SetScreen(GameScreen.Playing);
+                return;
+            }
+            if (Time.frameCount == game.ScreenChangedFrame || Time.frameCount == _jobFrame ||
+                !_jobSheet.activeInHierarchy || JobInputBlocked()) return;
+
+            bool pad = _jobView == View.Lock;
+            int count = DispatchKeys(pad, click, events);
+            if (count == 0) return;
+            _jobFrame = Time.frameCount;
+            for (int i = 0; i < count; ++i)
+            {
+                int command = _lockKeys[i];
+                HandleDispatchKey(game, pad, command);
+                if (command >= Send || game.CurrentScreen != GameScreen.Dispatch) break;
+            }
+        }
+
+        private void HandleDispatchKey(GameStateManager game, bool pad, int command)
+        {
+            if (command == Leave)
+            {
+                game.SetScreen(GameScreen.Playing);
+                return;
+            }
+            if (command == Flip)
+            {
+                if (Job.SawLock(game))
+                {
+                    _jobFirstNote = !_jobFirstNote;
+                    ShowDispatch(GameScreen.Dispatch);
+                    StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", .56f, 1.1f);
+                }
+                return;
+            }
+            if (command == Send)
+            {
+                if (Job.Confirm(game, _jobView, _jobDigits))
+                {
+                    StudioAudioSystem.Instance?.PlaySfx(pad ? "radio_chirp" : "comic_page_turn", .63f, 1.12f);
+                    return;
+                }
+                _jobWrong = true;
+                _replaceRejectedPin = _jobDigits.Length == 4;
+            }
+            if (!pad) return;
+            if (command != Send)
+            {
+                if (command == Erase && _jobDigits.Length > 0) _jobDigits = _jobDigits.Substring(0, _jobDigits.Length - 1);
+                if (command == Assist) _jobHint = _jobHint % 3 + 1;
+                if (command < 10)
+                {
+                    if (_replaceRejectedPin) _jobDigits = "";
+                    if (_jobDigits.Length < 4) _jobDigits += (char)('0' + command);
+                }
+                if (command <= Erase) _replaceRejectedPin = false;
+                _jobWrong = false;
+            }
+            StudioAudioSystem.Instance?.PlaySfx("ui_click", .53f, _jobWrong ? .68f : 1f);
+            RefreshDispatchPin(game);
+        }
+
+        private void UpdateTaskItems(GameStateManager game)
+        {
+            bool kit = Job.Running(game);
+            bool left = game.HasSolderingIron, right = game.HasElevatorKeycard;
+            if (kit)
+            {
+                if (!_showingKit)
+                {
+                    _usualTaskLeft = _taskLeft.text;
+                    _usualTaskRight = _taskRight.text;
+                }
+                var stage = Job.Step(game);
+                left = stage >= Leg.Sheet;
+                right = stage >= Leg.CarryBoth;
+                _taskLeft.text = stage >= Leg.Printed ? T("Бланк в лотке", "Form in tray", "表格已放入")
+                    : T("Бланк", "Form", "核对表");
+                _taskRight.text = stage >= Leg.Docked ? T("Ключ в гнезде", "Key in slot", "钥匙已插入")
+                    : T("Ключ-печать", "Stamp key", "印章钥匙");
+            }
+            else if (_showingKit)
+            {
+                _taskLeft.text = _usualTaskLeft;
+                _taskRight.text = _usualTaskRight;
+            }
+            _showingKit = kit;
+            Mark(_checkIronBox, left);
+            Mark(_checkCardBox, right);
+
+            void Mark(Image box, bool taken)
+            {
+                if (!box) return;
+                box.sprite = taken ? _checkBoxCheckedSprite : _checkBoxEmptySprite;
+                box.color = taken ? IndieEmerald : IndieAmber;
+            }
+        }
+
+        private void BuildDispatchArrow()
+        {
+            _showingKit = false;
+            var hud = _panels[GameScreen.Playing];
+            var mid = Vector2.one * .5f;
+            _jobArrow = CreateBox(hud.transform, "DispatchRoute", Vector2.zero, new Vector2(192, 41),
+                mid, mid, mid, IndieAmber);
+            _jobArrow.GetComponent<Image>().raycastTarget = false;
+            TicketEdge.Cut(_jobArrow, IndieInk, 12, 2);
+            _jobSign = CreateIndieText(_jobArrow.transform, "Waypoint", "", 18, IndieInk, Vector2.zero,
+                new Vector2(172, 36), TextAnchor.MiddleCenter, mid, mid);
+            var chevron = CreateBox(_jobArrow.transform, "Arrow", Vector2.zero, new Vector2(32, 32),
+                mid, mid, mid, IndieAmber).GetComponent<Image>();
+            chevron.sprite = _slotNeedleDownSprite;
+            chevron.raycastTarget = false;
+            _jobChevron = chevron.rectTransform;
+            _jobArrow.SetActive(false);
+        }
+
+        // Ground-space bends, not a ray to the item through the back of a rack.
+        // The printer faces +Z; locker 17 opens on the opposite side (-Z).
+        internal static (Vector3 point, string label) DispatchTarget(Vector3 here, bool filing)
+        {
+            float x = here.x, z = here.z;
+            string gate = T("ШЛЮЗ", "GATE", "闸门");
+            string aisle = T("ПРОХОД", "AISLE", "过道");
+            if (x > -10.14f)
+            {
+                if (z < -7.4f) return (new Vector3(-10.52f, 1.36f, -11), gate);
+                // Swing past the terminal then cross between the end of the
+                // counter and the partition. Don't clip the corner of either.
+                if (x > -6.21f) return (new Vector3(-6.48f, 1.32f, 12.06f), aisle);
+                if (x > -8.67f) return (new Vector3(-8.98f, 1.32f, 13.18f), gate);
+                return (new Vector3(-10.57f, 1.32f, 13.21f), gate);
+            }
+            if (z > 7.1f && x < -11.68f)
+                return (new Vector3(-11.12f, 1.34f, 9.16f), aisle);
+            if (filing)
+            {
+                if (z <= -5.21f) return (new Vector3(-11.7f, 1.22f, -4.99f), T("ШКАФ 17", "LOCKER 17", "17 号柜"));
+                if ((z > 3.42f && x < -13.1f) || z > 5.3f)
+                    return (new Vector3(-11.7f, 1.32f, 3.2f), aisle);
+                if (z > 2.26f && x > -13.12f)
+                    return (new Vector3(-13.38f, 1.32f, 2.86f), aisle);
+                if (z > .57f) return (new Vector3(-13.31f, 1.32f, .29f), aisle);
+                if (z > -.58f) return (new Vector3(-12.79f, 1.32f, -.94f), aisle);
+                return (new Vector3(-12.72f, 1.28f, -5.64f), T("ОБХОД", "AROUND", "绕行"));
+            }
+            if (z < -5.05f && x > -12.64f)
+                return (new Vector3(-13.07f, 1.32f, -5.78f), aisle);
+            if (z < -1f) return (new Vector3(-12.79f, 1.32f, -.61f), aisle);
+            if (z < .33f) return (new Vector3(-13.35f, 1.32f, .68f), aisle);
+            if (z < 2.51f) return (new Vector3(-13.39f, 1.32f, 2.94f), aisle);
+            if (z < 4.6f && x < -12.42f)
+                return (new Vector3(-11.55f, 1.32f, 3.19f), aisle);
+            return (new Vector3(-11.25f, 1.13f, 2.04f), T("КСЕРОКС 17", "COPIER 17", "复印机 17"));
+        }
+
+        private string _lastJobLabel;
+        private int _lastJobDistance;
+
+        private void RefreshDispatchArrow(GameStateManager game)
+        {
+            var player = PlayerFPSController.Instance;
+            if (!Job.Running(game) || !_objectiveTitleText || !_objectiveTitleText.gameObject.activeInHierarchy ||
+                !player || !player.PlayerCamera || player.transform.position.y < -.34f || JobInputBlocked())
+            {
+                if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+                return;
+            }
+
+            var here = player.transform.position;
+            bool filing = Job.Step(game) is Leg.Sheet or Leg.Unlocked;
+            var (destination, label) = DispatchTarget(here, filing);
+            if (player.CurrentInteractable is FloorOneShiftNote note && note.AtStation(filing))
+            {
+                _jobArrow.SetActive(false);
+                return;
+            }
+
+            var camera = player.PlayerCamera;
+            Vector3 point = camera.WorldToViewportPoint(destination);
+            var field = ((RectTransform)_jobArrow.transform.parent).rect;
+            int side = point.z < 0 ? (camera.transform.InverseTransformPoint(destination).x < 0 ? -1 : 1)
+                : point.x < .08f ? -1 : point.x > .92f ? 1 : 0;
+            var marker = (RectTransform)_jobArrow.transform;
+            marker.anchoredPosition = side == 0
+                ? new Vector2((point.x - .5f) * field.width, Mathf.Clamp((point.y - .5f) * field.height + 103, -199, 224))
+                : new Vector2(side * (field.width * .5f - 154), 86);
+            _jobChevron.anchoredPosition = side == 0 ? new Vector2(0, -32) : new Vector2(side * 108, 0);
+            _jobChevron.localRotation = Quaternion.Euler(0, 0, side * 90);
+            int metres = Mathf.Max(1, Mathf.CeilToInt(new Vector2(here.x - destination.x, here.z - destination.z).magnitude));
+            if (!_jobArrow.activeSelf || _lastJobLabel != label || _lastJobDistance != metres)
+            {
+                _jobArrow.SetActive(true);
+                _lastJobLabel = label;
+                _lastJobDistance = metres;
+                _jobSign.text = label + "   " + metres + T(" м", " m", " 米");
+            }
+        }
+    }
+}

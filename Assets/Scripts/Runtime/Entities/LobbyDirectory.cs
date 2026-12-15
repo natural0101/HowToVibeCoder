@@ -26,6 +26,7 @@ namespace HowToVibeCoder.Entities
                 directory.FitWestService();
                 directory.FurnishBays();
                 directory.BuildSeatIndicators();
+                if (Narrative.TicketSeventeen.Enabled) directory.FitDispatch();
                 Millwork.FitOffice(root.transform);
                 directory.Refresh();
                 return;
@@ -36,8 +37,10 @@ namespace HowToVibeCoder.Entities
         {
             var game = GameStateManager.Instance;
             RefreshSeatIndicators(game);
+            if (Narrative.TicketSeventeen.Enabled) RefreshDispatch(game);
             if (!game || game.CurrentFloor != 1) return Stop.None;
             if (game.ArrivalStage == GameStateManager.Arrival.FindStairs) return Stop.Stairs;
+            if (Narrative.TicketSeventeen.Running(game)) return Stop.None;
             if (game.NeedsTrackerVisit) return Stop.Deposit;
             if (game.CarriedCoder || game.NorthUnlocked || game.SuggestedShopItem >= 0) return Stop.None;
             if (game.CanSuggestBoard) return Stop.Contracts;

@@ -25,7 +25,8 @@ namespace HowToVibeCoder.Core
         Settings,
         Knockout,
         Victory,
-        CoopLobby
+        CoopLobby,
+        Dispatch
     }
 
     internal enum WifiBaitOrigin { Unknown, Desk, Portable }
@@ -1907,6 +1908,8 @@ namespace HowToVibeCoder.Core
                 return LocalizationDB.T("Узнай у Вероники, как попасть наверх.",
                     "Ask Veronika how to get upstairs.", "问问维罗妮卡怎么上楼。");
             }
+            if (Narrative.TicketSeventeen.Running(this))
+                return Narrative.TicketSeventeen.Directions(this);
             if (NorthUnlocked) return NorthLiftDirections();
             if (InOutage)
                 return LocalizationDB.T("Устрани аварию P1 в Баг-трекере у ресепшена [E].",

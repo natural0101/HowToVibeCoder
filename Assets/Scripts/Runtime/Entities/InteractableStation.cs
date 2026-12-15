@@ -412,7 +412,10 @@ namespace HowToVibeCoder.Entities
                         ? LocalizationDB.T("[E] Щиток Северного лифта (нужен Паяльник 90-х)", "[E] North Elevator Panel (need 90s Soldering Iron)")
                         : (gsm != null && !gsm.HasElevatorKeycard
                             ? LocalizationDB.T("[E] Щиток Северного лифта (нужен Пропуск СБ)", "[E] North Elevator Panel (need Security Keycard)")
-                            : LocalizationDB.T("[E] Перепаять щиток Северного лифта", "[E] Solder North Elevator Panel"))),
+                            : Narrative.TicketSeventeen.Pending(gsm)
+                                ? LocalizationDB.T("[E] Перепаять щиток. Заявка 17 закроется без $250",
+                                    "[E] Solder panel. Ticket 17 will close without $250", "[E] 焊接配电板，17 号工单将关闭，无法领取 $250")
+                                : LocalizationDB.T("[E] Перепаять щиток Северного лифта", "[E] Solder North Elevator Panel"))),
                 StationKind.NorthElevatorCabinEscape => gsm != null && gsm.Verdict != AgentVerdict.Pending
                     ? LocalizationDB.T("[E] Подняться на этаж 2", "[E] Ride to floor 2")
                     : LocalizationDB.T("[E] Захлопнуть двери — ПРОРЫВ НА 2-Й ЭТАЖ!", "[E] Slam Doors — BREAKOUT TO FLOOR 2!"),
