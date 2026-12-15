@@ -1,5 +1,6 @@
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Narrative;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
@@ -157,6 +158,12 @@ namespace HowToVibeCoder.Floor4
                 LocalizationDB.T("[E] Проверить запас инструментов", "[E] Check tool supply", "[E] 查看工具库存"),
             Floor4StationKind.ToolSupply => LocalizationDB.T("[E] Взять сервисный паяльник", "[E] Take service soldering iron"),
             Floor4StationKind.BossStart => LocalizationDB.T("[E] Открыть архив NDA", "[E] Open NDA archive"),
+            Floor4StationKind.VerdictSeal or Floor4StationKind.VerdictPublish
+                when !Floor4Director.Instance.Boss || !Floor4Director.Instance.Boss.Defeated =>
+                LocalizationDB.T("[E] Проверить условия подписи", "[E] Check signing requirements", "[E] 查看签署条件"),
+            Floor4StationKind.VerdictSeal or Floor4StationKind.VerdictPublish
+                when FactoryShare.HasCopy(GameStateManager.Instance) =>
+                FactoryShare.SignPrompt(Kind == Floor4StationKind.VerdictSeal),
             Floor4StationKind.VerdictSeal => LocalizationDB.T("[E] Опечатать архив и подписать акт", "[E] Seal the archive and sign the report"),
             Floor4StationKind.VerdictPublish => LocalizationDB.T("[E] Передать архив на внутренний аудит", "[E] Release archive for internal audit"),
             Floor4StationKind.Exit => LocalizationDB.T("[E] Забрать пропуск: завершить этаж 4", "[E] Collect pass: complete floor 4"),

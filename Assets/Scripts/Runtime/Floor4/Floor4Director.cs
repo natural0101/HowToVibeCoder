@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Narrative;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
@@ -432,15 +433,22 @@ namespace HowToVibeCoder.Floor4
         {
             if (WaitForHost()) return;
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
+            var game = GameStateManager.Instance;
             if (Verdict != 0)
             {
-                if (Verdict == 1) Banner("Копия акта: архив опечатан. За ключи отвечает Виктория.", "File copy: archive sealed. Viktoria has custody of the keys.", "报告副本：档案室已封存，钥匙由维多利亚保管。");
+                if (FactoryShare.HasCopy(game)) game.RequestBanner(FactoryShare.Signed(Verdict == 1), 5.2f);
+                else if (Verdict == 1) Banner("Копия акта: архив опечатан. За ключи отвечает Виктория.", "File copy: archive sealed. Viktoria has custody of the keys.", "报告副本：档案室已封存，钥匙由维多利亚保管。");
                 else Banner("Копия акта: материалы переданы внутреннему аудиту под расписку.", "File copy: internal audit signed for the evidence.", "报告副本：内审部门已签收证据。");
                 return;
             }
             if (choice < 1 || choice > 2) return;
             Verdict = choice;
             AwardCash(8100, "Акт отдела безопасности", "Security department report");
+            if (FactoryShare.HasCopy(game))
+            {
+                game.RequestBanner(FactoryShare.Signed(choice == 1), 5.2f);
+                return;
+            }
             Banner(choice == 1 ? "Архив опечатан. Ключи переданы Виктории." : "Архив открыт для внутреннего аудита. Решение внесено в акт.",
                 choice == 1 ? "Archive sealed. Keys handed to Viktoria." : "Archive opened for internal audit. Decision entered in the report.");
         }

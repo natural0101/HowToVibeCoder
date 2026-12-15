@@ -1,5 +1,6 @@
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Narrative;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using UnityEngine;
@@ -294,13 +295,16 @@ namespace HowToVibeCoder.Floor2
         public string GetPromptText() => !CanInteract() ? string.Empty : Kind switch
         {
             Floor2StationKind.PromptTerminal => LocalizationDB.T("[E] Открыть ИИ-терминал", "[E] Open AI terminal", "[E] 打开 AI 终端"),
+            Floor2StationKind.ArchivePrinter when FactoryShare.CanPrint(Floor2Director.Instance, GameStateManager.Instance) =>
+                FactoryShare.PrinterPrompt,
             Floor2StationKind.ArchivePrinter => LocalizationDB.T("[E] Распечатать реестр кандидатов", "[E] Print the candidate register", "[E] 打印候选人名册"),
             Floor2StationKind.ReviewBoard => LocalizationDB.T("[E] Отметить следующую карточку разбора", "[E] Mark the next review card", "[E] 标记下一张评审卡"),
             Floor2StationKind.Espresso => LocalizationDB.T("[E] Сварить эспрессо", "[E] Pull an espresso", "[E] 萃取一杯浓缩咖啡"),
             Floor2StationKind.UpgradeTerminal when Floor2Director.Instance.BossActive =>
                 LocalizationDB.T("[E] Проверить доступ в арсенал", "[E] Check arsenal access", "[E] 查看军械库权限"),
             Floor2StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
-            Floor2StationKind.Briefing => LocalizationDB.T("[E] Алиса: план отдела", "[E] Alice: department briefing", "[E] 向爱丽丝了解部门任务"),
+            Floor2StationKind.Briefing => LocalizationDB.T("[E] Спросить Алису о заводе и работе отдела",
+                "[E] Ask Alice about the factory and her team", "[E] 向爱丽丝询问工厂和部门任务"),
             Floor2StationKind.Intake => LocalizationDB.T("[E] Сдать жабычей в лоток", "[E] Turn in bug-frogs at the tray", "[E] 把漏洞蛙交到托盘里"),
             Floor2StationKind.Archive when Floor2Director.Instance.RecordCount < 3 =>
                 LocalizationDB.T("[E] Узнать, чьей подписи не хватает", "[E] Check missing signatures", "[E] 查看缺少的签名"),
@@ -344,8 +348,12 @@ namespace HowToVibeCoder.Floor2
                         ? LocalizationDB.T("Архивная копия: все три дела приняты.", "Archive copy: all three records filed.", "归档副本：三份档案均已入库。")
                         : string.Format(LocalizationDB.T("Реестр кандидатов: к передаче в архив готово {0} из 3 дел.",
                             "Candidate register: {0} of 3 records ready to file.", "候选人名册：3 份档案中有 {0} 份可归档。"), director.RecordCount);
-                    gsm.RequestBanner(director.RecordCount < 3 && (director.CompletedNodes & 2) == 0
-                        ? director.MissingRecordHint() : register, 5f);
+                    string next = director.RecordCount < 3 && (director.CompletedNodes & 2) == 0
+                        ? director.MissingRecordHint() : register;
+                    if (FactoryShare.TryPrint(director, gsm))
+                        gsm.QueueBanner(next, 5f);
+                    else
+                        gsm.RequestBanner(next, 5f);
                     _cooldown = 1.8f;
                     break;
                 case Floor2StationKind.ReviewBoard:

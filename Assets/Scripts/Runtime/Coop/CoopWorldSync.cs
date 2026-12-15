@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Narrative;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor3;
 using HowToVibeCoder.Floor4;
@@ -46,6 +47,7 @@ namespace HowToVibeCoder.Coop
         public string sceneName;
         public int arrivedFrom;
         public SharedFinalReport finalReport;
+        public bool factoryCopy;
         public Floor3Director.TeamTasks farmTasks;
         public Floor4Director.TeamTasks securityTasks;
         public int cash;
@@ -402,6 +404,7 @@ namespace HowToVibeCoder.Coop
                     verdict = security.Verdict, earned = gsm.TotalEarned, sold = gsm.TotalCodersSoldToHr,
                     priorDesks = gsm.PriorDeskPlacements, shiny = gsm.ShinyCodersCaught, seconds = gsm.ShiftTimer
                 } : default;
+            _outgoingSnapshot.factoryCopy = gsm.CurrentFloor >= 2 && FactoryShare.HasCopy(gsm);
             _outgoingSnapshot.cash = gsm.Cash;
             _outgoingSnapshot.seated = gsm.SeatedCodersCount;
             _outgoingSnapshot.hasKeycard = gsm.HasElevatorKeycard;
@@ -530,6 +533,7 @@ namespace HowToVibeCoder.Coop
                 !gsm.HasStartedShift || gsm.CurrentScreen == GameScreen.MainMenu || GameSaveSystem.IsLoadPending)) return;
             _lastReceivedSequence = snap.sequence;
             gsm.HasHostWorld = true;
+            FactoryShare.ReceivedCopy(gsm, gsm.CurrentFloor >= 2 && snap.factoryCopy);
             gsm.Cash = snap.cash;
             gsm.SeatedCodersCount = snap.seated;
             gsm.HasElevatorKeycard = snap.hasKeycard;

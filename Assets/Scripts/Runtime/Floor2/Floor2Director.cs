@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Narrative;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
@@ -303,11 +304,11 @@ namespace HowToVibeCoder.Floor2
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
             gsm.BaitStock = Mathf.Max(2, gsm.BaitStock);
-            gsm.RequestBanner(LocalizationDB.T(
-                "Алиса: Без ретро лифт не откроют. Три жабыча в лоток, три дела в архив и одно собеседование. Порядок любой. Подсказки на доске в переговорной.",
-                "Alice: No retro, no lift. Three bug-frogs in the tray, three records in the archive and one interview. Any order. Hints on the meeting room board.",
-                "爱丽丝：复盘会结束电梯才开。往托盘里交三只漏洞蛙，归档三份档案，完成一次面试。顺序不限。会议室白板上有提示。"), 8f);
+            FactoryShare.AskAlice(this, gsm);
         }
+        // Turning in the surplus immediately replaces the first receipt. Replay
+        // its follow-up once, not on unrelated visits to the tray.
+        private bool _surplusAtIntake;
         public bool SubmitFrogs()
         {
             var gsm = GameStateManager.Instance;
@@ -334,9 +335,19 @@ namespace HowToVibeCoder.Floor2
             if (!cleared)
             {
                 FrogsDelivered += take;
-                if (FrogsDelivered >= 3) return CompleteNode(0, payout, reason);
+                if (FrogsDelivered >= 3)
+                {
+                    _surplusAtIntake = gsm.PocketFrogCount > 0;
+                    return CompleteNode(0, payout, reason);
+                }
             }
             gsm.AddCash(payout, reason);
+            if (_surplusAtIntake)
+            {
+                _surplusAtIntake = false;
+                if (!Finished && !BossActive && !(Boss && Boss.Defeated) && Verdict == 0)
+                    QueueNodeNews(0, gsm);
+            }
             return true;
         }
         public void RegisterEmployee(Floor2EmployeeRole role)
@@ -396,10 +407,17 @@ namespace HowToVibeCoder.Floor2
             }
             var audio = StudioAudioSystem.Instance;
             if (AudioListener.volume > 0f && audio) audio.PlaySfx("slot_win_fanfare", .75f);
+            QueueNodeNews(node, gsm);
+            return true;
+        }
+
+        private void QueueNodeNews(int node, GameStateManager gsm)
+        {
             if (ReadyForDirector) gsm?.QueueBanner(LocalizationDB.T(
                 "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
                 "Pitch arena access granted. Max awaits the mandatory retrospective.", "路演区已开放。麦克斯在等你参加复盘会。"));
-            return true;
+            if (node == 0 && FactoryShare.CanPrint(this, gsm))
+                gsm.QueueBanner(FactoryShare.Witnesses, 5.6f);
         }
         public bool BeginBoss()
         {

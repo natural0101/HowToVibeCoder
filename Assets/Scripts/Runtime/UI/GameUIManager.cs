@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Narrative;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
@@ -6949,7 +6950,10 @@ namespace HowToVibeCoder.UI
                     }
                 }
             }
-            if (_victoryVerdictSub != null && floor >= 4)
+            if (_victoryVerdictSub != null && floor == 4 && FactoryShare.HasCopy(gsm) &&
+                HowToVibeCoder.Floor4.Floor4Director.Instance?.Verdict is 1 or 2)
+                _victoryVerdictSub.text = FactoryShare.Receipt(HowToVibeCoder.Floor4.Floor4Director.Instance.Verdict == 1);
+            else if (_victoryVerdictSub != null && floor >= 4)
                 _victoryVerdictSub.text = HowToVibeCoder.Floor4.Floor4Director.Instance?.Verdict == 1
                     ? LocalizationDB.T("АРХИВ ОПЕЧАТАН.\nЧЕТЫРЕ ЭТАЖА — ФИНАЛЬНЫЙ АКТ ПОДПИСАН.", "ARCHIVE SEALED.\nFOUR FLOORS — FINAL REPORT SIGNED.", "档案已封存。\n四层全部完成，最终报告已签署。")
                     : LocalizationDB.T("АРХИВ ОТКРЫТ ДЛЯ АУДИТА.\nЧЕТЫРЕ ЭТАЖА — ФИНАЛЬНЫЙ АКТ ПОДПИСАН.", "ARCHIVE OPENED FOR AUDIT.\nFOUR FLOORS — FINAL REPORT SIGNED.", "档案已开放内部审计。\n四层全部完成，最终报告已签署。");

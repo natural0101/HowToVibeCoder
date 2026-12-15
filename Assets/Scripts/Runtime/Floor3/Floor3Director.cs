@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Narrative;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
 using UnityEngine;
@@ -49,6 +50,8 @@ namespace HowToVibeCoder.Floor3
             if (Finished) return;
             bool updateFuses = FuseMask != tasks.fuses;
             bool reset = tasks.cooling == 0 && tasks.revision > CircuitRevision;
+            // A live sync after cooling, not a late join into an already running farm.
+            bool confirmed = PlantOnline && !FeedOnline && tasks.feed && !tasks.cleared;
             bool changed = updateFuses || PowerOnline != tasks.power || CoolingMask != tasks.cooling || FeedOnline != tasks.feed;
             bool settled = Verdict != tasks.settlement;
             bool cleared = tasks.cleared && Boss && !Boss.Defeated;
@@ -74,7 +77,11 @@ namespace HowToVibeCoder.Floor3
             if (!game || game.CurrentScreen != GameScreen.Playing) return;
             if (cleared || settled) game.RequestBanner(HostSettlementHint, 4f);
             else if (reset) ShowPressureReset();
-            else if (changed) game.RequestBanner(ObjectiveText, 3f);
+            else if (changed)
+            {
+                game.RequestBanner(ObjectiveText, 3f);
+                if (confirmed) FactoryShare.QuoteConfirmed(game);
+            }
         }
 
         public int NextCoolingValve => CoolingOrder[Mathf.Clamp(Count(CoolingMask), 0, 2)];
@@ -421,6 +428,7 @@ namespace HowToVibeCoder.Floor3
             FeedOnline = true; Reward();
             PreviewQuoteHistory();
             Banner("Котировки синхронизированы. Ферма готова к запуску.", "Quotes synchronized. The farm is ready to start.", "行情同步完成。矿场可以启动。");
+            FactoryShare.QuoteConfirmed(GameStateManager.Instance);
         }
         public bool CollectFuse(int index)
         {
