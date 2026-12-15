@@ -1254,7 +1254,7 @@ namespace HowToVibeCoder.Core
             // The progression singleton lives across scenes. Clear it before a fresh
             // shift spawns actors, never during an elevator ride or Continue.
             WeaponProgressionState.EnsureInstance().InitializeDefaults();
-            if (HasStartedShift || CurrentFloor != 1 || GameSaveSystem.DetachedGuest)
+            if (HasStartedShift || CurrentFloor != 1 || GameSaveSystem.DetachedGuest || GameSaveSystem.BorrowedHost)
             {
                 _newShiftAfterReload = skipIntroComic;
                 Time.timeScale = 1f;

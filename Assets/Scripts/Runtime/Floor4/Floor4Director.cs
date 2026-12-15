@@ -462,11 +462,16 @@ namespace HowToVibeCoder.Floor4
             if (Verdict == 0) { g.RequestBanner(VerdictObjective, 5f); return; }
             bool firstCompletion = !Finished;
             Finished = true;
-            bool saved = GameSaveSystem.SaveNow();
+            bool personal = !GameSaveSystem.PersonalSlotProtected;
+            bool saved = personal && GameSaveSystem.SaveNow();
             g.SetScreen(GameScreen.Victory);
             CoopWorldSync.Instance?.PublishEnding();
-            Banner(saved ? "Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён." : "Башня «ЭНТРОПИК» пройдена. Не удалось сохранить акт — проверь доступ к сохранениям.",
-                saved ? "ENTROPIC tower completed. Final report saved." : "ENTROPIC tower completed. The report could not be saved — check save access.");
+            if (!personal) Banner("Акт подписан. Личная смена не изменена.",
+                "Report signed. Your own shift is unchanged.", "报告已签署。你的个人存档未更改。");
+            else if (saved) Banner("Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+                "ENTROPIC tower completed. Final report saved.", "熵能大厦已通关。最终报告已保存。");
+            else Banner("Башня «ЭНТРОПИК» пройдена. Не удалось сохранить акт — проверь доступ к сохранениям.",
+                "ENTROPIC tower completed. The report could not be saved — check save access.", "熵能大厦已通关。报告保存失败，请检查存档权限。");
             if (firstCompletion) OnCompleted?.Invoke();
         }
         public void HandleKnockout() { if (Boss && Boss.Active) Boss.ResetEncounter(); }

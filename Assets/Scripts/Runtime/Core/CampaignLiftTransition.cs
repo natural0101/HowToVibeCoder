@@ -23,6 +23,7 @@ namespace HowToVibeCoder.Core
         private string _departureScene;
         private float _time, _wait, _oldTimeScale;
         private bool _queued, _arrived, _cleaned, _success;
+        private bool _sharedDeparture;
         private bool _discoverAfterSceneStart;
         private bool _cursorVisible;
         private CursorLockMode _cursorLock;
@@ -435,6 +436,9 @@ namespace HowToVibeCoder.Core
                     _motor.volume = 0;
                     if (_motorClip) _motor.Play();
                     if (_radio.clip) { _radio.Play(); _tuner.enabled = true; }
+                    // A scene change or a failed rollback can discard the source
+                    // manager and the guest role before FinishAbort runs.
+                    _sharedDeparture = GameSaveSystem.PersonalSlotProtected;
                     _queued = true;
                     if (!GameSaveSystem.QueueTravelToFloor(_nextFloor)) { Abort(false); return; }
                     Time.timeScale = 0;
@@ -490,8 +494,13 @@ namespace HowToVibeCoder.Core
             Destroy(gameObject);
             bool atDeparture = SceneManager.GetActiveScene().name == _departureScene;
             GameStateManager.Instance?.RequestBanner(atDeparture
-                ? LocalizationDB.T("Поездка отменена. Смена осталась на этаже отправления.", "Journey cancelled. Your shift remains on the departure floor.")
-                : LocalizationDB.T("Поездка прервана. Сохранение отправления доступно через «Загрузить».", "Journey interrupted. The departure checkpoint is available through Load."), 4f);
+                ? LocalizationDB.T("Поездка отменена. Смена осталась на этаже отправления.",
+                    "Journey cancelled. Your shift remains on the departure floor.", "行程已取消。班次仍在出发楼层。")
+                : _sharedDeparture || GameSaveSystem.PersonalSlotProtected
+                    ? LocalizationDB.T("Поездка прервана. Командная смена не записана в личное сохранение.",
+                        "Trip interrupted. The team shift was not written to your personal save.", "行程中断。团队班次未写入个人存档。")
+                    : LocalizationDB.T("Поездка прервана. В меню выбери «Продолжить», чтобы вернуться к отправлению.",
+                        "Trip interrupted. Choose Continue in the menu to return to the departure floor.", "行程中断。请在菜单中选择继续游戏，返回出发楼层。"), 4f);
         }
         private void Finish()
         {

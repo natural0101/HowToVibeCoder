@@ -28,11 +28,17 @@ namespace HowToVibeCoder.Core
         private static GameStateManager _loadSource;
         private static bool _saveAfterArrival;
         private static SaveData _travelDeparture;
+        private static bool _inMemoryDeparture;
         public static string TravelFailureReason { get; private set; }
         internal static bool IsLoadPending => _pendingLoad != null;
         public static bool IsTravelPending => IsLoadPending && _saveAfterArrival;
         public static event Action<int> OnTravelArrived;
-        public static void CancelPendingLoad() { _pendingLoad = null; _loadSource = null; _saveAfterArrival = false; _travelDeparture = null; }
+        public static void CancelPendingLoad()
+        {
+            _pendingLoad = _travelDeparture = null;
+            _loadSource = null;
+            _saveAfterArrival = _inMemoryRide = _inMemoryDeparture = false;
+        }
 
         [Serializable]
         private sealed class SaveData
@@ -98,12 +104,19 @@ namespace HowToVibeCoder.Core
             (LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest) ||
             (Floor4.Floor4Director.Instance && Floor4.Floor4Director.Instance.HasHostReport);
 
+        // The player can inherit the host role, not ownership of the original
+        // host's shift. Signing and travel still work, but only in memory.
+        internal static bool PersonalSlotProtected => HostOwnsCheckpoint ||
+            (GameStateManager.Instance && GameStateManager.Instance.HasHostWorld);
+
+        internal static bool BorrowedHost => PersonalSlotProtected && !HostOwnsCheckpoint;
+
         public static bool SaveNow() => TryCaptureCheckpoint(true, out _);
 
         private static bool TryCaptureCheckpoint(bool writeToDisk, out SaveData data)
         {
             data = null;
-            if (writeToDisk && HostOwnsCheckpoint) return false;
+            if (writeToDisk && PersonalSlotProtected) return false;
             var gsm = GameStateManager.Instance;
             if (gsm == null || !gsm.HasStartedShift || IsLoadPending || DeveloperConsoleController.IsFloorChangePending) return false;
             try
@@ -405,12 +418,14 @@ namespace HowToVibeCoder.Core
             string scene = SceneForFloor(nextFloor);
             try
             {
-                // The host chooses when to travel. Keep a guest's rollback in memory;
-                // a packet must never rotate their personal save or backup.
-                bool guest = LanCoopSession.Instance && LanCoopSession.Instance.FollowingHostTo(nextFloor);
-                if (!TryCaptureCheckpoint(!guest, out var departure))
-                    return TravelFailed(LocalizationDB.T("Не удалось сохранить смену перед поездкой.", "Could not save your shift before departure."));
-                _travelDeparture = guest ? departure : ReadCheckpoint(SavePath);
+                // A promoted guest still carries the team's world. Keep both
+                // the forward ride and a possible rollback off the local disk.
+                bool memoryOnly = PersonalSlotProtected;
+                if (!TryCaptureCheckpoint(!memoryOnly, out var departure))
+                    return TravelFailed(LocalizationDB.T("Не удалось сохранить смену перед поездкой.", "Could not save your shift before departure.",
+                        "出发前未能保存班次。"));
+                _travelDeparture = memoryOnly ? departure : ReadCheckpoint(SavePath);
+                _inMemoryDeparture = memoryOnly;
                 var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(_travelDeparture));
                 data.CurrentFloor = nextFloor; data.SceneName = scene;
                 data.Boss = null; data.Threats = null; data.Coders = null; data.Stations = null;
@@ -430,7 +445,7 @@ namespace HowToVibeCoder.Core
                 data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;
                 data.PagerCooldown = data.Co2Cooldown = 0f;
                 data.UseFloorEntrance = true;
-                BeginLoad(data, true, guest);
+                BeginLoad(data, true, memoryOnly);
                 LanCoopSession.Instance?.BoardLift(nextFloor);
                 return true;
             }
@@ -438,7 +453,11 @@ namespace HowToVibeCoder.Core
             {
                 CancelPendingLoad();
                 Debug.LogWarning($"[GameSaveSystem] Travel failed: {ex.Message}");
-                return TravelFailed(LocalizationDB.T("Поездка прервана. Сохранение перед отправлением осталось доступно.", "Travel interrupted. Your departure checkpoint is still available."));
+                return TravelFailed(PersonalSlotProtected
+                    ? LocalizationDB.T("Поездка прервана. Личное сохранение не изменилось.",
+                        "Trip interrupted. Your personal save is unchanged.", "行程中断。个人存档未更改。")
+                    : LocalizationDB.T("Поездка прервана. Сохранение перед отправлением осталось доступно.",
+                        "Travel interrupted. Your departure checkpoint is still available.", "行程中断。出发前的存档仍可用。"));
             }
         }
 
@@ -446,8 +465,10 @@ namespace HowToVibeCoder.Core
         {
             var departure = _travelDeparture;
             if (departure == null || !Application.CanStreamedLevelBeLoaded(departure.SceneName)) return false;
+            bool memoryOnly = _inMemoryDeparture;
             _travelDeparture = null;
-            try { BeginLoad(departure, false); return true; }
+            _inMemoryDeparture = false;
+            try { BeginLoad(departure, false, memoryOnly); return true; }
             catch (Exception ex) { Debug.LogWarning("[GameSaveSystem] Departure restore failed: " + ex.Message); return false; }
         }
 
@@ -470,7 +491,8 @@ namespace HowToVibeCoder.Core
                 return false;
             }
             bool commitArrival = _saveAfterArrival;
-            bool guestArrival = _inMemoryRide;
+            // A live host snapshot may already have reached this scene.
+            bool guestArrival = _inMemoryRide || gsm.HasHostWorld;
             _inMemoryRide = false;
             _pendingLoad = null;
             _loadSource = null;
@@ -600,7 +622,11 @@ namespace HowToVibeCoder.Core
             if (commitArrival)
             {
                 if (guestArrival || SaveNow())
-                { _travelDeparture = null; OnTravelArrived?.Invoke(gsm.CurrentFloor); }
+                {
+                    _travelDeparture = null;
+                    _inMemoryDeparture = false;
+                    OnTravelArrived?.Invoke(gsm.CurrentFloor);
+                }
                 else TravelFailed(LocalizationDB.T("Этаж загружен, но сохранение прибытия не записалось. Сохрани смену ещё раз.",
                     "Floor loaded, but the arrival checkpoint could not be written. Save your shift again."));
             }

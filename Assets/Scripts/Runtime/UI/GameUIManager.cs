@@ -275,11 +275,13 @@ namespace HowToVibeCoder.UI
         private const int SettingsTabCoop = 3;
         private GameScreen _settingsReturnScreen = GameScreen.MainMenu;
         private GameObject _mainMenuContinueBtnObj;
+        private bool _continueSolo;
+        private static bool IsGuest => LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest;
         private RectTransform _mainMenuLowerGroup;
         private Button _pauseResumeButton, _pauseSaveButton;
         private Text _pauseSaveBtnLabel;
         private float _pauseSaveFeedbackTimer;
-        private bool _pauseDetachedGuest;
+        private bool _pauseDetachedGuest, _pauseBorrowedHost;
         private Text _coopStatusText;
         private InputField _coopIpInput;
         private Text _pauseTimeCellText;
@@ -653,6 +655,7 @@ namespace HowToVibeCoder.UI
             switch (gsm.CurrentScreen)
             {
                 case GameScreen.MainMenu:
+                    if (_continueSolo != IsGuest) RefreshMainMenuSaveButton();
                     UpdateMainMenuCameraOrbit();
                     if (_autoCaptureMenuShotPath == null)
                     {
@@ -716,8 +719,9 @@ namespace HowToVibeCoder.UI
                     UpdateSlotMachine();
                     break;
                 case GameScreen.Pause:
-                    if (_pauseSaveButton && (_pauseSaveButton.interactable == GameSaveSystem.HostOwnsCheckpoint ||
-                        _pauseDetachedGuest != GameSaveSystem.DetachedGuest))
+                    if (_pauseSaveButton && (_pauseSaveButton.interactable == GameSaveSystem.PersonalSlotProtected ||
+                        _pauseDetachedGuest != GameSaveSystem.DetachedGuest ||
+                        _pauseBorrowedHost != GameSaveSystem.BorrowedHost))
                         RefreshSaveButton();
                     else if (_pauseSaveFeedbackTimer > 0f)
                     {
@@ -1046,7 +1050,7 @@ namespace HowToVibeCoder.UI
                 () =>
                 {
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.05f);
-                    GameSaveSystem.LoadNow();
+                    ContinuePersonalShift();
                 },
                 iconFile: "indie_icon_play.png", fontSize: 25, tiltDeg: 0.8f, align: TextAnchor.MiddleLeft);
             _mainMenuContinueBtnObj = contBtn.gameObject;
@@ -1227,12 +1231,25 @@ namespace HowToVibeCoder.UI
             scrim.SetActive(false);
         }
 
+        private void ContinuePersonalShift()
+        {
+            // If membership changed between displaying the action and clicking,
+            // refresh the label instead of silently leaving a room.
+            if (_continueSolo != IsGuest) { RefreshMainMenuSaveButton(); return; }
+            if (GameSaveSystem.LoadNow() && _continueSolo) LanCoopSession.Instance?.StartSoloShift();
+        }
+
         private void RefreshMainMenuSaveButton()
         {
+            _continueSolo = IsGuest;
             bool hasSave = GameSaveSystem.HasSaveFile();
             if (_mainMenuContinueBtnObj != null)
             {
                 _mainMenuContinueBtnObj.SetActive(hasSave);
+                var label = _mainMenuContinueBtnObj.GetComponentInChildren<Text>(true);
+                if (label) label.text = _continueSolo
+                    ? LocalizationDB.T("ЗАГРУЗИТЬ СОЛО", "CONTINUE SOLO", "继续单人班次")
+                    : LocalizationDB.T("ПРОДОЛЖИТЬ", "CONTINUE", "继续游戏");
             }
             if (_mainMenuLowerGroup != null)
             {
@@ -5412,13 +5429,15 @@ namespace HowToVibeCoder.UI
         private void RefreshSaveButton()
         {
             _pauseSaveFeedbackTimer = 0f;
-            bool guest = GameSaveSystem.HostOwnsCheckpoint;
-            _pauseSaveButton.interactable = !guest;
-            _pauseSaveButton.GetComponent<Image>().color = guest ? new Color(.8f, .8f, .8f) : Color.white;
+            bool blocked = GameSaveSystem.PersonalSlotProtected;
+            _pauseSaveButton.interactable = !blocked;
+            _pauseSaveButton.GetComponent<Image>().color = blocked ? new Color(.8f, .8f, .8f) : Color.white;
             _pauseDetachedGuest = GameSaveSystem.DetachedGuest;
+            _pauseBorrowedHost = GameSaveSystem.BorrowedHost;
             _pauseSaveBtnLabel.text = _pauseDetachedGuest
                 ? LocalizationDB.T("НЕТ СВЯЗИ С ВЕДУЩИМ", "HOST DISCONNECTED", "房主已断开连接")
-                : guest ? LocalizationDB.T("СОХРАНЯЕТ ВЕДУЩИЙ", "HOST SAVES THE GAME", "由房主保存游戏")
+                : _pauseBorrowedHost ? LocalizationDB.T("СМЕНА БЕЗ ЗАПИСИ", "SESSION ONLY", "仅限本次会话")
+                : blocked ? LocalizationDB.T("СОХРАНЯЕТ ВЕДУЩИЙ", "HOST SAVES THE GAME", "由房主保存游戏")
                 : LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏");
         }
 
