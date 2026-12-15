@@ -195,6 +195,17 @@ namespace HowToVibeCoder.Entities
         }
 
         private Animation _aaaBossAnimation;
+        private AgentPerformance _performance;
+
+        internal void CaptureAgentPose(Action<Transform> capture) => _performance?.Capture(capture);
+        internal void EndAgentPreview() => _performance?.EndPreview();
+        private void ResetAgentPose() => _performance?.Reset();
+        internal void SkipAgentIntro() => _performance?.Restore();
+        internal void PoseAgentIntro(bool repair, float r, float u, bool preview)
+        {
+            if (BossVisualRoot && BossVisualRoot.activeSelf)
+                _performance?.Intro(repair, r, u, preview);
+        }
         private string _lastBossClipKeyword;
 
         private static readonly int ShieldHealthPropId = Shader.PropertyToID("_ShieldHealth");
@@ -273,6 +284,7 @@ namespace HowToVibeCoder.Entities
                         else DestroyImmediate(c);
                     }
                     _aaaBossModelRoot = aaaBoss;
+                    _performance = null;
                     CacheSoleSupports(aaaBoss);
                     AddArmorLighting(vr.transform, 1.55f);
                     _aaaBossAnimation = aaaBoss.GetComponentInChildren<Animation>(true);
@@ -296,6 +308,7 @@ namespace HowToVibeCoder.Entities
                         }
                     }
                     AaaGlbMeshFixer.FixWindingAndMaterials(aaaBoss, "f1_boss_ai_agent_v01");
+                    _performance = AgentPerformance.Bind(aaaBoss, transform, _soleSupports);
                     // The installed glTFast shader imports the emission color but drops KHR_materials_emissive_strength.
                     _reactorSlots.Clear();
                     _appliedReactorColor = Color.clear;
@@ -718,6 +731,7 @@ namespace HowToVibeCoder.Entities
             EnsureVisuals();
             CacheDoorsIfNeeded();
 
+            ResetAgentPose();
             _showcasePose = true;
             _coopPlayerCount = 1;
             MaxHp = 11850f;
@@ -796,6 +810,7 @@ namespace HowToVibeCoder.Entities
             CancelSalvoWarning();
             EnsureVisuals();
             CacheDoorsIfNeeded();
+            ResetAgentPose();
             MaxHp = Mathf.Max(1f, saved.MaxHp);
             Hp = Mathf.Clamp(saved.Hp, 0f, MaxHp);
             MaxShieldHp = Mathf.Max(1f, saved.MaxShieldHp);
@@ -836,6 +851,7 @@ namespace HowToVibeCoder.Entities
                 if (IsInCombat) EnsureArenaCoversSpawned();
             }
             if (BossVisualRoot) BossVisualRoot.SetActive(IsInCombat);
+            if (IsInCombat) _performance?.Restore();
             if (EnergyShieldMesh) EnergyShieldMesh.SetActive(IsInCombat && ShieldHp > .1f);
             HudOpacity = IsInCombat ? 1f : 0f;
         }
@@ -1076,6 +1092,7 @@ namespace HowToVibeCoder.Entities
         private void OnDisable()
         {
             if (_bodyCollider) _bodyCollider.enabled = false;
+            ResetAgentPose();
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= AlignRenderedFeet;
             _chargeCue.Hide();
             _slamWarning?.Hide();
@@ -1094,7 +1111,34 @@ namespace HowToVibeCoder.Entities
             else DestroyImmediate(material);
         }
 
-        private void AlignRenderedFeet(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera) => AlignSoles();
+        private void AlignRenderedFeet(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera)
+        {
+            if (_performance == null) AlignSoles();
+            else if (!_showcasePose && BossVisualRoot && BossVisualRoot.activeInHierarchy)
+                _performance.Hold();
+        }
+
+        private void PerformAgentMotion()
+        {
+            if (_performance == null) { AlignSoles(); return; }
+            if (_showcasePose) return;
+            if (BossIntroCutsceneController.Instance && BossIntroCutsceneController.Instance.IsPlaying)
+            {
+                if (AttacksPaused) _performance.Hold();
+                return;
+            }
+            if (!BossVisualRoot || !BossVisualRoot.activeInHierarchy)
+            {
+                _performance.Reset();
+                return;
+            }
+            _performance.Drive(AttacksPaused ? 0f : Time.deltaTime,
+                _isLeapingSlam ? Mathf.Clamp01(_slamElapsed / SlamLeapDuration) : -1f,
+                State == ElevatorBossState.Charging && _chargeWindup > 0f
+                    ? 1f - _chargeWindup / ChargeWarningSeconds : 0f,
+                State == ElevatorBossState.StunnedWallCrash,
+                State == ElevatorBossState.Dying ? 1f - StateTimer / MeltdownDuration : 0f);
+        }
 
         private void AlignSoles()
         {
@@ -1116,7 +1160,7 @@ namespace HowToVibeCoder.Entities
         {
             // A co-op snapshot can change encounter state without toggling the visual.
             SyncHitbox();
-            AlignSoles();
+            PerformAgentMotion();
             if (State == ElevatorBossState.Charging && _chargeWindup > 0f)
             {
                 Vector3 start = transform.position + Vector3.up * .09f;

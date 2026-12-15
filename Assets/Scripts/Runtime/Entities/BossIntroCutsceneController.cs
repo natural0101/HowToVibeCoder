@@ -695,6 +695,7 @@ namespace HowToVibeCoder.Entities
                 _bossVisorRenderer.SetPropertyBlock(_visorProperties);
             }
 
+            _boss.PoseAgentIntro(isRepair, r, u, _isScreenshotPreview);
             if (_bossPelvis == null) return;
 
             if (isRepair)
@@ -1600,6 +1601,7 @@ namespace HowToVibeCoder.Entities
                 // Final planted combat position (Z=-11.80) facing South (-Z) toward player
                 _boss.transform.position = NorthElevatorPos + new Vector3(0f, 0.05f, -3.30f);
                 _boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                if (wasSkipped) _boss.SkipAgentIntro();
                 _boss.State = ElevatorBossState.Combat;
                 _boss.StateTimer = 0f;
 
@@ -1651,6 +1653,7 @@ namespace HowToVibeCoder.Entities
             {
                 if (_boss != null)
                 {
+                    _boss.EndAgentPreview();
                     _boss.State = _previewBossState;
                     _boss.StateTimer = _previewBossTimer;
                 }
@@ -1694,6 +1697,7 @@ namespace HowToVibeCoder.Entities
                 Capture(_boss.PortalAlarms);
                 Capture(_boss.NorthDoorLeft);
                 Capture(_boss.NorthDoorRight);
+                _boss.CaptureAgentPose(Capture);
                 Capture(_bossPelvis);
                 Capture(_bossTorso);
                 Capture(_bossHead);
