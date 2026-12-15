@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json.Linq;
+using HowToVibeCoder.Core;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -101,7 +102,7 @@ namespace HowToVibeCoder.Editor
             // If the scene relies on the component's Shader.Find fallback, pin URP/Unlit too.
             bool usesMirrorTemplate = AssetDatabase.GetDependencies(Floor2SceneBuilder.ScenePath).Contains(MirrorTemplatePath);
             var visualShaders = vfxShaders.Append(mirror.shader).ToArray();
-            BuildReport report = BuildWithRuntimeShaders(options, usesMirrorTemplate ? vfxShaders : visualShaders);
+            BuildReport report = BuildPagedPlayer(options, usesMirrorTemplate ? vfxShaders : visualShaders);
             if (report == null) throw new BuildFailedException("Windows build returned no report.");
             BuildSummary summary = report.summary;
             if (summary.result != BuildResult.Succeeded || summary.totalErrors != 0)
@@ -161,6 +162,84 @@ namespace HowToVibeCoder.Editor
                 var icons = new Texture2D[sizes.Length];
                 Array.Fill(icons, icon);
                 PlayerSettings.SetIcons(target, icons, IconKind.Application);
+            }
+        }
+
+        // Keep the editable catalog intact. A Resources asset loads its whole
+        // reference graph even when only the list of voice languages is read.
+        // Generate a second, lightweight entry point for the standalone player.
+        private static BuildReport BuildPagedPlayer(BuildPlayerOptions options, Shader[] shaders)
+        {
+            const string root = "Assets/Resources/";
+            const string directory = root + GameAssetPage.Folder;
+            const string indexPath = root + GameAssetPage.Index + ".asset";
+            if (Directory.Exists(directory) || File.Exists(directory) || File.Exists(directory + ".meta"))
+                throw new BuildFailedException("Reserved catalog directory already exists: " + directory);
+            var source = AssetDatabase.LoadAssetAtPath<GameAssetRegistry>(GameAssetRegistryBuilder.RegistryAssetPath);
+            if (!source || source.ModelEntries.Count == 0 || source.TextureEntries.Count == 0)
+                throw new BuildFailedException("Missing source catalog");
+            var paths = new Dictionary<UnityEngine.Object, string>();
+            var owned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var index = ScriptableObject.CreateInstance<GameAssetRegistry>();
+            string Put(UnityEngine.Object asset)
+            {
+                if (!asset || !EditorUtility.IsPersistent(asset))
+                    throw new BuildFailedException("Unresolved asset in source catalog");
+                if (paths.TryGetValue(asset, out var address)) return address;
+                address = GameAssetPage.Folder + "/P" + paths.Count;
+                var page = ScriptableObject.CreateInstance<GameAssetPage>();
+                page.Content = asset;
+                string path = root + address + ".asset";
+                owned.Add(path);
+                AssetDatabase.CreateAsset(page, path);
+                paths.Add(asset, address);
+                return address;
+            }
+
+            var guid = AssetDatabase.CreateFolder("Assets/Resources", GameAssetPage.Folder);
+            if (string.IsNullOrEmpty(guid) || AssetDatabase.GUIDToAssetPath(guid) != directory)
+                throw new BuildFailedException("Could not reserve " + directory);
+            try
+            {
+                AssetDatabase.StartAssetEditing();
+                try
+                {
+                    foreach (var e in source.ModelEntries)
+                        index.ModelEntries.Add(new() { Key = e.Key, Page = Put(e.Prefab) });
+                    foreach (var e in source.TextureEntries)
+                        index.TextureEntries.Add(new() { Key = e.Key, Page = Put(e.Texture) });
+                    foreach (var e in source.FontEntries)
+                        index.FontEntries.Add(new() { Key = e.Key, Page = Put(e.Font) });
+                    foreach (var e in source.AudioEntries)
+                        index.AudioEntries.Add(new() { Key = e.Key, Page = Put(e.Clip) });
+                    index.ConfigEntries.AddRange(source.ConfigEntries);
+                    index.BundledVoLanguages.AddRange(source.BundledVoLanguages);
+                    owned.Add(indexPath);
+                    AssetDatabase.CreateAsset(index, indexPath);
+                }
+                finally { AssetDatabase.StopAssetEditing(); }
+
+                if (!AssetDatabase.LoadAssetAtPath<GameAssetRegistry>(indexPath))
+                    throw new BuildFailedException("Catalog index was not imported");
+                foreach (var pair in paths)
+                {
+                    var page = AssetDatabase.LoadAssetAtPath<GameAssetPage>(root + pair.Value + ".asset");
+                    if (!page || page.Content != pair.Key)
+                        throw new BuildFailedException("Invalid catalog page " + pair.Value);
+                }
+                Debug.Log($"[WindowsBuildPipeline] Indexed {paths.Count} on-demand assets");
+                return BuildWithRuntimeShaders(options, shaders);
+            }
+            finally
+            {
+                // Only remove this invocation's generated assets. In particular,
+                // never replace the source registry or delete an unknown file.
+                if (AssetDatabase.GUIDToAssetPath(guid) != directory ||
+                    Directory.EnumerateFileSystemEntries(directory).Select(p => p.Replace('\\', '/'))
+                        .Any(p => !owned.Contains(p) && !(p.EndsWith(".meta", StringComparison.Ordinal) &&
+                            owned.Contains(p.Substring(0, p.Length - 5)))) ||
+                    !AssetDatabase.DeleteAsset(directory))
+                    throw new BuildFailedException("Check temporary catalog folder " + directory);
             }
         }
 

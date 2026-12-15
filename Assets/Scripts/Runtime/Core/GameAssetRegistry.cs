@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Core
 {
@@ -19,6 +20,7 @@ namespace HowToVibeCoder.Core
         {
             public string Key;
             public GameObject Prefab;
+            public string Page;
         }
 
         [Serializable]
@@ -26,6 +28,7 @@ namespace HowToVibeCoder.Core
         {
             public string Key;
             public Texture2D Texture;
+            public string Page;
         }
 
         [Serializable]
@@ -33,6 +36,7 @@ namespace HowToVibeCoder.Core
         {
             public string Key;
             public Font Font;
+            public string Page;
         }
 
         [Serializable]
@@ -40,6 +44,7 @@ namespace HowToVibeCoder.Core
         {
             public string Key;
             public AudioClip Clip;
+            public string Page;
         }
 
         [Serializable]
@@ -59,14 +64,14 @@ namespace HowToVibeCoder.Core
         private static GameAssetRegistry _instance;
         private static bool _loadAttempted;
 
-        private Dictionary<string, GameObject> _modelMap;
-        private Dictionary<string, GameObject> _modelAliases;
-        private Dictionary<string, Texture2D> _textureMap;
+        private Dictionary<string, Slot<GameObject>> _modelMap;
+        private Dictionary<string, Slot<GameObject>> _modelAliases;
+        private Dictionary<string, Slot<Texture2D>> _textureMap;
         private readonly Dictionary<(string folder, string file), Texture2D> _scopedTextureHits =
             new Dictionary<(string, string), Texture2D>();
-        private Dictionary<string, Font> _fontMap;
-        private Dictionary<string, AudioClip> _audioMap;
-        private Dictionary<string, TextAsset> _configMap;
+        private Dictionary<string, Slot<Font>> _fontMap;
+        private Dictionary<string, Slot<AudioClip>> _audioMap;
+        private Dictionary<string, Slot<TextAsset>> _configMap;
         private bool _cachesBuilt;
 
         public static GameAssetRegistry Instance
@@ -76,10 +81,12 @@ namespace HowToVibeCoder.Core
                 if (_instance == null && !_loadAttempted)
                 {
                     _loadAttempted = true;
-                    _instance = Resources.Load<GameAssetRegistry>(ResourcePath);
+                    _instance = Resources.Load<GameAssetRegistry>(GameAssetPage.Index);
+                    if (!_instance) _instance = Resources.Load<GameAssetRegistry>(ResourcePath);
                     if (_instance != null)
                     {
                         _instance.BuildCachesIfNeeded();
+                        SceneManager.sceneUnloaded += _instance.LeaveScene;
                     }
                 }
                 return _instance;
@@ -90,6 +97,7 @@ namespace HowToVibeCoder.Core
         {
             if (_instance != null)
             {
+                SceneManager.sceneUnloaded -= _instance.LeaveScene;
                 _instance._cachesBuilt = false;
             }
             _instance = null;
@@ -105,6 +113,7 @@ namespace HowToVibeCoder.Core
         {
             // Unloading the registry must not turn a successful load into a cached miss.
             if (!ReferenceEquals(_instance, this)) return;
+            SceneManager.sceneUnloaded -= LeaveScene;
             _instance = null;
             _loadAttempted = false;
         }
@@ -118,8 +127,9 @@ namespace HowToVibeCoder.Core
         private void BuildCachesIfNeeded()
         {
             if (_cachesBuilt) return;
-            _modelMap = BuildMap(ModelEntries, e => NormalizeModelKey(e.Key), e => e.Prefab);
-            _modelAliases = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+            _resident.Clear();
+            _modelMap = BuildMap(ModelEntries, e => NormalizeModelKey(e.Key), e => e.Prefab, e => e.Page);
+            _modelAliases = new Dictionary<string, Slot<GameObject>>(StringComparer.OrdinalIgnoreCase);
             foreach (var pair in _modelMap)
             {
                 int slash = pair.Key.LastIndexOf('/');
@@ -127,8 +137,8 @@ namespace HowToVibeCoder.Core
                 string leaf = pair.Key.Substring(slash + 1);
                 // Old registries may have only scoped entries. Derive a leaf alias only
                 // when it identifies a single prefab across all the registered folders.
-                if (_modelAliases.TryGetValue(leaf, out var previous) && previous != pair.Value)
-                    _modelAliases[leaf] = null;
+                if (_modelAliases.TryGetValue(leaf, out var previous) && !previous.Same(pair.Value))
+                    _modelAliases[leaf] = default;
                 else
                     _modelAliases[leaf] = pair.Value;
             }
@@ -136,29 +146,77 @@ namespace HowToVibeCoder.Core
             foreach (var pair in _modelMap)
             {
                 if (pair.Key.IndexOf('/') >= 0) continue;
-                if (!_modelAliases.TryGetValue(pair.Key, out var scoped) || scoped != null)
+                if (!_modelAliases.TryGetValue(pair.Key, out var scoped) || scoped.Present)
                     _modelAliases[pair.Key] = pair.Value;
             }
 
-            _textureMap = BuildMap(TextureEntries, e => NormalizeKey(e.Key), e => e.Texture);
+            _textureMap = BuildMap(TextureEntries, e => NormalizeKey(e.Key), e => e.Texture, e => e.Page);
             _scopedTextureHits.Clear();
-            _fontMap = BuildMap(FontEntries, e => NormalizeKey(e.Key), e => e.Font);
-            _audioMap = BuildMap(AudioEntries, e => NormalizeKey(e.Key), e => e.Clip);
+            _fontMap = BuildMap(FontEntries, e => NormalizeKey(e.Key), e => e.Font, e => e.Page);
+            _audioMap = BuildMap(AudioEntries, e => NormalizeKey(e.Key), e => e.Clip, e => e.Page);
             _configMap = BuildMap(ConfigEntries, e => NormalizeKey(e.Key), e => e.TextAsset);
             _cachesBuilt = true;
         }
 
-        private static Dictionary<string, TAsset> BuildMap<TEntry, TAsset>(
-            List<TEntry> entries, Func<TEntry, string> keyOf, Func<TEntry, TAsset> assetOf)
-            where TAsset : UnityEngine.Object
+        // The build index contains addresses instead of a graph of every
+        // prefab, bitmap and font in the campaign. Direct entries remain
+        // valid for authoring, validation, and builds without paging.
+        private readonly struct Slot<T> where T : UnityEngine.Object
         {
-            var map = new Dictionary<string, TAsset>(entries?.Count ?? 0, StringComparer.OrdinalIgnoreCase);
+            public readonly T Direct;
+            public readonly string Page;
+            public Slot(T direct, string page) { Direct = direct; Page = page; }
+            public bool Present => Direct != null || !string.IsNullOrEmpty(Page);
+            public bool Same(Slot<T> other) => Direct == other.Direct && Page == other.Page;
+        }
+
+        private readonly Dictionary<string, UnityEngine.Object> _resident = new(StringComparer.Ordinal);
+
+        private void LeaveScene(Scene scene)
+        {
+            // Single-scene travel already collects unused assets. Don't keep
+            // the old scene alive through a static lookup hit, or force a GC.
+            _scopedTextureHits.Clear();
+            _resident.Clear();
+        }
+
+        private bool TryGet<T>(Dictionary<string, Slot<T>> map, string key, out T value)
+            where T : UnityEngine.Object
+        {
+            value = null;
+            if (!map.TryGetValue(key, out var slot)) return false;
+            if (slot.Direct != null)
+            {
+                value = slot.Direct;
+                return true;
+            }
+            if (string.IsNullOrEmpty(slot.Page)) return false; // ambiguous model alias
+            if (!_resident.TryGetValue(slot.Page, out var loaded) || !loaded)
+            {
+                var page = Resources.Load<GameAssetPage>(slot.Page);
+                if (!page || !(page.Content is T typed) || !typed)
+                {
+                    Debug.LogError($"Invalid {typeof(T).Name} page: {slot.Page} ({key})");
+                    return false;
+                }
+                loaded = typed;
+                _resident[slot.Page] = loaded;
+            }
+            value = loaded as T;
+            return value != null;
+        }
+
+        private static Dictionary<string, Slot<TAsset>> BuildMap<TEntry, TAsset>(
+            List<TEntry> entries, Func<TEntry, string> keyOf, Func<TEntry, TAsset> assetOf,
+            Func<TEntry, string> pageOf = null) where TAsset : UnityEngine.Object
+        {
+            var map = new Dictionary<string, Slot<TAsset>>(entries?.Count ?? 0, StringComparer.OrdinalIgnoreCase);
             if (entries == null) return map;
             foreach (var entry in entries)
             {
-                var asset = assetOf(entry);
+                var slot = new Slot<TAsset>(assetOf(entry), pageOf?.Invoke(entry));
                 var key = keyOf(entry);
-                if (asset != null && key.Length != 0) map[key] = asset;
+                if (slot.Present && key.Length != 0) map[key] = slot;
             }
             return map;
         }
@@ -185,7 +243,7 @@ namespace HowToVibeCoder.Core
         {
             BuildCachesIfNeeded();
             var map = normalizedKey.IndexOf('/') >= 0 ? _modelMap : _modelAliases;
-            return map.TryGetValue(normalizedKey, out var prefab) ? prefab : null;
+            return TryGet(map, normalizedKey, out var prefab) ? prefab : null;
         }
 
         internal static string NormalizeModelKey(string raw)
@@ -215,7 +273,7 @@ namespace HowToVibeCoder.Core
             if (hasFolder)
             {
                 string scoped = NormalizeKey(subFolder + "/" + clean);
-                if (_textureMap.TryGetValue(scoped, out var scopedTex) && scopedTex != null)
+                if (TryGet(_textureMap, scoped, out var scopedTex) && scopedTex != null)
                 {
                     // Bound retained caller spellings; never memoize misses or fallback aliases.
                     if (_scopedTextureHits.Count < _textureMap.Count)
@@ -225,13 +283,13 @@ namespace HowToVibeCoder.Core
             }
 
             string baseKey = NormalizeKey(clean);
-            if (_textureMap.TryGetValue(baseKey, out var fallbackTex) && fallbackTex != null)
+            if (TryGet(_textureMap, baseKey, out var fallbackTex) && fallbackTex != null)
             {
                 return fallbackTex;
             }
 
             string fileOnly = NormalizeKey(Path.GetFileName(clean));
-            if (!string.IsNullOrEmpty(fileOnly) && _textureMap.TryGetValue(fileOnly, out var leafTex) && leafTex != null)
+            if (!string.IsNullOrEmpty(fileOnly) && TryGet(_textureMap, fileOnly, out var leafTex) && leafTex != null)
             {
                 return leafTex;
             }
@@ -245,7 +303,7 @@ namespace HowToVibeCoder.Core
             BuildCachesIfNeeded();
 
             string norm = NormalizeKey(StripExtension(key));
-            return _textureMap.TryGetValue(norm, out var tex) ? tex : null;
+            return TryGet(_textureMap, norm, out var tex) ? tex : null;
         }
 
         public Font GetFont(string fontName)
@@ -254,13 +312,13 @@ namespace HowToVibeCoder.Core
             BuildCachesIfNeeded();
 
             string clean = NormalizeKey(StripExtension(fontName));
-            if (_fontMap.TryGetValue(clean, out var font) && font != null)
+            if (TryGet(_fontMap, clean, out var font) && font != null)
             {
                 return font;
             }
 
             string leaf = NormalizeKey(Path.GetFileName(clean));
-            return _fontMap.TryGetValue(leaf, out var leafFont) ? leafFont : null;
+            return TryGet(_fontMap, leaf, out var leafFont) ? leafFont : null;
         }
 
         public AudioClip GetAudio(string key)
@@ -269,7 +327,7 @@ namespace HowToVibeCoder.Core
             BuildCachesIfNeeded();
 
             string norm = NormalizeKey(StripExtension(key));
-            return _audioMap.TryGetValue(norm, out var clip) ? clip : null;
+            return TryGet(_audioMap, norm, out var clip) ? clip : null;
         }
 
         public AudioClip GetVoAudio(string langCode, string clipName)
@@ -297,13 +355,13 @@ namespace HowToVibeCoder.Core
             BuildCachesIfNeeded();
 
             string clean = NormalizeKey(StripExtension(configName));
-            if (_configMap.TryGetValue(clean, out var asset) && asset != null)
+            if (TryGet(_configMap, clean, out var asset) && asset != null)
             {
                 return asset;
             }
 
             string leaf = NormalizeKey(Path.GetFileName(clean));
-            return _configMap.TryGetValue(leaf, out var leafAsset) ? leafAsset : null;
+            return TryGet(_configMap, leaf, out var leafAsset) ? leafAsset : null;
         }
 
         public string GetConfigText(string configName)
