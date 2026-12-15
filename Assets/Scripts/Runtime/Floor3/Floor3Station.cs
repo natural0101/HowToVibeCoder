@@ -94,7 +94,7 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.UpgradeTerminal => GameStateManager.Instance.GetArsenalPrompt(Floor3Director.Instance.BossActive),
             Floor3StationKind.Briefing => LocalizationDB.T("[E] Кристина: состояние GPU-фермы", "[E] Kristina: GPU farm status"),
             Floor3StationKind.ExchangeFeed when Floor3Director.Instance.FeedOnline =>
-                LocalizationDB.T("[E] Сверить котировку с фиксированным курсом", "[E] Compare the live quote with the fixed rate", "[E] 比较实时汇率与固定汇率"),
+                Floor3Director.Instance.FeedPrompt(),
             Floor3StationKind.ExchangeFeed when !Floor3Director.Instance.PlantOnline =>
                 LocalizationDB.T("[E] Проверить связь с биржей", "[E] Check exchange connection", "[E] 检查行情连接"),
             Floor3StationKind.ExchangeFeed => LocalizationDB.T("[E] Подтвердить котировки", "[E] Confirm quotes", "[E] 确认行情"),
@@ -117,11 +117,8 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.BossStart => LocalizationDB.T("[E] Запустить ферму", "[E] Start the farm", "[E] 启动矿场"),
             Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket when Floor3Director.Instance.Verdict != 0 =>
                 LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
-            Floor3StationKind.SettlementFixed => string.Format(LocalizationDB.T(
-                "[E] Фиксированная выплата: ${0}", "[E] Fixed payout: ${0}", "[E] 固定结算：${0}"), Floor3Director.Instance.SettlementPayout(market: false)),
-            Floor3StationKind.SettlementMarket => string.Format(LocalizationDB.T(
-                "[E] По курсу ×{0:0.00}: ${1}", "[E] Market ×{0:0.00}: ${1}", "[E] 按市价 ×{0:0.00} 结算：${1}"),
-                Floor3Director.Instance.TokenRate, Floor3Director.Instance.SettlementPayout(market: true)),
+            Floor3StationKind.SettlementFixed => Floor3Director.Instance.SettlementPrompt(market: false),
+            Floor3StationKind.SettlementMarket => Floor3Director.Instance.SettlementPrompt(market: true),
             Floor3StationKind.Exit when Floor3Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
             Floor3StationKind.Exit => LocalizationDB.T("[E] Лифт в отдел кибербезопасности", "[E] Lift to Cybersecurity"),
@@ -166,6 +163,7 @@ namespace HowToVibeCoder.Floor3
                     else
                     {
                         d.PreviewQuoteHistory();
+                        if (d.CheckNotebook()) { _cooldown = .5f; break; }
                         float rate = d.TokenRate;
                         GameStateManager.Instance.RequestBanner(string.Format(LocalizationDB.T(
                             "Котировка ×{0:0.00}. К фиксированному курсу: {1:+0.0%;-0.0%;0%}. Сделка не заключена.",

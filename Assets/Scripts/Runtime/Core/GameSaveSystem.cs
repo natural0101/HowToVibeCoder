@@ -496,7 +496,9 @@ namespace HowToVibeCoder.Core
             }
             bool commitArrival = _saveAfterArrival;
             // A live host snapshot may already have reached this scene.
-            bool guestArrival = _inMemoryRide || gsm.HasHostWorld;
+            bool receivedWorld = gsm.HasHostWorld;
+            bool sharedCopy = receivedWorld && Narrative.FactoryShare.HasCopy(gsm);
+            bool guestArrival = _inMemoryRide || receivedWorld;
             _inMemoryRide = false;
             _pendingLoad = null;
             _loadSource = null;
@@ -505,7 +507,9 @@ namespace HowToVibeCoder.Core
             if (!string.IsNullOrEmpty(data.Language)) LocalizationDB.SetLanguage(data.Language);
             gsm.HasHostWorld = guestArrival;
             gsm.CurrentFloor = Mathf.Max(1, data.CurrentFloor);
-            gsm.Cash = Mathf.Max(0, data.Cash);
+            // The HR desk and the wallet must refer to the same shift. A team
+            // balance accepted before scene Start supersedes the lift snapshot.
+            if (!receivedWorld || gsm.CurrentFloor != 2) gsm.Cash = Mathf.Max(0, data.Cash);
             // Scene Start grants the tools required by this department (net, then soldering iron).
             gsm.OwnedWeaponsMask |= data.OwnedWeaponsMask;
             gsm.OwnedUpgradesMask = data.UpgradesMask;
@@ -570,6 +574,13 @@ namespace HowToVibeCoder.Core
             }
             if (CampaignProgress.Active != null && CampaignProgress.Active.FloorIndex == gsm.CurrentFloor)
                 CampaignProgress.Active.RestoreProgressJson(data.UpperFloorProgress);
+            // Only a packet already accepted by this scene supersedes the
+            // restored notes. A promoted host's own in-memory ride does not.
+            if (receivedWorld)
+            {
+                Narrative.MeetingMinutes.ReceivedWorld(gsm);
+                Narrative.FactoryShare.ReceivedCopy(gsm, sharedCopy);
+            }
             var progression = WeaponProgressionState.EnsureInstance();
             if (!string.IsNullOrEmpty(data.WeaponProgressionJson))
                 progression.FromJson(data.WeaponProgressionJson);

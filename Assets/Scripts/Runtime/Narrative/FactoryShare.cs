@@ -88,13 +88,14 @@ namespace HowToVibeCoder.Narrative
                 "电子厂，1998 年。共同所有人：彼得罗维奇。\n证人签名：四个爪印，其中一个被划掉了。"), 5.6f, queue: false);
         }
 
+        internal static string QuoteReply => LocalizationDB.T(
+            "Петрович: С моей доли хоть что-то капает?\nКристина: С выписки капает. Вы жабычей вытирали?",
+            "Petrovich: Any cash trickling in from my share?\nKristina: Your copy’s dripping. Did you dry the frogs?",
+            "彼得罗维奇：我的股份有点油水了没？\n克里斯蒂娜：证明倒是在滴水。您给蛙擦过脚吗？");
+
         internal static void QuoteConfirmed(GameStateManager game)
         {
-            if (HasCopy(game))
-                game.QueueBanner(LocalizationDB.T(
-                    "Петрович: С моей доли хоть что-то капает?\nКристина: С выписки капает. Вы жабычей вытирали?",
-                    "Petrovich: Any cash trickling in from my share?\nKristina: Your copy’s dripping. Did you dry the frogs?",
-                    "彼得罗维奇：我的股份有点油水了没？\n克里斯蒂娜：证明倒是在滴水。您给蛙擦过脚吗？"), 5.4f);
+            if (HasCopy(game)) game.QueueBanner(QuoteReply, 5.4f);
         }
 
         internal static string SignPrompt(bool seal) => seal

@@ -90,6 +90,7 @@ namespace HowToVibeCoder.UI
         private RectTransform _hudCashPopupRect;
         private float _cashPopupTimer;
         private float _lastSeenCashGainTime = -999f;
+        private int _lastSeenCashGainAmount;
         private GameObject _objectiveCard;
         private Text _hudObjectiveText;
         private Text _hudWeaponText;
@@ -1980,16 +1981,20 @@ namespace HowToVibeCoder.UI
             }
 
             // Animated +$XX floating cash gain pop-up whenever gsm.LastCashGainTime updates
-            if (gsm.LastCashGainTime > _lastSeenCashGainTime && gsm.LastCashGainAmount > 0)
+            if (gsm.LastCashGainTime > _lastSeenCashGainTime || (gsm.LastCashGainTime == _lastSeenCashGainTime &&
+                gsm.LastCashGainAmount != _lastSeenCashGainAmount))
             {
                 _lastSeenCashGainTime = gsm.LastCashGainTime;
-                _cashPopupTimer = 1.35f;
+                _lastSeenCashGainAmount = gsm.LastCashGainAmount;
+                // A zero credit must dismiss the previous payment, including
+                // one shown earlier in the very same frame.
+                long gain = gsm.LastCashGainAmount <= 0 ? 0 :
+                    _receiptTime > 0 && _receiptGainStamp == gsm.LastCashGainTime ? _receiptTotal : gsm.LastCashGainAmount;
+                _cashPopupTimer = gain > 0 ? 1.35f : 0f;
                 if (_hudCashPopupText != null)
                 {
-                    long gain = _receiptTime > 0 && _receiptGainStamp == gsm.LastCashGainTime
-                        ? _receiptTotal : gsm.LastCashGainAmount;
-                    _hudCashPopupText.text = $"+${gain}";
-                    _hudCashPopupText.gameObject.SetActive(!combat);
+                    if (gain > 0) _hudCashPopupText.text = $"+${gain}";
+                    _hudCashPopupText.gameObject.SetActive(gain > 0 && !combat);
                 }
             }
             if (_cashPopupTimer > 0f && _hudCashPopupText != null && _hudCashPopupRect != null)
@@ -2218,7 +2223,7 @@ namespace HowToVibeCoder.UI
 
             UpdateCoopHudStrip();
             UpdateDownedBanner(player);
-            RefreshHudMessages(player.CurrentPromptText);
+            if (gsm.CurrentFloor is not (2 or 3)) RefreshHudMessages(player.CurrentPromptText);
         }
 
         // Recompute both rows together if the output changes between Update and rendering.
@@ -2226,6 +2231,9 @@ namespace HowToVibeCoder.UI
         {
             if (!_hudPromptRow || !_hudPromptRow.parent.gameObject.activeInHierarchy) return;
             UpdateInteractionPrompt(prompt);
+            var game = GameStateManager.Instance;
+            if (game && game.CurrentFloor is 2 or 3)
+                game.Offers.Presented(PlayerFPSController.Instance?.CurrentInteractable, prompt);
             AlignHudPromptAndDownedBanner();
         }
 
@@ -2598,7 +2606,12 @@ namespace HowToVibeCoder.UI
             // Damage and phase callouts can arrive after this HUD's Update.
             // Sample the bar only once, after all gameplay Updates, before canvas rendering.
             var game = GameStateManager.Instance;
-            if (game && game.CurrentScreen == GameScreen.Playing) UpdateBossBar();
+            if (!game || game.CurrentScreen != GameScreen.Playing) return;
+            UpdateBossBar();
+            // Always sample department prices AFTER Player.Update has processed
+            // E against the previous frame, regardless of component order.
+            if (game.CurrentFloor is 2 or 3 && PlayerFPSController.Instance)
+                RefreshHudMessages(PlayerFPSController.Instance.CurrentPromptText);
         }
 
         private VibeCoderNPC _seenGuru;
@@ -7166,6 +7179,16 @@ namespace HowToVibeCoder.UI
         {
             _bannerQueue.Clear();
             DisplayBannerImmediate(text, duration);
+        }
+
+        // A follow-up interaction on the same station can answer immediately
+        // without swallowing its next line. Never resurrect a dismissed line.
+        internal bool ShowBeforeQueuedLine(string expected, string text, float duration)
+        {
+            if (_bannerQueue.Count == 0 || _bannerQueue.Peek().text != expected ||
+                !_hudBannerObj || !_hudBannerText || !_hudBannerObj.activeSelf) return false;
+            DisplayBannerImmediate(text, duration);
+            return true;
         }
 
         // Release only the exact banner owned by a finished cinematic. Preserve replacements and queue.

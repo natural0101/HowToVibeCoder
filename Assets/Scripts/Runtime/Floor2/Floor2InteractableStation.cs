@@ -323,11 +323,9 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.BossStart when !Floor2Director.Instance.ReadyForDirector =>
                 LocalizationDB.T("[E] Проверить доступ к ретро", "[E] Check retro access", "[E] 查看复盘会权限"),
             Floor2StationKind.BossStart => LocalizationDB.T("[E] Начать обязательное ретро", "[E] Start mandatory retrospective", "[E] 启动强制复盘会"),
-            Floor2StationKind.VerdictContain or Floor2StationKind.VerdictRelease when
-                !Floor2Director.Instance.Boss || !Floor2Director.Instance.Boss.Defeated || Floor2Director.Instance.Verdict != 0 =>
-                LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
-            Floor2StationKind.VerdictContain => LocalizationDB.T("[E] Акт: отменить бесконечные созвоны", "[E] Report: cancel endless calls", "[E] 报告：取消无休止的通话"),
-            Floor2StationKind.VerdictRelease => LocalizationDB.T("[E] Акт: сохранить запись для совета", "[E] Report: preserve recording for the board", "[E] 报告：为董事会保留录音"),
+            Floor2StationKind.VerdictContain => Floor2Director.Instance.ReportPrompt(cancel: true),
+            Floor2StationKind.VerdictRelease => Floor2Director.Instance.ReportPrompt(cancel: false),
+            Floor2StationKind.Exit when GameSaveSystem.HostOwnsCheckpoint => MeetingMinutes.HostHint,
             Floor2StationKind.Exit when Floor2Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
             Floor2StationKind.Exit => LocalizationDB.T("[E] Завершить этаж и вызвать лифт", "[E] Complete floor and call the lift", "[E] 完成本层并呼叫电梯"),
@@ -382,7 +380,11 @@ namespace HowToVibeCoder.Floor2
                 case Floor2StationKind.BossStart: director.BeginBoss(); break;
                 case Floor2StationKind.VerdictContain: director.ChooseVerdict(1); break;
                 case Floor2StationKind.VerdictRelease: director.ChooseVerdict(2); break;
-                case Floor2StationKind.Exit: director.CompleteFloor(); if (director.Finished) CampaignLiftTransition.TryBegin(3); break;
+                case Floor2StationKind.Exit:
+                    if (GameSaveSystem.HostOwnsCheckpoint) { gsm.RequestBanner(MeetingMinutes.HostHint, 4f); break; }
+                    director.CompleteFloor();
+                    if (director.Finished) CampaignLiftTransition.TryBegin(3);
+                    break;
                 case Floor2StationKind.Coffee:
 
                     if (director.BossActive) { GameStateManager.Instance.RequestBanner(LocalizationDB.T("Запас станции закрыт на время боя. Используй кофе, который уже взял.", "Station supplies are locked during combat. Use the coffee you already carry."), 3f); break; }

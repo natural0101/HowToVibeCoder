@@ -533,6 +533,7 @@ namespace HowToVibeCoder.Coop
                 !gsm.HasStartedShift || gsm.CurrentScreen == GameScreen.MainMenu || GameSaveSystem.IsLoadPending)) return;
             _lastReceivedSequence = snap.sequence;
             gsm.HasHostWorld = true;
+            MeetingMinutes.ReceivedWorld(gsm);
             FactoryShare.ReceivedCopy(gsm, gsm.CurrentFloor >= 2 && snap.factoryCopy);
             gsm.Cash = snap.cash;
             gsm.SeatedCodersCount = snap.seated;

@@ -655,6 +655,7 @@ namespace HowToVibeCoder.Core
         public int? VerdictPayout { get; internal set; }
         // Transient: loading a signed receipt must never rotate a good backup.
         internal bool ReportNeedsSave { get; set; }
+        internal readonly DeskOffers Offers = new();
         public OnboardingStep Onboarding = OnboardingStep.TalkToVeronika;
 
         [Header("Weapons, Upgrades & Skins")]
@@ -1230,6 +1231,7 @@ namespace HowToVibeCoder.Core
                 (BossDefeated || BossEscapedPursuit))
                 next = GameScreen.EscapeDossier;
             if (!force && CurrentScreen == next) return;
+            Offers.Clear();
             if (CurrentScreen != next) PreviousScreen = CurrentScreen;
             CurrentScreen = next;
             if (next != GameScreen.Shop) CurrentShopGrant = 0;
@@ -1290,7 +1292,17 @@ namespace HowToVibeCoder.Core
             RequestBanner($"{reason}: +${amount}\n{bonusReason}: +${bonus}", 3.8f);
         }
 
-        private void ChangeCash(int amount, string reason, bool earned, bool announce = true)
+        internal int ReportCredit(int amount) => AddClamped(Cash, amount) - Cash;
+
+        // A capped wallet changes the receipt, not the gross income event.
+        internal bool PayReport(int amount, string reason)
+        {
+            int credit = ReportCredit(amount);
+            ChangeCash(amount, reason, earned: true, displayedCredit: credit);
+            return credit < amount;
+        }
+
+        private void ChangeCash(int amount, string reason, bool earned, bool announce = true, int? displayedCredit = null)
         {
             if (amount == 0) return;
             Cash = AddClamped(Cash, amount);
@@ -1298,7 +1310,7 @@ namespace HowToVibeCoder.Core
             {
                 if (announce)
                 {
-                    LastCashGainAmount = amount;
+                    LastCashGainAmount = displayedCredit ?? amount;
                     LastCashGainTime = Time.unscaledTime;
                 }
                 if (earned)
@@ -1312,7 +1324,9 @@ namespace HowToVibeCoder.Core
             }
             if (announce && !string.IsNullOrEmpty(reason))
             {
-                RequestBanner($"+${amount} — {reason}", 2.8f);
+                if (displayedCredit is int credited && credited < amount)
+                    RequestBanner($"+${credited} — " + LocalizationDB.T("Касса заполнена", "Wallet full", "钱包已满"), 2.8f);
+                else RequestBanner($"+${amount} — {reason}", 2.8f);
             }
             OnEconomyChanged?.Invoke();
         }

@@ -109,6 +109,8 @@ namespace HowToVibeCoder.Floor2
             get
             {
                 if (BossActive) return BossHint;
+                if ((Finished || Boss && Boss.Defeated) && GameSaveSystem.HostOwnsCheckpoint)
+                    return MeetingMinutes.HostHint;
                 var gsm = GameStateManager.Instance;
                 int pocket = gsm ? gsm.PocketFrogCount : 0;
                 var key = (Finished, Boss && Boss.Defeated, Briefed, Verdict, CompletedNodes, EmployeeRecords,
@@ -161,8 +163,14 @@ namespace HowToVibeCoder.Floor2
             destination = IntakeDirectory.Stop.None;
             if (Finished) return LocalizationDB.T("Этаж пройден. Лифт готов.", "Floor complete. The lift is ready.", "本层已完成。电梯已就绪。");
             if (Boss && Boss.Defeated) return Verdict == 0
-                ? LocalizationDB.T("Подпиши акт у лифта за питч-ареной [E].", "Sign the report by the lift past the pitch arena [E].", "到路演区另一端的电梯旁签署报告 [E]。")
-                : LocalizationDB.T("Акт подписан. Вызови лифт [E].", "Report signed. Call the lift [E].", "报告已签署。呼叫电梯 [E]。");
+                ? MeetingMinutes.Objective
+                : Verdict == 1
+                    ? LocalizationDB.T("Созвоны отменены. Вызови лифт [E].", "Calls cancelled. Call the lift [E].", "会议已取消。呼叫电梯 [E]。")
+                    : MeetingMinutes.ReplayEnabled
+                        ? LocalizationDB.T("Запись у совета. Вызови лифт [E]. На 3-м жабыч поможет с курсом.",
+                            "Recording sent. Call the lift [E]. Your frog can save a rate on Floor 3.",
+                            "已提交录音。呼叫电梯 [E]。漏洞蛙能在三楼帮你记下汇率。")
+                        : LocalizationDB.T("Запись у совета. Вызови лифт [E].", "Recording sent. Call the lift [E].", "录音已发送。呼叫电梯 [E]。");
             if (ReadyForDirector)
             {
                 destination = IntakeDirectory.Stop.Retro;
@@ -432,20 +440,55 @@ namespace HowToVibeCoder.Floor2
             if (audio) audio.PlayMusic(MusicTrack.Office90s);
             Banner("Созвон окончен. Подпиши акт у северного лифта.", "Meeting ended. Sign the report by the north lift.", "会议结束。请在北侧电梯旁签署报告。");
         }
+        // A wallet received on THIS floor cannot tell us whether Max already
+        // paid. Let a promoted guest choose the outcome, not mint a second fee.
+        internal bool SharedReport { get; set; }
+        private static int ReportAmount(int choice) => ScaleFloor2Payout(choice == 1 ? 2400 : 1950);
+
+        internal string ReportPrompt(bool cancel)
+        {
+            if (GameSaveSystem.HostOwnsCheckpoint) return MeetingMinutes.HostHint;
+            if (Verdict != 0) return Verdict == 1
+                ? LocalizationDB.T("[E] Отмена созвонов: прочитать ответ Макса", "[E] Cancelled calls: read Max’s reply", "[E] 会议已取消：查看麦克斯的回复")
+                : LocalizationDB.T("[E] Прочитать расшифровку записи", "[E] Read the transcript", "[E] 查看录音文字稿");
+            if (!Boss || !Boss.Defeated) return LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态");
+            var game = GameStateManager.Instance;
+            if (SharedReport) return game.Offers.Describe(cancel ? DeskOffers.Action.Cancel : DeskOffers.Action.Record,
+                MeetingMinutes.SharedOffer(cancel), 0);
+            int immediate = ReportAmount(1), recording = ReportAmount(2);
+            string label = MeetingMinutes.Offer(cancel, game.ReportCredit(immediate), game.ReportCredit(recording));
+            return game.Offers.Describe(cancel ? DeskOffers.Action.Cancel : DeskOffers.Action.Record,
+                label, cancel ? immediate : recording);
+        }
+
         public bool ChooseVerdict(int choice)
         {
+            var game = GameStateManager.Instance;
+            if (!game || choice is not (1 or 2)) return false;
+            if (GameSaveSystem.HostOwnsCheckpoint) { game.RequestBanner(MeetingMinutes.HostHint, 4f); return false; }
+            if (Verdict != 0) { game.RequestBanner(MeetingMinutes.ReadBack(Verdict == 1), 5f); return false; }
             if (!Boss || !Boss.Defeated) { Banner("Сначала заверши бой с Максом, затем подпиши акт.", "Defeat Max before signing the report.", "先打败麦克斯，再签署报告。"); return false; }
-            if (Verdict != 0) { Banner("Акт уже подписан. Северный лифт открыт.", "The report is already signed. The north lift is open.", "报告已签署。北侧电梯已开放。"); return false; }
-            if (choice != 1 && choice != 2) return false;
+            var action = choice == 1 ? DeskOffers.Action.Cancel : DeskOffers.Action.Record;
+            if (!game.Offers.TryAccept(action, out var quote)) return false;
+            int amount = quote?.Amount ?? ReportAmount(choice);
             Verdict = choice;
-            var gsm = GameStateManager.Instance;
-            if (gsm) gsm.AddCash(ScaleFloor2Payout(choice == 1 ? 2400 : 1950),
-                LocalizationDB.T("Акт продуктового отдела", "Product department report", "产品部报告"));
-            Banner("Акт подписан. Северный лифт разблокирован.", "Report signed. North lift unlocked.", "报告已签署。北侧电梯已解锁。");
+            MeetingMinutes.Remember(game, Verdict);
+            bool capped = false;
+            if (SharedReport)
+            {
+                // There is no cash event for a transferred report. Retire
+                // the previous popup so it cannot look like a signature fee.
+                game.LastCashGainAmount = 0;
+                game.LastCashGainTime = Time.unscaledTime;
+            }
+            else capped = game.PayReport(amount, LocalizationDB.T("Акт продуктового отдела", "Product department report", "产品部报告"));
+            MeetingMinutes.Signed(game, Verdict == 1, capped);
             return true;
         }
         public bool CompleteFloor()
         {
+            // The host's lift boards guests via TryBegin, not a local signature.
+            if (GameSaveSystem.HostOwnsCheckpoint) return false;
             if (Verdict == 0) { Banner("Для лифта нужен подписанный акт. Заверши бой и выбери решение у арены.", "The lift requires a signed report. Finish the fight and choose an arena verdict.", "签署报告才能使用电梯。战斗结束后，在场地旁作出选择。"); return false; }
             if (Finished) return false;
             Finished = true;
@@ -477,6 +520,8 @@ namespace HowToVibeCoder.Floor2
 
         [Serializable] public sealed class Snapshot
         {
+            // RestoreTravelDeparture keeps this object in memory, never on disk.
+            [NonSerialized] internal bool SharedReport;
             public bool Briefed, Finished, InterviewVerified, CatRecruited;
             public bool HasPlunger, CrabDefeated;
             public int PlungeStage, LeftPlunges, RightPlunges;
@@ -492,7 +537,7 @@ namespace HowToVibeCoder.Floor2
             var bowl = Floor2ClaudeCrabToilet.Stall(1);
             return new Snapshot
             {
-                Briefed = Briefed, Finished = Finished,
+                Briefed = Briefed, Finished = Finished, SharedReport = SharedReport,
                 InterviewVerified = InterviewVerified, CatRecruited = CatRecruited,
                 HasPlunger = Floor2PlungerPickup.PlayerHasPlunger,
                 CrabDefeated = bowl && bowl.IsEncounterCleared,
@@ -515,6 +560,8 @@ namespace HowToVibeCoder.Floor2
             CatRecruited = saved.CatRecruited; CompletedNodes = saved.CompletedNodes & 7;
             EmployeeRecords = saved.EmployeeRecords & 7; FrogsDelivered = Mathf.Clamp(saved.FrogsDelivered, 0, 3);
             Verdict = Mathf.Clamp(saved.Verdict, 0, 2); Elapsed = Mathf.Max(0f, saved.Elapsed);
+            SharedReport = saved.SharedReport;
+            MeetingMinutes.Remember(GameStateManager.Instance, Verdict);
             Floor2PlungerPickup.RestoreSavedState(saved.HasPlunger);
             Floor2ClaudeCrabToilet.RestoreStalls(saved);
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();

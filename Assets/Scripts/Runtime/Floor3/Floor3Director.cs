@@ -92,7 +92,8 @@ namespace HowToVibeCoder.Floor3
         public bool ReadyForBoss => FeedOnline && PlantOnline;
         internal static string ValveMark(int index) => index switch { 0 => "I", 1 => "II", 2 => "III", _ => "?" };
         public float TokenRate => MarketRateAt(Elapsed);
-        private static float MarketRateAt(float time) => 1f + Mathf.Sin(time * .13f) * .32f;
+        private const float MarketSpeed = .13f;
+        private static float MarketRateAt(float time) => 1f + Mathf.Sin(time * MarketSpeed) * .32f;
         private const float VentHeat = 75f;
         internal bool ThermalThrottle => BossActive && Boss.Heat >= VentHeat && !Boss.CoreExposed;
         public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 3 закрыт. Лифт готов.", "Floor 3 cleared. Lift ready.")
@@ -427,7 +428,11 @@ namespace HowToVibeCoder.Floor3
             if (!PlantOnline) { GameStateManager.Instance?.RequestBanner(ProgressObjective(), 4f); return; }
             FeedOnline = true; Reward();
             PreviewQuoteHistory();
-            Banner("Котировки синхронизированы. Ферма готова к запуску.", "Quotes synchronized. The farm is ready to start.", "行情同步完成。矿场可以启动。");
+            if (CanRecord)
+                Banner("Ферма готова. Ещё раз [E] — жабыч запишет пик за последние 3 с, если он выше ×1.",
+                    "Farm ready. Press [E] again. Your bug-frog saves the last 3 seconds’ peak if it’s above ×1.",
+                    "矿场就绪。再按 [E]，漏洞蛙只记近三秒高于 ×1 的峰值。");
+            else Banner("Котировки синхронизированы. Ферма готова к запуску.", "Quotes synchronized. The farm is ready to start.", "行情同步完成。矿场可以启动。");
             FactoryShare.QuoteConfirmed(GameStateManager.Instance);
         }
         public bool CollectFuse(int index)
@@ -487,8 +492,115 @@ namespace HowToVibeCoder.Floor3
             if (audio) audio.PlayMusic(MusicTrack.Office90s);
             GameStateManager.Instance?.RequestBanner(SettlementObjective, 5f);
         }
+        // The clerk keeps a rate, never the player's payout modifiers. Base
+        // units use the same rounding as the live desk, before co-op and style.
+        private const int Par = 6000, High = 7920;
+        private int _recordedBasis;
+        internal void DiscardLocalQuote() => _recordedBasis = 0;
+        private int LiveBasis => Mathf.RoundToInt(Par * TokenRate);
+        private bool ClerkOnDuty => FeedOnline && PlantOnline && Verdict == 0 && !Finished &&
+            MeetingMinutes.HasClerk(GameStateManager.Instance);
+        private bool CanRecord => ClerkOnDuty && _recordedBasis == 0 && !BossActive && !(Boss && Boss.Defeated);
+        private int ProtectedBasis => ClerkOnDuty ? _recordedBasis : 0;
+
+        // A three-second look-back, not a countdown or a reason to idle at
+        // the desk. Shorter than half a wave: either an endpoint wins or the
+        // slope crossed from positive to negative. Independent of frame rate.
+        internal static int ReplayBasis(float now)
+        {
+            float start = Mathf.Max(0f, now - 3f);
+            if (Mathf.Cos(start * MarketSpeed) >= 0f && Mathf.Cos(now * MarketSpeed) <= 0f) return High;
+            return Mathf.RoundToInt(Par * Mathf.Max(MarketRateAt(start), MarketRateAt(now)));
+        }
+
+        internal string FeedPrompt()
+        {
+            if (CanRecord)
+            {
+                int best = ReplayBasis(Elapsed);
+                string label = best <= Par ? LocalizationDB.T(
+                    "[E] Сверить курс. Жабыч запишет только выше ×1",
+                    "[E] Compare rates. The frog only records above ×1", "[E] 对比汇率。漏洞蛙只记录高于 ×1 的行情")
+                    : string.Format(LocalizationDB.T(
+                        "[E] Записать пик за 3 с: ×{0:0.00##}. Одна запись",
+                        "[E] Save 3s peak: ×{0:0.00##}. One save only",
+                        "[E] 记下近三秒峰值 ×{0:0.00##}。只能记录一次"), best / (float)Par);
+                // Offer the comparison too: a move above par must never spend
+                // the one recording when the player was shown "compare".
+                return GameStateManager.Instance.Offers.Describe(DeskOffers.Action.Clip, label, best);
+            }
+            if (ProtectedBasis > 0) return string.Format(LocalizationDB.T(
+                "[E] Сравнить с записью жабыча ×{0:0.00##}", "[E] Compare with your frog’s rate ×{0:0.00##}",
+                "[E] 与漏洞蛙记录的汇率 ×{0:0.00##} 对比"), ProtectedBasis / (float)Par);
+            return LocalizationDB.T("[E] Сверить котировку с фиксированным курсом",
+                "[E] Compare the live quote with the fixed rate", "[E] 比较实时汇率与固定汇率");
+        }
+
+        private static void NotebookLine(string text, float seconds)
+        {
+            var game = GameStateManager.Instance;
+            var ui = HowToVibeCoder.UI.GameUIManager.Instance;
+            if (FactoryShare.HasCopy(game) && ui && ui.ShowBeforeQueuedLine(FactoryShare.QuoteReply, text, seconds)) return;
+            game.RequestBanner(text, seconds);
+        }
+
+        internal bool CheckNotebook()
+        {
+            if (CanRecord)
+            {
+                if (!GameStateManager.Instance.Offers.TryAccept(DeskOffers.Action.Clip, out var quote)) return true;
+                int best = quote?.Amount ?? ReplayBasis(Elapsed);
+                if (best <= Par)
+                {
+                    NotebookLine(LocalizationDB.T(
+                        "Кристина: Курс не выше фиксированного. Жабыч даже колпачок не снял.",
+                        "Kristina: Not once above the fixed rate in three seconds. He didn’t even uncap his pen.",
+                        "克里斯蒂娜：这三秒都没超过固定汇率。它连笔帽都没拔。"), 4.5f);
+                    return true;
+                }
+                _recordedBasis = best;
+                NotebookLine(string.Format(LocalizationDB.T(
+                    "Жабыч записал ×{0:0.00##}. Выберешь рынок — сравним с курсом в момент выплаты. Возьмём тот, что выше.",
+                    "Your frog saved ×{0:0.00##}. Choose market later for the higher of the saved and live rates.",
+                    "漏洞蛙记下了 ×{0:0.00##}。选择市价结算时，按记录和实时行情中较高的汇率支付。"), best / (float)Par), 5f);
+                return true;
+            }
+            if (ProtectedBasis == 0) return false;
+            NotebookLine(string.Format(LocalizationDB.T(
+                "Сейчас ×{0:0.00##}. Жабыч записал ×{1:0.00##}. При расчёте по курсу возьмут больший.",
+                "Now ×{0:0.00##}. Your frog saved ×{1:0.00##}. The market desk takes the higher rate.",
+                "实时 ×{0:0.00##}，漏洞蛙记录 ×{1:0.00##}。市价结算取两者中较高的汇率。"),
+                LiveBasis / (float)Par, _recordedBasis / (float)Par), 4f);
+            return true;
+        }
+
         internal int SettlementPayout(bool market) =>
-            ScaleFloor3Payout(market ? Mathf.RoundToInt(6000 * TokenRate) : 6000);
+            ScaleFloor3Payout(market ? Mathf.Max(LiveBasis, ProtectedBasis) : Par);
+
+        internal string SettlementPrompt(bool market)
+        {
+            var game = GameStateManager.Instance;
+            int amount = SettlementPayout(market);
+            int credit = game.ReportCredit(amount);
+            int best = market ? ProtectedBasis : 0;
+            int live = market ? LiveBasis : Par;
+            string label;
+            if (!market)
+                label = string.Format(LocalizationDB.T(
+                    "[E] Фиксированная выплата: ${0}", "[E] Fixed payout: ${0}", "[E] 固定结算：${0}"), credit);
+            else if (best == 0)
+                label = string.Format(LocalizationDB.T(
+                    "[E] По курсу ×{0:0.00}: ${1}", "[E] Market ×{0:0.00}: ${1}", "[E] 按市价 ×{0:0.00} 结算：${1}"),
+                    TokenRate, credit);
+            else
+                label = string.Format(best > live ? LocalizationDB.T(
+                    "[E] По записи жабыча ×{0:0.00##}: ${1}", "[E] Frog’s rate ×{0:0.00##}: ${1}", "[E] 按漏洞蛙的记录 ×{0:0.00##} 结算：${1}")
+                    : LocalizationDB.T("[E] Текущий курс ×{0:0.00##}: ${1}", "[E] Live rate ×{0:0.00##}: ${1}",
+                        "[E] 按实时汇率 ×{0:0.00##} 结算：${1}"),
+                    Mathf.Max(live, best) / (float)Par, credit);
+            return game.Offers.Describe(market ? DeskOffers.Action.Market : DeskOffers.Action.Fixed,
+                label, amount, best > live);
+        }
 
         private bool WaitForHost()
         {
@@ -503,10 +615,21 @@ namespace HowToVibeCoder.Floor3
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
             if (Verdict != 0) { Banner("Акт уже подписан. Пройди к северному лифту.", "The report is already signed. Head to the north lift."); return; }
             if (choice < 1 || choice > 2) return;
-            Verdict = choice;
-            int amount = SettlementPayout(market: choice == 2);
             var gsm = GameStateManager.Instance;
-            if (gsm) gsm.AddCash(amount, LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement"));
+            if (!gsm) return;
+            bool market = choice == 2;
+            var action = market ? DeskOffers.Action.Market : DeskOffers.Action.Fixed;
+            if (!gsm.Offers.TryAccept(action, out var quote)) return;
+            bool usedNote = quote?.FromNotebook ?? (market && ProtectedBasis > LiveBasis);
+            int amount = quote?.Amount ?? SettlementPayout(market);
+            Verdict = choice;
+            gsm.PayReport(amount, usedNote
+                ? LocalizationDB.T("По записи жабыча", "Bug-frog’s saved rate", "按漏洞蛙记录的汇率")
+                : LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement", "金融科技部结算"));
+            if (usedNote) gsm.QueueBanner(LocalizationDB.T(
+                "Кристина: Тут подпись нужна.\nПетрович: Отойдите, он сейчас прыгнет.",
+                "Kristina: Sign here, please.\nPetrovich: Stand back. He’s about to jump.",
+                "克里斯蒂娜：请在这里签名。\n彼得罗维奇：让一让，它要跳了。"), 4f);
         }
         public void CompleteFloor()
         {
@@ -542,8 +665,8 @@ namespace HowToVibeCoder.Floor3
             var gsm = GameStateManager.Instance;
             if (gsm) gsm.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
         }
-        [Serializable] private sealed class Save { public int FlowVersion; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
-        public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, Briefed = Briefed, FeedOnline = FeedOnline, PowerOnline = PowerOnline, Finished = Finished,
+        [Serializable] private sealed class Save { public int FlowVersion, RecordedBasis; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
+        public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, RecordedBasis = _recordedBasis, Briefed = Briefed, FeedOnline = FeedOnline, PowerOnline = PowerOnline, Finished = Finished,
             CoolingMask = CoolingMask, FuseMask = FuseMask, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed, Boss = Boss ? Boss.CaptureState() : null });
         public void RestoreProgressJson(string json)
         {
@@ -554,6 +677,8 @@ namespace HowToVibeCoder.Floor3
             SetChartDisplayed(false);
             Briefed = data.Briefed; FeedOnline = data.FeedOnline; PowerOnline = data.PowerOnline; Finished = data.Finished;
             CoolingMask = data.CoolingMask & 7; FuseMask = data.FuseMask & 7; FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); Verdict = data.Verdict; Elapsed = data.Elapsed;
+            _recordedBasis = FeedOnline && PlantOnline && data.RecordedBasis > Par && data.RecordedBasis <= High
+                ? data.RecordedBasis : 0;
             if (data.FlowVersion < 2 && CoolingMask != 7)
             {
                 // Preserve the number of legacy completed loops; align them with the new order.

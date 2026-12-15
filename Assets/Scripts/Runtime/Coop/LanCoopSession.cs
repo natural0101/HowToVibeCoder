@@ -1405,6 +1405,8 @@ namespace HowToVibeCoder.Coop
                                 if (gsm != null)
                                 {
                                     gsm.HasHostWorld = true;
+                                    Narrative.MeetingMinutes.ReceivedWorld(gsm);
+                                    Narrative.FactoryShare.ReceivedCopy(gsm, false);
                                     gsm.Cash = pkt.cash;
                                     gsm.SeatedCodersCount = pkt.seated;
                                 }
