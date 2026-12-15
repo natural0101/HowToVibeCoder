@@ -458,6 +458,33 @@ namespace HowToVibeCoder.Core
         public int Cash = 0;
         public int PersonalQuotaCash => EconomyProgressionConfig.ComputePersonalQuota(TotalEarned);
         public int SlotCoupons = 0;
+
+        // Like cash, the floor allowance belongs to this shift, not the
+        // open shop. A newly received room must not inherit personal spend.
+        private int _floorSpinSpend;
+        private bool _spentInTeam;
+        internal int FloorSpinSpend
+        {
+            get => _spentInTeam == HasHostWorld ? _floorSpinSpend : 0;
+            set
+            {
+                _spentInTeam = HasHostWorld;
+                _floorSpinSpend = Mathf.Max(0, value);
+            }
+        }
+
+        internal int CoopSpinAllowance =>
+            Mathf.Max(0, (int)(((long)Cash + FloorSpinSpend) / 5L) - FloorSpinSpend);
+
+        internal bool TrySpendForSpin(int cost)
+        {
+            if (cost <= 0 || Cash < cost) return false;
+            // Publish the new limit together with the debit, including to
+            // any listener that snapshots on the economy event.
+            FloorSpinSpend = AddClamped(FloorSpinSpend, cost);
+            return TrySpendCash(cost);
+        }
+
         public float TechDebt = 12f;
         public float ProdStability = 100f;
         public float SecurityLevel = 0f;
@@ -1373,6 +1400,7 @@ namespace HowToVibeCoder.Core
         {
             HasStartedShift = true;
             ShiftTimer = 0f;
+            FloorSpinSpend = 0;
             HowToVibeCoder.Player.PlayerFPSController.Instance?.TeleportToEntranceSpawn();
             SetScreen(skipIntroComic ? GameScreen.Playing : GameScreen.Eyecatch);
         }

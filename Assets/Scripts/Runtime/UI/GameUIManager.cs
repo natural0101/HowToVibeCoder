@@ -3504,8 +3504,6 @@ namespace HowToVibeCoder.UI
         private int _shopProgWeaponIndex = 1; // 0..4 in GameStateManager.WeaponOrder
         private int _shopBadgeSubTab; // 0=Badges, 1=Consumables, 2=KPI-Pact, 3=HubDecor
         private RectTransform _badgeCatalog;
-        private int _slotSpendFloorIndex = -1;
-        private int _slotCashSpentThisFloor;
         private const int PaidSlotSpinCost = 100;
 
         private void RefreshShopIfOpen()
@@ -4718,6 +4716,14 @@ namespace HowToVibeCoder.UI
         private bool SpinPriceChanged(GameStateManager game) =>
             _quotedCoupon != (game.SlotCoupons > 0) || _quotedGuest != GameSaveSystem.HostOwnsCheckpoint;
 
+        private static bool OverSpinLimit(GameStateManager game) =>
+            EconomyProgressionConfig.GetPlayerCount() > 1 && game.CoopSpinAllowance < PaidSlotSpinCost;
+
+        private static string SpinLimitHint(GameStateManager game) => string.Format(LocalizationDB.T(
+            "Лимит на этаже 20%. Осталось ${0} из нужных ${1}.",
+            "20% floor limit. ${0} left, ${1} needed.",
+            "本层限额为 20%。剩余 ${0}，需要 ${1}。"), game.CoopSpinAllowance, PaidSlotSpinCost);
+
         private static string SpinTerms(GameStateManager game)
         {
             // The shop always draws Rare or better. Count only those 45
@@ -4738,6 +4744,7 @@ namespace HowToVibeCoder.UI
                 return series + LocalizationDB.T("Дубль за купон: ", "Coupon duplicate: ", "用券重复：") + stock;
             if (GameSaveSystem.HostOwnsCheckpoint)
                 return series + LocalizationDB.T("Платить может ведущий.", "Only the host can pay.", "仅房主可付款。");
+            if (OverSpinLimit(game)) return SpinLimitHint(game);
             if (game.CoffeeCharges >= game.MaxCoffeeCharges && game.BaitStock == int.MaxValue)
                 return series + LocalizationDB.T("Дубль: деньги и купон.", "Duplicate: cash and a coupon.", "重复：现金和兑换券。");
             return series + LocalizationDB.T("Дубль: деньги, купон и ", "Duplicate: cash, coupon & ", "重复：现金、券和") + stock;
@@ -4932,12 +4939,6 @@ namespace HowToVibeCoder.UI
 
         private bool ChargeSpin(GameStateManager gsm)
         {
-            if (_slotSpendFloorIndex != gsm.CurrentFloor)
-            {
-                _slotSpendFloorIndex = gsm.CurrentFloor;
-                _slotCashSpentThisFloor = 0;
-            }
-
             if (gsm.SlotCoupons > 0)
             {
                 gsm.SlotCoupons--;
@@ -4954,24 +4955,16 @@ namespace HowToVibeCoder.UI
                 return false;
             }
 
-            int players = EconomyProgressionConfig.GetPlayerCount();
-            if (players > 1)
+            if (OverSpinLimit(gsm))
             {
-                int floorCashBasis = gsm.Cash + _slotCashSpentThisFloor;
-                int maxCoopSpend = Mathf.FloorToInt(floorCashBasis * 0.20f);
-                if (_slotCashSpentThisFloor + PaidSlotSpinCost > maxCoopSpend)
-                {
-                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 0.72f);
-                    gsm.RequestBanner(LocalizationDB.FormatT(
-                        "Лимит 777 в коопе: не более 20% кассы за этаж (лимит ${0}, потрачено ${1})!",
-                        "Co-op 777 cap: max 20% of floor cash (cap ${0}, spent ${1})!",
-                        maxCoopSpend, _slotCashSpentThisFloor), 3.4f);
-                    ShowSpinRefusal(gsm, LocalizationDB.T("Лимит 777 на этаже исчерпан", "Floor spin limit reached", "已达本层转盘上限"), 3.4f);
-                    return false;
-                }
+                StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 0.72f);
+                string reason = SpinLimitHint(gsm);
+                gsm.RequestBanner(reason, 3.4f);
+                ShowSpinRefusal(gsm, reason, 3.4f);
+                return false;
             }
 
-            if (!gsm.TrySpendCash(PaidSlotSpinCost))
+            if (!gsm.TrySpendForSpin(PaidSlotSpinCost))
             {
                 StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 0.72f);
                 gsm.RequestBanner(LocalizationDB.FormatT(
@@ -4982,7 +4975,6 @@ namespace HowToVibeCoder.UI
                 return false;
             }
 
-            _slotCashSpentThisFloor += PaidSlotSpinCost;
             gsm.Slot.StartShopRoll(gsm, coupon: false);
             if (gsm.CurrentScreen == GameScreen.SlotMachine) ResetAndPopulateSlotStrip();
             else gsm.SetScreen(GameScreen.SlotMachine);

@@ -55,6 +55,7 @@ namespace HowToVibeCoder.Core
             public int PriorDeskPlacements;
             public int Verdict, TotalCodersSoldToHr, SeatedCodersCount, PocketFrogCount, PocketFrogValue, SlotCoupons;
             public int PocketRareFrogs;
+            public int FloorSpinSpend; // Absent in older checkpoints: no recorded spend.
             public int CoffeeCharges, BaitStock, Onboarding, ShinyCodersCaught, StoryBeatsMask;
             public float ShiftTimer, TechDebt, SecurityLevel, ProdStability;
             public Vector3 PlayerPos;
@@ -145,6 +146,7 @@ namespace HowToVibeCoder.Core
                     TotalCodersSoldToHr = gsm.TotalCodersSoldToHr, SeatedCodersCount = gsm.SeatedCodersCount,
                     PocketFrogCount = gsm.PocketFrogCount, PocketFrogValue = gsm.PocketFrogValue,
                     PocketRareFrogs = gsm.PocketRareFrogs, SlotCoupons = gsm.SlotCoupons,
+                    FloorSpinSpend = gsm.FloorSpinSpend,
                     CoffeeCharges = gsm.CoffeeCharges, BaitStock = gsm.BaitStock, Onboarding = (int)gsm.Onboarding,
                     ShinyCodersCaught = gsm.ShinyCodersCaught, StoryBeatsMask = gsm.StoryBeatsMask,
                     ShiftTimer = gsm.ShiftTimer, TechDebt = gsm.TechDebt, SecurityLevel = gsm.SecurityLevel, ProdStability = gsm.ProdStability,
@@ -463,6 +465,7 @@ namespace HowToVibeCoder.Core
                 _inMemoryDeparture = memoryOnly;
                 var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(_travelDeparture));
                 data.CurrentFloor = nextFloor; data.SceneName = scene;
+                data.FloorSpinSpend = 0; // Keep the original tally for lift rollback.
                 data.Boss = null; data.Threats = null; data.Coders = null; data.Stations = null;
                 // Desks and active contracts stay behind; the shift's income and grant clock do not.
                 data.Contracts = new GameStateManager.ContractSaveState
@@ -550,6 +553,7 @@ namespace HowToVibeCoder.Core
             if (!liveLift) gsm.HasElevatorKeycard = data.HasElevatorKeycard;
             gsm.HasGuruAccessChip = data.HasGuruAccessChip;
             gsm.SlotCoupons = Mathf.Max(0, data.SlotCoupons);
+            if (!receivedWorld) gsm.FloorSpinSpend = data.FloorSpinSpend;
             if (!liveLift) gsm.ElevatorRepaired = data.ElevatorRepaired && (modern || data.IsFloor2Unlocked);
             gsm.MetVeronika = data.MetVeronika;
             gsm.TriedLobbyLift = data.TriedLobbyLift;
