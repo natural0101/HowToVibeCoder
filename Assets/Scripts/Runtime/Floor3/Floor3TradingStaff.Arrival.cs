@@ -165,12 +165,12 @@ namespace HowToVibeCoder.Floor3
             var tilt = facing * Quaternion.Euler(-26f + breath + _check * 10f, -8f, 0f);
             _sheet.SetPositionAndRotation(World(.085f, 1.20f + breath * .006f - _check * .045f, .455f), tilt);
             var right = facing * Vector3.right;
-            _right.Present(_sheet.TransformPoint(.062f, -.006f, -.035f),
+            _right.Present(_sheet.TransformPoint(.062f, -.0085f, -.035f),
                 tilt * Quaternion.Euler(0, -30, 0), right, 1f, true);
 
             float scan = Mathf.PingPong(read * (6f / 9.5f), 3f);
             scan = Mathf.Floor(scan) + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.72f, 1f, scan % 1f));
-            Vector3 row = _sheet.TransformPoint(-.046f, .047f, .057f - .023f * scan);
+            Vector3 row = _sheet.TransformPoint(-.046f, .055f, .057f - .023f * scan);
             var indicate = transform.position + Vector3.up * 1.315f + toward * .65f - transform.right * .10f;
             var open = Quaternion.LookRotation(toward, Vector3.up) * Quaternion.Euler(-9, 0, 136);
             var finger = Quaternion.Slerp(facing * Quaternion.Euler(16, 40, -6), open, show);

@@ -12,7 +12,7 @@ namespace HowToVibeCoder.Core
     /// </summary>
     // Editor audits explicitly build temporary previews; they need OnDestroy outside Play Mode.
     [ExecuteAlways, DisallowMultipleComponent]
-    public sealed class CitySkylineLife : MonoBehaviour
+    public sealed partial class CitySkylineLife : MonoBehaviour
     {
         private const float GroundY = -38f;
         // The deck centre is 0.16 m above ground and its top is another 0.06 m higher.
@@ -297,6 +297,7 @@ namespace HowToVibeCoder.Core
             BuildOccupiedOffices(sceneRenderers);
             if (IsUpperCityFloor(gameObject.scene))
             {
+                BuildUpperDistrict(sceneRenderers);
                 // Keep the department's sky and lighting. Only the distant towers sit behind this veil.
                 var haze = Track(CreateTransparentTexturedMaterial(GenerateHorizonHazeTexture(false),
                     new Color(.78f, .84f, 1f, .34f), 2984));

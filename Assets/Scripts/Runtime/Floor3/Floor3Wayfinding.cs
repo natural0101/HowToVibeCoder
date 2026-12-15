@@ -6,7 +6,7 @@ namespace HowToVibeCoder.Floor3
 {
     // All directions are expressed from the arriving lift (-Z). The other faces
     // reverse the arrows, not the lettering. No screen-space beacons or colliders.
-    public sealed class Floor3Wayfinding : OfficeDirectory<Floor3Wayfinding.Stop>
+    public sealed partial class Floor3Wayfinding : OfficeDirectory<Floor3Wayfinding.Stop>
     {
         public enum Stop { None, Exchange, A, B, C, Power, Farm, TradingWing, ServerWing, Quotes, Start, ValveI, ValveII, ValveIII }
         private Floor3Director _floor;
@@ -62,6 +62,7 @@ namespace HowToVibeCoder.Floor3
             _shell = Finish(new Color32(62, 70, 77, 255), true);
             _trim = Finish(new Color32(196, 159, 103, 255), true);
             _ink = Finish(new Color32(25, 33, 38, 255), false);
+            SettlementForms();
             var toTrading = RouteInk(Stop.TradingWing, Ivory);
             var toServers = RouteInk(Stop.ServerWing, Ivory);
 
@@ -81,6 +82,7 @@ namespace HowToVibeCoder.Floor3
             Inlay(false);
             Inlay(true);
             LightTradingRows();
+            CoolingGallery();
 
             // The staff-facing half and the quotation socket are separate interaction
             // volumes on opposite sides of this desk. Keep both names readable.
@@ -275,6 +277,7 @@ namespace HowToVibeCoder.Floor3
         private void Update()
         {
             if (_floor && _latches[0]) UpdatePowerReadout(false);
+            if (_floor && _bands[0]) RefreshGallery();
         }
 
         private void UpdatePowerReadout(bool snap)

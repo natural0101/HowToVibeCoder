@@ -535,7 +535,7 @@ namespace HowToVibeCoder.Floor2
                 var cradle = Quaternion.AngleAxis(-23f * lift, right) * VisualRoot.rotation;
                 // The aperture in this lid faces local +Z, back towards the lips.
                 Vector3 rim = cradle * new Vector3(0, .068f, -.041f);
-                Vector3 grip = coach ? new(.105f, -.056f, -.11f) : new(.058f, -.037f, -.037f);
+                Vector3 grip = coach ? new(.1055f, -.056f, -.107f) : new(.0585f, -.037f, -.037f);
                 Vector3 low = _head.position - Vector3.up * .45f + right * .16f + forward * .34f;
                 Vector3 cup = Vector3.Lerp(low, mouth - rim, lift);
                 ReachWithHand(_rightHand, cup + cradle * grip, right, blend);
@@ -563,7 +563,7 @@ namespace HowToVibeCoder.Floor2
                     bool coach = Role == Floor2EmployeeRole.OfficeManager;
                     // Wrist offsets and local finger axes measured in the two
                     // rigs. The edge fits between the thumb and finger pads.
-                    float span = coach ? .2285f : .145f;
+                    float span = coach ? .2296f : .1468f;
                     Vector3 grip = _head.position - Vector3.up * .345f + forward * .296f;
                     var slope = Quaternion.AngleAxis(-26f, right) * VisualRoot.rotation;
                     void Hold(Transform hand, int side, float tap)
@@ -579,7 +579,7 @@ namespace HowToVibeCoder.Floor2
                     Hold(_rightHand, 1, rightTap);
                     if (!_slate.activeSelf && blend > .9f) _slate.SetActive(true);
                     Vector3 centre = (_leftHand.position + _rightHand.position) * .5f;
-                    var offset = new Vector3(0, coach ? .057f : .099f, coach ? .117f : .0765f);
+                    var offset = new Vector3(0, coach ? .056f : .0985f, coach ? .117f : .0765f);
                     var gripAngle = Quaternion.Euler(coach ? 10.6f : -6.2f, 0, 0);
                     _slate.transform.SetPositionAndRotation(centre + slope * offset, slope * gripAngle);
                 }

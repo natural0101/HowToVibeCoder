@@ -11,8 +11,8 @@ namespace HowToVibeCoder.Floor3
         private Quaternion _spineRest, _neckRest;
         private Arm _left, _right;
         private Vector3 _keys, _mouse;
-        private float _phase;
-        private bool _lead, _paired;
+        private float _phase, _reachTrim;
+        private bool _lead, _paired, _secondRig;
         private Floor3Director _floor;
 
         public static void Install(Floor3Director director)
@@ -114,31 +114,38 @@ namespace HowToVibeCoder.Floor3
             }
             else
             {
-                // CAD cushion top .525 m, desk .795 m, keycaps .831 m. Put the
+                _secondRig = glasses;
+                _reachTrim = (height - (glasses ? 1.77f : 1.795f)) * (glasses ? .044f : .016f);
+                // Chair is scaled to .9; keep the local .525 m seat reference.
+                // Desk top .795 m, keycaps .831 m, mouse crown .844 m. Put the
                 // hip sockets just over the cushion; do not lower a standing root.
                 Vector3 hips = (lFoot.parent.parent.position + rFoot.parent.parent.position) * .5f;
                 rig.transform.position += chair.TransformPoint(0f, .525f, .105f) + Vector3.up * .101f - hips;
-                FoldLeg(lFoot, -1f);
-                FoldLeg(rFoot, 1f);
+                FoldLeg(lFoot, -1f, height);
+                FoldLeg(rFoot, 1f, height);
                 _keys = desk.TransformPoint(0, .839f, .267f);
-                _mouse = desk.TransformPoint(-.274f, .856f, .25f);
+                _mouse = desk.TransformPoint(-.274f, glasses ? .8618f : .8466f, .25f);
             }
             Pose(_floor.Elapsed + _phase);
             return true;
         }
 
-        private void FoldLeg(Transform ankle, float side)
+        private void FoldLeg(Transform ankle, float side, float height)
         {
             Transform knee = ankle.parent, hip = knee.parent;
-            var sole = ankle.rotation;
+            var footRotation = ankle.rotation;
             float calf = Vector3.Distance(knee.position, ankle.position);
             float thigh = Vector3.Distance(hip.position, knee.position);
-            float drop = Mathf.Clamp(hip.position.y - transform.position.y - .124f - calf * .98f, 0, thigh * .45f);
+            // Different soles, different neutral ankle pitch on the two rigs.
+            float sole = _secondRig ? .1186f + .078f * (height - 1.72f)
+                : .1214f + .083f * (height - 1.77f);
+            if (side > 0) sole -= _secondRig ? .0012f : .0017f;
+            float drop = Mathf.Clamp(hip.position.y - transform.position.y - sole - calf * .98f, 0, thigh * .45f);
             Vector3 direction = (transform.forward + transform.right * (.12f * side)).normalized;
             Vector3 thighAxis = direction * Mathf.Sqrt(thigh * thigh - drop * drop) - Vector3.up * drop;
             hip.rotation = Quaternion.FromToRotation(knee.position - hip.position, thighAxis) * hip.rotation;
             knee.rotation = Quaternion.FromToRotation(ankle.position - knee.position, Vector3.down + direction * .20f) * knee.rotation;
-            ankle.rotation = sole;
+            ankle.rotation = footRotation;
         }
 
         private void LateUpdate()
@@ -177,13 +184,20 @@ namespace HowToVibeCoder.Floor3
             float typing = (1f - review) * (1f - reply);
             Vector3 Key(float side)
             {
+                // The end bone is inside the hand, not on the pad of the
+                // finger. Offsets include the clearance for each thumb.
+                float pad = _secondRig ? (side < 0f ? .032f + _reachTrim : .0205f)
+                    : (side < 0f ? .0097f : .0115f) + _reachTrim;
                 float stroke = Mathf.Sin(t * (side < 0f ? 19f : 23f)) * typing;
                 return _keys + transform.right * (.082f * side + .033f * Mathf.Sin(t * 3f) * typing)
                     + transform.forward * (.022f * Mathf.Sin(t * 4f + side))
-                    + Vector3.up * (.009f + .009f * stroke);
+                    + Vector3.up * (pad + .009f + .009f * stroke);
             }
-            _left.Reach(Key(-1f), transform, -1f, .32f);
-            _right.Reach(Vector3.Lerp(Key(1f), _mouse, review), transform, 1f, .32f);
+            _left.Reach(Key(-1f), transform, -1f, .70f);
+            // Lift over the outside edge of the keyboard on both strokes.
+            var transfer = Vector3.Lerp(Key(1f), _mouse, review)
+                + Vector3.up * ((.096f + (_secondRig ? .10f * Mathf.Pow(review, 6f) : 0f)) * review * (1f - review));
+            _right.Reach(transfer, transform, 1f, .70f);
         }
 
         private readonly struct Arm
