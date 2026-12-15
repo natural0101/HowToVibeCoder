@@ -362,7 +362,33 @@ namespace HowToVibeCoder.Floor2
             Elapsed += dt;
             _frogSpawnTimer -= dt;
             if (_frogSpawnTimer <= 0f) TrySpawnFrog();
+            KeepAislesClear();
         }
+
+        // The large pickup sphere makes aiming forgiving. Two such volumes
+        // can span the whole interview doorway. Ignore only the local walking
+        // capsule, not the gaze ray, hop queries, scene or other actors.
+        private void KeepAislesClear()
+        {
+            var player = PlayerFPSController.Instance;
+            if (!player || player.gameObject.scene != gameObject.scene ||
+                !player.TryGetComponent(out CharacterController feet) || !feet.enabled) return;
+            bool stepOver = RetroNotes.Local(this);
+            foreach (var frog in _frogs)
+            {
+                if (!frog || !frog.isActiveAndEnabled || !frog.TryGetComponent(out SphereCollider body) || !body.enabled)
+                    continue;
+                // A saved pose temporarily disables and re-enables the controller.
+                if (Physics.GetIgnoreCollision(feet, body) != stepOver)
+                    Physics.IgnoreCollision(feet, body, stepOver);
+            }
+        }
+
+        // OverlapCapsule does not consult the pair filter. A hopping toy
+        // overhead is not a low ceiling when standing up or loading a pose.
+        internal static bool WalkableFrog(Collider hit) =>
+            hit is SphereCollider && Instance && RetroNotes.Local(Instance) &&
+            hit.TryGetComponent(out BugFrogNPC frog) && Instance._frogs.Contains(frog);
 
         private void TrySpawnFrog()
         {

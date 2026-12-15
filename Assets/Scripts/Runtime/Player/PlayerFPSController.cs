@@ -614,7 +614,7 @@ namespace HowToVibeCoder.Player
                 for (int i = 0; i < count; i++)
                 {
                     var hit = _headroomHits[i];
-                    if (hit && !hit.transform.IsChildOf(transform)) return true;
+                    if (hit && !hit.transform.IsChildOf(transform) && !Floor2.Floor2Director.WalkableFrog(hit)) return true;
                 }
                 if (count < _headroomHits.Length) return false;
                 // A full buffer of self colliders may have hidden a real ceiling.
