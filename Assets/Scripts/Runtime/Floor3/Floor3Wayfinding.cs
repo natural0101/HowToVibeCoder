@@ -129,6 +129,7 @@ namespace HowToVibeCoder.Floor3
                     var centre = station.transform.position + Vector3.forward * .5f;
                     Cabinet(centre, Stop.Power);
                     PowerReadout(centre);
+                    if (BatchNotes.Enabled) BuildBatchMeter(station, centre);
                 }
             }
         }
@@ -277,12 +278,14 @@ namespace HowToVibeCoder.Floor3
         private void Update()
         {
             if (_floor && _latches[0]) UpdatePowerReadout(false);
+            if (_floor && _meter) ShowBatchMeter(false);
             if (_floor && _bands[0]) RefreshGallery();
         }
 
         private void UpdatePowerReadout(bool snap)
         {
-            int state = (_floor.FuseMask & 7) | (_floor.PowerOnline ? 8 : 0);
+            int mask = BatchNotes.Local(_floor) && !_floor.PowerOnline ? _floor.Batch.Connected : _floor.FuseMask;
+            int state = (mask & 7) | (_floor.PowerOnline ? 8 : 0);
             bool changed = state != _lastBus;
             if (!changed && !_moving && !snap) return;
             _moving = false;

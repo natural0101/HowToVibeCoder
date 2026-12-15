@@ -769,7 +769,8 @@ namespace HowToVibeCoder.Player
 
         private void HandleInteractionRaycast()
         {
-            if (PlayerCamera == null || Floor2.RetroNotes.Reading(GameStateManager.Instance))
+            if (PlayerCamera == null || Floor2.RetroNotes.Reading(GameStateManager.Instance) ||
+                Floor3.BatchNotes.Reading(GameStateManager.Instance))
             {
                 ClearInteraction();
                 return;

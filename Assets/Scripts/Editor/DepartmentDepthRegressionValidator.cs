@@ -121,6 +121,56 @@ namespace HowToVibeCoder.Editor
             Check(F3.Verdict == choice && prompt.Contains("$" + (G.Cash - before)),
                 $"{kind} advertises the actual payout with current modifiers");
         }
+        static async Task StartPowerPanel()
+        {
+            var panel = S3(Floor3StationKind.PowerPanel);
+            if (Array.Exists(Environment.GetCommandLineArgs(), flag =>
+                string.Equals(flag, "-storyClassicPower", StringComparison.OrdinalIgnoreCase)))
+            {
+                CheckReward(1650, () => panel.Interact(Player), "Classic service panel pays its repair reward");
+                return;
+            }
+
+            await loop.Frames(2);
+            int cash = G.Cash, earned = G.TotalEarned;
+            var keys = Object.FindObjectsByType<BatchControl>(FindObjectsSortMode.None).OrderBy(k => k.Index).ToArray();
+            Check(keys.Length == 4 && keys.All(k => k.CanInteract()), "New solo shift has three columns and an enter key");
+            var slips = Enumerable.Range(0, 3).Select(F3.ReadBuildSlip).ToArray();
+            Check(slips.All(s => s >= 1 && s <= 9) && slips.Sum() % 2 == 0, "Three valid printed sums available");
+            int all = slips.Sum() / 2;
+            var digits = new[] { all - slips[1], all - slips[2], all - slips[0] };
+            Check(digits.All(d => d >= 0 && d <= 5) && digits.Distinct().Count() == 3, "Printed sums yield a unique valid code");
+
+            async Task Press(int index)
+            {
+                var key = Object.FindObjectsByType<BatchControl>(FindObjectsSortMode.None).Single(k => k.Index == index);
+                if (!key.CanInteract()) throw new InvalidOperationException("Missing active key " + index);
+                key.Interact(Player);
+                await loop.Frames(1);
+            }
+            panel.Electrify(.2f);
+            panel.Interact(Player);
+            Check(!F3.PowerOnline && G.Cash == cash && G.TotalEarned == earned, "No automatic or single-press PIN bypass");
+            await Press(2);
+            await Press(0);
+            await Reload();
+            Check(slips.SequenceEqual(Enumerable.Range(0, 3).Select(F3.ReadBuildSlip)), "Printed clues survive a partial fit");
+            await Press(1);
+            await Press(2);
+            await Press(3);
+            Check(!F3.PowerOnline && G.Cash == cash && G.TotalEarned == earned, "All zero PIN rejected without charging");
+            for (int i = 0; i < digits.Length; i++)
+                for (int step = 0; step < digits[i]; step++) await Press(i);
+            await Reload();
+            S3(Floor3StationKind.PowerPanel).Electrify(.2f);
+            Check(!F3.PowerOnline && G.Cash == cash && G.TotalEarned == earned, "No auto-confirm on load or electricity");
+            var enter = Object.FindObjectsByType<BatchControl>(FindObjectsSortMode.None).Single(k => k.Index == 3);
+            CheckReward(1650, () => enter.Interact(Player), "Service panel pays its repair reward after explicit PIN confirmation");
+            cash = G.Cash;
+            earned = G.TotalEarned;
+            enter.Interact(Player);
+            Check(F3.PowerOnline && G.Cash == cash && G.TotalEarned == earned, "Repeated confirmation cannot pay twice");
+        }
         static async Task TestFloor3()
         {
             SceneManager.LoadScene("Floor3_Fintech"); await loop.Frames(6);
@@ -134,6 +184,11 @@ namespace HowToVibeCoder.Editor
             G.TechDebt = 100f;
             CheckSettlement(Floor3StationKind.SettlementMarket, 2);
             SceneManager.LoadScene("Floor3_Fintech"); await loop.Frames(6);
+            F3.RestoreProgressJson("{\"FlowVersion\":2,\"Briefed\":true,\"FuseMask\":7}");
+            await Reload();
+            CheckReward(1650, () => S3(Floor3StationKind.PowerPanel).Interact(Player), "Legacy ready-to-power save still accepts a single press");
+            Check(F3.PowerOnline, "Legacy panel restores power without requiring the newly added slips");
+            SceneManager.LoadScene("Floor3_Fintech"); await loop.Frames(6);
             S3(Floor3StationKind.ExchangeFeed).Interact(Player);
             S3(Floor3StationKind.CryoValve, 1).Interact(Player);
             Check(!F3.FeedOnline && F3.CoolingMask == 0, "Unpowered F3 rejects feed confirmation and valve sequence");
@@ -143,7 +198,7 @@ namespace HowToVibeCoder.Editor
                 CheckReward(350, () => fuse.Interact(Player), $"Fuse {i + 1} pays its collection reward");
             }
             Check(!F3.Briefed && F3.ObjectiveText.Contains("3/3"), "F3 shows collected fuses even if Kristina was skipped");
-            CheckReward(1650, () => S3(Floor3StationKind.PowerPanel).Interact(Player), "Service panel pays its repair reward");
+            await StartPowerPanel();
             Check(F3.FuseMask == 7 && F3.PowerOnline, "Three actual fuses restore power");
             int powerCash = G.Cash;
             S3(Floor3StationKind.CryoValve, 1).Interact(Player);

@@ -89,6 +89,7 @@ namespace HowToVibeCoder.Floor3
         }
         public string GetPromptText() => !CanInteract() ? string.Empty : Kind switch
         {
+            _ when DetachedTask => GameSaveSystem.DisconnectedHint,
             Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket or Floor3StationKind.Exit
                 when GameSaveSystem.HostOwnsCheckpoint => Floor3Director.Instance.HostSettlementHint,
             Floor3StationKind.UpgradeTerminal => GameStateManager.Instance.GetArsenalPrompt(Floor3Director.Instance.BossActive),
@@ -99,10 +100,13 @@ namespace HowToVibeCoder.Floor3
                 LocalizationDB.T("[E] Проверить связь с биржей", "[E] Check exchange connection", "[E] 检查行情连接"),
             Floor3StationKind.ExchangeFeed => LocalizationDB.T("[E] Подтвердить котировки", "[E] Confirm quotes", "[E] 确认行情"),
             Floor3StationKind.RackDiagnostics => LocalizationDB.T("[E] Снять показания стойки GPU", "[E] Read GPU rack telemetry", "[E] 读取 GPU 机架遥测数据"),
+            Floor3StationKind.GpuFuse when BatchNotes.Available(Floor3Director.Instance) => BatchNotes.Cabinet(Index),
             Floor3StationKind.GpuFuse => LocalizationDB.T("[E] Забрать GPU-предохранитель", "[E] Take GPU fuse"),
             Floor3StationKind.PowerPanel when Floor3Director.Instance.PowerOnline => LocalizationDB.T("[E] Проверить порядок открытия клапанов", "[E] Check the valve sequence", "[E] 查看阀门开启顺序"),
             Floor3StationKind.PowerPanel when Floor3Director.Instance.FuseMask != 7 =>
                 LocalizationDB.T("[E] Проверить предохранители", "[E] Check fuses", "[E] 检查保险丝"),
+            Floor3StationKind.PowerPanel when BatchNotes.Local(Floor3Director.Instance) =>
+                LocalizationDB.T("[E] Проверить щит. Чеки [N]", "[E] Check panel. Slips [N]", "[E] 查看配电箱。小票 [N]"),
             Floor3StationKind.PowerPanel => LocalizationDB.T("[E] Восстановить питание фермы", "[E] Restore farm power", "[E] 恢复矿场供电"),
             Floor3StationKind.CryoValve when Floor3Director.Instance.BossActive => string.Format(LocalizationDB.T("[E] Стравить тепло через клапан {0}", "[E] Vent heat through valve {0}", "[E] 通过阀门 {0} 散热"), Floor3Director.ValveMark(Index)),
             Floor3StationKind.CryoValve when Floor3Director.Instance.CoolingMask == 7 =>
@@ -128,6 +132,9 @@ namespace HowToVibeCoder.Floor3
             or Floor3StationKind.GpuFuse or Floor3StationKind.PowerPanel or Floor3StationKind.CryoValve
             or Floor3StationKind.ExchangeFeed;
 
+        private bool DetachedTask => IsTeamTask(Kind) && GameSaveSystem.DetachedGuest &&
+            !(Kind == Floor3StationKind.CryoValve && Floor3Director.Instance.BossActive);
+
         internal bool CanAdvance(Floor3Director director) => Kind switch
         {
             Floor3StationKind.Briefing => !director.Briefed,
@@ -150,6 +157,11 @@ namespace HowToVibeCoder.Floor3
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
+            if (DetachedTask)
+            {
+                GameStateManager.Instance.RequestBanner(GameSaveSystem.DisconnectedHint, 4f);
+                return;
+            }
             var d = Floor3Director.Instance;
             if (RequestTeamTask(d)) return;
             switch (Kind)
@@ -198,6 +210,8 @@ namespace HowToVibeCoder.Floor3
         }
         private static string RackReadout(Floor3Director d)
         {
+            if (d.FuseMask == 7 && BatchNotes.Available(d))
+                return BatchNotes.Destination(d.Batch);
             if (!d.PowerOnline)
                 return LocalizationDB.T("Дежурное питание. Вычислительные платы отключены до замены предохранителей.",
                     "Standby power. Compute boards offline until the fuses are replaced.", "待机供电。更换保险丝后计算板才能上线。");
@@ -230,7 +244,8 @@ namespace HowToVibeCoder.Floor3
             (RequestTeamTask(Floor3Director.Instance) || TryVent(Floor3Director.Instance));
         public void Electrify(float duration)
         {
-            if (Kind == Floor3StationKind.PowerPanel && CanInteract() && !RequestTeamTask(Floor3Director.Instance))
+            if (Kind == Floor3StationKind.PowerPanel && CanInteract() && !BatchNotes.Local(Floor3Director.Instance) &&
+                !RequestTeamTask(Floor3Director.Instance))
                 Floor3Director.Instance.RepairPower();
         }
         public void RefreshConsumedState()

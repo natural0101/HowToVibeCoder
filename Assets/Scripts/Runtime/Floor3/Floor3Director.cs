@@ -55,12 +55,15 @@ namespace HowToVibeCoder.Floor3
             // The host's farm supersedes a finished personal shift. An
             // ongoing local encounter can continue while the feed is up.
             _teamCleared = tasks.cleared;
+            // An inherited room has a one-press panel. Never include the
+            // guest's personal dial positions in the new host's travel data.
+            LegacyPanel = true;
             Finished = false;
-            bool updateFuses = FuseMask != tasks.fuses;
+            bool updateFuses = FuseMask != tasks.fuses || PowerOnline != tasks.power;
             bool reset = tasks.cooling == 0 && tasks.revision > CircuitRevision;
             // A live sync after cooling, not a late join into an already running farm.
             bool confirmed = PlantOnline && !FeedOnline && tasks.feed && !tasks.cleared;
-            bool changed = updateFuses || PowerOnline != tasks.power || CoolingMask != tasks.cooling || FeedOnline != tasks.feed;
+            bool changed = updateFuses || CoolingMask != tasks.cooling || FeedOnline != tasks.feed;
             bool settled = Verdict != tasks.settlement;
             bool cleared = tasks.cleared && Boss && !Boss.Defeated;
             bool reopen = !tasks.cleared && Boss && (Boss.Defeated || (!tasks.feed && Boss.Active));
@@ -145,6 +148,12 @@ namespace HowToVibeCoder.Floor3
 
         private string ProgressObjective()
         {
+            if (!PowerOnline && FuseMask == 7 && BatchNotes.Local(this))
+            {
+                if (_panelObjective.language != LocalizationDB.CurrentLanguage || _panelObjective.seated != Batch.Seated)
+                    _panelObjective = (LocalizationDB.CurrentLanguage, Batch.Seated, BatchNotes.Destination(Batch));
+                return _panelObjective.text;
+            }
             string language = LocalizationDB.CurrentLanguage;
             int mask = PowerOnline ? CoolingMask : FuseMask;
             if (_progressObjective.language != language || _progressObjective.cooling != PowerOnline || _progressObjective.mask != mask)
@@ -187,7 +196,13 @@ namespace HowToVibeCoder.Floor3
             }
         }
         private KristinaBriefingPose _kristina;
-        private void Awake() { Instance = this; CampaignHud.Source = this; CampaignProgress.Active = this; }
+        private void Awake()
+        {
+            Instance = this;
+            CampaignHud.Source = this;
+            CampaignProgress.Active = this;
+            Batch = new NightBatch(BitConverter.ToUInt16(Guid.NewGuid().ToByteArray(), 0) % 120);
+        }
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
@@ -432,6 +447,18 @@ namespace HowToVibeCoder.Floor3
         internal static void ShowBriefing()
         {
             if (Instance && Instance._kristina) Instance._kristina.Explain();
+            if (Instance && (Instance.FuseMask != 0 || Instance.PowerOnline))
+            {
+                GameStateManager.Instance?.RequestBanner(Instance.ObjectiveText, 4f);
+                return;
+            }
+            if (BatchNotes.Available(Instance))
+            {
+                Banner("Кристина: В каждом шкафу предохранитель и чек. Чеки не мни, у меня на них ПИН от щита.",
+                    "Kristina: Each cabinet has a fuse and a slip. Keep the slips flat. My panel PIN is on them.",
+                    "克里斯蒂娜：每个柜子里有一枚保险丝和一张小票。别把小票揉了，配电箱的密码就在上面。");
+                return;
+            }
             Banner("Кристина: Два предохранителя здесь, у трейдеров. Третий в серверной. Когда вернёшь питание и охлаждение, подтверди котировки за моим столом.",
                 "Kristina: Two fuses are here among the trading desks. The third is in the server room. Restore power and cooling, then confirm the quotes at my desk.",
                 "克里斯蒂娜：交易区有两枚保险丝，机房里还有一枚。恢复供电和冷却后，回我的办公桌确认行情。");
@@ -440,6 +467,11 @@ namespace HowToVibeCoder.Floor3
         public void SubmitFrogs() => ConfirmMarketFeed();
         public void ConfirmMarketFeed()
         {
+            if (GameSaveSystem.DetachedGuest)
+            {
+                GameStateManager.Instance?.RequestBanner(GameSaveSystem.DisconnectedHint, 4f);
+                return;
+            }
             if (FeedOnline) { Banner("Биржевая линия уже синхронизирована.", "The exchange feed is already synchronized.", "行情数据已同步。"); return; }
             if (!PlantOnline) { GameStateManager.Instance?.RequestBanner(ProgressObjective(), 4f); return; }
             FeedOnline = true; Reward();
@@ -451,29 +483,102 @@ namespace HowToVibeCoder.Floor3
             else Banner("Котировки синхронизированы. Ферма готова к запуску.", "Quotes synchronized. The farm is ready to start.", "行情同步完成。矿场可以启动。");
             FactoryShare.QuoteConfirmed(GameStateManager.Instance);
         }
+        internal bool HasMeter { get; set; }
+        internal bool LegacyPanel { get; private set; }
+        internal NightBatch Batch { get; private set; }
+        // Expose only what has actually been printed and collected. The UI
+        // and the department regression both reconstruct the PIN from slips.
+        public int ReadBuildSlip(int slot) => (uint)slot < 3 && BatchNotes.Local(this) &&
+            (FuseMask & (1 << NightBatch.Circuit(slot))) != 0 ? Batch.Total(slot) : -1;
+        private (string language, int seated, string text) _panelObjective;
+        // E is edge-triggered. Deduplicate callbacks for the same frame, not
+        // deliberate quick presses on the six-position dials.
+        private int _pressFrame = -1;
+
+        internal bool PressPanel(int control)
+        {
+            var game = GameStateManager.Instance;
+            var p = PlayerFPSController.Instance;
+            if ((uint)control > 3 || Time.frameCount == _pressFrame || !game || game.CurrentFloor != 3 ||
+                game.CurrentScreen != GameScreen.Playing || !p || p.IsDowned || p.CarriedPartner ||
+                FuseMask != 7 || !BatchNotes.Available(this) || BatchNotes.Reading(game)) return false;
+            var before = Batch;
+            _pressFrame = Time.frameCount;
+            if (!before.Ready)
+            {
+                var after = before.Insert(control, FuseMask);
+                Batch = after;
+                game.RequestBanner(BatchNotes.Next(after), 3f);
+                if (before.Seated == after.Seated) return false;
+            }
+            else if (control < 3) Batch = before.Turn(control);
+            else
+            {
+                if (before.Mismatch >= 0)
+                {
+                    Batch = before.Retry();
+                    game.RequestBanner(BatchNotes.Error(Batch), 4f);
+                    return false;
+                }
+                RestoreCircuit();
+                return PowerOnline;
+            }
+            if (AudioListener.volume > 0f)
+                StudioAudioSystem.Instance?.PlaySfx(before.Ready ? "ui_click" : "case_tick", .8f);
+            return true;
+        }
+
         public bool CollectFuse(int index)
         {
-            if (index < 0 || index > 2 || (FuseMask & (1 << index)) != 0) return false;
+            if (index < 0 || index > 2 || PowerOnline || GameSaveSystem.DetachedGuest ||
+                (FuseMask & (1 << index)) != 0) return false;
             FuseMask |= 1 << index;
             var audio = StudioAudioSystem.Instance;
             if (AudioListener.volume > 0f && audio) audio.PlaySfx("case_tick", .8f);
             var gsm = GameStateManager.Instance;
-            if (gsm) gsm.AddCash(ScaleFloor3Payout(350), LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
+            if (gsm)
+            {
+                int credit = ScaleFloor3Payout(350);
+                if (BatchNotes.Local(this)) gsm.PayReport(credit, BatchNotes.Found(index));
+                else gsm.AddCash(credit, LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
+            }
             return true;
         }
         public void RepairPower()
         {
             if (PowerOnline) { CoolingInstructions(); return; }
+            if (GameSaveSystem.DetachedGuest)
+            {
+                GameStateManager.Instance?.RequestBanner(GameSaveSystem.DisconnectedHint, 4f);
+                return;
+            }
+            // Remote electrical events and old station calls cannot turn the
+            // drums or accept a correct but unconfirmed answer on this screen.
+            if (BatchNotes.Local(this) && FuseMask == 7)
+            {
+                GameStateManager.Instance?.RequestBanner(ProgressObjective(), 3f);
+                return;
+            }
+            RestoreCircuit();
+        }
+        private void RestoreCircuit()
+        {
+            if (PowerOnline) return;
             if ((FuseMask & 7) != 7) { GameStateManager.Instance?.RequestBanner(Floor3Wayfinding.FuseObjective(FuseMask, Count(FuseMask)), 4f); return; }
             if (GameStateManager.Instance == null || !GameStateManager.Instance.HasSolderingIron) { Banner("Паяльник лежит у сервисной стойки.", "A soldering iron is available at the service counter."); return; }
-            PowerOnline = true; Reward(); CoolingInstructions();
+            PowerOnline = true;
+            Batch = NightBatch.Restore(Batch.SaveCode, 7, true);
+            if (BatchNotes.Local(this)) GameStateManager.Instance.PayReport(ScaleFloor3Payout(1650),
+                LocalizationDB.T("Ночная сверка", "Overnight reconciliation", "夜间对账"));
+            else Reward();
+            CoolingInstructions();
             HowToVibeCoder.Narrative.LunNarrative.AfterPowerRestored();
         }
         private void CoolingInstructions() => Banner("Питание есть. Открой клапаны II → III → I: обратка, насос, серверы. Ошибка сбросит только последовательность.",
             "Power restored. Open valves II → III → I: return, pump, servers. A wrong valve resets only the sequence.", "电源已接通。按 II → III → I 开阀：回流、泵、服务器。开错只会重置顺序。");
         public bool RegisterCooling(int index)
         {
-            if (index < 0 || index > 2) return false;
+            if (index < 0 || index > 2 || GameSaveSystem.DetachedGuest) return false;
             if (!PowerOnline) { Banner("Сначала восстанови питание сервисной панели.", "Restore power at the service panel first.", "先在检修面板接通电源。"); return false; }
             if (CoolingMask == 7) return true;
             CircuitRevision++;
@@ -746,8 +851,8 @@ namespace HowToVibeCoder.Floor3
             var gsm = GameStateManager.Instance;
             if (gsm) gsm.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
         }
-        [Serializable] private sealed class Save { public int FlowVersion, RecordedBasis, ReceiptKind, Credited; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
-        public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, RecordedBasis = _recordedBasis, Briefed = Briefed, FeedOnline = FeedOnline, PowerOnline = PowerOnline, Finished = Finished,
+        [Serializable] private sealed class Save { public int FlowVersion, RecordedBasis, ReceiptKind, Credited, BatchState; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
+        public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, BatchState = LegacyPanel ? -1 : Batch.SaveCode, RecordedBasis = _recordedBasis, Briefed = Briefed, FeedOnline = FeedOnline, PowerOnline = PowerOnline, Finished = Finished,
             ReceiptKind = _receiptKind, Credited = _credited,
             CoolingMask = CoolingMask, FuseMask = FuseMask, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed, Boss = Boss ? Boss.CaptureState() : null });
         public void RestoreProgressJson(string json)
@@ -759,6 +864,11 @@ namespace HowToVibeCoder.Floor3
             SetChartDisplayed(false);
             Briefed = data.Briefed; FeedOnline = data.FeedOnline; PowerOnline = data.PowerOnline; Finished = data.Finished;
             CoolingMask = data.CoolingMask & 7; FuseMask = data.FuseMask & 7; FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); Verdict = data.Verdict; Elapsed = data.Elapsed;
+            if (PowerOnline) FuseMask = 7; // A paid circuit cannot give its fuses back.
+            // v2 saves already holding all three fuses keep their original one-press start.
+            LegacyPanel = data.BatchState == -1 || (data.BatchState == 0 && FuseMask == 7);
+            Batch = NightBatch.Restore(data.BatchState, FuseMask, PowerOnline);
+            _pressFrame = -1;
             _receiptKind = ReceiptFits(data.ReceiptKind, Verdict) && data.Credited >= 0 ? data.ReceiptKind : 0;
             _credited = _receiptKind == 0 ? 0 : data.Credited;
             _recordedBasis = FeedOnline && PlantOnline && data.RecordedBasis > Par && data.RecordedBasis <= High
