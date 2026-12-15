@@ -76,6 +76,50 @@ namespace HowToVibeCoder.Editor
         }
         private static Floor3Station Station3(Floor3StationKind kind, int index = 0) => Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
         private static Floor4Station Station4(Floor4StationKind kind, int index = 0) => Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
+        private static async Task VerifyFarmPower()
+        {
+            var panel = Station3(Floor3StationKind.PowerPanel);
+            int before = G.Cash, gross = G.TotalEarned;
+            bool classic = Array.Exists(Environment.GetCommandLineArgs(), flag =>
+                string.Equals(flag, "-storyClassicPower", StringComparison.OrdinalIgnoreCase));
+            panel.Interact(P.gameObject);
+            if (classic)
+            {
+                Check(F3.PowerOnline, "Classic panel accepts the complete set in one action");
+            }
+            else
+            {
+                await loop.Frames(2);
+                var keys = Object.FindObjectsByType<BatchControl>(FindObjectsSortMode.None).OrderBy(k => k.Index).ToArray();
+                Check(keys.Length == 4 && keys.All(k => k.CanInteract()), "Solo cabinet has three columns and an enter key");
+                Check(!F3.PowerOnline && G.Cash == before && G.TotalEarned == gross, "Basic interaction cannot bypass the PIN");
+                var sums = Enumerable.Range(0, 3).Select(F3.ReadBuildSlip).ToArray();
+                Check(sums.All(n => n > 0) && sums.Sum() % 2 == 0, "One readable sum for each pair of racks");
+                async Task Press(int index)
+                {
+                    if (!keys[index].CanInteract()) throw new InvalidOperationException("Inactive panel key " + index);
+                    keys[index].Interact(P.gameObject);
+                    await loop.Frames(1);
+                }
+                for (int i = 0; i < 3; i++) await Press(i);
+                await Press(3);
+                Check(!F3.PowerOnline && G.Cash == before && G.TotalEarned == gross, "Wrong PIN keeps the three fuses in place without pay");
+                for (int i = 0; i < 3; i++)
+                {
+                    int digit = sums.Sum() / 2 - sums[(i + 1) % 3];
+                    Check(digit >= 0 && digit < 6, "Slip yields a reachable dial position " + i);
+                    for (int n = 0; n < digit + (i == 0 ? 6 : 0); n++) await Press(i);
+                }
+                panel.Electrify(.2f);
+                Check(!F3.PowerOnline && G.Cash == before && G.TotalEarned == gross, "A full turn wraps and the correct PIN still requires confirmation");
+                await Press(3);
+            }
+            Check(F3.PowerOnline && F3.FuseMask == 7 && G.Cash > before && G.Cash - before == G.TotalEarned - gross,
+                "F3 power and exactly one matching wallet and earnings credit");
+            int paid = G.Cash, earned = G.TotalEarned;
+            panel.Interact(P.gameObject);
+            Check(F3.PowerOnline && G.Cash == paid && G.TotalEarned == earned, "Power check cannot credit again");
+        }
         public static async void Run()
         {
             BatchPlayModeLoop.SilenceAudio();
@@ -100,7 +144,7 @@ namespace HowToVibeCoder.Editor
                     Station3(Floor3StationKind.PowerPanel).Interact(P.gameObject);
                     Check(!F3.PowerOnline, "Power panel requires the fuses");
                     for (int i = 0; i < 3; i++) Station3(Floor3StationKind.GpuFuse, i).Interact(P.gameObject);
-                    Station3(Floor3StationKind.PowerPanel).Interact(P.gameObject);
+                    await VerifyFarmPower();
                     Station3(Floor3StationKind.CryoValve, 1).Interact(P.gameObject);
                     Check(F3.CoolingMask == 2, "Valve II starts the cooling sequence");
                     G.SetScreen(GameScreen.Pause); await Reload();

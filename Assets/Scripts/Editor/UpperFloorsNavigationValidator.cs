@@ -309,6 +309,45 @@ namespace HowToVibeCoder.Editor
             });
             levelY = ascending ? 3.25f : .05f;
         }
+        static void VisitFarmPower(Floor3Director d)
+        {
+            if (Array.Exists(Environment.GetCommandLineArgs(), flag =>
+                string.Equals(flag, "-storyClassicPower", StringComparison.OrdinalIgnoreCase)))
+            {
+                Visit(S3(Floor3StationKind.PowerPanel), "F3 power cabinet");
+                return;
+            }
+
+            Point("F3 power cabinet face", new Vector3(5, levelY, 6), .28f);
+            var keys = All<BatchControl>().OrderBy(k => k.Index).ToArray();
+            Assert(keys.Length == 4 && keys.All(k => k.CanInteract()), "F3 missing one of four panel triggers");
+            var slips = Enumerable.Range(0, 3).Select(d.ReadBuildSlip).ToArray();
+            Assert(slips.All(n => n > 0) && slips.Sum() % 2 == 0, "F3 invalid pair sums");
+            int cash = G.Cash;
+            Record("F3 read build slips", keys[0].transform.position, () =>
+            {
+                Frame(Key.N);
+                Frame(Key.N);
+                Assert(GameObject.Find("BatchDesk") && P.CurrentInteractable == null, "F3 N does not cover interaction");
+                Frame();
+                Frame();
+                Assert(!GameObject.Find("BatchDesk"), "F3 slips stuck on screen");
+            });
+            for (int i = 0; i < 3; i++)
+                Visit(keys[i], "F3 insert fuse " + (char)('A' + i));
+            Visit(keys[3], "F3 reject zero code");
+            Assert(!d.PowerOnline && G.Cash == cash, "F3 powered with wrong code");
+            for (int i = 0; i < 3; i++)
+            {
+                int digit = slips.Sum() / 2 - slips[(i + 1) % 3];
+                Assert(digit >= 0 && digit < 6, "F3 unreadable digit");
+                for (int j = 0; j < digit; j++)
+                    Visit(keys[i], "F3 turn " + (char)('A' + i) + " to " + (j + 1));
+            }
+            Assert(!d.PowerOnline && G.Cash == cash, "F3 implicit confirmation");
+            Visit(keys[3], "F3 confirm PIN at power cabinet");
+            Assert(G.Cash > cash, "F3 missing power credit");
+        }
         static void Route3()
         {
             var d = Floor3Director.Instance;
@@ -328,7 +367,7 @@ namespace HowToVibeCoder.Editor
             Assert(d.FuseMask == 7, "Not all three fuses collected using E");
             Visit(S3(Floor3StationKind.ToolSupply), "F3 soldering supply desk");
             Visit(S3(Floor3StationKind.Coffee), "F3 coffee desk");
-            Visit(S3(Floor3StationKind.PowerPanel), "F3 power cabinet");
+            VisitFarmPower(d);
             Assert(d.PowerOnline, "Power cabinet physical input failed");
             int expectedCooling = 0;
             foreach (int index in new[] { 1, 2, 0 }) // The sequence printed at the power panel: II, III, I.
