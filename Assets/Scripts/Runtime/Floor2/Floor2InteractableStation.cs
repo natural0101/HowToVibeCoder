@@ -310,6 +310,8 @@ namespace HowToVibeCoder.Floor2
                 LocalizationDB.T("[E] Узнать, чьей подписи не хватает", "[E] Check missing signatures", "[E] 查看缺少的签名"),
             Floor2StationKind.Interview when !Floor2Director.Instance.InterviewVerified =>
                 LocalizationDB.T("[E] Проверить статус собеседования", "[E] Check interview status", "[E] 查看面试状态"),
+            Floor2StationKind.Interview when FrogInterview.Recorded(GameStateManager.Instance) =>
+                LocalizationDB.T("[E] Подтвердить собеседование с жабычем", "[E] Confirm the bug-frog interview", "[E] 确认漏洞蛙的面试记录"),
             Floor2StationKind.Archive => LocalizationDB.T("[E] Вернуть три дела в архив", "[E] File three candidate records", "[E] 将三份档案归档"),
             Floor2StationKind.Interview => LocalizationDB.T("[E] Подтвердить собеседование", "[E] Confirm the interview", "[E] 确认面试"),
             Floor2StationKind.Coffee when Floor2Director.Instance.BossActive =>
@@ -319,6 +321,8 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.Microwave => LocalizationDB.T("[E] Разогреть рыбу: отвлечь коуча", "[E] Reheat fish: distract the coach", "[E] 加热鱼，分散教练的注意力"),
             Floor2StationKind.Foosball => LocalizationDB.T("[E] Перебить серию чемпиона", "[E] Break the champion's streak", "[E] 终结冠军的连胜"),
             Floor2StationKind.Blanket => LocalizationDB.T("[E] Раздать пледы сотрудникам рядом", "[E] Offer blankets to nearby staff", "[E] 给附近的员工分发毯子"),
+            Floor2StationKind.RingLight when FrogInterview.Open && Floor2Director.Instance.InterviewInReach(AimPivot ? AimPivot : transform) =>
+                FrogInterview.LampPrompt,
             Floor2StationKind.RingLight => LocalizationDB.T("[E] Навести лампу и включить вспышку", "[E] Aim the light and flash", "[E] 瞄准并开启闪光灯"),
             Floor2StationKind.BossStart when !Floor2Director.Instance.ReadyForDirector =>
                 LocalizationDB.T("[E] Проверить доступ к ретро", "[E] Check retro access", "[E] 查看复盘会权限"),
@@ -442,11 +446,11 @@ namespace HowToVibeCoder.Floor2
             if (Lamp) Lamp.intensity = _lampRest + 20f;
             if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.5f);
         }
-        private static bool InFlashCone(Transform pivot, Vector3 point)
-        {
-            Vector3 delta = point - pivot.position;
-            return delta.sqrMagnitude < 256f && Vector3.Dot(pivot.forward, delta.normalized) > .5f;
-        }
+        private static bool InFlashCone(Transform pivot, Vector3 point) =>
+            InFlashCone(point - pivot.position, pivot.forward);
+
+        internal static bool InFlashCone(Vector3 delta, Vector3 forward) =>
+            delta.sqrMagnitude < 256f && Vector3.Dot(forward, delta.normalized) > .5f;
         public bool ApplyDamage(DamageInfo info)
         {
             if (Kind != Floor2StationKind.RingLight) return false;

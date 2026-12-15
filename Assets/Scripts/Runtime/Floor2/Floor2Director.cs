@@ -70,6 +70,22 @@ namespace HowToVibeCoder.Floor2
         }
         // Keep only scene references. Opportunities and their clocks are owned (and saved) by the employees.
         private Floor2Employee[] _staff = Array.Empty<Floor2Employee>();
+        internal bool InterviewInReach(Transform pivot)
+        {
+            // The arena has another ring light. A wall (including glass) or
+            // distance can prevent its auto-aim from reaching the cubicle.
+            foreach (var actor in _staff)
+            {
+                if (!actor || !actor.isActiveAndEnabled || actor.Role != Floor2EmployeeRole.CameraOffRemote ||
+                    actor.Subdued || actor.Resolved || actor.Ego <= 0f) continue;
+                var offset = actor.transform.position - pivot.position;
+                var aim = offset + Vector3.up * 1.3f;
+                if (offset.sqrMagnitude < 256f && Floor2InteractableStation.InFlashCone(
+                        offset + Vector3.up, aim.sqrMagnitude > .01f ? aim.normalized : pivot.forward) &&
+                    actor.CanSeeLamp(pivot)) return true;
+            }
+            return false;
+        }
         private AlisaBriefingPose _alisa;
         private Transform _reception;
 
@@ -358,16 +374,45 @@ namespace HowToVibeCoder.Floor2
             }
             return true;
         }
-        public void RegisterEmployee(Floor2EmployeeRole role)
+        public void RegisterEmployee(Floor2EmployeeRole role) => RegisterEmployee(role, false);
+
+        internal void RegisterEmployee(Floor2EmployeeRole role, bool signed)
         {
-            int index = (int)role;
-            if (index < 3) EmployeeRecords |= 1 << index;
-            if (role == Floor2EmployeeRole.CameraOffRemote) InterviewVerified = true;
-            if (role == Floor2EmployeeRole.CatTeamLead) CatRecruited = true;
+            bool interview = signed && role == Floor2EmployeeRole.CameraOffRemote && FrogInterview.Open;
+            if (!FileEmployee(role)) return;
             var gsm = GameStateManager.Instance;
-            if (gsm) gsm.AddCash(ScaleFloor2Payout(180), LocalizationDB.T("Кандидат оформлен", "Candidate processed", "候选人手续已办妥"));
-            Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.", "候选人手续已办妥。档案已存入平板。");
+            if (!gsm) return;
+            int amount = ScaleFloor2Payout(180);
+            string reason = LocalizationDB.T("Кандидат оформлен", "Candidate processed", "候选人手续已办妥");
+            if (interview)
+            {
+                FrogInterview.Pay(gsm, amount, reason, FrogInterview.Answer(gsm, FrogsDelivered));
+                return;
+            }
+            if (!gsm.PayReport(amount, reason))
+                Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.", "候选人手续已办妥。档案已存入平板。");
         }
+
+        // The floor has one record per role. One side of an older save may
+        // remember the signature even if the other lost its actor or check mark.
+        private bool OnFile(Floor2EmployeeRole role) => role switch
+        {
+            Floor2EmployeeRole.OfficeManager or Floor2EmployeeRole.FoosballChampion or Floor2EmployeeRole.PajamaSenior =>
+                (EmployeeRecords & (1 << (int)role)) != 0,
+            Floor2EmployeeRole.CameraOffRemote => InterviewVerified,
+            Floor2EmployeeRole.CatTeamLead => CatRecruited,
+            _ => true
+        };
+
+        private bool FileEmployee(Floor2EmployeeRole role)
+        {
+            if (OnFile(role)) return false;
+            if (role == Floor2EmployeeRole.CameraOffRemote) InterviewVerified = true;
+            else if (role == Floor2EmployeeRole.CatTeamLead) CatRecruited = true;
+            else EmployeeRecords |= 1 << (int)role;
+            return true;
+        }
+
         public bool SubmitArchive()
         {
             if (RecordCount < 3)
@@ -411,7 +456,12 @@ namespace HowToVibeCoder.Floor2
                     gsm.AddCashWithBonus(frogPayout, frogReason, bonus,
                         LocalizationDB.T("Премия за онбординг 3/3", "Onboarding bonus 3/3", "入职奖励 3/3"));
                 else
-                    gsm.AddCash(bonus, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored", "部门系统已恢复"));
+                {
+                    string reason = LocalizationDB.T("Кадровый узел восстановлен", "Department system restored", "部门系统已恢复");
+                    if (node == 2 && FrogInterview.Recorded(gsm))
+                        FrogInterview.Pay(gsm, bonus, reason, FrogInterview.Minutes);
+                    else gsm.PayReport(bonus, reason);
+                }
             }
             var audio = StudioAudioSystem.Instance;
             if (AudioListener.volume > 0f && audio) audio.PlaySfx("slot_win_fanfare", .75f);
@@ -572,6 +622,8 @@ namespace HowToVibeCoder.Floor2
                 if (!employee) continue;
                 var state = saved.Employees == null ? null : Array.Find(saved.Employees, e => e != null && e.Role == employee.Role);
                 if (state != null) employee.RestoreState(state);
+                if (state != null && state.Resolved) FileEmployee(employee.Role);
+                else if (OnFile(employee.Role)) employee.Resolved = true;
             }
         }
     }

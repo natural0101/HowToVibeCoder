@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.Narrative;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.VFX;
 using UnityEngine;
@@ -457,12 +458,20 @@ namespace HowToVibeCoder.Floor2
                 };
                 if (window > 0f)
                 {
+                    bool interview = Role == Floor2EmployeeRole.CameraOffRemote && FrogInterview.Open;
+                    bool frog = interview && GameStateManager.Instance.PocketFrogCount > 0;
+                    if (frog) window = _revealed;
+                    // A second light after handing in the frog must not cut
+                    // short the first invitation or announce less time.
+                    if (interview && _signing > window) return;
                     _signing = window;
                     duration = window;
-                    GameStateManager.Instance?.RequestBanner(string.Format(LocalizationDB.T(
-                        "{0}: подойди за подписью [E]. У тебя {1} с.",
-                        "{0}: get close and press [E] for a signature. {1}s left.",
-                        "{0}：靠近后按 [E] 请对方签字。还剩 {1} 秒。"), DisplayName, (int)window), 3f);
+                    string line = interview ? FrogInterview.Question(frog)
+                        : string.Format(LocalizationDB.T(
+                            "{0}: подойди за подписью [E]. У тебя {1} с.",
+                            "{0}: get close and press [E] for a signature. {1}s left.",
+                            "{0}：靠近后按 [E] 请对方签字。还剩 {1} 秒。"), DisplayName, (int)window);
+                    GameStateManager.Instance?.RequestBanner(line, interview ? 4f : 3f);
                 }
             }
             _stun = Mathf.Max(_stun, duration);
@@ -646,8 +655,9 @@ namespace HowToVibeCoder.Floor2
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
+            bool signed = CanSign;
             Resolved = true;
-            Floor2Director.Instance.RegisterEmployee(Role);
+            Floor2Director.Instance.RegisterEmployee(Role, signed);
             StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
         }
         [Serializable] public sealed class Snapshot
