@@ -653,6 +653,8 @@ namespace HowToVibeCoder.Core
         public AgentVerdict Verdict = AgentVerdict.Pending;
         // null = unsigned or a legacy receipt without an itemized payment. Zero is a valid credit.
         public int? VerdictPayout { get; internal set; }
+        // Transient: loading a signed receipt must never rotate a good backup.
+        internal bool ReportNeedsSave { get; set; }
         public OnboardingStep Onboarding = OnboardingStep.TalkToVeronika;
 
         [Header("Weapons, Upgrades & Skins")]
@@ -1509,6 +1511,7 @@ namespace HowToVibeCoder.Core
             // AddCash can synchronously pay a contract too. Capture just this line before dispatch.
             var payment = VerdictPayment(verdict);
             VerdictPayout = payment.credit;
+            ReportNeedsSave = HasStartedShift && !GameSaveSystem.PersonalSlotProtected;
             AddCash(payment.reward, contained
                 ? LocalizationDB.T("Протокол контейнирования", "Containment protocol", "收容协议")
                 : LocalizationDB.T("Тревога СБ сброшена", "Security alert wiped", "安保警报已解除"));

@@ -173,7 +173,11 @@ namespace HowToVibeCoder.Core
                     Coders = VibeCoderManager.CapturePopulation(),
                     Stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).Select(s => s.CaptureState()).ToArray()
                 };
-                if (writeToDisk) WriteCheckpoint(SavePath, data);
+                if (writeToDisk)
+                {
+                    WriteCheckpoint(SavePath, data);
+                    gsm.ReportNeedsSave = false;
+                }
                 return true;
             }
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Save failed: {ex.Message}"); return false; }

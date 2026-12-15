@@ -302,6 +302,9 @@ namespace HowToVibeCoder.UI
         private Text _victoryCaptionSubText;
         private Text _victoryArchiveText;
         private Text _victoryContinueText;
+        private Text _victoryMenuText;
+        private bool _victoryOfferSave, _victoryRetry, _victoryLiftStarted;
+        private float _victorySkipAfter;
         private int _settingsTab;
         private readonly GameObject[] _settingsTabPages = new GameObject[SettingsTabCount];
         private readonly Image[] _settingsTabBgs = new Image[SettingsTabCount];
@@ -728,6 +731,9 @@ namespace HowToVibeCoder.UI
                         _pauseSaveFeedbackTimer -= GameStateManager.UnscaledStep;
                         if (_pauseSaveFeedbackTimer <= 0f) RefreshSaveButton();
                     }
+                    break;
+                case GameScreen.Victory:
+                    UpdateVictoryActions(gsm);
                     break;
                 case GameScreen.EscapeDossier:
                     UpdateDossierHotkeys();
@@ -6838,20 +6844,124 @@ namespace HowToVibeCoder.UI
                 iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
             _victoryContinueText = continueButton.GetComponentInChildren<Text>();
 
-            CreateIndieStickerButton(Mount("MenuMount"), "Btn_VictoryMainMenu",
+            var menuButton = CreateIndieStickerButton(Mount("MenuMount"), "Btn_VictoryMainMenu",
                 LocalizationDB.T("В ГЛАВНОЕ МЕНЮ", "MAIN MENU", "返回主菜单"),
                 "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
                 Vector2.zero, new Vector2(460f, 62f),
-                () => GameStateManager.Instance?.SetScreen(GameScreen.MainMenu),
+                ExitVictoryToMenu,
                 iconFile: "indie_icon_exit.png", fontSize: 20, tiltDeg: 0.6f, align: TextAnchor.MiddleCenter);
+            _victoryMenuText = menuButton.GetComponentInChildren<Text>();
+        }
+
+        private static bool CanSaveReport(GameStateManager gsm) =>
+            gsm.ReportNeedsSave && !GameSaveSystem.PersonalSlotProtected;
+
+        private void RefreshVictoryActions(GameStateManager gsm)
+        {
+            int floor = gsm.CurrentFloor;
+            _victoryOfferSave = CanSaveReport(gsm);
+            if (!_victoryOfferSave) _victoryRetry = false;
+            else if (floor >= 4 && !_victoryRetry) BeginVictoryRetry();
+            if (_victoryMenuText) _victoryMenuText.text = _victoryRetry
+                ? LocalizationDB.T("В МЕНЮ БЕЗ СОХРАНЕНИЯ", "MENU WITHOUT SAVING", "不保存并返回菜单")
+                : _victoryOfferSave ? LocalizationDB.T("СОХРАНИТЬ И В МЕНЮ", "SAVE AND EXIT TO MENU", "保存并返回菜单")
+                : LocalizationDB.T("В ГЛАВНОЕ МЕНЮ", "MAIN MENU", "返回主菜单");
+            if (_victoryContinueText) _victoryContinueText.text = _victoryRetry
+                ? LocalizationDB.T("ПОВТОРИТЬ ЗАПИСЬ", "RETRY SAVE", "重试保存")
+                : floor < 4
+                ? LocalizationDB.FormatT("НА {0}-Й ЭТАЖ", "TO FLOOR {0}", floor + 1)
+                : LocalizationDB.T("НОВАЯ ИГРА", "NEW GAME", "新游戏");
+            if (_victoryStampText) _victoryStampText.text = _victoryRetry
+                ? LocalizationDB.T("АКТ НЕ СОХРАНЁН", "REPORT NOT SAVED", "报告未保存")
+                : floor >= 4
+                ? LocalizationDB.T("БАШНЯ ПРОЙДЕНА!", "TOWER COMPLETE!", "大厦已通关！")
+                : floor == 1 && gsm.BossEscapedPursuit
+                    ? LocalizationDB.Tr("ЭТАЖ 1: ПРОРЫВ")
+                    : LocalizationDB.FormatT("ЭТАЖ {0} ЗАКРЫТ", "FLOOR {0} CLEARED", floor);
+        }
+
+        private void BeginVictoryRetry()
+        {
+            _victoryRetry = true;
+            // A double-click on Save must not accept the newly offered discard.
+            _victorySkipAfter = Time.unscaledTime + .75f;
+        }
+
+        private bool VictoryActionReady(GameStateManager gsm)
+        {
+            if (!gsm || gsm.CurrentScreen != GameScreen.Victory ||
+                CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending) return false;
+            if (_victoryOfferSave == CanSaveReport(gsm)) return true;
+            RefreshVictoryActions(gsm);
+            return false;
+        }
+
+        private void ExitVictoryToMenu()
+        {
+            var gsm = GameStateManager.Instance;
+            if (!VictoryActionReady(gsm)) return;
+            if (_victoryRetry)
+            {
+                if (Time.unscaledTime < _victorySkipAfter) return;
+                _victoryRetry = false;
+            }
+            else if (_victoryOfferSave && !GameSaveSystem.SaveNow())
+            {
+                BeginVictoryRetry();
+                RefreshVictoryScreen();
+                return;
+            }
+            gsm.SetScreen(GameScreen.MainMenu);
         }
 
         private void ContinueCampaignFromVictory()
         {
             var gsm = GameStateManager.Instance;
-            if (!gsm) return;
-            if (gsm.CurrentFloor >= 4) { gsm.StartNewShift(false); return; }
-            CampaignLiftTransition.TryBegin(gsm.CurrentFloor + 1);
+            if (!VictoryActionReady(gsm)) return;
+            if (_victoryRetry)
+            {
+                if (!GameSaveSystem.SaveNow()) { BeginVictoryRetry(); return; }
+                RefreshVictoryActions(gsm);
+                if (gsm.CurrentFloor == 1) gsm.SetScreen(GameScreen.MainMenu);
+                else _victorySkipAfter = Time.unscaledTime + .75f;
+                return;
+            }
+            if (gsm.CurrentFloor >= 4)
+            {
+                // Retry and New Game share a position on the final receipt.
+                if (Time.unscaledTime >= _victorySkipAfter) gsm.StartNewShift(false);
+                return;
+            }
+            if (!GameSaveSystem.CanTravelToFloor(gsm.CurrentFloor + 1, out string reason))
+            {
+                if (_victoryVerdictSub) _victoryVerdictSub.text = reason;
+                return;
+            }
+            RefreshVictoryScreen();
+            _victoryLiftStarted = CampaignLiftTransition.TryBegin(gsm.CurrentFloor + 1);
+            if (!_victoryLiftStarted && _victoryVerdictSub)
+                _victoryVerdictSub.text = LocalizationDB.T("Лифт недоступен. Ты ещё на этом этаже.",
+                    "Lift unavailable. You are still on this floor.", "电梯不可用。你仍在本层。");
+        }
+
+        private void UpdateVictoryActions(GameStateManager gsm)
+        {
+            if (CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending) return;
+            if (_victoryOfferSave != CanSaveReport(gsm)) RefreshVictoryActions(gsm);
+            if (_victoryLiftStarted)
+            {
+                // A successful journey destroys the old screen. Only a cancelled
+                // ride returns to this receipt; its HUD is hidden here.
+                _victoryLiftStarted = false;
+                if (_victoryVerdictSub) _victoryVerdictSub.text = GameSaveSystem.TravelFailureReason ??
+                    LocalizationDB.T("Поездка отменена. Ты ещё на этом этаже.",
+                        "Trip cancelled. You are still on this floor.", "行程已取消。你仍在本层。");
+            }
+            if (GameInput.GetKeyDown(KeyCode.Escape))
+            {
+                _victoryRetry = false;
+                RefreshVictoryScreen();
+            }
         }
 
         private void LoadVictoryPosterTexture()
@@ -6919,14 +7029,7 @@ namespace HowToVibeCoder.UI
             if (_victoryShinyValue != null) _victoryShinyValue.text = gsm.ShinyCodersCaught.ToString();
 
             int floor = Mathf.Max(1, gsm.CurrentFloor);
-            if (_victoryContinueText) _victoryContinueText.text = floor < 4
-                ? LocalizationDB.FormatT("НА {0}-Й ЭТАЖ", "TO FLOOR {0}", floor + 1)
-                : LocalizationDB.T("НОВАЯ ИГРА", "NEW GAME", "新游戏");
-            if (_victoryStampText) _victoryStampText.text = floor >= 4
-                ? LocalizationDB.T("БАШНЯ ПРОЙДЕНА!", "TOWER COMPLETE!", "大厦已通关！")
-                : floor == 1 && gsm.BossEscapedPursuit
-                    ? LocalizationDB.Tr("ЭТАЖ 1: ПРОРЫВ")
-                    : LocalizationDB.FormatT("ЭТАЖ {0} ЗАКРЫТ", "FLOOR {0} CLEARED", floor);
+            RefreshVictoryActions(gsm);
             if (_victoryArchiveText) _victoryArchiveText.text = LocalizationDB.FormatT("АКТ ЭТАЖА {0}", "FLOOR {0} REPORT", floor);
             if (_victoryCaptionText) _victoryCaptionText.text = LocalizationDB.T("БАШНЯ «ЭНТРОПИК»", "ENTROPIC TOWER");
             if (_victoryCaptionSubText) _victoryCaptionSubText.text = floor > 1

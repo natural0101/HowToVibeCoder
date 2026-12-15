@@ -460,9 +460,10 @@ namespace HowToVibeCoder.Floor4
             if (!Boss || !Boss.Defeated)
             { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
             if (Verdict == 0) { g.RequestBanner(VerdictObjective, 5f); return; }
-            bool firstCompletion = !Finished;
+            if (Finished) { g.SetScreen(GameScreen.Victory); return; }
             Finished = true;
             bool personal = !GameSaveSystem.PersonalSlotProtected;
+            g.ReportNeedsSave = personal && g.HasStartedShift;
             bool saved = personal && GameSaveSystem.SaveNow();
             g.SetScreen(GameScreen.Victory);
             CoopWorldSync.Instance?.PublishEnding();
@@ -472,7 +473,7 @@ namespace HowToVibeCoder.Floor4
                 "ENTROPIC tower completed. Final report saved.", "熵能大厦已通关。最终报告已保存。");
             else Banner("Башня «ЭНТРОПИК» пройдена. Не удалось сохранить акт — проверь доступ к сохранениям.",
                 "ENTROPIC tower completed. The report could not be saved — check save access.", "熵能大厦已通关。报告保存失败，请检查存档权限。");
-            if (firstCompletion) OnCompleted?.Invoke();
+            OnCompleted?.Invoke();
         }
         public void HandleKnockout() { if (Boss && Boss.Active) Boss.ResetEncounter(); }
         private void ApplyBossCoopScaling()

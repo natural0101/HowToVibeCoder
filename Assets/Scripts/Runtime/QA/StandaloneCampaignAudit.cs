@@ -1562,6 +1562,7 @@ namespace HowToVibeCoder.QA
                 EntryCheck(g.Verdict == AgentVerdict.Pending && !g.VerdictPayout.HasValue && g.Cash == balance &&
                     g.TotalEarned == total && g.BossEscapedPursuit == escape && g.BossDefeated != escape &&
                     (!escape || g.IsFloor2Unlocked), "pending act paid early or lost the outcome");
+                string pendingReceipt = File.ReadAllText(file);
                 var labels = new Dictionary<string, string>();
                 foreach (var locale in AuditLocales)
                 {
@@ -1594,6 +1595,23 @@ namespace HowToVibeCoder.QA
                         TextAt("VictorySub") == LocalizationDB.Tr(decision) + "  +$" + paid, id + " wrong receipt");
                     yield return CaptureFrame("f1_receipt_" + id + locale.suffix + ".png", GameScreen.Victory,
                         locale.lang, ActivePage("VictorySub"));
+                }
+                // Exercise both real buttons. Leaving a restored receipt must not
+                // rotate the only copy of the pre-signature checkpoint away.
+                EntryCheck(g.ReportNeedsSave && !File.Exists(file + ".bak"), id + " display saved the act early");
+                for (int visit = 0; visit < 2; visit++)
+                {
+                    previous = g.gameObject.scene.handle;
+                    Require(FindUniqueActiveButton("Btn_VictoryMainMenu"), "receipt menu").onClick.Invoke();
+                    EntryCheck(g.CurrentScreen == GameScreen.MainMenu && !g.ReportNeedsSave &&
+                        File.ReadAllText(file + ".bak") == pendingReceipt, id + " menu lost the prior checkpoint");
+                    Require(FindUniqueActiveButton("Btn_Continue"), "continue receipt").onClick.Invoke();
+                    yield return WaitForEntryScene(previous, GameScreen.Victory);
+                    g = GameStateManager.Instance;
+                    EntryCheck(!g.ReportNeedsSave && g.Verdict == choice && g.VerdictPayout == paid &&
+                        g.Cash == balance + paid + bonus && g.TotalEarned == total + paid + bonus &&
+                        TextAt("VictorySub") == LocalizationDB.Tr(decision) + "  +$" + paid,
+                        id + " menu lost or duplicated the payout");
                 }
                 // A receipt must not be re-priced at the restored multiplier, even after a language change.
                 g.TechDebt = escape ? 12f : 100f;
