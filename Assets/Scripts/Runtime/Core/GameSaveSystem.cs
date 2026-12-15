@@ -538,9 +538,9 @@ namespace HowToVibeCoder.Core
             if (!string.IsNullOrEmpty(data.Language)) LocalizationDB.SetLanguage(data.Language);
             gsm.HasHostWorld = guestArrival;
             gsm.CurrentFloor = Mathf.Max(1, data.CurrentFloor);
-            // The HR desk and the wallet must refer to the same shift. A team
+            // The report and wallet must refer to the same shift. A team
             // balance accepted before scene Start supersedes the lift snapshot.
-            if (!receivedWorld || gsm.CurrentFloor != 2) gsm.Cash = Mathf.Max(0, data.Cash);
+            if (!receivedWorld || gsm.CurrentFloor is not (2 or 3)) gsm.Cash = Mathf.Max(0, data.Cash);
             // Scene Start grants the tools required by this department (net, then soldering iron).
             gsm.OwnedWeaponsMask |= data.OwnedWeaponsMask;
             gsm.OwnedUpgradesMask = data.UpgradesMask;
@@ -603,7 +603,8 @@ namespace HowToVibeCoder.Core
                     Floor2Director.Instance.RestoreState(data.Floor2);
                 }
             }
-            if (CampaignProgress.Active != null && CampaignProgress.Active.FloorIndex == gsm.CurrentFloor)
+            if (CampaignProgress.Active != null && CampaignProgress.Active.FloorIndex == gsm.CurrentFloor &&
+                !(receivedWorld && CampaignProgress.Active is Floor3.Floor3Director { HasTeamTasks: true }))
                 CampaignProgress.Active.RestoreProgressJson(data.UpperFloorProgress);
             // Only a packet already accepted by this scene supersedes the
             // restored notes. A promoted host's own in-memory ride does not.

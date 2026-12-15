@@ -24,6 +24,11 @@ namespace HowToVibeCoder.Floor3
         // A mask alone cannot distinguish the same valve order after a pressure reset.
         internal long CircuitRevision { get; private set; }
 
+        // Scene-only. Neither an in-memory ride nor an old cash-only packet
+        // proves this farm has received the host's tasks and settlement.
+        private bool? _teamCleared;
+        internal bool HasTeamTasks => _teamCleared.HasValue;
+
         [Serializable]
         public struct TeamTasks
         {
@@ -47,7 +52,10 @@ namespace HowToVibeCoder.Floor3
 
         internal void ApplyTeamTasks(TeamTasks tasks)
         {
-            if (Finished) return;
+            // The host's farm supersedes a finished personal shift. An
+            // ongoing local encounter can continue while the feed is up.
+            _teamCleared = tasks.cleared;
+            Finished = false;
             bool updateFuses = FuseMask != tasks.fuses;
             bool reset = tasks.cooling == 0 && tasks.revision > CircuitRevision;
             // A live sync after cooling, not a late join into an already running farm.
@@ -55,8 +63,10 @@ namespace HowToVibeCoder.Floor3
             bool changed = updateFuses || PowerOnline != tasks.power || CoolingMask != tasks.cooling || FeedOnline != tasks.feed;
             bool settled = Verdict != tasks.settlement;
             bool cleared = tasks.cleared && Boss && !Boss.Defeated;
+            bool reopen = !tasks.cleared && Boss && (Boss.Defeated || (!tasks.feed && Boss.Active));
             Verdict = tasks.settlement;
-            if (cleared)
+            if (reopen) ReopenFarm();
+            else if (cleared)
             {
                 Boss.RestoreState(new MinerLeviathanBoss.Snapshot
                 {
@@ -75,13 +85,19 @@ namespace HowToVibeCoder.Floor3
             if (updateFuses) RefreshStations();
             var game = GameStateManager.Instance;
             if (!game || game.CurrentScreen != GameScreen.Playing) return;
-            if (cleared || settled) game.RequestBanner(HostSettlementHint, 4f);
+            if (cleared || (settled && tasks.cleared)) game.RequestBanner(HostSettlementHint, 4f);
             else if (reset) ShowPressureReset();
-            else if (changed)
+            else if (changed || reopen)
             {
                 game.RequestBanner(ObjectiveText, 3f);
                 if (confirmed) FactoryShare.QuoteConfirmed(game);
             }
+        }
+
+        private void ReopenFarm()
+        {
+            if (Boss) Boss.RestoreState(null);
+            if (Arena) Arena.RestoreAfterLoad();
         }
 
         public int NextCoolingValve => CoolingOrder[Mathf.Clamp(Count(CoolingMask), 0, 2)];
@@ -488,6 +504,18 @@ namespace HowToVibeCoder.Floor3
         }
         public void BossCompleted()
         {
+            // A guest can finish locally between packets, then inherit the
+            // room before the next one. Don't publish or cash out that result.
+            if (_teamCleared == false && GameSaveSystem.HostOwnsCheckpoint)
+            {
+                ReopenFarm();
+                GameStateManager.Instance?.RequestBanner(GameSaveSystem.DetachedGuest
+                    ? GameSaveSystem.DisconnectedHint
+                    : LocalizationDB.T("У тебя ферма встала. Для общего расчёта её должен остановить ведущий.",
+                        "Your farm stopped. The host needs to shut it down for the team payout.",
+                        "你这边的矿场已停机。房主也要停机，才能为全队结算。"), 5f);
+                return;
+            }
             var audio = StudioAudioSystem.Instance;
             if (audio) audio.PlayMusic(MusicTrack.Office90s);
             GameStateManager.Instance?.RequestBanner(SettlementObjective, 5f);
