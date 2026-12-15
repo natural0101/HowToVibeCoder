@@ -19,8 +19,11 @@ namespace HowToVibeCoder.Narrative
         private IInteractable _target;
         private Vector3 _aim, _mapped;
         private bool _canWalk;
+        private bool _hasStrips;
         private float _retry;
         private float _reach;
+        private Vector2 _approach;
+        private float _arrivalSquared;
         private readonly System.Func<Vector2, bool> _stand;
 
         internal DeskWalk(PlayerFPSController player, System.Func<Transform, bool> moving)
@@ -43,11 +46,25 @@ namespace HowToVibeCoder.Narrative
             t.IsChildOf(_player.transform) || t.GetComponentInParent<BugFrogNPC>() ||
             t.GetComponentInParent<RemotePartnerAvatar>() || _moving(t);
 
+        // A trigger can be hazardous even when it does not block the camera.
+        // Keep a quarter metre for a normal walking step past the warning strip.
+        internal void Avoid(Vector3 low, Vector3 high)
+        {
+            _hasStrips = true;
+            _map.Gate((low.x + high.x) * .5f, (low.z + high.z) * .5f,
+                (high.x - low.x) * .5f + .25f, (high.z - low.z) * .5f + .25f, true);
+        }
+
         private bool CanSee(Vector2 foot) =>
             Focus(new Vector3(foot.x, _player.StandEyeY, foot.y), out _);
 
         private bool Focus(Vector3 eye, out Vector3 point)
         {
+            if ((new Vector2(eye.x, eye.z) - _approach).sqrMagnitude > _arrivalSquared)
+            {
+                point = default;
+                return false;
+            }
             for (int i = 0; i < 3; ++i)
             {
                 point = _aim;
@@ -77,17 +94,31 @@ namespace HowToVibeCoder.Narrative
         }
 
         internal bool Sight(IInteractable target, Vector3 aim, Vector2 approach, string title,
-            out Vector3 point, out string label, out bool inReach, float reach = 3.14f)
+            out Vector3 point, out string label, out bool inReach, float reach = 3.14f,
+            float arrivalRadius = float.PositiveInfinity)
         {
             point = default;
             label = title;
             inReach = false;
             var here = _player.transform.position;
             if (here.y < -.35f || here.y > .55f) return false;
+            if (_hasStrips && _map.ExitStrip(new(here.x, here.z), out var edge))
+            {
+                var safe = new Vector3(edge.x, 1.16f, edge.y);
+                if (Clear(here, safe))
+                {
+                    point = safe;
+                    label = T("В СТОРОНУ", "STEP CLEAR", "避开");
+                    return true;
+                }
+            }
             bool aimed = ReferenceEquals(target, _player.CurrentInteractable);
-            if (aimed && reach >= 3f) return false;
-            bool changed = !ReferenceEquals(target, _target) || reach != _reach;
+            if (aimed && reach >= 3f && float.IsPositiveInfinity(arrivalRadius)) return false;
+            float arrivalSquared = arrivalRadius * arrivalRadius;
+            bool changed = !ReferenceEquals(target, _target) || reach != _reach || arrivalSquared != _arrivalSquared;
             _target = target;
+            _approach = approach;
+            _arrivalSquared = arrivalSquared;
             _aim = aim;
             _reach = reach;
             if (changed) { _canWalk = false; _retry = 0f; }

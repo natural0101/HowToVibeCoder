@@ -47,13 +47,14 @@ namespace HowToVibeCoder.Floor3
             signs.Refresh();
         }
 
-        protected override Stop Destination()
+        protected override Stop Destination() => NextStop(_floor);
+        internal static Stop NextStop(Floor3Director floor)
         {
-            if (_floor.Finished || _floor.BossActive || (_floor.Boss && _floor.Boss.Defeated)) return Stop.None;
-            if (!_floor.PowerOnline)
-                return _floor.Briefed || _floor.FuseMask != 0 ? NextCabinet(_floor.FuseMask) : Stop.Exchange;
-            if (!_floor.PlantOnline) return ValveStop(_floor.NextCoolingValve);
-            return _floor.ReadyForBoss ? Stop.Start : Stop.Quotes;
+            if (floor.Finished || floor.BossActive || (floor.Boss && floor.Boss.Defeated)) return Stop.None;
+            if (!floor.PowerOnline)
+                return floor.Briefed || floor.FuseMask != 0 ? NextCabinet(floor.FuseMask) : Stop.Exchange;
+            if (!floor.PlantOnline) return ValveStop(floor.NextCoolingValve);
+            return floor.ReadyForBoss ? Stop.Start : Stop.Quotes;
         }
 
         private void Build()

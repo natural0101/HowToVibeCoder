@@ -13,9 +13,11 @@ namespace HowToVibeCoder.UI
         private readonly Text[] _billSum = new Text[3], _billCopy = new Text[3], _billState = new Text[3];
         private readonly Image[] _billPaper = new Image[3];
         private int _billKey = -1;
+        private FarmWalk _farmWalk;
 
         private void BuildBatchSlips()
         {
+            if (!Narrative.TicketSeventeen.Enabled) BuildDispatchArrow();
             _fileOverCaption = _hudBannerObj.AddComponent<CanvasGroup>();
             _fileOverPrompt = _hudPromptRow.gameObject.AddComponent<CanvasGroup>();
             var top = Vector2.up;
@@ -61,6 +63,29 @@ namespace HowToVibeCoder.UI
             _batchDesk.SetActive(false);
         }
 
+        private void PointToFarm(GameStateManager game)
+        {
+            var d = Floor3Director.Instance;
+            var p = Player.PlayerFPSController.Instance;
+            if (WalkEnabled && BatchNotes.Local(d) && !d.Finished && !d.BossActive &&
+                !(d.Arena && d.Arena.IsClosing) && !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive &&
+                game.CurrentFloor == 3 && p && p.PlayerCamera && !p.IsDowned && !p.CarriedPartner &&
+                _objectiveTitleText && _objectiveTitleText.gameObject.activeInHierarchy)
+            {
+                if (_walker != p || _farmWalk == null)
+                {
+                    _walker = p;
+                    _farmWalk = new FarmWalk(p);
+                }
+                if (_farmWalk.Sight(d, out var where, out string label))
+                {
+                    ShowWaypoint(p, where, label);
+                    return;
+                }
+            }
+            if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+        }
+
         private void ReadBatch(GameStateManager game)
         {
             bool reading = BatchNotes.Reading(game);
@@ -69,6 +94,8 @@ namespace HowToVibeCoder.UI
                 _fileOverCaption.alpha = _fileOverPrompt.alpha = reading ? 0f : 1f;
                 _batchDesk.SetActive(reading);
             }
+            if (!reading && game.CurrentScreen == GameScreen.Playing) PointToFarm(game);
+            else if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
             if (!reading) return;
             var d = Floor3Director.Instance;
             var batch = d.Batch;

@@ -40,6 +40,31 @@ namespace HowToVibeCoder.Narrative
             Paint(x - halfX, z - halfZ, x + halfX, z + halfZ, Barrier, !closed);
         }
 
+        // A save or an intentional detour can begin inside a warning strip.
+        // Return the nearest walkable edge, never change the normal clearance
+        // around office furniture. The caller verifies the real capsule cast.
+        internal bool ExitStrip(Vector2 origin, out Vector2 edge)
+        {
+            edge = default;
+            int id = At(origin);
+            if (id < 0 || (_floor[id] & Barrier) == 0) return false;
+            float best = 2.45f * 2.45f;
+            bool found = false;
+            for (int dz = -10; dz <= 10; ++dz)
+            for (int dx = -10; dx <= 10; ++dx)
+            {
+                int next = id + dz * Side + dx;
+                if ((uint)next >= _floor.Length || _floor[next] != Ground) continue;
+                var cell = Point(next);
+                float dist = (cell - origin).sqrMagnitude;
+                if (dist >= best) continue;
+                best = dist;
+                edge = cell;
+                found = true;
+            }
+            return found;
+        }
+
         private void Paint(float left, float bottom, float right, float top, byte ink, bool clear = false)
         {
             // Keep a sealed one-cell border for the flood.

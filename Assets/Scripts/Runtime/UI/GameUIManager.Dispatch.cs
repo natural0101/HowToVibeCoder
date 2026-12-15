@@ -530,7 +530,8 @@ namespace HowToVibeCoder.UI
 
         private void RefreshDispatchArrow(GameStateManager game)
         {
-            if (game.CurrentFloor == 4 && _evidenceDesk || game.CurrentFloor == 2 && _agendaDesk) return;
+            if (game.CurrentFloor == 4 && _evidenceDesk || game.CurrentFloor == 2 && _agendaDesk ||
+                game.CurrentFloor == 3 && _batchDesk) return;
             var player = PlayerFPSController.Instance;
             if (!Job.Running(game) || !_objectiveTitleText || !_objectiveTitleText.gameObject.activeInHierarchy ||
                 !player || !player.PlayerCamera || player.transform.position.y < -.34f || JobInputBlocked())
