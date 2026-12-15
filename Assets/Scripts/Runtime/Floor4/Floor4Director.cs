@@ -57,6 +57,7 @@ namespace HowToVibeCoder.Floor4
             : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostExitHint
             : Boss && Boss.Defeated ? (Verdict == 0 ? VerdictObjective : ArchiveDesk.Destination(GameStateManager.Instance, Verdict, false))
             : BossActive ? Boss.Hint
+            : AuditFile.Enabled && (!LeaksSealed || !IdentityVerified) ? AuditFile.Objective(AuditFile.Next(this))
             : !Briefed && !LeaksSealed ? LocalizationDB.T("От лифта сразу направо. Поговори с Викторией в бюро допуска.", "Turn right out of the lift. Talk to Viktoria at reception.", "出电梯后立即右转。到接待处找维多利亚。")
             : ReadyForBoss ? LocalizationDB.T("Вернись в главный коридор. Открой архив NDA на центральной стойке.", "Return to the main hall. Open the NDA archive at the centre stand.", "回到主走廊。在中央操作台打开保密档案室。")
             : !LeaksSealed ? AuditObjective()
@@ -86,10 +87,10 @@ namespace HowToVibeCoder.Floor4
         {
             string template = SecurityDirectory.NextNode(LaserMask) switch
             {
-                SecurityDirectory.Stop.Node1 => LocalizationDB.T("Лазеры {0}/3. Узел 1 в главном коридоре у входа в бюро.",
-                    "Lasers {0}/3. Node 1 is in the main hall by reception.", "激光节点 {0}/3。1 号在接待处外的主走廊。"),
-                SecurityDirectory.Stop.Node2 => LocalizationDB.T("Лазеры {0}/3. Узел 2 в том же коридоре, напротив бюро.",
-                    "Lasers {0}/3. Node 2 is across the hall from reception.", "激光节点 {0}/3。2 号在主走廊的另一侧，接待处对面。"),
+                SecurityDirectory.Stop.Node1 => LocalizationDB.T("Лазеры {0}/3. Узел 1 в западной части коридора у входа в бюро.",
+                    "Lasers {0}/3. Node 1 is on the west side by reception.", "激光节点 {0}/3。1 号在接待处外的走廊西侧。"),
+                SecurityDirectory.Stop.Node2 => LocalizationDB.T("Лазеры {0}/3. Узел 2 в восточной части коридора, напротив бюро.",
+                    "Lasers {0}/3. Node 2 is on the east side across from reception.", "激光节点 {0}/3。2 号在走廊东侧，接待处对面。"),
                 _ => LocalizationDB.T("Лазеры {0}/3. Отключи узел 3 у стойки архива NDA.",
                     "Lasers {0}/3. Disable node 3 by the NDA archive stand.", "激光节点 {0}/3。关闭保密档案室操作台旁的 3 号节点。")
             };
@@ -259,7 +260,7 @@ namespace HowToVibeCoder.Floor4
                         Banner("[K] Снабдить команду за $1200", "[K] Resupply team for $1200", "[K] 花费 $1200 为全队补给");
                     else Banner("[K] Здоровье и припасы за $1200", "[K] Health and supplies for $1200", "[K] 花费 $1200 恢复生命并补充物资");
                 }
-                if (GameInput.GetKeyDown(KeyCode.K))
+                if (GameInput.GetKeyDown(KeyCode.K) && !AuditFile.Reading(g))
                 {
                     TryBuyTacticalPrepPackage();
                 }
@@ -349,6 +350,13 @@ namespace HowToVibeCoder.Floor4
 
         internal static void ShowBriefing()
         {
+            if (AuditFile.Enabled)
+            {
+                var game = GameStateManager.Instance;
+                if (game && Instance)
+                    game.RequestBanner(Instance.LeaksSealed ? Instance.ObjectiveText : AuditFile.Brief, 5.5f);
+                return;
+            }
             Banner("Виктория: Сверь журналы трёх удалённых терминалов и выбери причину утечки на стойке аудита. Два биоключа откроют полиграф; три лазерных узла — путь к архиву. В бою сначала разбей камеры Хранителя.",
                 "Viktoria: Compare logs from three remote terminals and identify the leak at the audit desk. Two biometric keys unlock the polygraph; three laser nodes clear the archive route. In combat, destroy the Warden's cameras first.",
                 "维多利亚：核对三个远程终端的日志，在审计台判断泄漏原因。两枚生物密钥用于测谎仪，关闭三个激光节点可通往档案室。战斗时先摧毁守卫的摄像头。");
@@ -372,6 +380,7 @@ namespace HowToVibeCoder.Floor4
         {
             if (index < 0 || index > 2) return;
             bool firstRead = (AuditMask & (1 << index)) == 0;
+            if (firstRead && GameSaveSystem.HostOwnsCheckpoint) return;
             AuditMask |= 1 << index;
             if (firstRead) AwardCash(450, "Журнал аудита изучен", "Audit log analyzed", "已分析审计日志");
             ShowLog(index);
@@ -379,6 +388,12 @@ namespace HowToVibeCoder.Floor4
 
         internal static void ShowLog(int index)
         {
+            if (AuditFile.Enabled)
+            {
+                var game = GameStateManager.Instance;
+                if (game && (uint)index < 3) game.RequestBanner(AuditFile.Glimpse(index), 5f);
+                return;
+            }
             switch (index)
             {
                 case 0: Banner("Журнал 1/3: личные биоключи сотрудников не покидали сейф. Входы подписаны исправно.", "Log 1/3: employee biometric keys never left the safe. Personal sign-ins have valid signatures.", "日志 1/3：员工生物密钥从未离开保险柜。个人登录签名有效。"); break;
@@ -391,15 +406,31 @@ namespace HowToVibeCoder.Floor4
         public void ChooseEvidence(int choice)
         {
             if (LeaksSealed) { Banner("Причина установлена. Сервисный токен отозван, утечка закрыта.", "Cause confirmed. Service token revoked; leak sealed.", "原因已确认。服务令牌已撤销，泄漏已封堵。"); return; }
-            if (AuditMask != 7) { Banner("Сначала прочитай все три журнала удалённых терминалов.", "Read all three remote-terminal logs first.", "请先阅读三个远程终端的日志。"); return; }
+            var game = GameStateManager.Instance;
+            if (!game) return;
+            if (AuditMask != 7)
+            {
+                if (AuditFile.Enabled)
+                    game.RequestBanner(AuditFile.Offered(this) ? AuditFile.Missing : ObjectiveText, 4f);
+                else Banner("Сначала прочитай все три журнала удалённых терминалов.", "Read all three remote-terminal logs first.", "请先阅读三个远程终端的日志。");
+                return;
+            }
             if (choice != 2)
-            { Banner("Личные ключи не покидали сейф. Сравни время запросов и проверку одноразового кода.", "Personal keys never left the safe. Compare request times and the one-time-code check.", "个人密钥从未离开保险柜。请比较请求时间和一次性验证码检查。"); return; }
-            EvidenceChoice = choice; LeaksSealed = true; Reward();
+            {
+                if (AuditFile.Enabled) game.RequestBanner(AuditFile.Finding(false), 5.8f);
+                else Banner("Личные ключи не покидали сейф. Сравни время запросов и проверку одноразового кода.", "Personal keys never left the safe. Compare request times and the one-time-code check.", "个人密钥从未离开保险柜。请比较请求时间和一次性验证码检查。");
+                return;
+            }
+            if (GameSaveSystem.HostOwnsCheckpoint) return;
+            EvidenceChoice = 2;
+            LeaksSealed = true;
+            Reward();
+            if (AuditFile.Enabled) { game.RequestBanner(AuditFile.Finding(true), 5.8f); return; }
             Banner("Верно: повтор сервисного токена. Токен отозван, для каждого запроса включён одноразовый код.", "Correct: service-token replay. The token is revoked and each request now requires a one-time code.", "正确：服务令牌重放。令牌已撤销，每次请求现在都需要一次性验证码。");
         }
         public bool CollectKey(int index)
         {
-            if (index < 0 || index > 1 || (KeyMask & (1 << index)) != 0) return false;
+            if (GameSaveSystem.HostOwnsCheckpoint || index < 0 || index > 1 || (KeyMask & (1 << index)) != 0) return false;
             KeyMask |= 1 << index;
             var audio = StudioAudioSystem.Instance;
             if (audio && AudioListener.volume > 0f) audio.PlaySfx("case_tick");
@@ -413,6 +444,7 @@ namespace HowToVibeCoder.Floor4
             if (!IdentityVerified)
             {
                 if ((KeyMask & 3) != 3) { game.RequestBanner(ArchiveDesk.MissingKey(KeyMask), 5f); return; }
+                if (GameSaveSystem.HostOwnsCheckpoint) return;
                 IdentityVerified = true;
                 _recheck = ArchiveDesk.Question.None;
                 Reward();
@@ -525,7 +557,7 @@ namespace HowToVibeCoder.Floor4
             if (gsm) gsm.RequestBanner(LocalizationDB.T(ru, en, zh), 5f);
         }
         [Serializable] private sealed class Save { public int FlowVersion, AuditMask, EvidenceChoice; public bool Briefed, LeaksSealed, IdentityVerified, Finished; public int FrogsDelivered, KeyMask, LaserMask, Verdict; public NDAWardenBoss.Snapshot Boss; }
-        public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, AuditMask = AuditMask, EvidenceChoice = EvidenceChoice, Briefed = Briefed, LeaksSealed = LeaksSealed, IdentityVerified = IdentityVerified, Finished = Finished,
+        public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, AuditMask = AuditMask, EvidenceChoice = LeaksSealed ? 2 : 0, Briefed = Briefed, LeaksSealed = LeaksSealed, IdentityVerified = IdentityVerified, Finished = Finished,
             FrogsDelivered = FrogsDelivered, KeyMask = KeyMask, LaserMask = LaserMask, Verdict = Verdict, Boss = Boss ? Boss.CaptureState() : null });
         public void RestoreProgressJson(string json)
         {
@@ -539,7 +571,18 @@ namespace HowToVibeCoder.Floor4
             Verdict = data.Verdict is 1 or 2 ? data.Verdict : 0;
             Finished = data.Finished && Verdict != 0;
             AuditMask = data.FlowVersion >= 2 ? data.AuditMask & 7 : LeaksSealed ? 7 : (1 << FrogsDelivered) - 1;
-            EvidenceChoice = data.FlowVersion >= 2 ? data.EvidenceChoice : LeaksSealed ? 2 : 0;
+            // Legacy clearance was persisted separately from the receipts.
+            // A confirmed step implies its inputs, never the reverse. Rebuild
+            // only those inputs; replaying collection here would pay twice.
+            if (data.Boss != null && data.Boss.Defeated)
+            {
+                IdentityVerified = true;
+                LeaksSealed = true;
+                LaserMask = 7;
+            }
+            if (IdentityVerified) KeyMask = 3;
+            if (LeaksSealed) { AuditMask = 7; EvidenceChoice = 2; }
+            else EvidenceChoice = 0;
             if (Boss) Boss.RestoreState(data.Boss);
             if (Arena) Arena.RestoreAfterLoad();
             if (ExitPresentation) ExitPresentation.ResetAfterLoad();

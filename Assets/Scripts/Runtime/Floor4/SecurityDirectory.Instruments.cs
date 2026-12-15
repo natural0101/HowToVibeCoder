@@ -16,6 +16,7 @@ namespace HowToVibeCoder.Floor4
         private void Update()
         {
             if (!_floor) return;
+            if (AuditFile.Enabled) RefreshCaseProps();
             int bits = _floor.KeyMask | (_floor.LaserMask << 2) | (_floor.TestingCameraLine ? 32 : 0)
                     | (_floor.BossActive ? 64 : 0) | (_floor.ReadyForBoss ? 128 : 0)
                     | (_floor.Boss && _floor.Boss.Defeated ? 256 : 0);
@@ -59,6 +60,7 @@ namespace HowToVibeCoder.Floor4
                 return screen;
             }
             var controls = stations.GetComponentsInChildren<Floor4Station>(true);
+            if (AuditFile.Enabled) FitCaseProps(stations, controls);
             foreach (Transform item in stations)
             {
                 if (item.name == "f4_biometric_reader")
@@ -75,7 +77,14 @@ namespace HowToVibeCoder.Floor4
                     readouts.Add((ready, filed, 1 << (index + (key ? 0 : 2))));
                     Type(lcd, 0, .912f, 2.45f, .206f, "ДОПУСК 04", "ACCESS 04", "门禁 04", Steel);
                     Plate(lcd, new Vector3(0, .625f, -.001f), 2.337f, .023f, .003f, cyan);
-                    if (key)
+                    if (key && AuditFile.Enabled)
+                    {
+                        string id = (index + 1).ToString("00");
+                        Type(lcd, 0, .098f, 2.45f, .29f, "БИОКЛЮЧ " + id, "KEY " + id, "密钥 " + id, Steel);
+                        Type(ready, 0, -.361f, 2.45f, .324f, "ЗАБРАТЬ", "TAKE", "领取", Green);
+                        Type(filed, 0, -.361f, 2.48f, .285f, "ПОЛУЧЕН", "COLLECTED", "已获取", Steel);
+                    }
+                    else if (key)
                     {
                         Type(ready, 0, .098f, 2.52f, .285f, "ПРИЛОЖИТЕ", "PLACE YOUR", "请放上", Green);
                         Type(ready, 0, -.361f, 2.45f, .324f, "ЛАДОНЬ", "PALM", "手掌", Green);
@@ -112,7 +121,28 @@ namespace HowToVibeCoder.Floor4
                     Plate(screen, new Vector3(0, .679f, -.001f), 4.77f, .021f, .003f, cyan);
                     void Log(float y, string ru, string en, string zh) =>
                         Type(screen, 0, y, 4.86f, .254f, ru, en, zh);
-                    switch (item.name[^1])
+                    if (AuditFile.Enabled)
+                    {
+                        int n = item.name[^1] - '0';
+                        string hour = AuditFile.Stamp(n);
+                        Log(.318f, hour, hour, hour);
+                        if (n == 0)
+                        {
+                            Log(-.213f, "Личные ключи: 18 из 18", "Personal keys: 18 of 18", "个人密钥：18 / 18");
+                            Log(-.746f, "Пломба цела", "Seal intact", "封条完好");
+                        }
+                        else if (n == 1)
+                        {
+                            Log(-.213f, "Буфет / КВА-06", "Canteen / KVA-06", "食堂 / KVA-06");
+                            Log(-.746f, "Код выдан. Обед получен", "Code issued. Lunch served", "已发码，已取餐");
+                        }
+                        else
+                        {
+                            Log(-.213f, "Архив / КВА-06", "Archive / KVA-06", "档案室 / KVA-06");
+                            Log(-.746f, "Новый код не выдавался", "No new code issued", "未发新码");
+                        }
+                    }
+                    else switch (item.name[^1])
                     {
                         case '0':
                             Log(.318f, "Вход в служебный контур", "Service network access", "进入服务网络");

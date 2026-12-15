@@ -142,16 +142,29 @@ namespace HowToVibeCoder.Floor4
             Floor4StationKind.Exit when !Floor4Director.Instance.Boss || !Floor4Director.Instance.Boss.Defeated || Floor4Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку выхода", "[E] Check the exit lock", "[E] 检查出口门锁"),
             Floor4StationKind.UpgradeTerminal => GameStateManager.Instance.GetArsenalPrompt(Floor4Director.Instance.BossActive),
+            Floor4StationKind.AuditTerminal when AuditFile.Enabled =>
+                string.Format((Floor4Director.Instance.AuditMask & (1 << Index)) == 0
+                    ? LocalizationDB.T("[E] Взять лист из журнала {0}", "[E] Take sheet from log {0}", "[E] 领取 {0} 号记录单")
+                    : LocalizationDB.T("[E] Перечитать журнал {0}", "[E] Reread log {0}", "[E] 重读 {0} 号日志"), Index + 1),
             Floor4StationKind.AuditTerminal => string.Format(LocalizationDB.T("[E] Прочитать журнал аудита {0}", "[E] Read audit log {0}", "[E] 阅读审计日志 {0}"), Index + 1),
             Floor4StationKind.EvidenceReplay or Floor4StationKind.LeakIntake when Floor4Director.Instance.LeaksSealed =>
                 LocalizationDB.T("[E] Проверить вывод аудита", "[E] Review the audit finding", "[E] 查看审计结论"),
+            Floor4StationKind.EvidenceReplay or Floor4StationKind.LeakIntake
+                when AuditFile.Enabled && Floor4Director.Instance.AuditMask != 7 =>
+                LocalizationDB.T("[E] Узнать, какие записи нужны", "[E] Check which logs to collect", "[E] 查看需要的记录"),
             Floor4StationKind.EvidenceReplay => LocalizationDB.T("[E] Вывод: повтор сервисного токена", "[E] Conclusion: service-token replay", "[E] 结论：服务令牌重放"),
-            Floor4StationKind.Briefing => LocalizationDB.T("[E] Виктория: допуск в архив NDA", "[E] Viktoria: NDA archive clearance"),
+            Floor4StationKind.Briefing => LocalizationDB.T("[E] Виктория: допуск в архив NDA", "[E] Viktoria: NDA archive clearance", "[E] 维多利亚：保密档案室通行许可"),
             Floor4StationKind.LeakIntake => LocalizationDB.T("[E] Вывод: украдены личные ключи", "[E] Conclusion: personal keys were stolen", "[E] 结论：个人密钥被盗"),
-            Floor4StationKind.BiometricKey => LocalizationDB.T("[E] Забрать биометрический ключ", "[E] Take biometric key"),
+            Floor4StationKind.BiometricKey when AuditFile.Enabled =>
+                string.Format(LocalizationDB.T("[E] Забрать биоключ {0}", "[E] Take biometric key {0}", "[E] 取走 {0} 号密钥"), Index + 1),
+            Floor4StationKind.BiometricKey => LocalizationDB.T("[E] Забрать биометрический ключ", "[E] Take biometric key", "[E] 取走生物密钥"),
             Floor4StationKind.Polygraph when Floor4Director.Instance.IdentityVerified =>
                 Floor4Director.Instance.IdentityPrompt,
-            Floor4StationKind.Polygraph => LocalizationDB.T("[E] Пройти полиграф", "[E] Complete the polygraph"),
+            Floor4StationKind.Polygraph when AuditFile.Enabled && Floor4Director.Instance.KeyMask == 3 =>
+                LocalizationDB.T("[E] Вставить оба биоключа в полиграф", "[E] Insert both keys into the polygraph", "[E] 将两枚密钥插入测谎仪"),
+            Floor4StationKind.Polygraph when AuditFile.Enabled =>
+                LocalizationDB.T("[E] Узнать, где биоключи", "[E] Locate the missing keys", "[E] 查看缺少的密钥在哪里"),
+            Floor4StationKind.Polygraph => LocalizationDB.T("[E] Пройти полиграф", "[E] Complete the polygraph", "[E] 进行测谎测试"),
             Floor4StationKind.LaserNode => LocalizationDB.T("[E] Обесточить лазерный узел", "[E] Disconnect laser node"),
             Floor4StationKind.Coffee when Floor4Director.Instance.BossActive =>
                 LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
@@ -190,9 +203,16 @@ namespace HowToVibeCoder.Floor4
         private bool RequestTeamTask(Floor4Director director)
         {
             var room = LanCoopSession.Instance;
-            if (!room || room.Role != CoopRole.Guest || !CanAdvance(director)) return false;
+            if (!CanAdvance(director)) return false;
+            if (GameSaveSystem.DetachedGuest)
+            {
+                GameStateManager.Instance.RequestBanner(GameSaveSystem.DisconnectedHint, 4f);
+                return true;
+            }
+            if (!room || room.Role != CoopRole.Guest) return false;
             room.RequestSecurityTask(this);
-            if (Kind == Floor4StationKind.AuditTerminal) Floor4Director.ShowLog(Index);
+            // Unconfirmed sheets do not belong in the guest's notebook.
+            if (Kind == Floor4StationKind.AuditTerminal && !AuditFile.Enabled) Floor4Director.ShowLog(Index);
             if (Kind == Floor4StationKind.Briefing) Floor4Director.ShowBriefing();
             return true;
         }
@@ -201,7 +221,9 @@ namespace HowToVibeCoder.Floor4
         {
             if (!CanInteract()) return;
             var d = Floor4Director.Instance;
-            if (RequestTeamTask(d)) return;
+            if (interactor && PlayerFPSController.Instance && interactor == PlayerFPSController.Instance.gameObject &&
+                AuditFile.Reading(GameStateManager.Instance)) return;
+            if (d.HasHostReport || d.Finished || RequestTeamTask(d)) return;
             switch (Kind)
             {
                 case Floor4StationKind.DutyPhone: d.CallDutyDesk(); break;

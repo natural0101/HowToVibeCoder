@@ -470,6 +470,8 @@ namespace HowToVibeCoder.UI
             BuildCoopLobbyScreen();
             BuildContractsScreen();
             if (TicketSeventeen.Enabled) BuildDispatchScreen();
+            if (Floor4.AuditFile.Enabled && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Floor4_Security")
+                BuildEvidenceDesk();
             BuildVictoryScreen();
             BuildKnockoutScreen();
         }
@@ -2064,6 +2066,8 @@ namespace HowToVibeCoder.UI
                     GameStateManager.Arrival.FindStairs => LocalizationDB.T("ЛИФТ НЕ РАБОТАЕТ", "LIFT OUT OF ORDER", "电梯故障"),
                     GameStateManager.Arrival.Climb => LocalizationDB.T("СЛУЖЕБНАЯ ЛЕСТНИЦА", "SERVICE STAIRS", "员工楼梯"),
                     GameStateManager.Arrival.Reception => LocalizationDB.T("ОТДЕЛ КАДРОВ", "HUMAN RESOURCES", "人事部"),
+                    _ when gsm.CurrentFloor == 4 && Floor4.AuditFile.Offered(Floor4.Floor4Director.Instance) &&
+                        !GameSaveSystem.DetachedGuest => Floor4.AuditFile.Heading,
                     _ when upperFloor => FloorLabel(),
                     _ when TicketSeventeen.Running(gsm) => TicketSeventeen.Heading,
                     _ when !gsm.WestUnlocked && !checklist && !gsm.IsFloor2Unlocked => LocalizationDB.T("ПЕРВАЯ СМЕНА", "FIRST SHIFT", "首次值班"),
@@ -2621,6 +2625,7 @@ namespace HowToVibeCoder.UI
             var game = GameStateManager.Instance;
             if (!game) return;
             if (TicketSeventeen.Enabled) DispatchInput(game);
+            if (_evidenceDesk) ReadEvidence(game);
             if (game.CurrentScreen != GameScreen.Playing) return;
             UpdateBossBar();
             // Always sample department prices AFTER Player.Update has processed

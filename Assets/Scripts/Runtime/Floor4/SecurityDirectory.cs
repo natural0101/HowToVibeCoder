@@ -7,7 +7,7 @@ namespace HowToVibeCoder.Floor4
     // but no interaction or save depends on following that order.
     public sealed partial class SecurityDirectory : OfficeDirectory<SecurityDirectory.Stop>
     {
-        public enum Stop { None, Reception, Log1, Log2, Log3, Key1, Key2, Node1, Node2, Node3, Archive }
+        public enum Stop { None, Reception, Log1, Log2, Log3, Key1, Key2, Node1, Node2, Node3, Archive, Compare, Polygraph }
         private Floor4Director _floor;
         private Material _signal;
         // The nine instrument screens and forms share this atlas with the signs.
@@ -35,10 +35,14 @@ namespace HowToVibeCoder.Floor4
         protected override Stop Destination()
         {
             if (_floor.Finished || _floor.BossActive || (_floor.Boss && _floor.Boss.Defeated)) return Stop.None;
+            if (AuditFile.Enabled) return AuditFile.Next(_floor);
             if (!_floor.LeaksSealed) return _floor.Briefed ? NextLog(_floor.AuditMask) : Stop.Reception;
             if (_floor.IdentityVerified) return NextNode(_floor.LaserMask);
             return (_floor.KeyMask & 1) == 0 ? Stop.Key1 : (_floor.KeyMask & 2) == 0 ? Stop.Key2 : Stop.None;
         }
+
+        protected override bool PointsTo(Stop sign, Stop next) =>
+            base.PointsTo(sign, next) || (next == Stop.Compare && sign == Stop.Reception);
 
         private void Build()
         {
