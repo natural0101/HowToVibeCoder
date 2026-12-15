@@ -1,0 +1,119 @@
+using HowToVibeCoder.Coop;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Player;
+using UnityEngine;
+using static HowToVibeCoder.Core.LocalizationDB;
+
+namespace HowToVibeCoder.Narrative
+{
+    // One live interaction target, including people and pocketable objects.
+    // The marker is advisory. E is always the player's own ray, never a remote use.
+    internal sealed class DeskWalk
+    {
+        private readonly PlayerFPSController _player;
+        private readonly OfficeWalk _map;
+        private readonly float _radius;
+        private readonly System.Func<Transform, bool> _moving;
+        private readonly RaycastHit[] _hits = new RaycastHit[12];
+        private IInteractable _target;
+        private Vector3 _aim, _mapped;
+        private bool _canWalk;
+        private float _retry;
+        private float _reach;
+        private readonly System.Func<Vector2, bool> _stand;
+
+        internal DeskWalk(PlayerFPSController player, System.Func<Transform, bool> moving)
+        {
+            _player = player;
+            _radius = player.GetComponent<CharacterController>().radius;
+            _moving = moving;
+            _stand = CanSee;
+            _map = new OfficeWalk(_radius);
+            foreach (var c in Physics.OverlapBox(Vector3.up * .86f, new Vector3(27f, 1f, 25f),
+                Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c.gameObject.scene != player.gameObject.scene || c is CharacterController || Mobile(c.transform)) continue;
+                var b = c.bounds;
+                _map.Add(b.min, b.max);
+            }
+        }
+
+        private bool Mobile(Transform t) =>
+            t.IsChildOf(_player.transform) || t.GetComponentInParent<BugFrogNPC>() ||
+            t.GetComponentInParent<RemotePartnerAvatar>() || _moving(t);
+
+        private bool CanSee(Vector2 foot) =>
+            Focus(new Vector3(foot.x, _player.StandEyeY, foot.y), out _);
+
+        private bool Focus(Vector3 eye, out Vector3 point)
+        {
+            for (int i = 0; i < 3; ++i)
+            {
+                point = _aim;
+                if (i == 1) point.y += .10f;
+                if (i == 2) point.y -= .09f;
+                var delta = point - eye;
+                if (delta.sqrMagnitude > _reach * _reach) continue;
+                if (_player.TryInteractionHit(new Ray(eye, delta), out var hit) &&
+                    ReferenceEquals(hit.collider.GetComponentInParent<IInteractable>(), _target)) return true;
+            }
+            point = default;
+            return false;
+        }
+
+        private bool Clear(Vector3 here, Vector3 point)
+        {
+            here.y = point.y = .05f;
+            Vector3 delta = point - here;
+            if (delta.sqrMagnitude < .003f) return false;
+            float radius = _radius + .02f;
+            int n = Physics.CapsuleCastNonAlloc(here + Vector3.up * (radius + .025f),
+                here + Vector3.up * (_player.StandHeight - radius), radius, delta.normalized, _hits,
+                delta.magnitude, ~0, QueryTriggerInteraction.Ignore);
+            if (n == _hits.Length) return false;
+            for (int i = 0; i < n; ++i) if (!Mobile(_hits[i].collider.transform)) return false;
+            return true;
+        }
+
+        internal bool Sight(IInteractable target, Vector3 aim, Vector2 approach, string title,
+            out Vector3 point, out string label, out bool inReach, float reach = 3.14f)
+        {
+            point = default;
+            label = title;
+            inReach = false;
+            var here = _player.transform.position;
+            if (here.y < -.35f || here.y > .55f) return false;
+            bool aimed = ReferenceEquals(target, _player.CurrentInteractable);
+            if (aimed && reach >= 3f) return false;
+            bool changed = !ReferenceEquals(target, _target) || reach != _reach;
+            _target = target;
+            _aim = aim;
+            _reach = reach;
+            if (changed) { _canWalk = false; _retry = 0f; }
+            if (Focus(_player.PlayerCamera.transform.position, out point))
+            {
+                inReach = true;
+                return !aimed;
+            }
+            if (Time.unscaledTime >= _retry && (!_canWalk || (_mapped - _aim).sqrMagnitude > .45f))
+            {
+                _canWalk = _map.Aim(approach, _stand);
+                _mapped = _aim;
+                _retry = Time.unscaledTime + (_canWalk ? .48f : .8f);
+            }
+            if (!_canWalk) return false;
+            if (!_map.Next(new Vector2(here.x, here.z), out var bend, out bool last))
+            {
+                _canWalk = false;
+                return false;
+            }
+            point = new Vector3(bend.x, 1.16f, bend.y);
+            if (!last) label = T("ПРОХОД", "AISLE", "过道");
+            if (Clear(here, point)) return true;
+            // A moving target may have left the end of the lane.
+            _canWalk = false;
+            return false;
+        }
+    }
+}

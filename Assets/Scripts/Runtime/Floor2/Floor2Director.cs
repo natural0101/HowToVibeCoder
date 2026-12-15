@@ -195,6 +195,17 @@ namespace HowToVibeCoder.Floor2
                 : LocalizationDB.T("[E] Оформить сотрудника", "[E] Process employee", "[E] 办理手续"));
         }
 
+        internal Floor2Employee CurrentContact
+        {
+            get
+            {
+                if (_destination == IntakeDirectory.Stop.Sign && _objectiveKey.contact.role.HasValue)
+                    foreach (var actor in _staff)
+                        if (actor && actor.Role == _objectiveKey.contact.role.Value && actor.CanInteract()) return actor;
+                return null;
+            }
+        }
+
         private IntakeDirectory.Stop _destination;
         internal IntakeDirectory.Stop Wayfinding
         {
@@ -231,7 +242,10 @@ namespace HowToVibeCoder.Floor2
 
             var contact = _objectiveKey.contact;
             if (contact.role.HasValue)
+            {
+                destination = IntakeDirectory.Stop.Sign;
                 return ContactObjective(contact.role.Value, contact.seconds, contact.stop);
+            }
 
             // Finish a multi-step interaction where the player is, even if they skipped Alice.
             if (InterviewVerified && (CompletedNodes & 4) == 0)
@@ -256,7 +270,7 @@ namespace HowToVibeCoder.Floor2
                 int pocket = _objectiveKey.pocket;
                 bool enough = pocket >= 3 - FrogsDelivered;
                 destination = enough ? IntakeDirectory.Stop.Tray : !Briefed ? IntakeDirectory.Stop.Reception
-                    : pocket > 0 ? IntakeDirectory.Stop.Tray : IntakeDirectory.Stop.None;
+                    : IntakeDirectory.Stop.Frog;
                 if (!Briefed && CompletedNodes == 0 && EmployeeRecords == 0 && FrogsDelivered == 0 && pocket == 0)
                     return LocalizationDB.T(
                         "Направо к Алисе [E].\nИди шагом с сачком [1].",
@@ -274,7 +288,7 @@ namespace HowToVibeCoder.Floor2
                         : LocalizationDB.T("Лоток у Алисы справа от лифта [E].", "Alice’s tray, right of the lift [E].", "去电梯右侧爱丽丝柜台的托盘提交 [E]。");
                 else
                     next = Briefed
-                        ? LocalizationDB.T("Лови у стойки Алисы и в архиве [E].", "Catch near Alice or in the archive [E].", "去爱丽丝柜台旁或档案室捕捉 [E]。")
+                        ? LocalizationDB.T("Лови жабычей [E]. Сдать можно по одному.", "Catch frogs [E]. Hand in one at a time.", "按 [E] 抓蛙，可以逐只交。")
                         : LocalizationDB.T("Спроси Алису справа от лифта [E].", "Ask Alice, right of the lift [E].", "询问电梯右侧的爱丽丝 [E]。");
                 return progress + "\n" + next;
             }
@@ -290,7 +304,9 @@ namespace HowToVibeCoder.Floor2
                         "Coach in green.\nTry the kitchen microwave [E].",
                         "找穿绿衣的教练。\n先去厨房试试微波炉 [E]。");
                 }
-                if ((EmployeeRecords & 2) == 0) return progress + LocalizationDB.T(
+                bool match = (EmployeeRecords & 2) == 0;
+                destination = match ? IntakeDirectory.Stop.Match : IntakeDirectory.Stop.Blanket;
+                if (match) return progress + LocalizationDB.T(
                     "Чемпион питчей.\nСыграй в настольный футбол в лаунже [E].",
                     "Pitch champion.\nPlay foosball in the lounge [E].",
                     "找路演冠军。\n去休息区玩桌上足球 [E]。");
@@ -299,6 +315,7 @@ namespace HowToVibeCoder.Floor2
                     "Design system lead.\nOffer a blanket in the lounge [E].",
                     "找设计系统主管。\n在休息区给他盖上毯子 [E]。");
             }
+            destination = IntakeDirectory.Stop.Light;
             return LocalizationDB.T(
                 "Иди в зону собеседований.\nВключи кольцевую лампу у стола [E].",
                 "Go to the interview booth.\nFlash the ring light by the desk [E].",

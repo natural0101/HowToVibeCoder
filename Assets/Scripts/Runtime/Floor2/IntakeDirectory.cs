@@ -6,7 +6,7 @@ namespace HowToVibeCoder.Floor2
     // At the glass junction the existing door labels are edge-on to the visitor.
     public sealed partial class IntakeDirectory : OfficeDirectory<IntakeDirectory.Stop>
     {
-        public enum Stop { None, Reception, Tray, Kitchen, Interview, Archive, Retro }
+        public enum Stop { None, Reception, Tray, Kitchen, Interview, Archive, Retro, Frog, Sign, Match, Blanket, Light }
         private Floor2Director _floor;
         private readonly GameObject[] _interview = new GameObject[3], _records = new GameObject[5];
         private int _screen = -1, _files = -1;

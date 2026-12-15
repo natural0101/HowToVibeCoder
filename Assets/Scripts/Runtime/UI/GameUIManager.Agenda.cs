@@ -16,8 +16,10 @@ namespace HowToVibeCoder.UI
         private readonly Image[] _agendaPapers = new Image[3];
         private int _agendaKey = -1;
 
+        private IntakeWalk _intakeWalk;
         private void BuildAgendaDesk()
         {
+            if (!Narrative.TicketSeventeen.Enabled) BuildDispatchArrow();
             _fileOverCaption = _hudBannerObj.AddComponent<CanvasGroup>();
             _fileOverPrompt = _hudPromptRow.gameObject.AddComponent<CanvasGroup>();
             var top = Vector2.up;
@@ -102,6 +104,28 @@ namespace HowToVibeCoder.UI
                 "在显示器左边的板上，按 [E] 选择下排磁贴，填入第一个空位。\n想更改顺序时，按 [E] 取下上排磁贴。");
         }
 
+        private void PointToIntake(GameStateManager game)
+        {
+            var d = Floor2Director.Instance;
+            var p = Player.PlayerFPSController.Instance;
+            if (WalkEnabled && RetroNotes.Available(d) &&
+                game.CurrentFloor == 2 && p && p.PlayerCamera && !p.IsDowned && !p.CarriedPartner &&
+                _objectiveTitleText && _objectiveTitleText.gameObject.activeInHierarchy)
+            {
+                if (_walker != p || _intakeWalk == null)
+                {
+                    _walker = p;
+                    _intakeWalk = new IntakeWalk(p);
+                }
+                if (_intakeWalk.Sight(d, out var where, out string label))
+                {
+                    ShowWaypoint(p, where, label);
+                    return;
+                }
+            }
+            if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+        }
+
         private void ReadAgenda(GameStateManager game)
         {
             bool reading = RetroNotes.Reading(game);
@@ -110,6 +134,8 @@ namespace HowToVibeCoder.UI
                 _fileOverCaption.alpha = _fileOverPrompt.alpha = reading ? 0f : 1f;
                 _agendaDesk.SetActive(reading);
             }
+            if (!reading && game.CurrentScreen == GameScreen.Playing) PointToIntake(game);
+            else if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
             if (!reading) return;
             var d = Floor2Director.Instance;
             var plan = d.Agenda;
