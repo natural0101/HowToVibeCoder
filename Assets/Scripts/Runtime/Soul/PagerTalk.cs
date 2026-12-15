@@ -148,6 +148,10 @@ namespace HowToVibeCoder.Soul
                 frogs && frogs.DeskFrog == _toastPartner && _toastPartner.CanInteract() &&
                 game.CurrentFloor == 1 && !game.InOutage)
             {
+                // The pin marks an invitation. Once accepted, leave the
+                // space above the counter clear for the actual frog's leap.
+                _pingMarkerTimer = 0f;
+                if (_pingMarkerRoot != null) _pingMarkerRoot.SetActive(false);
                 _toastPartner.WindUp();
                 speech = LocalizationDB.T("Петрович: Квас! Сразу бы так.",
                     "Petrovich: Hop chocolate. Coming right up!",
