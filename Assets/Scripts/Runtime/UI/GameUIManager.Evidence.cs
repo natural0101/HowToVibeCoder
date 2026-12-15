@@ -10,11 +10,14 @@ namespace HowToVibeCoder.UI
     public sealed partial class GameUIManager
     {
         private GameObject _evidenceDesk;
+        private CanvasGroup _fileOverCaption, _fileOverPrompt;
         private Text _auditQuestion;
         private readonly Text[] _fileTime = new Text[3], _fileBody = new Text[3], _fileKeys = new Text[2];
         private readonly Image[] _fileStocks = new Image[3];
         private int _fileContents = -1;
 
+        private GameObject _choicePins;
+        private RectTransform _keysPin, _passPin;
         private CaseWalk _walk;
         private PlayerFPSController _walker;
         private static readonly bool WalkEnabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
@@ -35,18 +38,65 @@ namespace HowToVibeCoder.UI
                 }
                 if (_walk.Sight(AuditFile.Guided(d), d.LaserMask, out var where, out string label))
                 {
+                    if (ShowBothOptions(p.PlayerCamera))
+                    {
+                        if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+                        return;
+                    }
+                    if (_choicePins.activeSelf) _choicePins.SetActive(false);
                     ShowWaypoint(p, where, label);
                     return;
                 }
             }
             if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+            if (_choicePins.activeSelf) _choicePins.SetActive(false);
+        }
+
+        private bool ShowBothOptions(Camera camera)
+        {
+            if (!_walk.ChoicePins(out var keys, out var pass)) return false;
+            var field = ((RectTransform)_choicePins.transform).rect;
+            bool Fit(Vector3 target, out Vector2 position)
+            {
+                var point = camera.WorldToViewportPoint(target);
+                position = new Vector2((point.x - .5f) * field.width, (point.y - .5f) * field.height + 85);
+                return point.z > 0 && Mathf.Abs(position.x) < field.width * .5f - 85 &&
+                    Mathf.Abs(position.y) < field.height * .5f - 196;
+            }
+            if (!Fit(keys, out var a) || !Fit(pass, out var b) || Mathf.Abs(a.x - b.x) < 169) return false;
+            _keysPin.anchoredPosition = a;
+            _passPin.anchoredPosition = b;
+            if (!_choicePins.activeSelf) _choicePins.SetActive(true);
+            return true;
+        }
+
+        private RectTransform OptionPin(string name, string title)
+        {
+            var mid = Vector2.one * .5f;
+            var tab = CreateBox(_choicePins.transform, name, Vector2.zero, new(153, 40), mid, mid, mid, IndieAmber);
+            TicketEdge.Cut(tab, IndieInk, 12, 2);
+            CreateIndieText(tab.transform, "Option", title, 18, IndieInk, Vector2.zero, new(142, 35),
+                TextAnchor.MiddleCenter, mid, mid);
+            var point = CreateBox(tab.transform, "Arrow", new(0, -30), new(28, 28), mid, mid, mid, IndieAmber);
+            point.GetComponent<Image>().sprite = _slotNeedleDownSprite;
+            return (RectTransform)tab.transform;
         }
 
         private void BuildEvidenceDesk()
         {
             if (!Narrative.TicketSeventeen.Enabled) BuildDispatchArrow();
+            // The folder covers the centre, but a two-line subtitle can peek
+            // out below the bottom edge. Mask it without consuming the queue.
+            _fileOverCaption = _hudBannerObj.AddComponent<CanvasGroup>();
+            _fileOverPrompt = _hudPromptRow.gameObject.AddComponent<CanvasGroup>();
             var hud = _panels[GameScreen.Playing];
             var mid = Vector2.one * .5f;
+            _choicePins = CreateBox(hud.transform, "EvidenceOptions", Vector2.zero, Vector2.zero,
+                Vector2.zero, Vector2.one, mid, Color.clear);
+            _choicePins.AddComponent<CanvasGroup>().blocksRaycasts = false;
+            _keysPin = OptionPin("Keys", T("A   КЛЮЧИ", "A   KEYS", "A   密钥"));
+            _passPin = OptionPin("Token", T("B   ТОКЕН", "B   TOKEN", "B   令牌"));
+            _choicePins.SetActive(false);
             var top = Vector2.up;
             var tint = new Color32(32, 57, 57, 255);
             var brass = new Color32(247, 185, 87, 255);
@@ -117,8 +167,14 @@ namespace HowToVibeCoder.UI
             if (!_evidenceDesk) return;
             var d = Floor4Director.Instance;
             bool reading = AuditFile.Reading(game);
+            if (reading != _evidenceDesk.activeSelf)
+                _fileOverCaption.alpha = _fileOverPrompt.alpha = reading ? 0f : 1f;
             if (!reading && game.CurrentScreen == GameScreen.Playing) PointToFile(game, d);
-            else if (_jobArrow && _jobArrow.activeSelf) _jobArrow.SetActive(false);
+            else
+            {
+                if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+                if (_choicePins.activeSelf) _choicePins.SetActive(false);
+            }
             if (!reading)
             {
                 if (_evidenceDesk.activeSelf) _evidenceDesk.SetActive(false);

@@ -105,13 +105,13 @@ namespace HowToVibeCoder.Floor4
         {
             0 => T("Пломба цела. Все 18 личных ключей в сейфе. За эти десять минут сейф не открывали.",
                 "Seal intact. All 18 personal keys inside. The safe stayed shut for the full ten minutes.",
-                "封条完好。18 把个人密钥全在柜内。这十分钟内无人开柜。"),
+                "封条完好。\n18把个人密钥全在柜内。\n这十分钟内无人开柜。"),
             1 => T("Сервисный токен КВА-06. Выдан разовый код. Получен один обед. Вместо подписи — мокрая лапа.",
                 "Service token KVA-06. One-time code issued. One lunch collected. Signed with a wet paw.",
-                "服务令牌 KVA-06。已发一次性码。领取午餐一份。签名处留下湿爪印。"),
+                "服务令牌：KVA-06\n已发一次性码。领取午餐一份。\n签名处留下湿爪印。"),
             _ => T("Токен КВА-06. Новый код не выдавали. Получена копия ведомости. Вместо подписи — тот же след.",
                 "Token KVA-06. No new code issued. Payroll copy collected. The very same paw print.",
-                "令牌 KVA-06。未发新码。领取工资表副本。签名处是完全相同的爪印。")
+                "令牌：KVA-06\n未发新码。领取工资表副本。\n签名处是完全相同的爪印。")
         };
 
         internal static string Glimpse(int n) => n switch

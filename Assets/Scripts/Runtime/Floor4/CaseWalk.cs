@@ -120,6 +120,19 @@ namespace HowToVibeCoder.Floor4
             return true;
         }
 
+        // A single centre arrow at the desk looked like a third answer.
+        // Mark both lecterns at equal weight when both can be used.
+        internal bool ChoicePins(out Vector3 keys, out Vector3 pass)
+        {
+            keys = pass = default;
+            if (!_other) return false;
+            var eye = _player.PlayerCamera.transform.position;
+            if (!Focus(eye, _station, out _) || !Focus(eye, _other, out _)) return false;
+            keys = _station.transform.position + Vector3.up * 1.32f;
+            pass = _other.transform.position + Vector3.up * 1.32f;
+            return true;
+        }
+
         internal bool Sight(Stop next, int mask, out Vector3 point, out string label)
         {
             var here = _root.position;
