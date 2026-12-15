@@ -575,6 +575,7 @@ namespace HowToVibeCoder.UI
             }
             else if (screen == GameScreen.Shop)
             {
+                _holidayZoom = false;
                 int suggested = gsm ? gsm.SuggestedShopItem : -1;
                 if (suggested >= 0)
                 {
@@ -757,7 +758,7 @@ namespace HowToVibeCoder.UI
                     if (_shopTab == 3 && (SpinPriceChanged(gsm) ||
                         (_shopBadgeSubTab == 3 && _decorReadOnly != GameSaveSystem.PersonalSlotProtected)))
                         RebuildShopEntries();
-                    if (GameInput.GetKeyDown(KeyCode.Escape)) gsm.SetScreen(GameScreen.Playing);
+                    if (GameInput.GetKeyDown(KeyCode.Escape) && !ExitHolidayZoom()) gsm.SetScreen(GameScreen.Playing);
                     break;
                 case GameScreen.Contracts:
                     if (GameInput.GetKeyDown(KeyCode.Escape)) gsm.SetScreen(GameScreen.Playing);
@@ -3542,6 +3543,8 @@ namespace HowToVibeCoder.UI
         {
             var game = GameStateManager.Instance;
             if (!game || !_shopListRoot) return;
+            if (_shopTab != 3 || _shopBadgeSubTab != 3 || _decorSummary) _holidayZoom = false;
+            _holidayFocus = null;
             float badgeOffset = _badgeCatalog && _shopTab == 3 && _shopBadgeSubTab == _catalogPage
                 ? _badgeCatalog.anchoredPosition.y : 0f;
             _badgeCatalog = null;
@@ -4119,36 +4122,194 @@ namespace HowToVibeCoder.UI
             return LocalizationDB.T("УСТАНОВЛЕНО", "INSTALLED", "已安装");
         }
 
-        private void BuildShopBadgesAndConsumablesTab(GameStateManager game, Color32 paper, Color32 selectedPaper, float badgeOffset)
-        {
-            var prog = WeaponProgressionState.EnsureInstance();
-            var passive = game.GetActivePassiveStats();
+        private readonly FrogHoliday _holiday = new FrogHoliday();
+        private bool _holidayZoom, _decorSummary;
+        private Button _holidayFocus;
+        private Vector2 _holidayPointer;
+        private float _holidayPressUntil;
+        private bool _knocked;
 
-            // Sub-tab buttons on top-right: Badges / Consumables / KPI-Pact / Hub Decor
-            string[] subLabels =
+        // A new button can appear directly under the second release of a double click.
+        // Leave keyboard input, distinct choices and two deliberate knocks responsive.
+        private bool AcceptHolidayClick(bool knock = false)
+        {
+#if ENABLE_INPUT_SYSTEM
+            if (UnityEngine.InputSystem.Mouse.current?.leftButton.wasReleasedThisFrame != true) return true;
+#else
+            if (!UnityEngine.Input.GetMouseButtonUp(0)) return true;
+#endif
+            Vector2 point = GameInput.MousePosition;
+            if (Time.unscaledTime < _holidayPressUntil && (point - _holidayPointer).sqrMagnitude <= 144f &&
+                !(knock && _knocked)) return false;
+            _holidayPointer = point;
+            _holidayPressUntil = Time.unscaledTime + .3f;
+            _knocked = knock;
+            return true;
+        }
+
+        private void RefreshHoliday()
+        {
+            RebuildShopEntries();
+            if (_holidayFocus && _holidayFocus.IsInteractable()) _holidayFocus.Select();
+        }
+
+        private bool ExitHolidayZoom()
+        {
+            if (!_holidayZoom || _shopTab != 3 || _shopBadgeSubTab != 3 || _decorSummary) return false;
+            _holidayZoom = false;
+            RefreshHoliday();
+            return true;
+        }
+
+        private bool HolidayVisible(GameObject panel, GameStateManager game) =>
+            panel && panel.activeInHierarchy && game && game.CurrentScreen == GameScreen.Shop && _shopTab == 3;
+
+        private void OpenHoliday(GameObject panel, GameStateManager game)
+        {
+            if (!HolidayVisible(panel, game) || !AcceptHolidayClick()) return;
+            _shopBadgeSubTab = 3;
+            _decorSummary = _holidayZoom = false;
+            RefreshHoliday();
+        }
+
+        private void BuildHoliday(GameObject panel, GameStateManager game, Texture2D picture)
+        {
+            int page = _holiday.Page(game);
+            int revision = _holiday.Revision;
+            var root = panel.transform;
+            bool Current(bool knock = false) => HolidayVisible(panel, game) && _shopBadgeSubTab == 3 &&
+                !_decorSummary && revision == _holiday.Revision && AcceptHolidayClick(knock);
+            void Zoom()
             {
-                LocalizationDB.FormatT("БЕЙДЖИ ({0}/{1})", "BADGES ({0}/{1})", prog.EquippedBadgeIds.Count, WeaponProgressionState.MaxEquippedBadges),
-                LocalizationDB.T("РАСХОДНИКИ", "CONSUMABLES", "消耗品"),
-                LocalizationDB.FormatT("KPI ({0})", "KPI ({0})", prog.ActiveKpiPacts.Count),
-                LocalizationDB.T("ДЕКОР ХАБА", "HUB DECOR", "大厅装饰")
-            };
-            for (int i = 0; i < subLabels.Length; i++)
-            {
-                int sub = i;
-                bool active = sub == _shopBadgeSubTab;
-                CreateIndieStickerButton(_shopListRoot, "BadgeSubTab_" + i, subLabels[i],
-                    active ? "indie_btn_amber.png" : "indie_btn_cream.png",
-                    new Vector4(28, 36, 32, 28), IndieInk,
-                    new Vector2(998f + i * 156f, -10f), new Vector2(148f, 52f),
-                    () => { _shopBadgeSubTab = sub; RebuildShopEntries(); },
-                    fontSize: 13, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                if (!Current()) return;
+                _holidayZoom = !_holidayZoom;
+                RefreshHoliday();
             }
 
-            // LEFT SUMMARY CARD
-            var summary = CreateBox(_shopListRoot, "BuildSummaryCard", new Vector2(36f, -12f), new Vector2(880f, 692f),
-                Vector2.up, Vector2.up, Vector2.up, new Color32(22, 16, 15, 232));
-            TicketEdge.Cut(summary, IndieInk, 19f, 2f);
+            // This sheet never spends cash or changes ownership. Keep the 777 and
+            // clear-all controls on the original sheet, not behind story buttons.
+            _shopSpinStatus = null;
+            CreateIndieText(root, "HolidayTitle", _holiday.Title, 27, IndieCream,
+                new Vector2(26f, -16f), new Vector2(428f, 50f), TextAnchor.MiddleLeft);
+            string counter = _holiday.Knocks > 0 ? LocalizationDB.T("БОНУС", "BONUS", "彩蛋") : $"{page + 1} / 6";
+            CreateIndieText(root, "HolidayPage", counter, 20, IndieAmber,
+                new Vector2(458f, -16f), new Vector2(112f, 50f), TextAnchor.MiddleRight);
+            CreateIndieStickerButton(root, "ShowBuildSummary",
+                LocalizationDB.T("СВОДКА И 777", "STATS & 777", "统计与777"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(602f, -16f), new Vector2(254f, 52f), () =>
+                {
+                    if (!Current()) return;
+                    _decorSummary = true;
+                    _holidayZoom = false;
+                    RefreshHoliday();
+                }, fontSize: 16, align: TextAnchor.MiddleCenter);
 
+            var frame = CreateBox(root, "HolidayPrint", new Vector2(24f, -80f),
+                _holidayZoom ? new Vector2(832f, 475f) : new Vector2(592f, 340f),
+                Vector2.up, Vector2.up, Vector2.up, IndieCream);
+            var art = new GameObject("HolidayScene");
+            art.transform.SetParent(frame.transform, false);
+            var image = art.AddComponent<RawImage>();
+            image.texture = picture;
+            image.raycastTarget = false;
+            StretchFull(image.rectTransform, 8f);
+            var photo = frame.AddComponent<Button>();
+            photo.transition = Selectable.Transition.None;
+            photo.onClick.AddListener(() => Zoom());
+
+            if (_holidayZoom)
+            {
+                CreateIndieText(root, "HolidayCaption", _holiday.Question(page), 21, IndieCream,
+                    new Vector2(26f, -576f), new Vector2(568f, 86f), TextAnchor.MiddleLeft);
+                _holidayFocus = CreateIndieStickerButton(root, "HolidayBack",
+                    LocalizationDB.T("К КОМИКСУ", "BACK TO COMIC", "返回漫画"),
+                    "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                    new Vector2(606f, -588f), new Vector2(250f, 66f), Zoom,
+                    fontSize: 18, align: TextAnchor.MiddleCenter);
+                return;
+            }
+
+            var lines = _holiday.Lines(page);
+            for (int i = 0; i < 2; ++i)
+            {
+                float y = -80f - i * 174f;
+                bool first = i == 0;
+                CreateIndieText(root, "HolidaySpeaker" + i, lines.Speaker(first), 17,
+                    first == lines.PetrovichFirst ? IndieAmber : new Color32(140, 235, 199, 255),
+                    new Vector2(636f, y), new Vector2(220f, 32f), TextAnchor.MiddleLeft);
+                var quote = CreateIndieText(root, "HolidayLine" + i, first ? lines.First : lines.Second,
+                    23, IndieCream, new Vector2(636f, y - 36f), new Vector2(220f, 130f),
+                    TextAnchor.UpperLeft, heavy: false);
+                FitLabelWithinCell(quote, 18);
+            }
+
+            CreateIndieText(root, "HolidayQuestion", _holiday.Question(page), 22, IndieCream,
+                new Vector2(24f, -430f), new Vector2(832f, 62f), TextAnchor.MiddleLeft);
+            if (page != 5)
+            {
+                for (int i = 0; i < HubDecorProgression.Catalog.Length; ++i)
+                {
+                    HubDecorId id = HubDecorProgression.Catalog[i].Id;
+                    bool used = FrogHoliday.Used(page, id);
+                    var answer = CreateIndieStickerButton(root, "HolidayPick" + (int)id, FrogHoliday.Item(id),
+                        used ? "indie_btn_ink.png" : "indie_btn_amber.png",
+                        new Vector4(28, 36, 32, 28), used ? IndieEmerald : IndieInk,
+                        new Vector2(24f + i * 168f, -500f), new Vector2(160f, 70f), () =>
+                        {
+                            if (Current() && _holiday.Choose(game, revision, id)) RefreshHoliday();
+                        }, fontSize: 18, align: TextAnchor.MiddleCenter);
+                    answer.interactable = !used;
+                    if (!used && !_holidayFocus) _holidayFocus = answer;
+                }
+            }
+            else if (_holiday.Knocks < 2)
+            {
+                _holidayFocus = CreateIndieStickerButton(root, "HolidayKnock", _holiday.Notice, "indie_btn_green.png",
+                    new Vector4(28, 36, 32, 28), IndieInk, new Vector2(24f, -500f), new Vector2(832f, 70f), () =>
+                    {
+                        if (Current(knock: true) && _holiday.Knock(game, revision)) RefreshHoliday();
+                    }, fontSize: 18, align: TextAnchor.MiddleCenter);
+            }
+            else
+            {
+                var slip = CreateBox(root, "HolidayNotice", new Vector2(24f, -500f), new Vector2(832f, 70f),
+                    Vector2.up, Vector2.up, Vector2.up, new Color32(27, 74, 63, 255));
+                slip.GetComponent<Image>().raycastTarget = false;
+                TicketEdge.Cut(slip, new Color32(117, 230, 177, 255), 12f, 2f);
+                CreateIndieText(slip.transform, "HolidayDuty", _holiday.Notice, 21, IndieCream,
+                    new Vector2(18f, -4f), new Vector2(796f, 62f), TextAnchor.MiddleCenter, heavy: false);
+            }
+            if (page == 5 || _holiday.Replaying)
+            {
+                string repeat = _holiday.Replaying || _holiday.Knocks > 0
+                    ? LocalizationDB.T("К ОТКРЫТКЕ", "VIEW POSTCARD", "查看明信片")
+                    : LocalizationDB.T("ЕЩЁ РАЗ", "PLAY AGAIN", "再玩一次");
+                var replay = CreateIndieStickerButton(root, "HolidayReplay", repeat, "indie_btn_cream.png",
+                    new Vector4(28, 36, 32, 28), IndieInk, new Vector2(24f, -596f), new Vector2(268f, 64f), () =>
+                    {
+                        if (Current() && _holiday.ToggleReplay(game, revision)) RefreshHoliday();
+                    }, fontSize: 17, align: TextAnchor.MiddleCenter);
+                if (!_holidayFocus) _holidayFocus = replay;
+            }
+            else
+                CreateIndieText(root, "HolidayFree",
+                    LocalizationDB.T("Выбор в комиксе бесплатный. Магазин справа.", "Free choices here. Shop on the right.",
+                        "漫画选项全部免费。右侧为商店。"),
+                    19, new Color32(236, 206, 160, 255), new Vector2(26f, -592f), new Vector2(544f, 72f),
+                    TextAnchor.MiddleLeft, heavy: false);
+
+            string view = page == 5 && _holiday.Knocks == 0
+                ? LocalizationDB.T("ОТКРЫТКА", "POSTCARD", "明信片")
+                : LocalizationDB.T("УВЕЛИЧИТЬ", "ENLARGE", "放大");
+            CreateIndieStickerButton(root, "HolidayZoom", view,
+                page == 5 ? "indie_btn_amber.png" : "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(604f, -596f), new Vector2(252f, 64f), Zoom, fontSize: 17, align: TextAnchor.MiddleCenter);
+        }
+
+        private void BuildShopSummary(GameObject summary, GameStateManager game, WeaponProgressionState prog, bool offerStory)
+        {
+            var passive = game.GetActivePassiveStats();
             CreateIndieText(summary.transform, "SumTitle",
                 LocalizationDB.T("СВОДКА БИЛДА И ШРЕДЕРА", "BUILD & SHREDDER SUMMARY", "配装与粉碎统计"),
                 26, IndieCream, new Vector2(24f, -22f), new Vector2(832f, 40f), TextAnchor.MiddleLeft, heavy: true);
@@ -4188,7 +4349,6 @@ namespace HowToVibeCoder.UI
                 passive.GoldenSkinsEligible ? LocalizationDB.T("ДА", "YES", "是") : LocalizationDB.T("НЕТ", "NO", "否"));
             SummaryRow(7, LocalizationDB.T("Купоны автомата 777", "777 slot coupons", "777 兑换券"), game.SlotCoupons.ToString());
 
-            RememberSpinPrice(game);
             _shopSpinStatus = CreateIndieText(summary.transform, "SpinStatus", SpinTerms(game), 18,
                 new Color32(255, 226, 177, 255), new Vector2(464f, -536f), new Vector2(386f, 56f),
                 TextAnchor.MiddleLeft, heavy: false);
@@ -4214,6 +4374,61 @@ namespace HowToVibeCoder.UI
                         prog.ClearAllKpiPacts();
                         RebuildShopEntries();
                     }, fontSize: 17, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            }
+
+            if (offerStory && FrogHoliday.Enabled)
+            {
+                _holidayFocus = CreateIndieStickerButton(summary.transform, "OpenHoliday",
+                    LocalizationDB.T("КОМИКС: ОТПУСК ЖАБЫЧА", "COMIC: FROG ON LEAVE", "漫画：小蛙休假记"),
+                    "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                    new Vector2(464f, -606f), new Vector2(390f, 56f),
+                    () => OpenHoliday(summary, game), fontSize: 16, align: TextAnchor.MiddleCenter);
+            }
+        }
+
+        private void BuildShopBadgesAndConsumablesTab(GameStateManager game, Color32 paper, Color32 selectedPaper, float badgeOffset)
+        {
+            var prog = WeaponProgressionState.EnsureInstance();
+
+            // Sub-tab buttons on top-right: Badges / Consumables / KPI-Pact / Hub Decor
+            string[] subLabels =
+            {
+                LocalizationDB.FormatT("БЕЙДЖИ ({0}/{1})", "BADGES ({0}/{1})", prog.EquippedBadgeIds.Count, WeaponProgressionState.MaxEquippedBadges),
+                LocalizationDB.T("РАСХОДНИКИ", "CONSUMABLES", "消耗品"),
+                LocalizationDB.FormatT("KPI ({0})", "KPI ({0})", prog.ActiveKpiPacts.Count),
+                LocalizationDB.T("ДЕКОР ХАБА", "HUB DECOR", "大厅装饰")
+            };
+            for (int i = 0; i < subLabels.Length; i++)
+            {
+                int sub = i;
+                bool active = sub == _shopBadgeSubTab;
+                CreateIndieStickerButton(_shopListRoot, "BadgeSubTab_" + i, subLabels[i],
+                    active ? "indie_btn_amber.png" : "indie_btn_cream.png",
+                    new Vector4(28, 36, 32, 28), IndieInk,
+                    new Vector2(998f + i * 156f, -10f), new Vector2(148f, 52f),
+                    () =>
+                    {
+                        _shopBadgeSubTab = sub;
+                        if (sub == 3 && !_decorSummary && FrogHoliday.Enabled) RefreshHoliday();
+                        else RebuildShopEntries();
+                    },
+                    fontSize: 13, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            }
+
+            // LEFT SUMMARY CARD
+            var summary = CreateBox(_shopListRoot, "BuildSummaryCard", new Vector2(36f, -12f), new Vector2(880f, 692f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(22, 16, 15, 232));
+            TicketEdge.Cut(summary, IndieInk, 19f, 2f);
+
+            RememberSpinPrice(game);
+            bool holiday = _shopBadgeSubTab == 3 && FrogHoliday.Enabled && !_decorSummary;
+            var picture = holiday ? Resources.Load<Texture2D>("ShiftComic/leave_" + _holiday.Picture(game)) : null;
+            if (picture)
+                BuildHoliday(summary, game, picture);
+            else
+            {
+                _holidayZoom = false;
+                BuildShopSummary(summary, game, prog, !holiday);
             }
 
             // RIGHT SCROLL TRAY
