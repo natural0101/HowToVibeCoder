@@ -1407,6 +1407,9 @@ namespace HowToVibeCoder.Coop
                                     gsm.HasHostWorld = true;
                                     Narrative.MeetingMinutes.ReceivedWorld(gsm);
                                     Narrative.FactoryShare.ReceivedCopy(gsm, false);
+                                    // Legacy balance-only messages cannot certify a new ending.
+                                    if (gsm.CurrentFloor == 1 && gsm.Verdict == AgentVerdict.Pending &&
+                                        (gsm.BossDefeated || gsm.BossEscapedPursuit)) gsm.SharedLiftAct = true;
                                     gsm.Cash = pkt.cash;
                                     gsm.SeatedCodersCount = pkt.seated;
                                 }

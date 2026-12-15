@@ -93,7 +93,7 @@ namespace HowToVibeCoder.Entities
                 var game = GameStateManager.Instance;
                 var player = PlayerFPSController.Instance;
                 return game && game.CurrentFloor == 1 && game.Verdict == AgentVerdict.Pending &&
-                    player && player.isActiveAndEnabled && !player.IsDowned;
+                    !GameSaveSystem.HostOwnsCheckpoint && player && player.isActiveAndEnabled && !player.IsDowned;
             }
         }
 
@@ -227,10 +227,23 @@ namespace HowToVibeCoder.Entities
             }
             EnsureVisuals();
 
-            if (State == ElevatorBossState.Inactive && BossVisualRoot != null)
-            {
+            if (State is ElevatorBossState.Defeated or ElevatorBossState.EscapedPursuit)
+                EndSharedEncounter(false);
+            else if (State == ElevatorBossState.Inactive && BossVisualRoot != null)
                 BossVisualRoot.SetActive(false);
+        }
+
+        internal void EndSharedEncounter(bool changed)
+        {
+            if (changed)
+            {
+                ClearEncounterAttacks();
+                StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
             }
+            if (BossVisualRoot && BossVisualRoot.activeSelf) BossVisualRoot.SetActive(false);
+            if (EnergyShieldMesh && EnergyShieldMesh.activeSelf) EnergyShieldMesh.SetActive(false);
+            HudOpacity = 0f;
+            SyncHitbox();
         }
 
         private void CacheDoorsIfNeeded()
@@ -1588,7 +1601,9 @@ namespace HowToVibeCoder.Entities
                 BossVisualRoot.SetActive(false);
             }
 
-            if (StateTimer <= 0f)
+            // The final state will arrive from the host, or be completed
+            // locally if leadership changes before the host's decision.
+            if (StateTimer <= 0f && !GameSaveSystem.HostOwnsCheckpoint)
             {
                 State = ElevatorBossState.Defeated;
                 var gsm = GameStateManager.Instance;
@@ -1819,7 +1834,7 @@ namespace HowToVibeCoder.Entities
         public void TriggerCleverElevatorEscape()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null) return;
+            if (gsm == null || !gsm.CheckLiftAuthority()) return;
 
             if (CabinEscapeWindowOpen)
             {

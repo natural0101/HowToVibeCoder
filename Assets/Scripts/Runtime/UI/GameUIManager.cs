@@ -5315,16 +5315,25 @@ namespace HowToVibeCoder.UI
                 _dossierTitleText.text = pursuit
                     ? LocalizationDB.T("ЭКСТРЕННЫЙ ПРОРЫВ НА 2-Й ЭТАЖ", "EMERGENCY BREAKOUT TO FLOOR 2")
                     : LocalizationDB.T("АКТ УТИЛИЗАЦИИ ИИ-АГЕНТА", "AI AGENT DECOMMISSIONING ACT");
-            if (_dossierLeadText != null) _dossierLeadText.text = VerdictOutcome(pursuit);
+            bool shared = gsm && gsm.SharedLiftAct;
+            if (_dossierLeadText != null) _dossierLeadText.text = shared
+                ? LocalizationDB.T("Теперь ты ведущий. Выбери судьбу Агента.\nКасса общая, подпись без доплаты.",
+                    "You’re the host now. Decide the Agent’s fate.\nShared balance. No extra payout.",
+                    "现在你是房主。请决定特工的命运。\n余额共享，签字不会额外发钱。")
+                : VerdictOutcome(pursuit);
             if (_dossierOpt1Text != null) _dossierOpt1Text.text = LocalizationDB.Tr("Изолировать агента");
             if (_dossierOpt2Text != null) _dossierOpt2Text.text = LocalizationDB.Tr("Отпустить агента в сеть");
-            if (gsm && _dossierOpt1Payout) _dossierOpt1Payout.text = "+$" + gsm.QuoteBossVerdict(AgentVerdict.Contained);
-            if (gsm && _dossierOpt2Payout) _dossierOpt2Payout.text = "+$" + gsm.QuoteBossVerdict(AgentVerdict.Released);
+            if (gsm && _dossierOpt1Payout) _dossierOpt1Payout.text = shared ? "" : "+$" + gsm.QuoteBossVerdict(AgentVerdict.Contained);
+            if (gsm && _dossierOpt2Payout) _dossierOpt2Payout.text = shared ? "" : "+$" + gsm.QuoteBossVerdict(AgentVerdict.Released);
         }
 
         private void UpdateDossierHotkeys()
         {
-            if (_dossierTab != 0) return; // A verdict only belongs to the signed act.
+            var game = GameStateManager.Instance;
+            // Entering this page on a leadership change must not turn a
+            // key pressed in the office into a signature before its first draw.
+            if (!game || !game.CheckLiftAuthority() || _dossierTab != 0 || game.ScreenChangedFrame == Time.frameCount)
+                return;
             if (GameInput.GetKeyDown(KeyCode.Alpha1) || GameInput.GetKeyDown(KeyCode.Keypad1))
                 GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Contained);
             else if (GameInput.GetKeyDown(KeyCode.Alpha2) || GameInput.GetKeyDown(KeyCode.Keypad2))
@@ -6911,6 +6920,7 @@ namespace HowToVibeCoder.UI
         {
             if (!gsm || gsm.CurrentScreen != GameScreen.Victory ||
                 CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending) return false;
+            if (gsm.CurrentFloor == 1 && gsm.HasHostWorld && !gsm.CheckLiftAuthority()) return false;
             if (_victoryOfferSave == CanSaveReport(gsm)) return true;
             RefreshVictoryActions(gsm);
             return false;

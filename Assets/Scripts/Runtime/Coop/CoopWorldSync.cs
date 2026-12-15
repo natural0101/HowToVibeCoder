@@ -544,6 +544,8 @@ namespace HowToVibeCoder.Coop
 
             ApplyCoolerBitmask(snap.spilledCoolersMask);
             ApplyBossSnapshot(snap);
+            if (gameObject.scene.name == GameSaveSystem.SceneForFloor(1))
+                gsm.ReceiveLiftAct((ElevatorBossState)snap.bossState);
             ApplyCodersSnapshot(snap.coders, gsm);
             if (snap.farmTasks.present && Floor3Director.Instance) Floor3Director.Instance.ApplyTeamTasks(snap.farmTasks);
             if (snap.securityTasks.present && security) security.ApplyTeamTasks(snap.securityTasks, AppliedSnapshots == 0);
@@ -614,11 +616,20 @@ namespace HowToVibeCoder.Coop
             var boss = ElevatorBossController.Instance;
             if (boss == null) return;
 
+            bool changed = boss.State != (ElevatorBossState)snap.bossState;
             boss.State = (ElevatorBossState)snap.bossState;
             boss.Hp = snap.bossHp;
             boss.ShieldHp = snap.bossShield;
             boss.Phase = snap.bossPhase;
 
+            // EscapedPursuit still animates the doors. It must not bring the
+            // actor back in front of the passenger on the next snapshot.
+            if (boss.State is ElevatorBossState.Defeated or ElevatorBossState.EscapedPursuit)
+            {
+                _hasBossTarget = false;
+                boss.EndSharedEncounter(changed);
+                return;
+            }
             if (boss.IsActive)
             {
                 if (boss.BossVisualRoot != null && !boss.BossVisualRoot.activeSelf)

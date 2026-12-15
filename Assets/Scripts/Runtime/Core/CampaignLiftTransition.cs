@@ -493,6 +493,11 @@ namespace HowToVibeCoder.Core
             Cleanup();
             Destroy(gameObject);
             bool atDeparture = SceneManager.GetActiveScene().name == _departureScene;
+            var game = GameStateManager.Instance;
+            // A returning team can be looking at a different screen after
+            // host migration. Rebind the cursor after Cleanup restored the old lock.
+            if (atDeparture && game && game.CurrentFloor == 1 && game.HasHostWorld && !GameSaveSystem.IsLoadPending)
+                game.SetScreen(game.CurrentScreen, true);
             GameStateManager.Instance?.RequestBanner(atDeparture
                 ? LocalizationDB.T("Поездка отменена. Смена осталась на этаже отправления.",
                     "Journey cancelled. Your shift remains on the departure floor.", "行程已取消。班次仍在出发楼层。")

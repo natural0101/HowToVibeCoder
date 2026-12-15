@@ -339,9 +339,10 @@ namespace HowToVibeCoder.Entities
             {
                 var boss = ElevatorBossController.Instance;
                 var player = Player.PlayerFPSController.Instance;
+                if (GameSaveSystem.HostOwnsCheckpoint || CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending)
+                    return false;
                 if (gsm.IsFloor2Unlocked && gsm.Verdict != AgentVerdict.Pending)
-                    return player && InsideNorthCabin(player.transform.position) &&
-                        !CampaignLiftTransition.IsActive && !GameSaveSystem.IsTravelPending;
+                    return player && InsideNorthCabin(player.transform.position);
                 return gsm.Verdict == AgentVerdict.Pending && boss && player &&
                     (boss.IsDefeated || boss.CabinEscapeWindowOpen) && InsideNorthCabin(player.transform.position);
             }

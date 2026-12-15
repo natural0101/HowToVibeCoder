@@ -98,7 +98,7 @@ namespace HowToVibeCoder.Core
         internal static string DisconnectedHint => LocalizationDB.T(
             "Связь с ведущим потеряна. Подключись снова или загрузи личную смену из меню.",
             "Host disconnected. Rejoin or load your own shift from the menu.",
-            "房主已断开连接。请重新加入或从菜单加载自己的存档。");
+            "房主已断开。请重连或从菜单载入个人存档。");
 
         internal static bool HostOwnsCheckpoint => DetachedGuest ||
             (LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest) ||
@@ -540,24 +540,30 @@ namespace HowToVibeCoder.Core
             gsm.CurrentFloor = Mathf.Max(1, data.CurrentFloor);
             // The report and wallet must refer to the same shift. A team
             // balance accepted before scene Start supersedes the lift snapshot.
-            if (!receivedWorld || gsm.CurrentFloor is not (2 or 3)) gsm.Cash = Mathf.Max(0, data.Cash);
+            if (!receivedWorld || gsm.CurrentFloor is not (1 or 2 or 3)) gsm.Cash = Mathf.Max(0, data.Cash);
             // Scene Start grants the tools required by this department (net, then soldering iron).
             gsm.OwnedWeaponsMask |= data.OwnedWeaponsMask;
             gsm.OwnedUpgradesMask = data.UpgradesMask;
             CopyArray(data.WeaponSkinMasks, gsm.WeaponSkinMasks);
             CopyArray(data.EquippedWeaponSkins, gsm.EquippedWeaponSkins);
-            gsm.HasElevatorKeycard = data.HasElevatorKeycard;
+            bool liveLift = gsm.CurrentFloor == 1 && gsm.ReceivedLiftWorld;
+            if (!liveLift) gsm.HasElevatorKeycard = data.HasElevatorKeycard;
             gsm.HasGuruAccessChip = data.HasGuruAccessChip;
             gsm.SlotCoupons = Mathf.Max(0, data.SlotCoupons);
-            gsm.ElevatorRepaired = data.ElevatorRepaired && (modern || data.IsFloor2Unlocked);
+            if (!liveLift) gsm.ElevatorRepaired = data.ElevatorRepaired && (modern || data.IsFloor2Unlocked);
             gsm.MetVeronika = data.MetVeronika;
             gsm.TriedLobbyLift = data.TriedLobbyLift;
-            gsm.IsFloor2Unlocked = data.IsFloor2Unlocked;
-            gsm.BossDefeated = data.BossDefeated || (!modern && data.IsFloor2Unlocked);
-            gsm.BossEscapedPursuit = data.BossEscapedPursuit;
-            gsm.Verdict = (AgentVerdict)Mathf.Clamp(data.Verdict, 0, 2);
-            gsm.VerdictPayout = gsm.Verdict != AgentVerdict.Pending && data.VerdictPayout >= 0
-                ? data.VerdictPayout : (int?)null;
+            // On an aborted guest ride an accepted world can beat scene Start.
+            // Never mix its wallet with a verdict from the departure checkpoint.
+            if (!liveLift)
+            {
+                gsm.IsFloor2Unlocked = data.IsFloor2Unlocked;
+                gsm.BossDefeated = data.BossDefeated || (!modern && data.IsFloor2Unlocked);
+                gsm.BossEscapedPursuit = data.BossEscapedPursuit;
+                gsm.Verdict = (AgentVerdict)Mathf.Clamp(data.Verdict, 0, 2);
+                gsm.VerdictPayout = gsm.Verdict != AgentVerdict.Pending && data.VerdictPayout >= 0
+                    ? data.VerdictPayout : (int?)null;
+            }
             gsm.TotalCodersSoldToHr = Mathf.Max(0, data.TotalCodersSoldToHr);
             gsm.PriorDeskPlacements = Mathf.Max(0, data.PriorDeskPlacements);
             gsm.SeatedCodersCount = Mathf.Max(0, data.SeatedCodersCount);
@@ -591,7 +597,9 @@ namespace HowToVibeCoder.Core
             // Resolve workers and intern routes against restored desks, not their initial scene poses.
             if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders, data.Floor1Arrivals);
             if (data.Stations == null) RestoreLegacySeats(stations, gsm.SeatedCodersCount);
-            if (ElevatorBossController.Instance) ElevatorBossController.Instance.RestoreState(data.Boss);
+            if (!liveLift && ElevatorBossController.Instance) ElevatorBossController.Instance.RestoreState(data.Boss);
+            if (gsm.CurrentFloor == 1 && !liveLift && guestArrival && gsm.Verdict == AgentVerdict.Pending &&
+                (gsm.BossDefeated || gsm.BossEscapedPursuit)) gsm.SharedLiftAct = true;
             if (Floor2Director.Instance)
             {
                 // Older saves can carry only the top-level pickup flag. Restore the
@@ -656,7 +664,8 @@ namespace HowToVibeCoder.Core
                 : gsm.CurrentFloor > 1 ? GameScreen.Playing : gsm.IsFloor2Unlocked && (gsm.Verdict != AgentVerdict.Pending || !modern)
                 ? GameScreen.Victory : (gsm.BossDefeated || gsm.BossEscapedPursuit ? GameScreen.EscapeDossier : GameScreen.Playing);
             gsm.SetScreen(screen, true);
-            bool bossActive = (ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive) ||
+            bool bossActive = (ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive &&
+                ElevatorBossController.Instance.State != ElevatorBossState.EscapedPursuit) ||
                 (Floor2Director.Instance && Floor2Director.Instance.BossActive) ||
                 (gsm.CurrentFloor >= 3 && CampaignHud.Source != null && CampaignHud.Source.BossActive);
             StudioAudioSystem.Instance?.PlayMusic(bossActive

@@ -779,7 +779,19 @@ namespace HowToVibeCoder.Core
         {
             // Start waits a frame for scene actors before restoring a checkpoint.
             // Never run the economy against the destination's temporary empty wallet.
+            if (CurrentFloor == 1 && (_withdrawLiftAct || CurrentScreen == GameScreen.EscapeDossier ||
+                (HasHostWorld && CurrentScreen == GameScreen.Victory)))
+                CheckLiftAuthority();
             if (CurrentScreen != GameScreen.Playing || GameSaveSystem.IsLoadPending) return;
+            // The same guest may be promoted twice without another world packet.
+            // Reopen a deferred signed receipt, never a second signature prompt.
+            if (CurrentFloor == 1 && HasStartedShift && (HasHostWorld || _deferredLiftAct) &&
+                (Verdict == AgentVerdict.Pending ? BossDefeated || BossEscapedPursuit : _deferredLiftAct && IsFloor2Unlocked) &&
+                CheckLiftAuthority())
+            {
+                SetScreen(Verdict == AgentVerdict.Pending ? GameScreen.EscapeDossier : GameScreen.Victory);
+                return;
+            }
 
             float dt = Time.deltaTime;
             ShiftTimer += dt;
@@ -1234,6 +1246,13 @@ namespace HowToVibeCoder.Core
             if (next == GameScreen.Victory && CurrentFloor == 1 && Verdict == AgentVerdict.Pending &&
                 (BossDefeated || BossEscapedPursuit))
                 next = GameScreen.EscapeDossier;
+            if (CurrentFloor == 1 && (next == GameScreen.EscapeDossier || (next == GameScreen.Victory && HasHostWorld)) &&
+                GameSaveSystem.HostOwnsCheckpoint)
+            {
+                _deferredLiftAct = true;
+                next = GameScreen.Playing;
+            }
+            if (next is GameScreen.Victory or GameScreen.EscapeDossier) _deferredLiftAct = false;
             if (!force && CurrentScreen == next) return;
             Offers.Clear();
             if (CurrentScreen != next) PreviousScreen = CurrentScreen;
@@ -1503,6 +1522,53 @@ namespace HowToVibeCoder.Core
             OnOnboardingChanged?.Invoke(step);
         }
 
+        // A world message carries the ending and wallet, but no signed decision
+        // or receipt. Preserve the shared cash and let a successor choose the
+        // outcome without paying a second time. No change to network or save DTOs.
+        internal bool SharedLiftAct { get; set; }
+        internal bool ReceivedLiftWorld { get; private set; }
+        private bool _withdrawLiftAct, _deferredLiftAct;
+
+        internal void ReceiveLiftAct(ElevatorBossState state)
+        {
+            if (CurrentFloor != 1) return;
+            bool waiting = SharedLiftAct;
+            ReceivedLiftWorld = true;
+            BossDefeated = state == ElevatorBossState.Defeated;
+            BossEscapedPursuit = state == ElevatorBossState.EscapedPursuit;
+            SharedLiftAct = BossDefeated || BossEscapedPursuit;
+            IsFloor2Unlocked = BossEscapedPursuit;
+            Verdict = AgentVerdict.Pending;
+            VerdictPayout = null;
+            ReportNeedsSave = false;
+            if (CurrentScreen is GameScreen.Victory or GameScreen.EscapeDossier) _withdrawLiftAct = true;
+            if (!waiting && SharedLiftAct && CurrentScreen == GameScreen.Playing)
+                QueueBanner(HostLiftHint, 4f);
+        }
+
+        private string HostLiftHint => GameSaveSystem.DetachedGuest
+            ? GameSaveSystem.DisconnectedHint
+            : Verdict != AgentVerdict.Pending
+            ? LocalizationDB.T("Акт подписан. Дождись ведущего у лифта.",
+                "Report signed. Wait for the host at the lift.", "报告已签署。请在电梯旁等房主。")
+            : LocalizationDB.T("Акт подписывает ведущий. Поедете вместе.",
+                "The host signs the report. You ride together.", "由房主签署报告。大家一起乘电梯。");
+
+        internal bool CheckLiftAuthority()
+        {
+            if (CurrentFloor != 1 || CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending) return false;
+            bool guest = GameSaveSystem.HostOwnsCheckpoint;
+            if (!guest && !_withdrawLiftAct) return true;
+            _withdrawLiftAct = false;
+            if (CurrentScreen is GameScreen.EscapeDossier or GameScreen.Victory)
+            {
+                _deferredLiftAct = true;
+                SetScreen(GameScreen.Playing);
+                if (guest) RequestBanner(HostLiftHint, 4f);
+            }
+            return false;
+        }
+
         private (int reward, int credit) VerdictPayment(AgentVerdict verdict)
         {
             int basis = verdict == AgentVerdict.Contained ? 1500 : verdict == AgentVerdict.Released ? 900 : 0;
@@ -1510,11 +1576,12 @@ namespace HowToVibeCoder.Core
             return (reward, AddClamped(Cash, reward) - Cash);
         }
 
-        public int QuoteBossVerdict(AgentVerdict verdict) => VerdictPayment(verdict).credit;
+        public int QuoteBossVerdict(AgentVerdict verdict) =>
+            SharedLiftAct || GameSaveSystem.HostOwnsCheckpoint ? 0 : VerdictPayment(verdict).credit;
 
         public void ApplyBossVerdict(AgentVerdict verdict)
         {
-            if (CurrentFloor != 1 || (verdict != AgentVerdict.Contained && verdict != AgentVerdict.Released)) return;
+            if ((verdict != AgentVerdict.Contained && verdict != AgentVerdict.Released) || !CheckLiftAuthority()) return;
             if (Verdict != AgentVerdict.Pending)
             {
                 IsFloor2Unlocked = true;
@@ -1526,6 +1593,14 @@ namespace HowToVibeCoder.Core
             IsFloor2Unlocked = true;
             bool contained = verdict == AgentVerdict.Contained;
             if (!contained) SecurityLevel = 0f;
+            if (SharedLiftAct)
+            {
+                LastCashGainAmount = 0;
+                VerdictPayout = null;
+                ReportNeedsSave = false;
+                SetScreen(GameScreen.Victory);
+                return;
+            }
             // AddCash can synchronously pay a contract too. Capture just this line before dispatch.
             var payment = VerdictPayment(verdict);
             VerdictPayout = payment.credit;
@@ -1595,6 +1670,7 @@ namespace HowToVibeCoder.Core
         public string GetCurrentObjectiveText()
         {
             if (CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? string.Empty;
+            if ((BossDefeated || BossEscapedPursuit) && GameSaveSystem.HostOwnsCheckpoint) return HostLiftHint;
             if (IsFloor2Unlocked && Verdict != AgentVerdict.Pending)
                 return LocalizationDB.T("Садись в северный лифт. На втором этаже найди Алису.", "Take the north lift. Find Alice on Floor 2.", "乘北侧电梯上二楼，找到爱丽丝。");
             if (BossDefeated || BossEscapedPursuit)
