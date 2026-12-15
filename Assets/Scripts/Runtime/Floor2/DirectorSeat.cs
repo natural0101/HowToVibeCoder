@@ -1,0 +1,157 @@
+using HowToVibeCoder.Core;
+using UnityEngine;
+
+namespace HowToVibeCoder.Floor2
+{
+    // Suspension travel belongs to the chair and its occupant only. In
+    // particular the boss pivot, targeting camera and three wings stay put.
+    internal sealed class DirectorSeat
+    {
+        private const float Deck = .015f;
+        private const float Landed = Deck - .0405f;
+        private const float TravelTime = .29f;
+        private readonly Transform root;
+        private readonly Transform[] parts;
+        private readonly Vector3[] anchors;
+        private float start, clock, drop;
+
+        internal static DirectorSeat Mount(Transform visual)
+        {
+            if (!visual) return null;
+            var seat = visual.Find("f2_hover_chair");
+            var body = visual.Find("f2_boss_max_torso");
+            var lamp = visual.Find("f2_ring_light");
+            if (!seat || !body || !lamp) return null;
+            return new DirectorSeat(visual, seat, body, lamp);
+        }
+
+        private DirectorSeat(Transform visual, Transform chair, Transform body, Transform lamp)
+        {
+            root = visual;
+            var frame = new GameObject("Director carriage").transform;
+            frame.SetParent(root, false);
+            frame.gameObject.layer = root.gameObject.layer;
+            var keep = frame.gameObject.AddComponent<ProfileResources>();
+            Material Finish(string label, byte r, byte g, byte b, float metal, float smooth)
+            {
+                var m = keep.Own(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = label });
+                m.SetColor("_BaseColor", new Color32(r, g, b, 255));
+                m.SetFloat("_Metallic", metal);
+                m.SetFloat("_Smoothness", smooth);
+                return m;
+            }
+            var wool = Finish("Charcoal serge", 43, 45, 50, .04f, .29f);
+            var leather = Finish("Burnished calf", 28, 27, 24, .12f, .66f);
+            var rubber = Finish("Crepe sole", 19, 20, 20, .04f, .31f);
+            var alloy = Finish("Desk rail", 126, 128, 122, .67f, .49f);
+            var bronze = Finish("Cast bronze", 189, 146, 86, .68f, .53f);
+            var steel = Finish("Graphite carriage", 49, 56, 54, .52f, .4f);
+            var p = new ArchitecturalProfiles();
+            new SeatedSuit().Tailor(frame, p, wool, leather, rubber, alloy, bronze);
+            var flat = Quaternion.Euler(90, 0, 0);
+
+            // The ring light keeps its original stand. Its three feet land
+            // on a cantilevered writing shelf, well clear of both knees.
+            lamp.localPosition += Vector3.up * .136f;
+            p.Panel(steel, new(0, 1.019f, .398f), new(.616f, .354f, .029f), .047f, .006f, flat);
+            p.Panel(leather, new(0, 1.0348f, .398f), new(.584f, .327f, .004f), .036f, .001f, flat);
+            p.Panel(bronze, new(0, 1.017f, .574f), new(.476f, .005f, .005f), .002f, .001f);
+            // The footboard bridges the drive ring, not the room floor.
+            p.Panel(steel, new(0, .292f, .443f), new(.539f, .339f, .019f), .043f, .004f, flat);
+            p.Panel(rubber, new(0, .303f, .443f), new(.521f, .324f, .006f), .038f, .002f, flat);
+            p.Panel(bronze, new(0, .292f, .611f), new(.417f, .004f, .005f), .0018f, .001f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                float x = side * .291f;
+                p.Rod(steel, new(x, .685f, .267f), new(x, 1.012f, .267f), .014f);
+                p.Rod(bronze, new(x, .706f, .267f), new(x, .728f, .267f), .023f);
+                p.Rod(alloy, new(x, .892f, .267f), new(x, 1.005f, .267f), .017f);
+                p.Rod(steel, new(x, .936f, .267f), new(x, 1.014f, .419f), .008f);
+                float support = side * .181f;
+                p.Rod(alloy, new(support, .595f, .237f), new(support, .297f, .297f), .016f);
+                p.Rod(steel, new(support, .586f, .221f), new(support, .586f, .263f), .031f);
+            }
+            p.Install(frame, "Folding table and footboard");
+            ClearFingers(chair, keep);
+            parts = new[] { chair, body, lamp, frame };
+            anchors = System.Array.ConvertAll(parts, part => part.localPosition);
+        }
+
+        // Ease the inner lips of the two pads away from the little fingers.
+        // Leave the central metal supports and imported model untouched.
+        private static void ClearFingers(Transform chair, ProfileResources keep)
+        {
+            if (!chair.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh ||
+                !filter.sharedMesh.isReadable || !chair.TryGetComponent<MeshRenderer>(out var surface)) return;
+            var materials = surface.sharedMaterials;
+            int slot = System.Array.FindIndex(materials, m => m && m.name.StartsWith("Soft touch black"));
+            if (slot < 0 || slot >= filter.sharedMesh.subMeshCount) return;
+            var mesh = keep.Own(Object.Instantiate(filter.sharedMesh));
+            var vertices = mesh.vertices;
+            var seen = new bool[vertices.Length];
+            foreach (int i in mesh.GetTriangles(slot))
+            {
+                if (seen[i]) continue;
+                seen[i] = true;
+                var v = vertices[i];
+                float inset = 1 - Mathf.InverseLerp(.255f, .309f, Mathf.Abs(v.x));
+                v.x += Mathf.Sign(v.x) * .012f * inset * Mathf.InverseLerp(.57f, .65f, v.y);
+                vertices[i] = v;
+            }
+            mesh.vertices = vertices;
+            StudioFitout.CleanBevels(mesh, vertices);
+            filter.sharedMesh = mesh;
+        }
+
+        private void Shift(float y)
+        {
+            for (int i = 0; i < parts.Length; ++i)
+                parts[i].localPosition = anchors[i] + Vector3.up * y;
+        }
+
+        internal void Reset()
+        {
+            clock = TravelTime;
+            drop = 0;
+            Shift(0);
+        }
+
+        internal void Touchdown()
+        {
+            clock = 0;
+            start = root.localPosition.y;
+        }
+
+        internal void Settle(float dt)
+        {
+            clock = Mathf.Min(clock + dt, TravelTime);
+            float h = Mathf.SmoothStep(start, Landed, clock / TravelTime);
+            Shift(h - root.localPosition.y);
+        }
+
+        internal void Tip()
+        {
+            var position = root.localPosition;
+            position.y += parts[0].localPosition.y - anchors[0].y;
+            Shift(0);
+            root.localPosition = position;
+            drop = Mathf.Max(0, position.y - Landed);
+        }
+
+        internal void Roll(float dt)
+        {
+            // Lower convex meridian of the 1.35x chair rim in local metres.
+            // A rotated renderer AABB includes empty space outside the bevel.
+            var orientation = root.localRotation;
+            float up = (orientation * Vector3.up).y;
+            float forward = (orientation * Vector3.forward).y;
+            float lowest = Mathf.Min(
+                Mathf.Min(.040500f * up + .645973f * forward, .040771f * up + .646986f * forward),
+                Mathf.Min(.041513f * up + .647728f * forward, .042525f * up + .648000f * forward));
+            var position = root.localPosition;
+            drop = Mathf.MoveTowards(drop, 0f, .97f * dt);
+            position.y = Deck - lowest + drop;
+            root.localPosition = position;
+        }
+    }
+}

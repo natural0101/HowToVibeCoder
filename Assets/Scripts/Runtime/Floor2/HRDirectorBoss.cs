@@ -46,6 +46,7 @@ namespace HowToVibeCoder.Floor2
         private int _attackIndex;
         private bool _initialized;
         private DepartmentBossPresentation _presentation;
+        private DirectorSeat _seat;
         private Light _phaseGlow;
         private MaterialPropertyBlock _auraBlock;
         private string _introBannerText;
@@ -90,6 +91,7 @@ namespace HowToVibeCoder.Floor2
                 _phaseGlow.enabled = false;
                 _auraBlock = new MaterialPropertyBlock();
             }
+            _seat = DirectorSeat.Mount(VisualRoot);
             _presentation = new DepartmentBossPresentation(transform, VisualRoot);
             RestoreMonitors(MonitorHealth);
             if (CeilingHatch && !Active && !Defeated) Park();
@@ -97,7 +99,7 @@ namespace HowToVibeCoder.Floor2
         public void BeginEncounter()
         {
             if (Active || Defeated) return;
-            Initialize(); _presentation.Restore(); Active = true; _intro = 3.2f; _attackTimer = 1.8f;
+            Initialize(); _presentation.Restore(); _seat?.Reset(); Active = true; _intro = 3.2f; _attackTimer = 1.8f;
             ApplyPhaseAura();
             UpdateWingPoses(0f);
             AnimateEntrance();
@@ -139,7 +141,7 @@ namespace HowToVibeCoder.Floor2
 
         private void Update()
         {
-            if (Defeated) { _presentation?.Tick(Time.deltaTime); return; }
+            if (Defeated) { _presentation?.Tick(Time.deltaTime); _seat?.Roll(Time.deltaTime); return; }
             var gsm = GameStateManager.Instance;
             if (!gsm || gsm.CurrentScreen != GameScreen.Playing || !Active || Defeated) return;
             float dt = Time.deltaTime;
@@ -169,6 +171,7 @@ namespace HowToVibeCoder.Floor2
                 if (VisualRoot)
                     VisualRoot.localPosition = _visualRest + Vector3.up * (grounded ? -.18f : .12f + Mathf.Sin(Time.time * 2f) * .06f);
             }
+            if (CoreExposed) _seat?.Settle(dt);
             if (_windup > 0)
             {
                 _windup -= dt;
@@ -372,6 +375,7 @@ namespace HowToVibeCoder.Floor2
                 }
                 if (CoreExposed)
                 {
+                    _seat?.Touchdown();
                     CancelWindup(); _attackTimer = 4f;
                     GameStateManager.Instance.CoffeeCharges = GameStateManager.Instance.MaxCoffeeCharges;
                     CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position, 4f, .5f);
@@ -394,6 +398,7 @@ namespace HowToVibeCoder.Floor2
             {
                 Defeated = true; Active = false; CancelWindup();
                 Floor2Projectile.ClearFrom(gameObject);
+                _seat?.Tip();
                 _presentation.PowerDown();
                 Floor2Director.Instance?.BossCompleted();
             }
@@ -430,7 +435,7 @@ namespace HowToVibeCoder.Floor2
         public void ResetEncounter()
         {
             ClearIntroBanner();
-            Initialize(); _presentation.Restore();
+            Initialize(); _presentation.Restore(); _seat?.Reset();
             Active = false; Defeated = false; Health = MaxHealth;
             RestoreMonitors(null);
             _intro = 0;
@@ -478,7 +483,7 @@ namespace HowToVibeCoder.Floor2
             }
             ClearIntroBanner();
             Floor2Projectile.ClearFrom(gameObject);
-            Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
+            Initialize(); _presentation.Restore(); _seat?.Reset(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
             ResetAttackState();
             RestoreMonitors(saved.Monitors);
             if (Active) { ApplyPhaseAura(); UpdateWingPoses(0f); }
@@ -492,9 +497,10 @@ namespace HowToVibeCoder.Floor2
             transform.SetPositionAndRotation(position, rotation);
             _attackTimer = 2f;
             _intro = Mathf.Clamp(saved.Intro, 0, 3.2f);
-            if (Defeated) { _intro = 0; if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; _presentation.PowerDown(true); }
+            if (Defeated) { _intro = 0; if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; _presentation.PowerDown(true); _seat?.Roll(0); }
             else if (_intro > 0) AnimateEntrance();
             else { bool parked = CeilingHatch && !Active && !Defeated; if (VisualRoot) VisualRoot.localPosition = _visualRest + (parked ? Vector3.up * CeilingParkHeight : Vector3.zero); if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; if (_bodyCollider) _bodyCollider.enabled = !parked; if (parked) Park(); }
+            if (Active && _intro <= 0 && CoreExposed) _seat?.Settle(0);
         }
     }
 }

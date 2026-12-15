@@ -289,6 +289,43 @@ namespace HowToVibeCoder.Floor2
             return null;
         }
 
+        // A shallow, uneven crest rather than a solid cylinder hovering
+        // above the bowl. The perimeter intersects the actual waterline.
+        private static Mesh BuildClogCrest()
+        {
+            const int around = 48, rings = 10;
+            var vertices = new Vector3[1 + around * rings];
+            var indices = new int[around * (rings * 2 - 1) * 3];
+            vertices[0] = Vector3.up * (.008f * 1.32f);
+            int k = 0;
+            for (int ring = 0; ring < rings; ++ring)
+            {
+                float u = (ring + 1f) / rings;
+                for (int i = 0; i < around; ++i)
+                {
+                    float a = i * (2 * Mathf.PI / around);
+                    float wave = .046f * Mathf.Cos(a * 3) + .038f * Mathf.Sin(a * 7);
+                    float radius = .1f * u * (1 + wave);
+                    float crest = Mathf.Sin(15 * u - 2 * a) + .55f * Mathf.Sin(9 * a + 8 * u);
+                    float y = (1 - u * u) * (1.32f + .72f * u * crest) - .16f * u;
+                    int at = 1 + ring * around + i;
+                    int next = 1 + ring * around + (i + 1) % around;
+                    vertices[at] = new Vector3(radius * Mathf.Cos(a), .008f * y, radius * Mathf.Sin(a));
+                    indices[k++] = ring == 0 ? 0 : at - around;
+                    indices[k++] = next;
+                    indices[k++] = at;
+                    if (ring == 0) continue;
+                    indices[k++] = at - around;
+                    indices[k++] = next - around;
+                    indices[k++] = next;
+                }
+            }
+            var mesh = new Mesh { name = "Aerated water crest", vertices = vertices, triangles = indices };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         private void UpdateClogFoam()
         {
             bool show = IsCrabStall && PlungeStage < 3;
@@ -300,14 +337,15 @@ namespace HowToVibeCoder.Floor2
             if (_clogFoamGo == null)
             {
                 Transform wd = FindWaterDisc();
-                _clogFoamGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                _clogFoamGo.name = "WC_ClogBubbleFoam";
-                Destroy(_clogFoamGo.GetComponent<Collider>());
+                _clogFoamGo = new GameObject("WC_ClogBubbleFoam", typeof(MeshFilter), typeof(MeshRenderer));
+                var foam = _clogFoamGo.AddComponent<ProfileResources>().Own(BuildClogCrest());
+                _clogFoamGo.GetComponent<MeshFilter>().sharedMesh = foam;
                 _clogFoamGo.transform.SetParent(transform, false);
-                Vector3 localPos = wd != null ? transform.InverseTransformPoint(wd.position) : new Vector3(0f, 0.34f, 0f);
-                _clogFoamGo.transform.localPosition = localPos + new Vector3(0f, 0.025f, 0f);
-                _clogFoamGo.transform.localScale = new Vector3(0.22f, 0.008f, 0.22f);
-                _clogFoamMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.76f, 0.96f, 1f), 0f, 0.3f, new Color(0.24f, 0.80f, 1f) * 1.15f);
+                var origin = wd ? wd.position : transform.position - Vector3.up * .09f;
+                if (wd && wd.TryGetComponent<Renderer>(out var water)) origin.y = water.bounds.max.y;
+                _clogFoamGo.transform.position = origin;
+                _clogFoamGo.transform.localScale = new Vector3(1.1f, 1, 1.1f);
+                _clogFoamMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.76f, 0.96f, 1f), 0f, 0.3f, new Color(0.12f, 0.47f, .72f) * .87f);
                 var mr = _clogFoamGo.GetComponent<MeshRenderer>();
                 mr.sharedMaterial = _clogFoamMat;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -369,8 +407,8 @@ namespace HowToVibeCoder.Floor2
 
             if (_clogFoamGo != null && _clogFoamGo.activeSelf)
             {
-                float s = 0.20f + 0.045f * Mathf.Sin(Time.time * 5.2f);
-                _clogFoamGo.transform.localScale = new Vector3(s, 0.008f, s);
+                float s = 1f + .225f * Mathf.Sin(Time.time * 5.2f);
+                _clogFoamGo.transform.localScale = new Vector3(s, 1, s);
             }
 
             if (_clawsVisible && _peekClawsGo != null)

@@ -67,6 +67,7 @@ namespace HowToVibeCoder.Floor2
         private readonly Text[] _promptBtnLabels = new Text[3];
         private string _lastLang;
         private int _lastChipCooldownDeci = -2;
+        private int _statusTick = -1;
 
         private bool _menuOpen;
         private float _cooldown;
@@ -218,6 +219,7 @@ namespace HowToVibeCoder.Floor2
             }
 
             if (!_menuOpen) return;
+            RefreshPromptStatus();
 
             if (GameInput.GetKeyDown(KeyCode.Escape))
             {
@@ -271,8 +273,7 @@ namespace HowToVibeCoder.Floor2
         {
             if (_cooldown > 0.05f)
             {
-                if (_statusLabel != null)
-                    _statusLabel.text = string.Format(LocalizationDB.T("Повтори через {0:0.0} с", "Retry in {0:0.0}s", "{0:0.0} 秒后可重试"), _cooldown);
+                RefreshPromptStatus();
                 return;
             }
 
@@ -799,21 +800,39 @@ namespace HowToVibeCoder.Floor2
         {
             if (_targetLabel == null) return;
             Transform cam = GetCameraTransform();
-            string targetName = LocalizationDB.T("Объект Этажа 2 (авто-поиск)", "Floor 2 Object (auto-target)", "第2层对象（自动搜索）");
+            string targetName = LocalizationDB.T("автовыбор на этаже 2", "auto-select on Floor 2", "自动选择第 2 层的对象");
             if (!_station && cam != null && Physics.Raycast(cam.position, cam.forward, out var hit, 14f, ~0, QueryTriggerInteraction.Ignore))
             {
                 targetName = SanitizeTargetName(hit.collider.gameObject.name);
             }
             _targetLabel.font = GetBoldFont();
             _targetLabel.text = string.Format(LocalizationDB.T("Цель промпта: {0}", "Prompt target: {0}", "提示词目标：{0}"), targetName);
-            if (_statusLabel != null)
+            _statusTick = -1;
+            RefreshPromptStatus();
+        }
+
+        // A re-opened card must reflect the same cooldown as ExecutePrompt.
+        // On expiry restore the risk for this request, not the last click.
+        private void RefreshPromptStatus()
+        {
+            if (!_statusLabel) return;
+            int tick = _cooldown > .05f ? Mathf.CeilToInt(_cooldown * 10) : 0;
+            if (tick == _statusTick) return;
+            _statusTick = tick;
+            _statusLabel.font = GetBoldFont();
+            _statusLabel.color = tick > 0 ? IndieInk : IndieDanger;
+            if (tick > 0)
             {
-                _statusLabel.font = GetBoldFont();
-                _statusLabel.text = LocalizationDB.T(
-                    "Предупреждение: риск галлюцинации в проде 65%",
-                    "Warning: 65% production hallucination risk",
-                    "警告：生产环境幻觉风险 65%");
+                string number = (tick / 10f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+                if (LocalizationDB.CurrentLanguage == LocalizationDB.LangRu) number = number.Replace('.', ',');
+                _statusLabel.text = string.Format(LocalizationDB.T(
+                    "Повтори через {0} с", "Retry in {0} s", "{0} 秒后可重试"), number);
+                return;
             }
+            _statusLabel.text = _hallucinationCounter < 3
+                ? LocalizationDB.T("Следующий промпт вызовет галлюцинацию", "The next prompt will cause a hallucination", "下一条提示词一定会引发幻觉")
+                : string.Format(LocalizationDB.T("Риск галлюцинации: {0}%", "Hallucination risk: {0}%", "幻觉概率：{0}%"),
+                    Mathf.RoundToInt(HallucinationChance * 100));
         }
 
         private static string SanitizeTargetName(string rawName)
@@ -937,14 +956,14 @@ namespace HowToVibeCoder.Floor2
             // Top header ink pill (indie_btn_ink.png + IndieAmber bold title)
             var hdrPill = CreateIndieSliced(card.transform, "HeaderPill",
                 "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
-                new Vector2(30f, -24f), new Vector2(540f, 52f),
+                new Vector2(30f, -24f), new Vector2(584f, 54f),
                 Vector2.up, Vector2.up, Vector2.up);
             _headerTitle = MakeText(hdrPill.transform, "Title",
                 LocalizationDB.T("НУЛЕВОЙ ПРОМПТ — ИИ-АССИСТЕНТ", "ZERO PROMPT — AI ASSISTANT", "零号提示词 — AI 助手"),
-                19, IndieAmber, GetHeavyFont(), TextAnchor.MiddleLeft);
+                22, IndieAmber, GetHeavyFont(), TextAnchor.MiddleLeft);
             SetRect(_headerTitle.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-18f, -2f));
 
-            // Target readout row with green online dot
+            // Target readout aligned with the left edge of the inset.
             var targetRow = new GameObject("TargetRow");
             targetRow.transform.SetParent(card.transform, false);
             var targetRt = targetRow.AddComponent<RectTransform>();
@@ -954,13 +973,10 @@ namespace HowToVibeCoder.Floor2
             targetRt.offsetMin = new Vector2(34f, -110f);
             targetRt.offsetMax = new Vector2(-34f, -82f);
 
-            CreateIndieIcon(targetRow.transform, "TargetDot", "indie_icon_dot_green.png",
-                new Vector2(0f, 0f), 18f, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
-
             _targetLabel = MakeText(targetRow.transform, "TargetLabel", "",
-                16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
+                20, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
             _targetLabel.verticalOverflow = VerticalWrapMode.Truncate;
-            SetRect(_targetLabel.rectTransform, Vector2.zero, Vector2.one, new Vector2(26f, 0f), Vector2.zero);
+            SetRect(_targetLabel.rectTransform, Vector2.zero, Vector2.one, new Vector2(4f, 0f), Vector2.zero);
 
             // Kraft paper inset section wrapping the 3 tactile 9-sliced action buttons
             var actionsWell = CreateIndieSliced(card.transform, "ActionsKraftWell",
@@ -981,8 +997,7 @@ namespace HowToVibeCoder.Floor2
 
             // Hallucination risk / cooldown status line
             _statusLabel = MakeText(card.transform, "StatusLabel", "",
-                15, IndieDanger, GetBoldFont(), TextAnchor.MiddleCenter);
-            _statusLabel.fontStyle = FontStyle.Italic;
+                21, IndieDanger, GetBoldFont(), TextAnchor.MiddleCenter);
             SetRect(_statusLabel.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(30f, 76f), new Vector2(-30f, 104f));
 
@@ -1016,6 +1031,7 @@ namespace HowToVibeCoder.Floor2
             _closeHintLabel = MakeFooterHintLabel(footer.transform, "CloseHint",
                 LocalizationDB.T("закрыть", "close", "关闭"));
 
+            ShellTheme.ConfigurePanelFocus(_menuRoot);
             RefreshLocalization();
             _menuRoot.SetActive(false);
         }
@@ -1038,7 +1054,7 @@ namespace HowToVibeCoder.Floor2
             capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0f, 0.5f);
             capRt.anchoredPosition = new Vector2(20f, 3f);
 
-            var txt = MakeText(go.transform, "Label", label, 18, textColor, GetHeavyFont(), TextAnchor.MiddleLeft);
+            var txt = MakeText(go.transform, "Label", label, 21, textColor, GetHeavyFont(), TextAnchor.MiddleLeft);
             SetRect(txt.rectTransform, Vector2.zero, Vector2.one,
                 new Vector2(32f + capW, 10f), new Vector2(-22f, -4f));
             if (idx >= 0 && idx < _promptBtnLabels.Length)
@@ -1102,12 +1118,8 @@ namespace HowToVibeCoder.Floor2
                 if (vSum > size.y - 12f && size.y > 16f) ppu = Mathf.Max(ppu, vSum / (size.y - 12f));
                 if (hSum > size.x - 12f && size.x > 16f) ppu = Mathf.Max(ppu, hSum / (size.x - 12f));
                 img.pixelsPerUnitMultiplier = ppu;
-                img.color = Color.white;
             }
-            else
-            {
-                img.color = IndieCream;
-            }
+            img.color = ShellTheme.PaperColor(spriteFile, sp != null);
             var rt = img.rectTransform;
             rt.anchorMin = ancMin;
             rt.anchorMax = ancMax;
@@ -1115,25 +1127,6 @@ namespace HowToVibeCoder.Floor2
             rt.anchoredPosition = pos;
             rt.sizeDelta = size;
             return go;
-        }
-
-        private Image CreateIndieIcon(Transform parent, string name, string iconFile, Vector2 pos, float size,
-            Vector2 anchor, Vector2 pivot)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var img = go.AddComponent<Image>();
-            img.sprite = GetIndieSprite(iconFile, Vector4.zero);
-            img.preserveAspect = true;
-            img.color = Color.white;
-            img.raycastTarget = false;
-            var rt = img.rectTransform;
-            rt.anchorMin = anchor;
-            rt.anchorMax = anchor;
-            rt.pivot = pivot;
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(size, size);
-            return img;
         }
 
         private void AddIndieTapeStrip(Transform parent, string name, Vector2 pos, Vector2 anchor, float angleDeg, float width = 148f)
@@ -1185,7 +1178,7 @@ namespace HowToVibeCoder.Floor2
 
         private Text MakeFooterHintLabel(Transform parent, string name, string content)
         {
-            var t = MakeText(parent, name, content, 16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
+            var t = MakeText(parent, name, content, 19, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             ResizeHintLabel(t);
             return t;

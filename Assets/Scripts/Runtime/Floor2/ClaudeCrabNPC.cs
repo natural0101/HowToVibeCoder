@@ -26,6 +26,8 @@ namespace HowToVibeCoder.Floor2
         private Transform _bodyShell, _eyeL, _eyeR, _tailCable;
         private Transform _clawArmL, _clawTopL, _clawBotL;
         private Transform _clawArmR, _clawTopR, _clawBotR;
+        private readonly Vector3[][] _soles = new Vector3[6][];
+        private float _tileTop = .028f;
         private readonly Transform[] _legsL = new Transform[3];
         private readonly Transform[] _legsR = new Transform[3];
 
@@ -123,6 +125,8 @@ namespace HowToVibeCoder.Floor2
             npc._lungeActive = saved.ActiveTime;
             npc._lungeDir = saved.LungeDirection;
             npc._lungeHitApplied = saved.LungeHitApplied;
+            if (npc.HasLanded) npc.AnimateLimbs(npc._scuttleTime, false);
+            else npc.AnimateLimbs(npc._launchTimer / LaunchDuration, true);
             return npc;
         }
 
@@ -149,6 +153,7 @@ namespace HowToVibeCoder.Floor2
         {
             // The authored tile surface sits above the gameplay floor and has no collider.
             var tile = GameObject.Find("WC_FloorTile")?.GetComponent<MeshRenderer>();
+            if (tile) _tileTop = tile.bounds.max.y;
             var contacts = GameObject.Find("Floor2FixtureContacts")?.GetComponent<MeshRenderer>();
             if (!tile || !contacts || !contacts.sharedMaterial) return;
             var quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
@@ -229,6 +234,8 @@ namespace HowToVibeCoder.Floor2
             {
                 _legsL[i] = FindNode(model.transform, "Leg_L" + (i + 1));
                 _legsR[i] = FindNode(model.transform, "Leg_R" + (i + 1));
+                _soles[i] = Sole(_legsL[i]);
+                _soles[i + 3] = Sole(_legsR[i]);
                 if (_legsL[i]) _legLRest[i] = _legsL[i].localRotation;
                 if (_legsR[i]) _legRRest[i] = _legsR[i].localRotation;
             }
@@ -321,7 +328,8 @@ namespace HowToVibeCoder.Floor2
                 Vector3 p = Vector3.Lerp(_launchStart, _launchLand, u);
                 p.y += Mathf.Sin(u * Mathf.PI) * 0.42f;
                 transform.position = p;
-                AnimateLimbs(u * 10f, furious: true);
+                // One tuck and extension, not 25 oscillations in 460 ms.
+                AnimateLimbs(u, furious: true);
                 if (u >= 1f)
                 {
                     HasLanded = true;
@@ -432,6 +440,9 @@ namespace HowToVibeCoder.Floor2
 
         private void AnimateLimbs(float t, bool furious)
         {
+            float flight = furious ? Mathf.Clamp01(t) : 1f;
+            float settle = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.58f, 1, flight));
+            if (furious) t = .72f * flight * (1f - settle);
             float speed = furious ? 16f : 11f;
             if (_bodyShell)
             {
@@ -458,17 +469,61 @@ namespace HowToVibeCoder.Floor2
             // Alternating tripod gait for 6 jointed crab legs
             for (int i = 0; i < 3; i++)
             {
-                float phL = t * speed + i * 2.1f;
-                float phR = t * speed + i * 2.1f + Mathf.PI;
+                float phL = t * speed + i * (2f * Mathf.PI / 3);
+                float phR = phL + Mathf.PI;
                 if (_legsL[i])
                     _legsL[i].localRotation = _legLRest[i] * Quaternion.Euler(Mathf.Sin(phL) * 14f, 0f, Mathf.Cos(phL) * 10f);
                 if (_legsR[i])
                     _legsR[i].localRotation = _legRRest[i] * Quaternion.Euler(Mathf.Sin(phR) * 14f, 0f, -Mathf.Cos(phR) * 10f);
+                float plane = _tileTop + (furious ? transform.position.y - _launchLand.y : 0f);
+                SetFoot(_legsL[i], _soles[i], plane, phL, settle);
+                SetFoot(_legsR[i], _soles[i + 3], plane, phR, settle);
             }
 
             if (_eyeL) _eyeL.localRotation = _eyeLRest * Quaternion.Euler(Mathf.Sin(t * 6f) * 8f, Mathf.Cos(t * 4f) * 10f, 0f);
             if (_eyeR) _eyeR.localRotation = _eyeRRest * Quaternion.Euler(-Mathf.Sin(t * 6f) * 8f, Mathf.Cos(t * 4f) * 10f, 0f);
             if (_tailCable) _tailCable.localRotation = _tailRest * Quaternion.Euler(Mathf.Sin(t * 8f) * 9f, Mathf.Cos(t * 5f) * 12f, 0f);
+        }
+
+        private static Vector3[] Sole(Transform leg)
+        {
+            if (!leg || !leg.TryGetComponent<MeshFilter>(out var filter) ||
+                !filter.sharedMesh || !filter.sharedMesh.isReadable) return null;
+            // Keep the twelve points of the bevel on the actual imported
+            // toe. Cache in leg space, so yaw and actor scale remain free.
+            var points = filter.sharedMesh.vertices;
+            float cut = filter.sharedMesh.bounds.min.y + .009f;
+            return Array.FindAll(points, v => v.y <= cut);
+        }
+
+        private static void SetFoot(Transform leg, Vector3[] sole, float plane, float phase, float weight)
+        {
+            if (!leg || sole == null || sole.Length == 0 || weight <= 0) return;
+            var basePose = leg.rotation;
+            float transfer = Mathf.Max(0, Mathf.Sin(phase));
+            float height = plane + .035f * transfer * transfer - leg.position.y;
+            // The stance tripod stays planted. Swing the rigid limb about
+            // its real hip and preserve the lateral bearing of the foot.
+            // Re-evaluate the lowest toe vertex as the bevel rolls over.
+            for (int pass = 0; pass < 3; pass++)
+            {
+                var matrix = leg.localToWorldMatrix;
+                var tip = matrix.MultiplyVector(sole[0]);
+                for (int i = 1; i < sole.Length; ++i)
+                {
+                    var q = matrix.MultiplyVector(sole[i]);
+                    if (q.y < tip.y) tip = q;
+                }
+                if (Mathf.Abs(height - tip.y) < .00004f) break;
+                var flat = new Vector3(tip.x, 0, tip.z);
+                if (flat.sqrMagnitude < .000001f) break;
+                float reach = Mathf.Sqrt(Mathf.Max(0, tip.sqrMagnitude - height * height));
+                var target = flat.normalized * reach + Vector3.up * height;
+                var axis = Vector3.Cross(tip, target);
+                float turn = Mathf.Atan2(axis.magnitude, Vector3.Dot(tip, target)) * Mathf.Rad2Deg;
+                leg.rotation = Quaternion.AngleAxis(turn, axis.normalized) * leg.rotation;
+            }
+            if (weight < 1) leg.rotation = Quaternion.Slerp(basePose, leg.rotation, weight);
         }
 
         private void ClearActiveBubble()

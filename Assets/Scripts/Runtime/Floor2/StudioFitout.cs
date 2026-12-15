@@ -5,7 +5,7 @@ using UnityEngine;
 namespace HowToVibeCoder.Floor2
 {
     // One instance per directory, after the floor has installed its authored
-    // fixtures. Never parent the joinery to a trigger, animated door or player.
+    // fixtures. Only a moving part's own fittings ride on its frame.
     internal sealed partial class StudioFitout
     {
         private readonly Dictionary<string, Transform> roots = new();
@@ -22,6 +22,13 @@ namespace HowToVibeCoder.Floor2
             shop.Landing();
             shop.WaitingRoom();
             shop.Glazing();
+            shop.Reception();
+            shop.Lounge();
+            shop.Kitchen();
+            shop.Conference();
+            shop.Records();
+            shop.Washroom();
+            shop.Pitch();
         }
 
         private StudioFitout(Transform props)

@@ -111,7 +111,7 @@ namespace HowToVibeCoder.Floor2
                 _magnet.SetParent(renderer.transform, false);
                 _magnet.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 _magnet.localScale = new Vector3(.075f, .008f, .075f);
-                _magnet.localPosition = _magnetTarget = new Vector3(.55f, .925f, .044f);
+                _magnet.localPosition = _magnetTarget = new Vector3(.55f, .927f, .0245f);
             }
             else
             {
@@ -217,7 +217,7 @@ namespace HowToVibeCoder.Floor2
             float envelope = _jitterRemaining / JitterDuration;
             float kick = envelope * envelope * Mathf.Cos((1f - envelope) * 5f * Mathf.PI);
             _promptProp.SetLocalPositionAndRotation(
-                _promptRestPosition + _promptRestRotation * new Vector3(.032f * kick, .016f * Mathf.Abs(kick), 0f),
+                _promptRestPosition + _promptRestRotation * new Vector3(.032f * kick, .020f * Mathf.Abs(kick), 0f),
                 _promptRestRotation * Quaternion.Euler(0f, 0f, -7f * kick));
         }
 
@@ -350,7 +350,7 @@ namespace HowToVibeCoder.Floor2
                     break;
                 case Floor2StationKind.ReviewBoard:
                     _reviewCard = (_reviewCard + 1) % 3;
-                    _magnetTarget = new Vector3(.55f * (1 - _reviewCard), 1.77f, .044f);
+                    _magnetTarget = new Vector3(.55f * (1 - _reviewCard), 1.77f, .0245f);
                     gsm.RequestBanner(_reviewCard switch
                     {
                         0 => LocalizationDB.T("Записка коуча: «Кто опять поставил рыбу в микроволновку?»", "Coach’s note: “Who put fish in the microwave again?”", "教练便条：“谁又用微波炉热鱼了？”"),

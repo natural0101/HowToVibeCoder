@@ -10,6 +10,8 @@ namespace HowToVibeCoder.Floor2
         private Floor2Director _floor;
         private readonly GameObject[] _interview = new GameObject[3], _records = new GameObject[5];
         private int _screen = -1, _files = -1;
+        private readonly GameObject[] _intake = new GameObject[4];
+        private int _received = -1;
         private readonly GameObject[] _agenda = new GameObject[6];
         private int _session = -1;
         private Renderer _signal;
@@ -31,6 +33,12 @@ namespace HowToVibeCoder.Floor2
             int nodes = _floor.CompletedNodes;
             int state = _floor.Boss && _floor.Boss.Defeated ? 5 : _floor.BossActive ? 4 :
                 (nodes & 1) + ((nodes >> 1) & 1) + ((nodes >> 2) & 1);
+            int accepted = Mathf.Clamp(_floor.FrogsDelivered, 0, 3);
+            if (_received != accepted)
+            {
+                Select(_intake, accepted);
+                _received = accepted;
+            }
             if (_session != state)
             {
                 Select(_agenda, state);
@@ -158,7 +166,24 @@ namespace HowToVibeCoder.Floor2
             Plate(badge, Vector3.zero, 1.028f, .219f, .024f, _trim);
             Plate(badge, Vector3.back*.012f, 1.012f, .203f, .006f, _ink);
             var front = Face(badge, 0, .016f);
-            Letter(front, 0, .937f, .15f, Stop.Tray, "ОНБОРДИНГ", "ONBOARDING", "入职办理");
+            Letter(front, -.045f, .597f, .14f, Stop.Tray, "ОНБОРДИНГ", "ONBOARDING", "入职办理");
+            var point = Node(front, "Tray above", new Vector3(-.413f, 0, -.002f));
+            point.localScale = Vector3.one * .262f;
+            point.localRotation = Quaternion.Euler(0, 0, 90);
+            Arrow(point, 1, RouteInk(Stop.Tray, Ivory), -.016f);
+
+            // The pay prompt sits low over the counter. Clip the progress
+            // readout to the far lip so it stays legible during payment.
+            var dial = Node(tray, "Intake register", new Vector3(0, .190f, -.182f), 180f);
+            dial.localRotation *= Quaternion.Euler(14, 0, 0);
+            Plate(dial, Vector3.zero, .257f, .145f, .025f, _trim);
+            Plate(dial, Vector3.back * .009f, .244f, .132f, .013f, _ink);
+            for (int i = 0; i < _intake.Length; ++i)
+            {
+                var value = Node(dial, "Tally", Vector3.back * .0155f);
+                _intake[i] = value.gameObject;
+                Letter(value, 0, .213f, .115f, Stop.None, i + "/3");
+            }
         }
     }
 }
