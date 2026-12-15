@@ -77,14 +77,14 @@ namespace HowToVibeCoder.Floor3
 
             _frames[3] = Finish(Amber, false);
             // Same plane as the dials. At close range a recessed key would
-            // send a downward ray through column B before it reached ENTER.
+            // send a downward ray through column B before it reached CHECK.
             Plate(_meter, new(0, .583f, -.406f), .659f, .161f, .113f, _frames[3]);
             Plate(_meter, new(0, .583f, -.485f), .628f, .131f, .052f, black);
             Letter(Node(_meter, "Test", new(0, .583f, -.512f)), 0, .544f, .094f, Stop.None,
-                "ВВОД", "ENTER", "确认");
+                "ПРОВЕРКА", "CHECK", "确认");
             Control(3, new(0, .583f, -.499f), new(.657f, .195f, .041f));
-            _floor.HasMeter = true;
-            ShowBatchMeter(true);
+            _floor.SyncMeter = SyncMeter;
+            SyncMeter();
         }
 
         private void Control(int index, Vector3 at, Vector3 size)
@@ -115,6 +115,30 @@ namespace HowToVibeCoder.Floor3
         }
 
         private void OnDisable() => UseBatchControls(false);
+
+        private void SyncMeter()
+        {
+            UpdatePowerReadout(true);
+            ShowBatchMeter(true);
+        }
+
+        private void SetAngle(int i, float angle)
+        {
+            if (_drumAngle[i] == angle) return;
+            _drumAngle[i] = angle;
+            _drums[i].localRotation = Quaternion.Euler(angle, 0, 0);
+        }
+
+        // Every click advances one facet. Finish the preceding stroke if the
+        // next click arrives early. Shortest-arc interpolation can run backwards.
+        internal static float Advance(float angle, float goal, float dt)
+        {
+            float left = goal - angle;
+            if (left < 0f) left += 360f;
+            left = System.Math.Min(60f, left) - dt * 585f;
+            if (left <= 0f) return goal;
+            return goal == 0f ? 360f - left : goal - left;
+        }
 
         private void ShowBatchMeter(bool snap)
         {
@@ -160,8 +184,7 @@ namespace HowToVibeCoder.Floor3
                 }
                 float goal = batch.Dial(i) * 60f;
                 if (_drumAngle[i] == goal) continue;
-                _drumAngle[i] = snap ? goal : Mathf.MoveTowardsAngle(_drumAngle[i], goal, Time.deltaTime * 585f);
-                _drums[i].localRotation = Quaternion.Euler(_drumAngle[i], 0, 0);
+                SetAngle(i, snap ? goal : Advance(_drumAngle[i], goal, Time.deltaTime));
             }
         }
     }

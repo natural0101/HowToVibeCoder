@@ -447,7 +447,7 @@ namespace HowToVibeCoder.Floor3
         internal static void ShowBriefing()
         {
             if (Instance && Instance._kristina) Instance._kristina.Explain();
-            if (Instance && (Instance.FuseMask != 0 || Instance.PowerOnline))
+            if (BatchNotes.Local(Instance) && (Instance.FuseMask != 0 || Instance.PowerOnline))
             {
                 GameStateManager.Instance?.RequestBanner(Instance.ObjectiveText, 4f);
                 return;
@@ -483,7 +483,8 @@ namespace HowToVibeCoder.Floor3
             else Banner("Котировки синхронизированы. Ферма готова к запуску.", "Quotes synchronized. The farm is ready to start.", "行情同步完成。矿场可以启动。");
             FactoryShare.QuoteConfirmed(GameStateManager.Instance);
         }
-        internal bool HasMeter { get; set; }
+        internal Action SyncMeter { get; set; }
+        internal bool HasMeter => SyncMeter != null;
         internal bool LegacyPanel { get; private set; }
         internal NightBatch Batch { get; private set; }
         // Expose only what has actually been printed and collected. The UI
@@ -514,6 +515,9 @@ namespace HowToVibeCoder.Floor3
             else if (control < 3) Batch = before.Turn(control);
             else
             {
+                // Finish any visible stroke before publishing a result, even if
+                // the last digit was turned one frame before confirmation.
+                SyncMeter();
                 if (before.Mismatch >= 0)
                 {
                     Batch = before.Retry();
@@ -884,6 +888,7 @@ namespace HowToVibeCoder.Floor3
             if (Arena) Arena.RestoreAfterLoad();
             CircuitRevision = 0;
             RefreshStations();
+            SyncMeter?.Invoke();
         }
         private void RefreshStations()
         {

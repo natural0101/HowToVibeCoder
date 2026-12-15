@@ -43,9 +43,9 @@ namespace HowToVibeCoder.Floor3
             ? string.Format(T("3/3. Щит «ПИТАНИЕ» у серверной.\nВставь {0} в жёлтое гнездо [E].",
                 "3/3. POWER outside the server room.\nFit {0} in the yellow slot [E].",
                 "3/3。机房门口的配电箱。\n按 [E] 把 {0} 插入黄色槽口。"), NightBatch.Letter(batch.Seated))
-            : T("Щит «ПИТАНИЕ». ПИН по чекам [N].\nКрути цифры [E], внизу «ВВОД».",
-                "POWER panel. Hold N for PIN clues.\nTurn dials [E], then press ENTER.",
-                "配电箱。按住 N，根据小票算出密码。\n按 [E] 转动数字，再按下方的确认键。");
+            : T("Щит «ПИТАНИЕ». ПИН по чекам [N].\nКрути цифры [E]. Внизу «ПРОВЕРКА» [E].",
+                "POWER panel. Hold N for PIN clues.\nTurn dials [E]. Aim at CHECK below [E].",
+                "配电箱。按住 N，根据小票算出密码。\n按 [E] 转动数字，再对准下方的确认键按 [E]。");
 
         internal static string Prompt(NightBatch batch, int slot)
         {
@@ -57,7 +57,7 @@ namespace HowToVibeCoder.Floor3
                     return T("[E] Какой предохранитель следующий?", "[E] Which fuse is next?", "[E] 接下来装哪枚保险丝？");
                 return T("[E] Вставить предохранитель ", "[E] Insert fuse ", "[E] 装入保险丝 ") + NightBatch.Letter(slot);
             }
-            if (slot == 3) return T("[E] Ввод: проверить ПИН и включить питание", "[E] Confirm PIN and restore power", "[E] 确认密码并恢复供电");
+            if (slot == 3) return T("[E] Проверить ПИН и включить питание", "[E] Check PIN and restore power", "[E] 确认密码并恢复供电");
             int value = batch.Dial(slot);
             return T("[E] Повернуть ", "[E] Turn ", "[E] 转动 ") + NightBatch.Letter(slot) + "     " +
                 value + " → " + ((value + 1) % 6) + T("     Чеки [N]", "     Slips [N]", "     小票 [N]");
@@ -80,7 +80,7 @@ namespace HowToVibeCoder.Floor3
                 "Slip: {0} = {1}. Your dials add up to {2}.\n{3}", "小票 {0} = {1}，当前合计为 {2}。\n{3}"),
                 NightBatch.Pair(pair), batch.Total(pair), batch.Entered(pair),
                 batch.Tries > 1 ? T("Зажми N: Кристина оставила подсказку.", "Hold N for Kristina’s tip.", "按住 N 查看克里斯蒂娜的提示。") :
-                T("Цифры на месте. Поправь и нажми «ВВОД».", "Digits kept. Adjust and confirm with [E].", "数字已保留。调整后再按确认键。"));
+                T("Цифры на месте. Поправь и проверь ещё раз [E].", "Digits kept. Adjust and try CHECK again [E].", "数字已保留。调整后再对准确认键按 [E]。"));
         }
 
         internal static string Story(int slip) => slip switch
@@ -111,8 +111,8 @@ namespace HowToVibeCoder.Floor3
                     "收集三枚保险丝和小票。每张小票都记录了两个机架的总数。");
             if (!batch.Ready) return Next(batch) + T(" Отпусти N, наведи на гнездо и нажми [E].", " Release N, aim at the socket and press [E].", " 松开 N，对准槽口按 [E]。");
             if (batch.Tries < 2)
-                return T("Каждая стойка попала в два чека. Отпусти N, наведи на цифру и крути [E]. После 5 снова 0.\nКогда все суммы сойдутся, наведи на «ВВОД» под гнёздами и нажми [E].",
-                    "Each rack appears twice. Release N, aim at a dial and turn it with [E]. After 5 it rolls back to 0.\nWhen all three sums match, aim at ENTER below the sockets and press [E].",
+                return T("Каждая стойка попала в два чека. Отпусти N, наведи на цифру и крути [E]. После 5 снова 0.\nКогда все суммы сойдутся, наведи на «ПРОВЕРКА» под гнёздами и нажми [E].",
+                    "Each rack appears twice. Release N, aim at a dial and turn it with [E]. After 5 it rolls back to 0.\nWhen all three sums match, aim at CHECK below the sockets and press [E].",
                     "每个机架出现在两张小票上。松开 N，瞄准数字按 [E] 更改，5 之后回到 0。\n三个和都相符后，对准槽口下方的确认键按 [E]。");
             return T("Кристина: Сложи числа на трёх чеках и раздели на два. Получишь число всех сборок.\nТеперь вычти из него B + C. Останется A. Остальные цифры найди так же.",
                 "Kristina: Add the three slip totals and halve the sum. That’s the number of builds overall.\nSubtract B + C from that to get A. Find the other digits the same way.",
