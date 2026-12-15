@@ -185,6 +185,12 @@ namespace HowToVibeCoder.QA
                     "market settled at the wrong rate");
                 yield return Reload();
                 game = GameStateManager.Instance;
+                desk = Bank(Floor3StationKind.SettlementMarket);
+                yield return Aim(desk, new Vector3(3, .05f, -20.65f), new Vector3(3, 1.1884f, -21.85f));
+                ClerkCheck(PlayerFPSController.Instance.CurrentPromptText.Contains("+$" + price) &&
+                    Bank(Floor3StationKind.SettlementFixed).GetPromptText() == desk.GetPromptText(), "receipt mismatch");
+                yield return Press(desk);
+                yield return CaptureFrame("clerk_receipt.png", GameScreen.Playing);
                 Floor3Director.Instance.Settle(1);
                 ClerkCheck(Floor3Director.Instance.Verdict == 2 && game.Cash == confirmed + price &&
                     game.TotalEarned == earned + price, "paid twice after load");

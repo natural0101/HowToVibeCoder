@@ -284,7 +284,12 @@ namespace HowToVibeCoder.Core
                     throw new InvalidDataException("Missing HR checkpoint progress.");
                 if (floor >= 3 && upperFloor?[floor == 3 ? "CoolingMask" : "LaserMask"]?.Type != JTokenType.Integer)
                     throw new InvalidDataException("Missing department checkpoint progress.");
-                if (floor == 4 && data.Version >= 5) ValidateSecurityReport(upperFloor);
+                if (data.Version >= 5)
+                {
+                    if (floor == 2) ValidateProductReport(hr, data);
+                    if (floor == 3) ValidateFintechReport(upperFloor);
+                    if (floor == 4) ValidateSecurityReport(upperFloor);
+                }
             }
             data.UpperFloorProgress = upperFloor?.ToString(Formatting.None);
             data.WeaponProgressionJson = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.WeaponProgressionJson)])?.ToString(Formatting.None);
@@ -306,14 +311,40 @@ namespace HowToVibeCoder.Core
             return data;
         }
 
-        private static void ValidateSecurityReport(JObject progress)
+        private static int ReportVerdict(JObject progress)
         {
-            // Signing pays immediately; exiting later writes the victory checkpoint.
-            // Do not turn a damaged paid report into an unsigned, payable one on load.
+            // The signature pays now, the lift finishes the department later.
+            // JsonUtility would otherwise read a lost verdict as "not paid".
             int verdict = ReadCheckpointInt(progress, "Verdict");
             if ((uint)verdict > 2 || progress["Finished"]?.Type != JTokenType.Boolean ||
                 ((bool)progress["Finished"] && verdict == 0))
-                throw new InvalidDataException("Invalid security report status.");
+                throw new InvalidDataException("Invalid department report status.");
+            return verdict;
+        }
+
+        private static void ValidateProductReport(JObject progress, SaveData data)
+        {
+            int verdict = ReportVerdict(progress);
+            int minutes = Narrative.MeetingMinutes.Decision(data.StoryBeatsMask);
+            // Pre-clerk v5 saves have neither an appointment nor a cancellation on file.
+            if (data.Floor2 == null || data.Floor2.Verdict != verdict ||
+                data.Floor2.Finished != (bool)progress["Finished"] || (minutes != 0 && minutes != verdict))
+                throw new InvalidDataException("Conflicting product report.");
+        }
+
+        private static void ValidateFintechReport(JObject progress)
+        {
+            int verdict = ReportVerdict(progress);
+            if (progress["ReceiptKind"] == null && progress["Credited"] == null) return; // Pre-receipt v5.
+            int source = ReadCheckpointInt(progress, "ReceiptKind");
+            if (!Floor3.Floor3Director.ReceiptFits(source, verdict) ||
+                (source != 0 && ReadCheckpointInt(progress, "Credited") < 0))
+                throw new InvalidDataException("Conflicting settlement receipt.");
+        }
+
+        private static void ValidateSecurityReport(JObject progress)
+        {
+            int verdict = ReportVerdict(progress);
             if (verdict != 0 && (!(progress["Boss"] is JObject boss) ||
                 boss["Defeated"]?.Type != JTokenType.Boolean || !(bool)boss["Defeated"]))
                 throw new InvalidDataException("Signed security report without a defeated warden.");

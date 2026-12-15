@@ -116,7 +116,7 @@ namespace HowToVibeCoder.Floor3
                 LocalizationDB.T("[E] Проверить блокировку запуска", "[E] Check startup lock", "[E] 检查启动锁定状态"),
             Floor3StationKind.BossStart => LocalizationDB.T("[E] Запустить ферму", "[E] Start the farm", "[E] 启动矿场"),
             Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket when Floor3Director.Instance.Verdict != 0 =>
-                LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
+                Floor3Director.Instance.SignedPrompt(),
             Floor3StationKind.SettlementFixed => Floor3Director.Instance.SettlementPrompt(market: false),
             Floor3StationKind.SettlementMarket => Floor3Director.Instance.SettlementPrompt(market: true),
             Floor3StationKind.Exit when Floor3Director.Instance.Verdict == 0 =>

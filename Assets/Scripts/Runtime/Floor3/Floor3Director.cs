@@ -496,7 +496,17 @@ namespace HowToVibeCoder.Floor3
         // units use the same rounding as the live desk, before co-op and style.
         private const int Par = 6000, High = 7920;
         private int _recordedBasis;
-        internal void DiscardLocalQuote() => _recordedBasis = 0;
+        private const int FixedSlip = 1, MarketSlip = 2, FrogSlip = 3;
+        private int _receiptKind, _credited;
+        internal void DiscardLocalQuote() => _recordedBasis = _receiptKind = _credited = 0;
+
+        internal static bool ReceiptFits(int kind, int verdict) => kind switch
+        {
+            0 => true, // A legacy or shared settlement may have no personal copy.
+            FixedSlip => verdict == 1,
+            MarketSlip or FrogSlip => verdict == 2,
+            _ => false
+        };
         private int LiveBasis => Mathf.RoundToInt(Par * TokenRate);
         private bool ClerkOnDuty => FeedOnline && PlantOnline && Verdict == 0 && !Finished &&
             MeetingMinutes.HasClerk(GameStateManager.Instance);
@@ -602,6 +612,50 @@ namespace HowToVibeCoder.Floor3
                 label, amount, best > live);
         }
 
+        internal string SignedPrompt()
+        {
+            if (_receiptKind == 0)
+                return LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态");
+            string label = _receiptKind switch
+            {
+                FixedSlip => LocalizationDB.T("[E] Чек: фикс", "[E] Receipt: fixed", "[E] 收据：固定金额"),
+                FrogSlip => LocalizationDB.T("[E] Чек с отпечатком лапы", "[E] Receipt with a paw print", "[E] 盖着爪印的收据"),
+                _ => LocalizationDB.T("[E] Чек: по курсу", "[E] Receipt: market", "[E] 收据：市价")
+            };
+            return label + "  +$" + _credited;
+        }
+
+        private static string FrogSignature => LocalizationDB.T(
+                "Кристина: Тут подпись нужна.\nПетрович: Отойдите, он сейчас прыгнет.",
+                "Kristina: Sign here, please.\nPetrovich: Stand back. He’s about to jump.",
+                "克里斯蒂娜：请在这里签名。\n彼得罗维奇：让一让，它要跳了。");
+
+        private void ReadSettlement()
+        {
+            var game = GameStateManager.Instance;
+            if (!game) return;
+            string line = _receiptKind switch
+            {
+                FixedSlip => LocalizationDB.T(
+                    "Кристина: А если курс вырастет?\nПетрович: Я на эти деньги стул куплю. Посижу, посмотрю.",
+                    "Kristina: What if the price goes up?\nPetrovich: I’ll buy a chair with this. Sit down and watch.",
+                    "克里斯蒂娜：万一涨了呢？\n彼得罗维奇：我拿这钱买把椅子，坐着看它涨。"),
+                FrogSlip => LocalizationDB.T(
+                    "Кристина: А второй экземпляр?\nПетрович: У него на пузе. Не трогайте, смажется.",
+                    "Kristina: Where’s the carbon copy?\nPetrovich: On his belly. Don’t touch, it’ll smudge.",
+                    "克里斯蒂娜：还有一份呢？\n彼得罗维奇：在它肚皮上。别碰，墨还没干。"),
+                MarketSlip => LocalizationDB.T(
+                    "Кристина: А сигнал на вход какой был?\nПетрович: Лифт звякнул.",
+                    "Kristina: What was your trading signal?\nPetrovich: The lift went ding.",
+                    "克里斯蒂娜：是什么信号让你入场的？\n彼得罗维奇：电梯叮了一声。"),
+                _ => LocalizationDB.T("Акт уже подписан. Пройди к северному лифту.",
+                    "The report is signed. Take the north lift.", "报告已签署。请乘北侧电梯。")
+            };
+            var ui = HowToVibeCoder.UI.GameUIManager.Instance;
+            if (_receiptKind == FrogSlip && ui && ui.QueueFollowUp(FrogSignature, line, 5f)) return;
+            game.RequestBanner(line, 5f);
+        }
+
         private bool WaitForHost()
         {
             if (!GameSaveSystem.HostOwnsCheckpoint) return false;
@@ -612,8 +666,8 @@ namespace HowToVibeCoder.Floor3
         public void Settle(int choice)
         {
             if (WaitForHost()) return;
-            if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
-            if (Verdict != 0) { Banner("Акт уже подписан. Пройди к северному лифту.", "The report is already signed. Head to the north lift."); return; }
+            if (Verdict != 0) { ReadSettlement(); return; }
+            if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report.", "先击败部门首领，再签署报告。"); return; }
             if (choice < 1 || choice > 2) return;
             var gsm = GameStateManager.Instance;
             if (!gsm) return;
@@ -623,13 +677,12 @@ namespace HowToVibeCoder.Floor3
             bool usedNote = quote?.FromNotebook ?? (market && ProtectedBasis > LiveBasis);
             int amount = quote?.Amount ?? SettlementPayout(market);
             Verdict = choice;
+            _receiptKind = !market ? FixedSlip : usedNote ? FrogSlip : MarketSlip;
+            _credited = gsm.ReportCredit(amount);
             gsm.PayReport(amount, usedNote
                 ? LocalizationDB.T("По записи жабыча", "Bug-frog’s saved rate", "按漏洞蛙记录的汇率")
                 : LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement", "金融科技部结算"));
-            if (usedNote) gsm.QueueBanner(LocalizationDB.T(
-                "Кристина: Тут подпись нужна.\nПетрович: Отойдите, он сейчас прыгнет.",
-                "Kristina: Sign here, please.\nPetrovich: Stand back. He’s about to jump.",
-                "克里斯蒂娜：请在这里签名。\n彼得罗维奇：让一让，它要跳了。"), 4f);
+            if (usedNote) gsm.QueueBanner(FrogSignature, 4f);
         }
         public void CompleteFloor()
         {
@@ -665,8 +718,9 @@ namespace HowToVibeCoder.Floor3
             var gsm = GameStateManager.Instance;
             if (gsm) gsm.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
         }
-        [Serializable] private sealed class Save { public int FlowVersion, RecordedBasis; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
+        [Serializable] private sealed class Save { public int FlowVersion, RecordedBasis, ReceiptKind, Credited; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
         public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, RecordedBasis = _recordedBasis, Briefed = Briefed, FeedOnline = FeedOnline, PowerOnline = PowerOnline, Finished = Finished,
+            ReceiptKind = _receiptKind, Credited = _credited,
             CoolingMask = CoolingMask, FuseMask = FuseMask, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed, Boss = Boss ? Boss.CaptureState() : null });
         public void RestoreProgressJson(string json)
         {
@@ -677,6 +731,8 @@ namespace HowToVibeCoder.Floor3
             SetChartDisplayed(false);
             Briefed = data.Briefed; FeedOnline = data.FeedOnline; PowerOnline = data.PowerOnline; Finished = data.Finished;
             CoolingMask = data.CoolingMask & 7; FuseMask = data.FuseMask & 7; FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); Verdict = data.Verdict; Elapsed = data.Elapsed;
+            _receiptKind = ReceiptFits(data.ReceiptKind, Verdict) && data.Credited >= 0 ? data.ReceiptKind : 0;
+            _credited = _receiptKind == 0 ? 0 : data.Credited;
             _recordedBasis = FeedOnline && PlantOnline && data.RecordedBasis > Par && data.RecordedBasis <= High
                 ? data.RecordedBasis : 0;
             if (data.FlowVersion < 2 && CoolingMask != 7)

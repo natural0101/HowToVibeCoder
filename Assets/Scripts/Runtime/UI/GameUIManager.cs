@@ -7191,6 +7191,19 @@ namespace HowToVibeCoder.UI
             return true;
         }
 
+        // Repeated E may request the punchline while the setup is still next
+        // in line. Don't erase the setup or build a queue of identical replies.
+        internal bool QueueFollowUp(string setup, string text, float duration)
+        {
+            if (!_hudBannerObj || !_hudBannerObj.activeSelf || _bannerTimer <= 0f ||
+                (_hudBannerRawText != setup && (_bannerQueue.Count == 0 || _bannerQueue.Peek().text != setup)))
+                return false;
+            foreach (var pending in _bannerQueue)
+                if (pending.text == text) return true;
+            _bannerQueue.Enqueue((text, duration));
+            return true;
+        }
+
         // Release only the exact banner owned by a finished cinematic. Preserve replacements and queue.
         public bool DismissBannerIfCurrent(string expectedText)
         {
