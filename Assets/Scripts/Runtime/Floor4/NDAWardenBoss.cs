@@ -42,7 +42,7 @@ namespace HowToVibeCoder.Floor4
         private readonly float[] _droneHealth = new float[4];
         private readonly NDAWardenDrone[] _drones = new NDAWardenDrone[4];
         private Vector3 _home, _ground, _upper, _lockedAim, _landingFrom, _chargeDirection;
-        private Quaternion _homeRotation, _visualRestRotation;
+        private Quaternion _homeRotation;
         private Vector3 _visualRest, _entranceLeftRest, _entranceRightRest;
         private float _intro, _landing, _attack = 2f, _windup, _charge, _recovery, _elapsed;
         private int _attackIndex, _droneCursor;
@@ -75,7 +75,6 @@ namespace HowToVibeCoder.Floor4
             if (VisualRoot)
             {
                 _visualRest = VisualRoot.localPosition;
-                _visualRestRotation = VisualRoot.localRotation;
             }
             if (EntranceLeft) _entranceLeftRest = EntranceLeft.localPosition;
             if (EntranceRight) _entranceRightRest = EntranceRight.localPosition;
@@ -208,7 +207,13 @@ namespace HowToVibeCoder.Floor4
         }
         private void LateUpdate()
         {
-            if (!Defeated) _motion?.Pose(Grounded, 10f * Mathf.Clamp01(_recovery / .35f));
+            if (Active && !Defeated && VisualRoot && VisualRoot.gameObject.activeInHierarchy)
+            {
+                float dt = GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing
+                    ? Time.deltaTime : 0f;
+                _motion?.Pose(dt, _intro, _landing, _ground, Grounded, _recovery,
+                    _windup > 0 ? 1f - _windup / _windupDuration : -1f, _lockedCharge, _charge);
+            }
             bool vulnerable = Active && !Defeated && _intro <= 0f;
             for (int i = 0; i < _drones.Length; i++)
                 SetWeakpointShimmer(ref _droneShimmers[i], _drones[i] ? _drones[i].transform : null,
@@ -313,10 +318,8 @@ namespace HowToVibeCoder.Floor4
         }
         private void SetRecovery(float seconds)
         {
+            if (seconds > 0f && _recovery <= 0f) _motion?.BeginRecovery(seconds);
             _recovery = seconds;
-            // Only the visual bows; the ground collider and facing stay fixed during the opening.
-            if (VisualRoot)
-                VisualRoot.localRotation = _visualRestRotation * Quaternion.Euler(10f * Mathf.Clamp01(seconds / .35f), 0f, 0f);
         }
         private void HideWindupCues()
         {
@@ -529,7 +532,11 @@ namespace HowToVibeCoder.Floor4
             {
                 SetEntranceDoors(1f);
                 if (VisualRoot) VisualRoot.localPosition = _visualRest;
-                if (Grounded && float.IsFinite(saved.Recovery)) SetRecovery(Mathf.Clamp(saved.Recovery, 0f, ChargeRecovery));
+                if (Grounded && float.IsFinite(saved.Recovery))
+                {
+                    _recovery = Mathf.Clamp(saved.Recovery, 0f, ChargeRecovery);
+                    _motion?.BeginRecovery(_recovery > LandingRecovery ? ChargeRecovery : LandingRecovery);
+                }
             }
         }
     }
