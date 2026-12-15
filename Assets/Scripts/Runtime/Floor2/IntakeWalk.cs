@@ -26,7 +26,7 @@ namespace HowToVibeCoder.Floor2
             _player = player;
             _stations = Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _magnets = Object.FindObjectsByType<RetroMagnet>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            _route = new DeskWalk(player, Mobile);
+            _route = new DeskWalk(player, Mobile, followTraffic: true);
         }
 
         private static bool Mobile(Transform t) =>

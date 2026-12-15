@@ -29,7 +29,18 @@ namespace HowToVibeCoder.Narrative
 
         private readonly System.Func<Vector2, bool> _rejoin;
 
-        internal DeskWalk(PlayerFPSController player, System.Func<Transform, bool> moving, bool largeOffice = false)
+        private sealed class Crossing
+        {
+            public Collider Body;
+            public Vector2 Centre, Next;
+            public float Radius, Size;
+        }
+
+        private readonly System.Collections.Generic.List<Crossing> _traffic;
+        private float _observeAt;
+
+        internal DeskWalk(PlayerFPSController player, System.Func<Transform, bool> moving, bool largeOffice = false,
+            bool followTraffic = false)
         {
             _player = player;
             _radius = player.GetComponent<CharacterController>().radius;
@@ -37,12 +48,18 @@ namespace HowToVibeCoder.Narrative
             _moving = moving;
             _stand = CanSee;
             _rejoin = CanStep;
-            _map = new OfficeWalk(_radius, largeOffice);
+            if (followTraffic) _traffic = new System.Collections.Generic.List<Crossing>();
+            _map = new OfficeWalk(_radius, largeOffice, followTraffic);
             var box = largeOffice ? new Vector3(39f, 1f, 39f) : new Vector3(27f, 1f, 25f);
             foreach (var c in Physics.OverlapBox(Vector3.up * .86f, box,
                 Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
             {
-                if (c.gameObject.scene != player.gameObject.scene || c is CharacterController || Mobile(c.transform)) continue;
+                if (c.gameObject.scene != player.gameObject.scene || c is CharacterController) continue;
+                if (Mobile(c.transform))
+                {
+                    if (_traffic != null && _moving(c.transform)) _traffic.Add(new Crossing { Body = c });
+                    continue;
+                }
                 var b = c.bounds;
                 _map.Add(b.min, b.max);
             }
@@ -51,6 +68,43 @@ namespace HowToVibeCoder.Narrative
         private bool Mobile(Transform t) =>
             t.IsChildOf(_player.transform) || t.GetComponentInParent<BugFrogNPC>() ||
             t.GetComponentInParent<RemotePartnerAvatar>() || _moving(t);
+
+        // Do not chase every footstep with a new flood. Only near traffic
+        // reaching a different lane matters, including a colleague who has
+        // stopped for coffee and no longer moves at all.
+        private bool RefreshTraffic(Vector2 here)
+        {
+            if (_traffic == null || Time.unscaledTime < _observeAt) return false;
+            _observeAt = Time.unscaledTime + .22f;
+            bool changed = false;
+            foreach (var actor in _traffic)
+            {
+                actor.Size = 0f;
+                if (actor.Body && actor.Body.enabled)
+                {
+                    var box = actor.Body.bounds;
+                    var size = box.max - box.min;
+                    var at = (box.min + box.max) * .5f;
+                    actor.Next = new(at.x, at.z);
+                    if (size.y > 0)
+                        actor.Size = _radius + .09f + .5f * System.Math.Max(size.x, size.z);
+                }
+                // Keep the last known footprint while detouring away. If it
+                // vanished at the sensing radius we'd immediately turn back.
+                bool near = (actor.Next - here).sqrMagnitude < 36f || (actor.Centre - here).sqrMagnitude < 36f;
+                changed |= System.Math.Abs(actor.Size - actor.Radius) > .02f ||
+                    near && actor.Size > 0 && (actor.Next - actor.Centre).sqrMagnitude > .04f;
+            }
+            if (!changed) return false;
+            foreach (var actor in _traffic) _map.Footprint(actor.Centre, actor.Radius, false);
+            foreach (var actor in _traffic)
+            {
+                actor.Centre = actor.Next;
+                actor.Radius = actor.Size;
+                _map.Footprint(actor.Centre, actor.Radius, true);
+            }
+            return true;
+        }
 
         // A trigger can be hazardous even when it does not block the camera.
         // Keep a quarter metre for a normal walking step past the warning strip.
@@ -99,7 +153,12 @@ namespace HowToVibeCoder.Narrative
                 here + Vector3.up * (_player.StandHeight - radius), radius, delta.normalized, _hits,
                 delta.magnitude, ~0, QueryTriggerInteraction.Ignore);
             if (n == _hits.Length) return false;
-            for (int i = 0; i < n; ++i) if (!Mobile(_hits[i].collider.transform)) return false;
+            for (int i = 0; i < n; ++i)
+            {
+                var other = _hits[i].collider.transform;
+                if (!Mobile(other)) return false;
+                if (_traffic != null && _hits[i].distance < 3f && _moving(other)) return false;
+            }
             return true;
         }
 
@@ -137,6 +196,8 @@ namespace HowToVibeCoder.Narrative
                 inReach = true;
                 return !aimed;
             }
+            Vector2 start = new(here.x, here.z);
+            if (RefreshTraffic(start)) { _canWalk = false; _retry = 0f; }
             if (Time.unscaledTime >= _retry && (!_canWalk || (_mapped - _aim).sqrMagnitude > .45f))
             {
                 _canWalk = _map.Aim(approach, _stand);
@@ -144,7 +205,6 @@ namespace HowToVibeCoder.Narrative
                 _retry = Time.unscaledTime + (_canWalk ? .48f : .8f);
             }
             if (!_canWalk) return false;
-            Vector2 start = new(here.x, here.z);
             if (_map.Next(start, out var bend, out bool last))
             {
                 point = new Vector3(bend.x, 1.16f, bend.y);

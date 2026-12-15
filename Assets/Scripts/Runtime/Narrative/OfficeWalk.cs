@@ -10,7 +10,7 @@ namespace HowToVibeCoder.Narrative
     {
         private readonly int Scale, Side, Centre;
         private readonly float Step, Offset;
-        private const byte Ground = 1, Furniture = 2, Barrier = 4;
+        private const byte Ground = 1, Furniture = 2, Barrier = 4, Occupied = 8;
         private readonly byte[] _floor;
         private readonly int[] _towards, _queue;
         private readonly float _clearance;
@@ -18,13 +18,15 @@ namespace HowToVibeCoder.Narrative
         private Vector2 _lineStart, _pin;
         private bool _pointing;
 
-        public OfficeWalk(float radius, bool largeOffice = false)
+        public OfficeWalk(float radius, bool largeOffice = false, bool footTraffic = false)
         {
             // F1 has two narrow aisles: beside the copier and behind the
             // counter. The centre of a 20 cm tile fits in each of them.
-            Scale = largeOffice ? 5 : 4;
+            // Around a colleague at the matcha counter, a 25 cm grid closes
+            // the diagonal exit and suggests a 40 metre detour instead.
+            Scale = largeOffice ? 5 : footTraffic ? 6 : 4;
             Step = 1f / Scale;
-            _clearance = radius + (largeOffice ? Step * .5f + .022f : .18f);
+            _clearance = radius + (largeOffice ? Step * .5f + .022f : footTraffic ? .12f : .18f);
             Centre = (largeOffice ? 39 : 28) * Scale;
             Offset = largeOffice ? .5f : 0f;
             Side = 2 * Centre + (largeOffice ? 0 : 1);
@@ -52,6 +54,22 @@ namespace HowToVibeCoder.Narrative
         public void Gate(float x, float z, float halfX, float halfZ, bool closed)
         {
             Paint(x - halfX, z - halfZ, x + halfX, z + halfZ, Barrier, !closed);
+        }
+
+        // Independent of the baked furniture. All old footprints are removed
+        // before any new ones are applied so overlapping people stay solid.
+        internal void Footprint(Vector2 centre, float radius, bool add)
+        {
+            if (radius <= 0f) return;
+            int reach = (int)Math.Ceiling(radius * Scale);
+            int x = Cell(centre.x), z = Cell(centre.y);
+            for (int j = Math.Max(1, z - reach); j <= Math.Min(Side - 2, z + reach); j++)
+            for (int i = Math.Max(1, x - reach); i <= Math.Min(Side - 2, x + reach); i++)
+            {
+                int id = j * Side + i;
+                if ((Point(id) - centre).sqrMagnitude > radius * radius) continue;
+                _floor[id] = add ? (byte)(_floor[id] | Occupied) : (byte)(_floor[id] & ~Occupied);
+            }
         }
 
         // A save or an intentional detour can begin inside a warning strip.
@@ -197,7 +215,7 @@ namespace HowToVibeCoder.Narrative
         // Visit every crossed cell, including the short span at a desk corner.
         // Fixed-distance samples used to alternate between missing that corner
         // and reporting it on the next step along the same straight line.
-        private bool Clear(Vector2 start, Vector2 end, int mask = Ground | Barrier | Furniture)
+        private bool Clear(Vector2 start, Vector2 end, int mask = Ground | Barrier | Furniture | Occupied)
         {
             int x = Cell(start.x), z = Cell(start.y);
             int tx = Cell(end.x), tz = Cell(end.y);
