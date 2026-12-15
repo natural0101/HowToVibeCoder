@@ -426,32 +426,35 @@ namespace HowToVibeCoder.Progression
             return true;
         }
 
-        /// <summary>
-        /// Destroys an owned corporate badge in the office shredder for immediate cash.
-        /// </summary>
+        internal int ShredValue(CorporateBadgeDef badge)
+        {
+            if (badge == null) return 0;
+            bool stamped = !string.Equals(badge.Id, "director_rubber_stamp", StringComparison.Ordinal) &&
+                HasEquippedBadgeFlag(BadgeSpecialFlags.ShredderCashBonus);
+            return stamped ? Mathf.RoundToInt(badge.ShredCashValue * 1.25f) : badge.ShredCashValue;
+        }
+
         public int ShredBadge(string badgeId, bool creditGameStateCash = true)
         {
             var def = CorporateBadgeCatalog.GetBadgeById(badgeId);
             if (def == null || !_ownedBadges.Contains(badgeId)) return 0;
 
-            bool hasShredBonus = HasEquippedBadgeFlag(BadgeSpecialFlags.ShredderCashBonus) &&
-                                 !string.Equals(badgeId, "director_rubber_stamp", StringComparison.Ordinal);
-
-            int cashAwarded = hasShredBonus
-                ? Mathf.RoundToInt(def.ShredCashValue * 1.25f)
-                : def.ShredCashValue;
+            var game = creditGameStateCash ? GameStateManager.Instance : null;
+            int value = ShredValue(def);
+            int cashAwarded = game != null ? game.ReportCredit(value) : value;
+            if (cashAwarded <= 0) return 0;
 
             _equippedBadges.Remove(badgeId);
             _ownedBadges.Remove(badgeId);
             _totalBadgesShredded = (int)Math.Min((long)_totalBadgesShredded + 1, int.MaxValue);
             _totalShredCashEarned = (int)Math.Min((long)_totalShredCashEarned + cashAwarded, int.MaxValue);
 
-            if (creditGameStateCash && GameStateManager.Instance != null)
+            if (game != null)
             {
                 string reason = string.Format(
-                    LocalizationDB.T("Шредер: {0}", "Shredded: {0}", "已粉碎：{0}"),
+                    LocalizationDB.T("Возврат за бейдж: {0}", "Badge refund: {0}", "徽章退款：{0}"),
                     def.LocalizedName);
-                GameStateManager.Instance.AddCash(cashAwarded, reason);
+                game.CreditRefund(value, reason);
             }
 
             OnBadgeShredded?.Invoke(def, cashAwarded);

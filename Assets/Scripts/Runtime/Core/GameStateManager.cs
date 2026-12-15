@@ -1367,6 +1367,13 @@ namespace HowToVibeCoder.Core
             return credit < amount;
         }
 
+        // Returning part of a purchase is not new work. It changes the
+        // wallet and its receipt, not the shift rank or earnings contracts.
+        internal void CreditRefund(int amount, string reason)
+        {
+            if (amount > 0) ChangeCash(amount, reason, earned: false, displayedCredit: ReportCredit(amount));
+        }
+
         private void ChangeCash(int amount, string reason, bool earned, bool announce = true, int? displayedCredit = null)
         {
             if (amount == 0) return;

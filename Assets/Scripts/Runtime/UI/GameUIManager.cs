@@ -3497,6 +3497,7 @@ namespace HowToVibeCoder.UI
         private int _shopSelection = 2;
         private int _shopProgWeaponIndex = 1; // 0..4 in GameStateManager.WeaponOrder
         private int _shopBadgeSubTab; // 0=Badges, 1=Consumables, 2=KPI-Pact, 3=HubDecor
+        private RectTransform _badgeCatalog;
         private int _slotSpendFloorIndex = -1;
         private int _slotCashSpentThisFloor;
         private const int PaidSlotSpinCost = 100;
@@ -3533,6 +3534,9 @@ namespace HowToVibeCoder.UI
         {
             var game = GameStateManager.Instance;
             if (!game || !_shopListRoot) return;
+            float badgeOffset = _badgeCatalog && _shopTab == 3 && _shopBadgeSubTab == 0
+                ? _badgeCatalog.anchoredPosition.y : 0f;
+            _badgeCatalog = null;
             ClearChildren(_shopListRoot);
 
             _shopCashHeader.text = "$" + game.Cash;
@@ -3570,7 +3574,7 @@ namespace HowToVibeCoder.UI
             }
             if (_shopTab == 3)
             {
-                BuildShopBadgesAndConsumablesTab(game, paper, selectedPaper);
+                BuildShopBadgesAndConsumablesTab(game, paper, selectedPaper, badgeOffset);
                 return;
             }
 
@@ -4068,7 +4072,17 @@ namespace HowToVibeCoder.UI
             }
         }
 
-        private void BuildShopBadgesAndConsumablesTab(GameStateManager game, Color32 paper, Color32 selectedPaper)
+        private static string ShredLabel(int value, int credited, bool stamped)
+        {
+            if (credited <= 0) return LocalizationDB.T("КАССА ПОЛНА", "WALLET FULL", "钱包已满");
+            if (credited < value)
+                return string.Format(LocalizationDB.T("ШРЕДЕР +${0} ИЗ ${1}", "SHRED +${0} OF ${1}", "粉碎 +${0}（原价 ${1}）"), credited, value);
+            return string.Format(stamped
+                ? LocalizationDB.T("ШРЕДЕР С ПЕЧАТЬЮ +${0}", "STAMPED SHRED +${0}", "盖章粉碎 +${0}")
+                : LocalizationDB.T("ШРЕДЕР +${0}", "SHRED +${0}", "粉碎 +${0}"), credited);
+        }
+
+        private void BuildShopBadgesAndConsumablesTab(GameStateManager game, Color32 paper, Color32 selectedPaper, float badgeOffset)
         {
             var prog = WeaponProgressionState.EnsureInstance();
             var passive = prog.GetAggregatedPassiveStats();
@@ -4125,7 +4139,7 @@ namespace HowToVibeCoder.UI
 
             SummaryRow(0, LocalizationDB.T("Экипировано бейджей", "Equipped badges", "已装备徽章"),
                 $"{prog.EquippedBadgeIds.Count} / {WeaponProgressionState.MaxEquippedBadges}");
-            SummaryRow(1, LocalizationDB.T("Утилизировано в шредере", "Badges shredded", "已粉碎徽章"),
+            SummaryRow(1, LocalizationDB.T("Шредер: возврат, не доход", "Shredder: refund, not earnings", "粉碎机：退款不计入收入"),
                 $"{prog.TotalBadgesShredded}  (+${prog.TotalShredCashEarned})");
             SummaryRow(2, LocalizationDB.T("Множитель наград KPI", "KPI reward multiplier", "KPI 奖励倍率"),
                 $"×{passive.RewardMultiplier:0.00}");
@@ -4191,6 +4205,7 @@ namespace HowToVibeCoder.UI
                     var b = badge;
                     bool owned = prog.HasBadge(b.Id);
                     bool equipped = prog.IsBadgeEquipped(b.Id);
+                    int value = prog.ShredValue(b);
                     var card = CreateBox(contentRt, "Badge_" + b.Id, new Vector2(8f, y), new Vector2(588f, 0f),
                         Vector2.up, Vector2.up, Vector2.up, equipped ? selectedPaper : paper);
                     TicketEdge.Cut(card, equipped ? IndieAmber : IndieInk, 14f, equipped ? 3f : 2f);
@@ -4206,7 +4221,7 @@ namespace HowToVibeCoder.UI
                             LocalizationDB.FormatT("КУПИТЬ — ${0}", "BUY — ${0}", b.ShopPrice),
                             canAfford ? "indie_btn_green.png" : "indie_btn_ink.png",
                             new Vector4(28, 36, 32, 28), canAfford ? IndieInk : new Color32(210, 148, 142, 255),
-                            new Vector2(16f, -actionTop), new Vector2(556f, CatalogActionHeight), () =>
+                            new Vector2(16f, -actionTop), new Vector2(272f, CatalogActionHeight), () =>
                             {
                                 if (prog.TryAcquireBadge(b.Id))
                                 {
@@ -4215,6 +4230,13 @@ namespace HowToVibeCoder.UI
                                 }
                             }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
                         buyBtn.interactable = canAfford;
+                        // Right side is read-only before purchase, so a second
+                        // click in the same place cannot destroy a new badge.
+                        var preview = CreateIndieText(card.transform, "ShredPreview",
+                            string.Format(LocalizationDB.T("Шредер вернёт ${0}", "Shredder refunds ${0}", "粉碎可退 ${0}"), value),
+                            16, IndieInk, new Vector2(300f, -actionTop), new Vector2(272f, CatalogActionHeight),
+                            TextAnchor.MiddleCenter);
+                        preview.raycastTarget = false;
                     }
                     else
                     {
@@ -4231,17 +4253,22 @@ namespace HowToVibeCoder.UI
                             }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
                         eqBtn.interactable = equipped || canEquip;
 
-                        CreateIndieStickerButton(card.transform, "ShredBadge",
-                            LocalizationDB.FormatT("ШРЕДЕР (+${0})", "SHRED (+${0})", b.ShredCashValue),
+                        int credited = game.ReportCredit(value);
+                        var shred = CreateIndieStickerButton(card.transform, "ShredBadge",
+                            ShredLabel(value, credited, value > b.ShredCashValue),
                             "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
                             new Vector2(300f, -actionTop), new Vector2(272f, CatalogActionHeight), () =>
                             {
-                                if (prog.ShredBadge(b.Id) > 0)
+                                if (value != prog.ShredValue(b) || credited != game.ReportCredit(value))
                                 {
-                                    StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.7f, 1.15f);
                                     RebuildShopEntries();
+                                    return;
                                 }
+                                // CreditRefund already refreshes the open shop.
+                                if (prog.ShredBadge(b.Id) > 0)
+                                    StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.7f, 1.15f);
                             }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                        shred.interactable = credited > 0;
                     }
                     y -= ((RectTransform)card.transform).rect.height + 12f;
                 }
@@ -4374,6 +4401,12 @@ namespace HowToVibeCoder.UI
             }
 
             contentRt.sizeDelta = new Vector2(0f, Mathf.Max(610f, Mathf.Abs(y) + 16f));
+            if (_shopBadgeSubTab == 0)
+            {
+                _badgeCatalog = contentRt;
+                float bottom = Mathf.Max(0f, contentRt.sizeDelta.y - vpImg.rectTransform.rect.height);
+                contentRt.anchoredPosition = new Vector2(0f, Mathf.Clamp(badgeOffset, 0f, bottom));
+            }
             var scroll = trayGo.AddComponent<ScrollRect>();
             scroll.viewport = vpImg.rectTransform;
             scroll.content = contentRt;
