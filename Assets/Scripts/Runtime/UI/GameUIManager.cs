@@ -7200,16 +7200,29 @@ namespace HowToVibeCoder.UI
             return true;
         }
 
-        // Repeated E may request the punchline while the setup is still next
-        // in line. Don't erase the setup or build a queue of identical replies.
+        // The clerk's second copy is on demand. Keep it with the signature
+        // even if LateUpdate already queued a promotion behind that line.
         internal bool QueueFollowUp(string setup, string text, float duration)
         {
-            if (!_hudBannerObj || !_hudBannerObj.activeSelf || _bannerTimer <= 0f ||
-                (_hudBannerRawText != setup && (_bannerQueue.Count == 0 || _bannerQueue.Peek().text != setup)))
-                return false;
+            if (!_hudBannerObj || !_hudBannerObj.activeSelf || _bannerTimer <= 0f) return false;
+            if (_hudBannerRawText == text) return true;
             foreach (var pending in _bannerQueue)
                 if (pending.text == text) return true;
-            _bannerQueue.Enqueue((text, duration));
+
+            // Rotate the original entries once. If the signature has already
+            // passed, finish the other messages before answering.
+            int count = _bannerQueue.Count;
+            bool placed = _hudBannerRawText == setup;
+            if (placed) _bannerQueue.Enqueue((text, duration));
+            for (int i = 0; i < count; i++)
+            {
+                var next = _bannerQueue.Dequeue();
+                _bannerQueue.Enqueue(next);
+                if (placed || next.text != setup) continue;
+                _bannerQueue.Enqueue((text, duration));
+                placed = true;
+            }
+            if (!placed) _bannerQueue.Enqueue((text, duration));
             return true;
         }
 

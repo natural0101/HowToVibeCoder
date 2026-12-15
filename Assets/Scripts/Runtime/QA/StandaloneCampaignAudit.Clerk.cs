@@ -50,8 +50,29 @@ namespace HowToVibeCoder.QA
                 var player = PlayerFPSController.Instance;
                 AimPlayerAt(player, feet, target);
                 for (int i = 0; i < 4; i++) yield return null;
+                yield return new WaitForEndOfFrame(); // DeskOffers.Presented runs in LateUpdate.
                 ClerkCheck(ReferenceEquals(player.CurrentInteractable, desk) && desk.CanInteract() &&
                     !string.IsNullOrEmpty(player.CurrentPromptText), "missed " + desk + ": " + player.CurrentPromptText);
+            }
+            // Reading GetPromptText again would replace the live offer draft.
+            // Compare the actual HUD's first line, never the other desk's price.
+            string DeskLabel() => ReadUiText(GameUIManager.Instance, "HudPromptText");
+            bool ShowsAmount(string label, int amount)
+            {
+                string firstLine = label.Split('\n')[0];
+                int start = firstLine.IndexOf('$') + 1;
+                if (start == 0) return false;
+                int end = start;
+                while (end < firstLine.Length && char.IsDigit(firstLine[end])) end++;
+                return firstLine.Substring(start, end - start) == amount.ToString();
+            }
+            string DeskMismatch(string action, string label, int baseline, int atPress, Floor2Director floor)
+            {
+                var game = GameStateManager.Instance;
+                return $"{action} mismatch: before={baseline}, at press={atPress}, after={game.Cash}, " +
+                    $"delta={game.Cash - atPress}, earned={game.TotalEarned}, grants={game.MicroGrantsIssued}, " +
+                    $"verdict={floor.Verdict}, clerk={MeetingMinutes.HasClerk(game)}, shared={floor.SharedReport}, " +
+                    $"HUD before: {label}; after: {DeskLabel()}; banner: {GameUIManager.Instance.VisibleBanner}";
             }
             IEnumerator Press(IInteractable target)
             {
@@ -98,11 +119,13 @@ namespace HowToVibeCoder.QA
                 ClerkCheck(GameSaveSystem.SaveNow(), "could not save unsigned office report");
                 var cancel = Office(Floor2StationKind.VerdictContain);
                 yield return Aim(cancel, new Vector3(-.883f, .05f, -17.48f), new Vector3(-2, .8093f, -19.8f));
-                string cancelOffer = cancel.GetPromptText().Split('\n')[0];
+                string cancelOffer = DeskLabel();
+                int cancelCash = game.Cash;
                 yield return Press(cancel);
                 int immediate = game.Cash - before;
-                ClerkCheck(office.Verdict == 1 && immediate > 0 && cancelOffer.Contains("$" + immediate) &&
-                    !MeetingMinutes.HasClerk(game), "cancellation offer did not match payment");
+                if (office.Verdict != 1 || cancelCash != before || immediate <= 0 ||
+                    !ShowsAmount(cancelOffer, immediate) || MeetingMinutes.HasClerk(game))
+                    ClerkCheck(false, DeskMismatch("cancel", cancelOffer, before, cancelCash, office));
                 yield return CaptureFrame("clerk_cancel.png", GameScreen.Playing);
                 ClerkCheck(GameSaveSystem.LoadNow(), "missing unsigned record");
                 yield return WaitForEntryScene(pending);
@@ -122,11 +145,13 @@ namespace HowToVibeCoder.QA
                 LocalizationDB.SetLanguage(LocalizationDB.LangRu);
                 yield return null;
                 yield return Aim(record, new Vector3(.883f, .05f, -17.48f), new Vector3(2, .8093f, -19.8f));
-                string offer = record.GetPromptText().Split('\n')[0];
+                string offer = DeskLabel();
+                int recordCash = game.Cash;
                 yield return Press(record);
                 int paid = game.Cash - before;
-                ClerkCheck(office.Verdict == 2 && paid > 0 && paid < immediate && offer.Contains("$" + paid) &&
-                    MeetingMinutes.HasClerk(game), "wrong recording payment");
+                if (office.Verdict != 2 || recordCash != before || paid <= 0 || paid >= immediate ||
+                    !ShowsAmount(offer, paid) || !MeetingMinutes.HasClerk(game))
+                    ClerkCheck(false, DeskMismatch("record", offer, before, recordCash, office));
                 yield return CaptureFrame("clerk_two_pens.png", GameScreen.Playing);
                 yield return Press(record);
                 ClerkCheck(game.Cash == before + paid && office.Verdict == 2, "repeat payment");
@@ -190,6 +215,11 @@ namespace HowToVibeCoder.QA
                 ClerkCheck(PlayerFPSController.Instance.CurrentPromptText.Contains("+$" + price) &&
                     Bank(Floor3StationKind.SettlementFixed).GetPromptText() == desk.GetPromptText(), "receipt mismatch");
                 yield return Press(desk);
+                // After a fast reload the checkpoint banner can still be visible.
+                float deadline = Time.realtimeSinceStartup + 10f;
+                bool CopyVisible() => (GameUIManager.Instance?.VisibleBanner ?? "").Contains("на пузе");
+                while (!CopyVisible() && Time.realtimeSinceStartup < deadline) yield return null;
+                ClerkCheck(CopyVisible(), "receipt follow-up did not reach the HUD");
                 yield return CaptureFrame("clerk_receipt.png", GameScreen.Playing);
                 Floor3Director.Instance.Settle(1);
                 ClerkCheck(Floor3Director.Instance.Verdict == 2 && game.Cash == confirmed + price &&
