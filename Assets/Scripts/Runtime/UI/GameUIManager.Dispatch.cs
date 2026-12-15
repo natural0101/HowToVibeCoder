@@ -530,6 +530,7 @@ namespace HowToVibeCoder.UI
 
         private void RefreshDispatchArrow(GameStateManager game)
         {
+            if (game.CurrentFloor == 4 && _evidenceDesk) return;
             var player = PlayerFPSController.Instance;
             if (!Job.Running(game) || !_objectiveTitleText || !_objectiveTitleText.gameObject.activeInHierarchy ||
                 !player || !player.PlayerCamera || player.transform.position.y < -.34f || JobInputBlocked())
@@ -547,6 +548,12 @@ namespace HowToVibeCoder.UI
                 return;
             }
 
+            ShowWaypoint(player, destination, label);
+        }
+
+        private void ShowWaypoint(PlayerFPSController player, Vector3 destination, string label)
+        {
+            var here = player.transform.position;
             var camera = player.PlayerCamera;
             Vector3 point = camera.WorldToViewportPoint(destination);
             var field = ((RectTransform)_jobArrow.transform.parent).rect;

@@ -15,8 +15,36 @@ namespace HowToVibeCoder.UI
         private readonly Image[] _fileStocks = new Image[3];
         private int _fileContents = -1;
 
+        private CaseWalk _walk;
+        private PlayerFPSController _walker;
+        private static readonly bool WalkEnabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
+            value => string.Equals(value, "-storyNoGuide", System.StringComparison.OrdinalIgnoreCase));
+
+        private void PointToFile(GameStateManager game, Floor4Director d)
+        {
+            var p = PlayerFPSController.Instance;
+            if (WalkEnabled && d && !d.Finished && !d.HasHostReport && !d.BossActive && !(d.Boss && d.Boss.Defeated) &&
+                game.CurrentFloor == 4 && p && p.PlayerCamera && !p.IsDowned && !p.CarriedPartner &&
+                _objectiveTitleText && _objectiveTitleText.gameObject.activeInHierarchy &&
+                !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive && !GameSaveSystem.DetachedGuest)
+            {
+                if (_walker != p)
+                {
+                    _walker = p;
+                    _walk = new CaseWalk(p);
+                }
+                if (_walk.Sight(AuditFile.Guided(d), d.LaserMask, out var where, out string label))
+                {
+                    ShowWaypoint(p, where, label);
+                    return;
+                }
+            }
+            if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+        }
+
         private void BuildEvidenceDesk()
         {
+            if (!Narrative.TicketSeventeen.Enabled) BuildDispatchArrow();
             var hud = _panels[GameScreen.Playing];
             var mid = Vector2.one * .5f;
             var top = Vector2.up;
@@ -88,7 +116,10 @@ namespace HowToVibeCoder.UI
         {
             if (!_evidenceDesk) return;
             var d = Floor4Director.Instance;
-            if (!AuditFile.Reading(game))
+            bool reading = AuditFile.Reading(game);
+            if (!reading && game.CurrentScreen == GameScreen.Playing) PointToFile(game, d);
+            else if (_jobArrow && _jobArrow.activeSelf) _jobArrow.SetActive(false);
+            if (!reading)
             {
                 if (_evidenceDesk.activeSelf) _evidenceDesk.SetActive(false);
                 return;

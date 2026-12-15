@@ -57,7 +57,7 @@ namespace HowToVibeCoder.Floor4
             : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostExitHint
             : Boss && Boss.Defeated ? (Verdict == 0 ? VerdictObjective : ArchiveDesk.Destination(GameStateManager.Instance, Verdict, false))
             : BossActive ? Boss.Hint
-            : AuditFile.Enabled && (!LeaksSealed || !IdentityVerified) ? AuditFile.Objective(AuditFile.Next(this))
+            : AuditFile.Enabled && (!LeaksSealed || !IdentityVerified) ? AuditFile.Objective(AuditFile.Guided(this))
             : !Briefed && !LeaksSealed ? LocalizationDB.T("От лифта сразу направо. Поговори с Викторией в бюро допуска.", "Turn right out of the lift. Talk to Viktoria at reception.", "出电梯后立即右转。到接待处找维多利亚。")
             : ReadyForBoss ? LocalizationDB.T("Вернись в главный коридор. Открой архив NDA на центральной стойке.", "Return to the main hall. Open the NDA archive at the centre stand.", "回到主走廊。在中央操作台打开保密档案室。")
             : !LeaksSealed ? AuditObjective()

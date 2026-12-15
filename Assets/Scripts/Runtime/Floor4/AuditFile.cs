@@ -29,6 +29,22 @@ namespace HowToVibeCoder.Floor4
             return !d.IdentityVerified ? Stop.Polygraph : SecurityDirectory.NextNode(d.LaserMask);
         }
 
+        // On the regular eastbound trip, sign off the two corridor stops on
+        // the way there. Don't send a partner already in that wing back out.
+        internal static Stop Guided(Floor4Director d)
+        {
+            var player = PlayerFPSController.Instance;
+            return ViaHall(d, player ? player.transform.position.x : 0f);
+        }
+
+        internal static Stop ViaHall(Floor4Director d, float x)
+        {
+            var next = Next(d);
+            if (x >= 7f || next is not (Stop.Key2 or Stop.Log2 or Stop.Log3)) return next;
+            if ((d.LaserMask & 1) == 0) return Stop.Node1;
+            return (d.LaserMask & 2) == 0 ? Stop.Node2 : next;
+        }
+
         internal static bool Offered(Floor4Director d) =>
             Enabled && d && !d.Finished && !d.HasHostReport && !d.BossActive && !(d.Boss && d.Boss.Defeated) &&
             (d.Briefed || d.AuditMask != 0 || d.KeyMask != 0 || d.IdentityVerified || d.LeaksSealed);
@@ -54,6 +70,10 @@ namespace HowToVibeCoder.Floor4
                 "Take key 1 behind the two stands\nby Viktoria [E].", "在维多利亚旁的两个审计台后方\n取走 1 号密钥 [E]。"),
             Stop.Log1 => T("Журнал 1 за стеклянной комнатой\nс полиграфом. Забери лист [E].",
                 "Log 1 is past the glass polygraph\nroom. Take the sheet [E].", "日志 1 在玻璃测谎室后面。\n取走记录单 [E]。"),
+            Stop.Node1 => T("Выйди из бюро в коридор.\nПо пути к журналам нажми узел 1 [E].",
+                "Leave reception. Use node 1 [E]\non your way to the logs.", "离开接待处，到走廊。\n去取记录单的路上操作 1 号节点 [E]。"),
+            Stop.Node2 => T("Узел 2 напротив первого [E].\nЗа ним проход к журналам.",
+                "Use node 2 across the hall [E].\nThe logs are beyond it.", "操作走廊对面的 2 号节点 [E]。\n从后面的通道去取记录单。"),
             Stop.Log2 => T("На другой стороне коридора,\nмежду столами, возьми лист 2 [E].",
                 "Cross the main hall. Take sheet 2\nbetween the desks [E].", "穿过主走廊，在工位之间\n取走 2 号记录单 [E]。"),
             Stop.Log3 => T("Журнал 3 у белых шкафов, рядом\nс лестницей. Возьми лист [E].",

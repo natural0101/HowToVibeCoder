@@ -165,7 +165,9 @@ namespace HowToVibeCoder.Floor4
             Floor4StationKind.Polygraph when AuditFile.Enabled =>
                 LocalizationDB.T("[E] Узнать, где биоключи", "[E] Locate the missing keys", "[E] 查看缺少的密钥在哪里"),
             Floor4StationKind.Polygraph => LocalizationDB.T("[E] Пройти полиграф", "[E] Complete the polygraph", "[E] 进行测谎测试"),
-            Floor4StationKind.LaserNode => LocalizationDB.T("[E] Обесточить лазерный узел", "[E] Disconnect laser node"),
+            Floor4StationKind.LaserNode when AuditFile.Enabled && (Floor4Director.Instance.LaserMask & (1 << Index)) != 0 =>
+                LocalizationDB.T("[E] Проверить отключённый узел", "[E] Check idle node", "[E] 查看已关闭的节点"),
+            Floor4StationKind.LaserNode => LocalizationDB.T("[E] Обесточить лазерный узел", "[E] Disconnect laser node", "[E] 关闭激光节点"),
             Floor4StationKind.Coffee when Floor4Director.Instance.BossActive =>
                 LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
             Floor4StationKind.Coffee => LocalizationDB.T("[E] Выпить кофе и пополнить запас", "[E] Drink coffee and restock", "[E] 喝咖啡并补充库存"),

@@ -35,7 +35,7 @@ namespace HowToVibeCoder.Floor4
         protected override Stop Destination()
         {
             if (_floor.Finished || _floor.BossActive || (_floor.Boss && _floor.Boss.Defeated)) return Stop.None;
-            if (AuditFile.Enabled) return AuditFile.Next(_floor);
+            if (AuditFile.Enabled) return AuditFile.Guided(_floor);
             if (!_floor.LeaksSealed) return _floor.Briefed ? NextLog(_floor.AuditMask) : Stop.Reception;
             if (_floor.IdentityVerified) return NextNode(_floor.LaserMask);
             return (_floor.KeyMask & 1) == 0 ? Stop.Key1 : (_floor.KeyMask & 2) == 0 ? Stop.Key2 : Stop.None;
