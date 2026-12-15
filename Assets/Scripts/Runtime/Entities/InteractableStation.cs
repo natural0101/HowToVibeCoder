@@ -534,6 +534,7 @@ namespace HowToVibeCoder.Entities
                     gsm.FreeWifiBaitActive = true;
                     gsm.FreeWifiBaitTimer = 35f;
                     gsm.BaitStock = Mathf.Max(gsm.BaitStock, 2);
+                    Narrative.HiringNotice.TryPost(gsm);
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.2f);
                     if (gsm.Onboarding == OnboardingStep.ActivateBait) gsm.AdvanceOnboarding(OnboardingStep.StunAndHeal);
                     break;
@@ -551,6 +552,7 @@ namespace HowToVibeCoder.Entities
                         gsm.SeatedCodersCount++;
                         gsm.OnCoderHandled(coder.Species, false);
                         gsm.AddCash(SeatingBonus, LocalizationDB.FormatT("Кадр в Опенспейсе (+10% к выплатам, всего +{0}%)", "Coder seated in Open-Space (+10% payouts, total +{0}%)", gsm.SeatedCodersCount * 10));
+                        Narrative.HiringNotice.AtDesk(gsm, coder);
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.8f);
                         if (gsm.Onboarding == OnboardingStep.SeatFirstGalley) gsm.AdvanceOnboarding(OnboardingStep.Done);
                     }

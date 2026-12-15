@@ -1052,7 +1052,7 @@ namespace HowToVibeCoder.Player
                         Physics.CheckBox(support.point + Vector3.up * .15f, gsm.CurrentFloor == 1 ? new Vector3(.11f, .1f, .08f) : new Vector3(.21f, .13f, .15f),
                             transform.rotation, ~0, QueryTriggerInteraction.Ignore))
                     {
-                        gsm.RequestBanner(LocalizationDB.T("Для приманки нужен свободный ровный пол в офисе.",
+                        gsm.BaitFeedback(LocalizationDB.T("Для приманки нужен свободный ровный пол в офисе.",
                             "Find a clear, level spot on the office floor for the bait.", "请在办公室找一块平坦的空地放置诱饵。"), 2.5f);
                         return;
                     }
@@ -1070,13 +1070,16 @@ namespace HowToVibeCoder.Player
                             employee.LureTo(baitPos, 12f);
                     StudioAudioSystem.Instance?.PlaySfx("bait_deploy", 0.9f);
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.65f, 1.25f);
-                    gsm.RequestBanner(gsm.CurrentFloor == 1
-                        ? LocalizationDB.T("Маячок включён. Wi-Fi работает 35 секунд.", "Beacon on. Wi-Fi lasts 35 seconds.", "信标已开启。Wi-Fi 将持续 35 秒。")
-                        : LocalizationDB.T("Ноутбук с бесплатным Wi-Fi установлен здесь!", "Free Wi-Fi laptop bait deployed here!", "免费 Wi-Fi 诱饵笔记本已部署在此！"), 2.8f);
+                    if (!Narrative.HiringNotice.TryPost(gsm))
+                        gsm.BaitFeedback(gsm.CurrentFloor == 1
+                            ? LocalizationDB.T("Маячок включён. Wi-Fi работает 35 секунд.", "Beacon on. Wi-Fi lasts 35 seconds.", "信标已开启。Wi-Fi 将持续 35 秒。")
+                            : LocalizationDB.T("Ноутбук с бесплатным Wi-Fi установлен здесь!", "Free Wi-Fi laptop bait deployed here!", "免费 Wi-Fi 诱饵笔记本已部署在此！"), 2.8f);
                 }
                 else
                 {
-                    gsm.RequestBanner(gsm.CurrentFloor == 1
+                    gsm.BaitFeedback(gsm.CurrentFloor == 1 && !gsm.WestUnlocked
+                        ? LocalizationDB.T("Попроси приманку у Вероники [E].", "Ask Veronika for bait [E].", "找维罗妮卡领取诱饵 [E]。")
+                        : gsm.CurrentFloor == 1
                         ? LocalizationDB.T("Возьми приманки у маячка или у Вероники.", "Get more bait at the beacon or from Veronika.", "在信标处或维罗妮卡那里补充诱饵。")
                         : LocalizationDB.T("Нет наживки — пополни на столе ЯблоБука или у Вероники", "No bait — refill at the MacBook desk or Veronika", "没有诱饵——在笔记本桌或维罗妮卡处补充"), 2.2f);
                 }

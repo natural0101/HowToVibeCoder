@@ -73,6 +73,10 @@ namespace HowToVibeCoder.QA
             yield return View("dock_use", dock + new Vector3(1.81f, 0, -.31f), top);
             yield return pressE(station);
             EntryCheck(game.FreeWifiBaitActive && game.BaitStock == 2 && game.TeachingDeskCatch, "no beacon signal");
+            bool vacancy = Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewVacancy") >= 0;
+            if (vacancy)
+                EntryCheck((UI.GameUIManager.Instance.VisibleBanner ?? "").Contains("Вакансия"),
+                    "no vacancy announcement: " + UI.GameUIManager.Instance.VisibleBanner);
             yield return CaptureFrame("f1_dock_active.png", GameScreen.Playing);
             _report.entryChecks.Add(rows + " seated forms, vacant hire station and small Wi-Fi dock");
 
@@ -205,6 +209,17 @@ namespace HowToVibeCoder.QA
                 Joint("foot_l").position.y < .21f && Joint("foot_r").position.y < .21f,
                 "seated hire lost the keyboard or the floor");
             _report.entryChecks.Add("braking, three real net swings, full-scale pickup and single paid seat");
+
+            if (vacancy)
+            {
+                bool Answered() => (UI.GameUIManager.Instance.VisibleBanner ?? "").Contains("не влезло");
+                float deadline = Time.unscaledTime + 5.5f;
+                while (!Answered() && Time.unscaledTime < deadline) yield return null;
+                EntryCheck(Answered() && game.SeatedCodersCount == 1 && desk.IsOccupied,
+                    "no reply after first paid desk: " + UI.GameUIManager.Instance.VisibleBanner);
+                yield return CaptureFrame("f1_vacancy.png", GameScreen.Playing);
+                _report.entryChecks.Add("Wi-Fi job ad, interrupted carry, paid desk and applicant's reply");
+            }
 
             AimPlayerAt(player, new Vector3(-5f, .05f, 7.1f), new Vector3(-7f, 0, 7.1f));
             yield return null;

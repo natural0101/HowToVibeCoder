@@ -1168,6 +1168,10 @@ namespace HowToVibeCoder.Core
             string progress = ActiveContractIndex switch
             {
                 0 => LocalizationDB.FormatT("За столами {0}/2   За смену ${1}/450", "Seated {0}/2   Shift earnings ${1}/450", SeatedCodersCount, TotalEarned),
+                1 when !WestUnlocked || !InteractableStation.HasVacantDesk =>
+                    string.Format(LocalizationDB.T("Rare+ к Веронике   СБ {0:0} (нужно <45)",
+                        "Rare+ to Veronika   SEC {0:0} (need <45)", "稀有+ 交给维罗妮卡   安保 {0:0}（需 <45）"),
+                        Mathf.FloorToInt(SecurityLevel)),
                 1 => LocalizationDB.FormatT("Сдай или посади Rare+   СБ {0:0} (нужно <45)", "Turn in or seat Rare+   SEC {0:0} (need <45)", Mathf.FloorToInt(SecurityLevel)),
                 2 => LocalizationDB.FormatT("Сдай Крипто-Бро или заработай ${0}/400", "Turn in a Crypto Bro or earn ${0}/400", _earningsSinceAcceptance),
                 3 when !WestUnlocked => LocalizationDB.T("Открой западное крыло", "Open the west wing", "打开西翼"),
@@ -1547,6 +1551,22 @@ namespace HowToVibeCoder.Core
             "Pass: ${0} or ${1} with a chip.\nThe Guru in the west wing has it.",
             "通行证原价 ${0}，有芯片只要 ${1}。\n芯片在西翼的大师手里。"), CurrentKeycardPrice, price);
 
+        private string _briefingBaitFeedback;
+        private float _briefingBaitUntil;
+
+        // A failed G during Veronika's explanation must not clear the remaining
+        // lines, or queue obsolete instructions behind a fifteen-second briefing.
+        internal void BaitFeedback(string text, float duration)
+        {
+            if (CurrentFloor == 1 && VeronikaBoothController.Instance && VeronikaBoothController.Instance.ExplainingLift)
+            {
+                _briefingBaitFeedback = text;
+                _briefingBaitUntil = Time.unscaledTime + duration;
+                return;
+            }
+            RequestBanner(text, duration);
+        }
+
         private static string NorthLiftDirections()
         {
             var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
@@ -1586,18 +1606,19 @@ namespace HowToVibeCoder.Core
             // before meeting HR, drop a coder, load mid-lure or skip the net entirely.
             if (CarriedCoder)
             {
+                bool seatOpen = WestUnlocked && InteractableStation.HasVacantDesk;
                 if (CarriedCoder is VibeCoderNPC courier && FulfillsHire(courier.Species, true))
                 {
                     if (ActiveContractIndex == 2)
                         return LocalizationDB.T("Это Крипто-Бро.\nОтнеси его Веронике [E] за премией.",
                             "You caught a Crypto Bro.\nTake him to Veronika [E] for the bonus.", "这是加密货币玩家。\n送给维罗妮卡 [E]，领取合约奖金。");
-                    return InteractableStation.HasVacantDesk
+                    return seatOpen
                         ? LocalizationDB.T("Редкий кодер подходит для контракта.\nК Веронике или за стол на западе [E].",
                             "This rare coder qualifies.\nUse HR or a west desk [E].", "这名稀有程序员符合合约要求。\n送到人事部或西翼空位 [E]。")
                         : LocalizationDB.T("Редкий кодер подходит для контракта.\nОтнеси его Веронике [E].",
                             "This rare coder qualifies.\nTake him to Veronika [E].", "这名稀有程序员符合合约要求。\n送给维罗妮卡 [E]。");
                 }
-                if (ActiveContractIndex == 0 && SeatedCodersCount < 2 && InteractableStation.HasVacantDesk)
+                if (ActiveContractIndex == 0 && SeatedCodersCount < 2 && seatOpen)
                     return LocalizationDB.T("Для MVP нужны двое за работой.\nПосади кодера за стол на западе [E].",
                         "The MVP needs two coders at work.\nSeat this one at a west desk [E].", "MVP 需要两人上岗。\n把程序员安置在西翼空位 [E]。");
                 var hire = CarriedCoder as VibeCoderNPC;
@@ -1605,7 +1626,10 @@ namespace HowToVibeCoder.Core
                     ? LocalizationDB.T("Вероника [E]: ${0} и крутилка.", "Veronika [E]: ${0} and a spin.", "维罗妮卡 [E]：${0} 和转盘机会。")
                     : LocalizationDB.T("Вероника [E]: сейчас ${0}.", "Veronika [E]: ${0} now.", "维罗妮卡 [E]：现在可得 ${0}。"), HrOffer(hire))
                     : LocalizationDB.T("К Веронике [E].", "Go to Veronika [E].", "找维罗妮卡 [E]。");
-                return hr + "\n" + (InteractableStation.HasVacantDesk
+                if (!WestUnlocked)
+                    return hr + "\n" + LocalizationDB.T("Столы пока за закрытым шлюзом.",
+                        "The desks are behind a locked gate.", "工位还在关闭的闸门后面。");
+                return hr + "\n" + (seatOpen
                     ? string.Format(LocalizationDB.T("Стол [E]: ${0}, доход и техдолг.", "Desk [E]: ${0}, income and tech debt.",
                         "西翼工位 [E]：${0}、持续收入和技术债务。"), InteractableStation.SeatingBonus)
                     : LocalizationDB.T("На западе все места заняты.", "All west desks are taken.", "西翼已无空位。"));
@@ -1621,13 +1645,19 @@ namespace HowToVibeCoder.Core
                 case Arrival.Climb:
                     return LocalizationDB.T("Поднимись в холл первого этажа.",
                         "Go up to the first-floor lobby.", "沿楼梯上到一楼大厅。");
+                case Arrival.Reception when TotalCodersSoldToHr > 0:
+                    return LocalizationDB.T("Кодера приняли. Теперь спроси\nВеронику о лифте [E].",
+                        "Hire accepted. Ask Veronika\nabout the lift [E].", "程序员已入职。\n找维罗妮卡打听电梯 [E]。");
                 case Arrival.Reception:
                     return LocalizationDB.T("Найди Веронику за стойкой отдела кадров.",
                         "Find Veronika at the HR desk.", "去人事部前台找维罗妮卡。");
             }
             if (VeronikaBoothController.Instance && VeronikaBoothController.Instance.ExplainingLift)
+            {
+                if (Time.unscaledTime < _briefingBaitUntil) return _briefingBaitFeedback;
                 return LocalizationDB.T("Узнай у Вероники, как попасть наверх.",
                     "Ask Veronika how to get upstairs.", "问问维罗妮卡怎么上楼。");
+            }
             if (NorthUnlocked) return NorthLiftDirections();
             if (InOutage)
                 return LocalizationDB.T("Устрани аварию P1 в Баг-трекере у ресепшена [E].",

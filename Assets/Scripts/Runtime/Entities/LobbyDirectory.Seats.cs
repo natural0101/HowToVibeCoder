@@ -123,7 +123,7 @@ namespace HowToVibeCoder.Entities
 
         private void RefreshSeatIndicators(GameStateManager game)
         {
-            bool carrying = game && game.CurrentFloor == 1 && (game.CarriedCoder as VibeCoderNPC);
+            bool carrying = game && game.CurrentFloor == 1 && game.WestUnlocked && (game.CarriedCoder as VibeCoderNPC);
             for (int i = 0; i < _deskSigns.Count; i++)
             {
                 var sign = _deskSigns[i];
