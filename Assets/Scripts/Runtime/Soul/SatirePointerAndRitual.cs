@@ -60,9 +60,15 @@ namespace HowToVibeCoder.Soul
         private float _mugAnimTimer;
 
         private PlayerFPSController _buffedPlayer;
-        private float _savedBaseWalkSpeed;
-        private float _savedBaseSprintSpeed;
-        private bool _speedBuffApplied;
+
+        // Read a multiplier at the movement step, never write back a stale
+        // walk speed after a slow zone has acquired or released the player.
+        internal static float ToastPace(PlayerFPSController player)
+        {
+            var radio = Instance;
+            return radio && radio.IsSyncBuffActive && radio._buffedPlayer == player
+                ? SyncSpeedMultiplier : 1f;
+        }
 
         // 3D Ping Marker
         private GameObject _pingMarkerRoot;
@@ -342,7 +348,7 @@ namespace HowToVibeCoder.Soul
             }
 
             _syncCooldownTimer = SyncCooldown;
-            ApplySpeedBuff(player);
+            _buffedPlayer = player;
             _syncBuffTimer = SyncBuffDuration;
 
             // The gesture still works while Veronika is talking. Do not
@@ -368,39 +374,15 @@ namespace HowToVibeCoder.Soul
             OnSyncRitualTriggered?.Invoke();
         }
 
-        private void ApplySpeedBuff(PlayerFPSController player)
-        {
-            if (player == null) return;
-            if (!_speedBuffApplied || _buffedPlayer != player)
-            {
-                RemoveSpeedBuff();
-                _buffedPlayer = player;
-                _savedBaseWalkSpeed = player.WalkSpeed;
-                _savedBaseSprintSpeed = player.SprintSpeed;
-                player.WalkSpeed = _savedBaseWalkSpeed * SyncSpeedMultiplier;
-                player.SprintSpeed = _savedBaseSprintSpeed * SyncSpeedMultiplier;
-                _speedBuffApplied = true;
-            }
-        }
-
         private void UpdateSpeedBuff(float dt)
         {
-            if (!_speedBuffApplied) return;
+            if (_syncBuffTimer <= 0f) return;
             _syncBuffTimer -= dt;
-            if (_syncBuffTimer <= 0f || _buffedPlayer == null)
-            {
-                RemoveSpeedBuff();
-            }
+            if (!_buffedPlayer || _syncBuffTimer <= 0f) RemoveSpeedBuff();
         }
 
         private void RemoveSpeedBuff()
         {
-            if (_speedBuffApplied && _buffedPlayer != null)
-            {
-                _buffedPlayer.WalkSpeed = _savedBaseWalkSpeed;
-                _buffedPlayer.SprintSpeed = _savedBaseSprintSpeed;
-            }
-            _speedBuffApplied = false;
             _buffedPlayer = null;
             _syncBuffTimer = 0f;
         }

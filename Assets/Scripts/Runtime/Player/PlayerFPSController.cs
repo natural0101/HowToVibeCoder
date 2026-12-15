@@ -508,6 +508,7 @@ namespace HowToVibeCoder.Player
             float speed = IsDowned
                 ? DownedCrawlSpeed
                 : (IsCrouching ? CrouchSpeed : (IsSprinting ? SprintSpeed : WalkSpeed));
+            if (!IsDowned && !IsCrouching) speed *= Soul.SatirePointerAndRitual.ToastPace(this);
             if (!IsDowned && carryingAny) speed *= Mathf.Clamp(0.78f * carrySpeedMult, 0.45f, 1.15f);
             speed *= Mathf.Lerp(1f, 0.85f, Mathf.Clamp01(_damageSlowTimer / _damageSlowDuration));
             _damageSlowTimer = Mathf.Max(0f, _damageSlowTimer - dt);
