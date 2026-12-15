@@ -8,20 +8,34 @@ namespace HowToVibeCoder.Narrative
     // The map never moves the player, changes physics, or authorizes an action.
     internal sealed class OfficeWalk
     {
-        private const int Scale = 4, Centre = 28 * Scale, Side = Centre * 2 + 1;
-        private const float Step = 1f / Scale;
+        private readonly int Scale, Side, Centre;
+        private readonly float Step, Offset;
         private const byte Ground = 1, Furniture = 2, Barrier = 4;
-        private readonly byte[] _floor = new byte[Side * Side];
-        private readonly int[] _towards = new int[Side * Side], _queue = new int[Side * Side];
+        private readonly byte[] _floor;
+        private readonly int[] _towards, _queue;
         private readonly float _clearance;
         private int _goal = -1;
         private Vector2 _lineStart, _pin;
         private bool _pointing;
 
-        public OfficeWalk(float radius) => _clearance = radius + .18f;
-        private static int Cell(float v) => Centre + (int)Math.Round(v * Scale);
-        private static Vector2 Point(int id) => new((id % Side - Centre) * Step, (id / Side - Centre) * Step);
-        private static int At(Vector2 v)
+        public OfficeWalk(float radius, bool largeOffice = false)
+        {
+            // F1 has two narrow aisles: beside the copier and behind the
+            // counter. The centre of a 20 cm tile fits in each of them.
+            Scale = largeOffice ? 5 : 4;
+            Step = 1f / Scale;
+            _clearance = radius + (largeOffice ? Step * .5f + .022f : .18f);
+            Centre = (largeOffice ? 39 : 28) * Scale;
+            Offset = largeOffice ? .5f : 0f;
+            Side = 2 * Centre + (largeOffice ? 0 : 1);
+            _floor = new byte[Side * Side];
+            _towards = new int[_floor.Length];
+            _queue = new int[_floor.Length];
+        }
+
+        private int Cell(float v) => Centre + (int)Math.Round(v * Scale - Offset);
+        private Vector2 Point(int id) => new((id % Side - Centre + Offset) * Step, (id / Side - Centre + Offset) * Step);
+        private int At(Vector2 v)
         {
             int x = Cell(v.x), z = Cell(v.y);
             return (uint)x < Side && (uint)z < Side ? z * Side + x : -1;
@@ -68,10 +82,10 @@ namespace HowToVibeCoder.Narrative
         private void Paint(float left, float bottom, float right, float top, byte ink, bool clear = false)
         {
             // Keep a sealed one-cell border for the flood.
-            int x0 = Math.Max(1, Centre + (int)Math.Ceiling(left * Scale));
-            int x1 = Math.Min(Side - 2, Centre + (int)Math.Floor(right * Scale));
-            int z0 = Math.Max(1, Centre + (int)Math.Ceiling(bottom * Scale));
-            int z1 = Math.Min(Side - 2, Centre + (int)Math.Floor(top * Scale));
+            int x0 = Math.Max(1, Centre + (int)Math.Ceiling(left * Scale - Offset));
+            int x1 = Math.Min(Side - 2, Centre + (int)Math.Floor(right * Scale - Offset));
+            int z0 = Math.Max(1, Centre + (int)Math.Ceiling(bottom * Scale - Offset));
+            int z1 = Math.Min(Side - 2, Centre + (int)Math.Floor(top * Scale - Offset));
             for (int z = z0; z <= z1; ++z)
             for (int x = x0; x <= x1; ++x)
             {
@@ -148,22 +162,54 @@ namespace HowToVibeCoder.Narrative
             return found;
         }
 
+        // A straight line from the nearest lane can still clip the corner of
+        // the rack when the player starts flush against it. Check the first
+        // short step itself, not just the straightened part beyond that step.
+        public bool Rejoin(Vector2 from, Func<Vector2, bool> clear, out Vector2 bend)
+        {
+            bend = default;
+            int id = At(from);
+            if (id < 0 || _goal < 0) return false;
+            _pointing = false;
+            float best = 2.8f * 2.8f;
+            int found = -1;
+            for (int r = 0; r <= 14; r++)
+            {
+                for (int z = -r; z <= r; z++)
+                for (int x = -r; x <= r; x++)
+                {
+                    if (Math.Abs(x) != r && Math.Abs(z) != r) continue;
+                    int next = id + z * Side + x;
+                    if ((uint)next >= _floor.Length || _towards[next] == 0) continue;
+                    var p = Point(next);
+                    float d = (p - from).sqrMagnitude;
+                    if (d >= best || d < .003f || !Clear(from, p, Ground | Barrier) || !clear(p)) continue;
+                    best = d;
+                    found = next;
+                }
+                if (found >= 0) break;
+            }
+            if (found < 0) return false;
+            bend = Point(found);
+            return true;
+        }
+
         // Visit every crossed cell, including the short span at a desk corner.
         // Fixed-distance samples used to alternate between missing that corner
         // and reporting it on the next step along the same straight line.
-        private bool Clear(Vector2 start, Vector2 end)
+        private bool Clear(Vector2 start, Vector2 end, int mask = Ground | Barrier | Furniture)
         {
             int x = Cell(start.x), z = Cell(start.y);
             int tx = Cell(end.x), tz = Cell(end.y);
             int sx = Math.Sign(tx - x), sz = Math.Sign(tz - z);
             float dx = Math.Abs(end.x - start.x), dz = Math.Abs(end.y - start.y);
-            float toX = ((x - Centre + sx * .5f) * Step - start.x) * sx * dz;
-            float toZ = ((z - Centre + sz * .5f) * Step - start.y) * sz * dx;
+            float toX = ((x - Centre + Offset + sx * .5f) * Step - start.x) * sx * dz;
+            float toZ = ((z - Centre + Offset + sz * .5f) * Step - start.y) * sz * dx;
             while (x != tx || z != tz)
             {
                 if (z == tz || (x != tx && toX < toZ)) { x += sx; toX += Step * dz; }
                 else { z += sz; toZ += Step * dx; }
-                if (_floor[z * Side + x] != Ground) return false;
+                if ((_floor[z * Side + x] & mask) != Ground) return false;
             }
             return true;
         }

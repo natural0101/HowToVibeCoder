@@ -14,6 +14,7 @@ namespace HowToVibeCoder.Narrative
         private readonly PlayerFPSController _player;
         private readonly OfficeWalk _map;
         private readonly float _radius;
+        private readonly float _sweep;
         private readonly System.Func<Transform, bool> _moving;
         private readonly RaycastHit[] _hits = new RaycastHit[12];
         private IInteractable _target;
@@ -26,14 +27,19 @@ namespace HowToVibeCoder.Narrative
         private float _arrivalSquared;
         private readonly System.Func<Vector2, bool> _stand;
 
-        internal DeskWalk(PlayerFPSController player, System.Func<Transform, bool> moving)
+        private readonly System.Func<Vector2, bool> _rejoin;
+
+        internal DeskWalk(PlayerFPSController player, System.Func<Transform, bool> moving, bool largeOffice = false)
         {
             _player = player;
             _radius = player.GetComponent<CharacterController>().radius;
+            _sweep = largeOffice ? _radius : _radius + .02f;
             _moving = moving;
             _stand = CanSee;
-            _map = new OfficeWalk(_radius);
-            foreach (var c in Physics.OverlapBox(Vector3.up * .86f, new Vector3(27f, 1f, 25f),
+            _rejoin = CanStep;
+            _map = new OfficeWalk(_radius, largeOffice);
+            var box = largeOffice ? new Vector3(39f, 1f, 39f) : new Vector3(27f, 1f, 25f);
+            foreach (var c in Physics.OverlapBox(Vector3.up * .86f, box,
                 Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (c.gameObject.scene != player.gameObject.scene || c is CharacterController || Mobile(c.transform)) continue;
@@ -79,12 +85,16 @@ namespace HowToVibeCoder.Narrative
             return false;
         }
 
-        private bool Clear(Vector3 here, Vector3 point)
+        // A short recovery starts at the real capsule, not inside a desk
+        // overlapped by the safety margin of the normal long sweep.
+        private bool CanStep(Vector2 p) =>
+            Clear(_player.transform.position, new Vector3(p.x, 0, p.y), _radius);
+
+        private bool Clear(Vector3 here, Vector3 point, float radius)
         {
             here.y = point.y = .05f;
             Vector3 delta = point - here;
             if (delta.sqrMagnitude < .003f) return false;
-            float radius = _radius + .02f;
             int n = Physics.CapsuleCastNonAlloc(here + Vector3.up * (radius + .025f),
                 here + Vector3.up * (_player.StandHeight - radius), radius, delta.normalized, _hits,
                 delta.magnitude, ~0, QueryTriggerInteraction.Ignore);
@@ -105,7 +115,7 @@ namespace HowToVibeCoder.Narrative
             if (_hasStrips && _map.ExitStrip(new(here.x, here.z), out var edge))
             {
                 var safe = new Vector3(edge.x, 1.16f, edge.y);
-                if (Clear(here, safe))
+                if (Clear(here, safe, _sweep))
                 {
                     point = safe;
                     label = T("В СТОРОНУ", "STEP CLEAR", "避开");
@@ -134,14 +144,19 @@ namespace HowToVibeCoder.Narrative
                 _retry = Time.unscaledTime + (_canWalk ? .48f : .8f);
             }
             if (!_canWalk) return false;
-            if (!_map.Next(new Vector2(here.x, here.z), out var bend, out bool last))
+            Vector2 start = new(here.x, here.z);
+            if (_map.Next(start, out var bend, out bool last))
             {
-                _canWalk = false;
-                return false;
+                point = new Vector3(bend.x, 1.16f, bend.y);
+                if (!last) label = T("ПРОХОД", "AISLE", "过道");
+                if (Clear(here, point, _sweep)) return true;
             }
-            point = new Vector3(bend.x, 1.16f, bend.y);
-            if (!last) label = T("ПРОХОД", "AISLE", "过道");
-            if (Clear(here, point)) return true;
+            if (_map.Rejoin(start, _rejoin, out bend))
+            {
+                point = new Vector3(bend.x, 1.16f, bend.y);
+                label = T("ПРОХОД", "AISLE", "过道");
+                return true;
+            }
             // A moving target may have left the end of the lane.
             _canWalk = false;
             return false;
