@@ -389,13 +389,69 @@ namespace HowToVibeCoder.Entities
             };
         }
 
-        private static string TrackerPrompt(GameStateManager game)
+        // The duty phone is local to this tracker. Don't take over Veronika's
+        // subtitle queue, award a frog or introduce a new step in the tutorial.
+        private float _phoneUntil;
+        private int _calls;
+
+        private static bool OnDuty(GameStateManager game, BugFrogManager frogs) =>
+            game.CurrentFloor == 1 && !game.HasUsedTracker && game.Onboarding < OnboardingStep.BuyNet &&
+            game.PocketFrogCount == 0 && frogs && frogs.HasDeskFrog;
+
+        private static bool ListeningToHR(GameStateManager game) =>
+            game.CurrentFloor == 1 && VeronikaBoothController.Instance && VeronikaBoothController.Instance.ExplainingLift;
+
+        private bool TryDutyCall(GameStateManager game)
+        {
+            var frogs = BugFrogManager.Instance;
+            if (!OnDuty(game, frogs)) return ListeningToHR(game);
+            if (Time.time < _phoneUntil) return true;
+            _calls = _calls == 1 ? 2 : 1;
+            _phoneUntil = Time.time + 2.8f;
+            StartCoroutine(AnswerFromCounter(frogs.DeskFrog, _calls));
+            return true;
+        }
+
+        private IEnumerator AnswerFromCounter(BugFrogNPC frog, int hops)
+        {
+            // Give the player time to turn towards the counter. The senior
+            // operator is the very same wind-up frog, just working twice as hard.
+            for (int i = 0; i < hops; i++)
+            {
+                yield return new WaitForSeconds(i == 0 ? .50f : 1.08f);
+                var game = GameStateManager.Instance;
+                var frogs = BugFrogManager.Instance;
+                if (!game || game.CurrentScreen != GameScreen.Playing || game.InOutage ||
+                    !OnDuty(game, frogs) || !frog || !frog.isActiveAndEnabled || frogs.DeskFrog != frog) yield break;
+                frog.WindUp();
+            }
+        }
+
+        private string TrackerPrompt(GameStateManager game)
         {
             if (game.PocketFrogCount > 0)
                 return string.Format(LocalizationDB.T("[E] Жабычи: {0}. Сдать за ${1}",
                     "[E] Bug-frogs: {0}. Turn in for ${1}", "[E] 提交 {0} 只漏洞蛙，领取 ${1}"),
                     game.PocketFrogCount, game.PocketFrogPayout);
             var frogs = BugFrogManager.Instance;
+            if (OnDuty(game, frogs))
+            {
+                if (Time.time < _phoneUntil)
+                    return _calls == 1
+                        ? LocalizationDB.T("Петрович: Живой оператор есть?\nЖабыч на стойке Вероники: Ква.",
+                            "Petrovich: Can I speak to a real person?\nFrog on the HR counter: Ribbit.",
+                            "彼得罗维奇：有人工客服吗？\n前台的漏洞蛙：呱。")
+                        : LocalizationDB.T("Петрович: А старшего можно?\nТот же жабыч: КВА-КВА!",
+                            "Petrovich: Can I get your supervisor?\nSame frog: RIBBIT RIBBIT!",
+                            "彼得罗维奇：能转接主管吗？\n还是那只蛙：呱呱！");
+                return _calls == 1
+                    ? LocalizationDB.T("[E] Попросить старшего", "[E] Ask for a supervisor", "[E] 转接主管")
+                    : string.Format(LocalizationDB.T("[E] Вызвать дежурного. Жабычи на этаже: {0}",
+                        "[E] Call support. Bug-frogs on this floor: {0}", "[E] 呼叫客服。本层剩余漏洞蛙：{0} 只"), frogs.UncaughtOnFloor);
+            }
+            if (ListeningToHR(game))
+                return LocalizationDB.T("В кармане пусто. Вероника ещё на связи.",
+                    "Pockets empty. Veronika’s still on the line.", "口袋空空。维罗妮卡还在线。");
             if (!frogs) return LocalizationDB.T("[E] Баг-трекер", "[E] Bug Tracker", "[E] 漏洞追踪器");
             if (game.Onboarding == OnboardingStep.BuyNet && !game.WestUnlocked)
                 return LocalizationDB.T("[E] Улов сдан. Что дальше?", "[E] Catch deposited. What next?", "[E] 已提交。下一步？");
@@ -419,6 +475,7 @@ namespace HowToVibeCoder.Entities
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.75f);
                     else if (FloorThreatDirector.Instance != null && FloorThreatDirector.Instance.CanCommission(this))
                         FloorThreatDirector.Instance.Commission(this);
+                    else if (TryDutyCall(gsm)) break;
                     else if (gsm.Onboarding <= OnboardingStep.BuyNet ||
                         (BugFrogManager.Instance && BugFrogManager.Instance.UncaughtOnFloor == 0))
                         gsm.RequestBanner(gsm.GetCurrentObjectiveText(), 4f);

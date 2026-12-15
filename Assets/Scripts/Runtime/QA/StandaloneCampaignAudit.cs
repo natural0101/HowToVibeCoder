@@ -1278,6 +1278,53 @@ namespace HowToVibeCoder.QA
                     yield return null;
                     yield return null;
                     CheckEntryCard(Arrival.Reception, tried);
+                    bool dutyCall = tried && Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewDutyCall") >= 0;
+                    if (dutyCall)
+                    {
+                        var phone = Require(GameObject.Find("Bug_Tracker_Terminal"), "Duty tracker").GetComponent<InteractableStation>();
+                        var center = phone.GetComponent<Collider>().bounds.center;
+                        var player = PlayerFPSController.Instance;
+                        int balance = GameStateManager.Instance.Cash;
+                        int startingQuota = BugFrogManager.Instance.UncaughtOnFloor;
+                        for (int ring = 1; ring <= 2; ring++)
+                        {
+                            AimPlayerAt(player, new Vector3(center.x, .05f, center.z - 1.5f), center);
+                            string cue = ring == 1 ? "дежурного" : "старшего";
+                            double ready = Time.realtimeSinceStartupAsDouble + 7;
+                            while (!player.CurrentPromptText.Contains(cue) && Time.realtimeSinceStartupAsDouble < ready)
+                                yield return null;
+                            EntryCheck(player.CurrentPromptText.Contains(cue), "missing duty phone cue: " + player.CurrentPromptText);
+                            yield return PressE(phone);
+                            string reply = ring == 1 ? "Ква." : "КВА-КВА!";
+                            yield return CaptureFrame("f1_duty_" + ring + ".png", GameScreen.Playing,
+                                checkFraming: () => EntryCheck(player.CurrentPromptText.Contains(reply), "operator did not answer"));
+                            if (ring != 2) continue;
+                            AimPlayerAt(player, atDesk, frog.GetComponent<Collider>().bounds.center);
+                            double end = Time.realtimeSinceStartupAsDouble + 5;
+                            int jumps = 0;
+                            bool high = false;
+                            while (jumps < 2 && Time.realtimeSinceStartupAsDouble < end)
+                            {
+                                yield return null;
+                                bool up = frog.InFlight && frog.transform.position.y > frog.SaveLanding.y + .05f;
+                                if (up && !high)
+                                {
+                                    jumps++;
+                                    yield return CaptureFrame("f1_duty_hop_" + jumps + ".png", GameScreen.Playing,
+                                        checkFraming: () => EntryCheck(frog.InFlight, "operator landed before capture"));
+                                }
+                                high = up;
+                            }
+                            EntryCheck(jumps == 2, "supervisor must hop twice");
+                        }
+                        EntryCheck(!GameStateManager.Instance.MetVeronika && GameStateManager.Instance.Cash == balance &&
+                            GameStateManager.Instance.PocketFrogCount == 0 && BugFrogManager.Instance.UncaughtOnFloor == startingQuota &&
+                            BugFrogManager.Instance.DeskFrog == frog, "phone changed greeting, wallet or frog quota");
+                        AimPlayerAt(player, atDesk, face);
+                        yield return null;
+                        yield return null;
+                        _report.entryChecks.Add("Duty phone: two calls, same operator, two hops, zero payment");
+                    }
                     if (!tried)
                     {
                         AimPlayerAt(PlayerFPSController.Instance, atDesk, frog.GetComponent<Collider>().bounds.center);
@@ -1353,6 +1400,12 @@ namespace HowToVibeCoder.QA
                         g.Cash == 0 && !g.WestUnlocked, "incorrect first-meeting progression");
                     var ui = GameUIManager.Instance;
                     string briefing = g.GetCurrentObjectiveText();
+                    if (dutyCall)
+                    {
+                        string speaking = ui.VisibleBanner;
+                        GameObject.Find("Bug_Tracker_Terminal").GetComponent<InteractableStation>().Interact(null);
+                        EntryCheck(speaking == ui.VisibleBanner && booth.ExplainingLift, "empty tracker interrupted Veronika");
+                    }
                     EntryCheck(briefing.Contains("Вероники") && (ui.VisibleBanner ?? "").Contains(
                         tried ? "Лифт даже" : "Как наверх"), "wrong first line or objective for route");
                     yield return CaptureFrame(tried ? "f1_hr_call.png" : "f1_hr_walk.png", GameScreen.Playing,
