@@ -297,7 +297,7 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.PromptTerminal => LocalizationDB.T("[E] Открыть ИИ-терминал", "[E] Open AI terminal", "[E] 打开 AI 终端"),
             Floor2StationKind.ArchivePrinter when FactoryShare.CanPrint(Floor2Director.Instance, GameStateManager.Instance) =>
                 FactoryShare.PrinterPrompt,
-            Floor2StationKind.ArchivePrinter => LocalizationDB.T("[E] Распечатать реестр кандидатов", "[E] Print the candidate register", "[E] 打印候选人名册"),
+            Floor2StationKind.ArchivePrinter => FactoryShare.RegisterPrompt(Floor2Director.Instance, GameStateManager.Instance),
             Floor2StationKind.ReviewBoard => LocalizationDB.T("[E] Отметить следующую карточку разбора", "[E] Mark the next review card", "[E] 标记下一张评审卡"),
             Floor2StationKind.Espresso => LocalizationDB.T("[E] Сварить эспрессо", "[E] Pull an espresso", "[E] 萃取一杯浓缩咖啡"),
             Floor2StationKind.UpgradeTerminal when Floor2Director.Instance.BossActive =>
@@ -332,6 +332,8 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.Exit when GameSaveSystem.HostOwnsCheckpoint => MeetingMinutes.HostHint,
             Floor2StationKind.Exit when Floor2Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
+            Floor2StationKind.Exit when FactoryShare.CanPrint(Floor2Director.Instance, GameStateManager.Instance) =>
+                FactoryShare.LeavingWithoutCopy,
             Floor2StationKind.Exit => LocalizationDB.T("[E] Завершить этаж и вызвать лифт", "[E] Complete floor and call the lift", "[E] 完成本层并呼叫电梯"),
             _ => string.Empty
         };
@@ -348,14 +350,13 @@ namespace HowToVibeCoder.Floor2
                 case Floor2StationKind.ArchivePrinter:
                     string register = (director.CompletedNodes & 2) != 0
                         ? LocalizationDB.T("Архивная копия: все три дела приняты.", "Archive copy: all three records filed.", "归档副本：三份档案均已入库。")
-                        : string.Format(LocalizationDB.T("Реестр кандидатов: к передаче в архив готово {0} из 3 дел.",
-                            "Candidate register: {0} of 3 records ready to file.", "候选人名册：3 份档案中有 {0} 份可归档。"), director.RecordCount);
-                    string next = director.RecordCount < 3 && (director.CompletedNodes & 2) == 0
-                        ? director.MissingRecordHint() : register;
+                        : director.RecordCount < 3 ? director.MissingRecordHint()
+                        : LocalizationDB.T("Готовы все три дела. Сдай их у архивных шкафов [E].",
+                            "All three records are ready. File them at the cabinets [E].", "三份档案已齐。到档案柜前按 [E] 提交。");
                     if (FactoryShare.TryPrint(director, gsm))
-                        gsm.QueueBanner(next, 5f);
+                        gsm.QueueBanner(register, 5f);
                     else
-                        gsm.RequestBanner(next, 5f);
+                        gsm.RequestBanner(register, 5f);
                     _cooldown = 1.8f;
                     break;
                 case Floor2StationKind.ReviewBoard:

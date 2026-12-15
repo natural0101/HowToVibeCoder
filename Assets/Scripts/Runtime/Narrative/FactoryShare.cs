@@ -27,14 +27,43 @@ namespace HowToVibeCoder.Narrative
             !HasCopy(game) && !GameSaveSystem.HostOwnsCheckpoint;
 
         internal static string PrinterPrompt => LocalizationDB.T(
-            "[E] Распечатать выписку о доле в заводе",
-            "[E] Print proof of factory ownership",
-            "[E] 打印工厂股权证明");
+            "[E] Забрать выписку о доле из-под жабыча",
+            "[E] Slip the factory deed out from under the bug-frog",
+            "[E] 从漏洞蛙身下抽出股权证明");
+
+        // The printer still serves candidate records. Preview the optional
+        // witness count on aim, not as a second, possibly stale objective.
+        internal static string RegisterPrompt(Floor2Director office, GameStateManager game)
+        {
+            if (office && game && game.CurrentFloor == 2 && !HasCopy(game) &&
+                !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive)
+            {
+                if (GameSaveSystem.HostOwnsCheckpoint && !GameSaveSystem.DetachedGuest)
+                    return LocalizationDB.T("[E] Реестр. Выписку о доле печатает ведущий",
+                        "[E] Register. Only the host can print the deed", "[E] 查看名册。股权证明由房主打印");
+                if (!GameSaveSystem.HostOwnsCheckpoint && (office.CompletedNodes & 1) == 0)
+                    switch (office.FrogsDelivered)
+                    {
+                        case 0: return LocalizationDB.T("[E] Реестр. Для выписки: жабычи у Алисы 0/3",
+                            "[E] Register. For the deed: bug-frogs in Alice’s tray 0/3", "[E] 查看名册。股权证明：爱丽丝托盘里的蛙 0/3");
+                        case 1: return LocalizationDB.T("[E] Реестр. Для выписки: жабычи у Алисы 1/3",
+                            "[E] Register. For the deed: bug-frogs in Alice’s tray 1/3", "[E] 查看名册。股权证明：爱丽丝托盘里的蛙 1/3");
+                        case 2: return LocalizationDB.T("[E] Реестр. Для выписки: жабычи у Алисы 2/3",
+                            "[E] Register. For the deed: bug-frogs in Alice’s tray 2/3", "[E] 查看名册。股权证明：爱丽丝托盘里的蛙 2/3");
+                    }
+            }
+            return LocalizationDB.T("[E] Распечатать реестр кандидатов", "[E] Print the candidate register", "[E] 打印候选人名册");
+        }
+
+        internal static string LeavingWithoutCopy => LocalizationDB.T(
+            "[E] На 3-й без выписки. Она в архиве на принтере",
+            "[E] Leave without the deed. It’s on the archive printer",
+            "[E] 不取证明，直接上三楼。证明在档案室的打印机上");
 
         internal static string Witnesses => LocalizationDB.T(
-            "Алиса: Все трое вас узнали. Один расписался двумя лапами. Выписка о вашей доле на принтере в архиве.",
-            "Alice: All three knew you. One signed with both feet. Print your proof of ownership in the archive.",
-            "爱丽丝：三只都认出您了。有一只还用两只脚签了名。去档案室的打印机上取股权证明吧。");
+            "Алиса: Все трое подтвердили вашу долю в заводе. Один расписался двумя лапами и спит на выписке. В архиве справа, на принтере.",
+            "Alice: All three confirmed your share. One signed twice and fell asleep on the deed. Archive printer, on the right.",
+            "爱丽丝：三只都为您的股份作证了。有一只签了两次，在股权证明上睡着了。去档案室右手边的打印机找他。");
 
         internal static void AskAlice(Floor2Director office, GameStateManager game)
         {
