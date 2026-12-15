@@ -69,8 +69,11 @@ namespace HowToVibeCoder.Floor3
                 1 => T("ГНЕЗДО B", "SLOT B", "槽口 B"),
                 _ => T("ГНЕЗДО C", "SLOT C", "槽口 C")
             };
-            if (!_route.Sight(key, aim, new(5, 6.38f), label, out point, out label, out bool inReach,
-                1.94f, .69f)) return false;
+            // The centre of the approach lane projects over column B. Never
+            // label that point A/C: only name a socket after its own ray hits.
+            if (!_route.Sight(key, aim, new(5, 6.32f), Destination(Stop.Power).label,
+                out point, out var way, out bool inReach, 2.23f, .79f)) return false;
+            if (!inReach) label = way;
             if (inReach && batch.Ready)
             {
                 var view = _player.PlayerCamera.WorldToViewportPoint(point);

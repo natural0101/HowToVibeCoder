@@ -43,18 +43,17 @@ namespace HowToVibeCoder.Floor3
             ? string.Format(T("3/3. Щит «ПИТАНИЕ» у серверной.\nВставь {0} в жёлтое гнездо [E].",
                 "3/3. POWER outside the server room.\nFit {0} in the yellow slot [E].",
                 "3/3。机房门口的配电箱。\n按 [E] 把 {0} 插入黄色槽口。"), NightBatch.Letter(batch.Seated))
-            : T("Щит «ПИТАНИЕ». ПИН по чекам [N].\nКрути цифры [E]. Внизу «ПРОВЕРКА» [E].",
-                "POWER panel. Hold N for PIN clues.\nTurn dials [E]. Aim at CHECK below [E].",
-                "配电箱。按住 N，根据小票算出密码。\n按 [E] 转动数字，再对准下方的确认键按 [E]。");
+            : T("ПИН на щите: чеки [N].\nКрути [E]. «ПРОВЕРКА» внизу [E].",
+                "POWER PIN: hold N for slips.\nTurn [E]. Press CHECK below [E].",
+                "配电箱密码：按住 N 查看小票。\n按 [E] 转动，再按下方确认键 [E]。");
 
         internal static string Prompt(NightBatch batch, int slot)
         {
             if (!batch.Ready)
             {
-                if (slot < batch.Seated)
-                    return T("[E] Проверить гнездо ", "[E] Inspect slot ", "[E] 检查槽口 ") + NightBatch.Letter(slot);
                 if (slot != batch.Seated)
-                    return T("[E] Какой предохранитель следующий?", "[E] Which fuse is next?", "[E] 接下来装哪枚保险丝？");
+                    return T("[E] Где гнездо ", "[E] Where is slot ", "[E] 哪个是槽口 ") +
+                        NightBatch.Letter(batch.Seated) + T("?", "?", "？");
                 return T("[E] Вставить предохранитель ", "[E] Insert fuse ", "[E] 装入保险丝 ") + NightBatch.Letter(slot);
             }
             if (slot == 3) return T("[E] Проверить ПИН и включить питание", "[E] Check PIN and restore power", "[E] 确认密码并恢复供电");
