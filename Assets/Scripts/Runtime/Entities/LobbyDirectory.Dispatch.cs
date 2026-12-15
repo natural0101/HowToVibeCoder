@@ -7,7 +7,7 @@ namespace HowToVibeCoder.Entities
 {
     public sealed partial class LobbyDirectory
     {
-        private Transform _safe17, _lid17, _tray17, _dock17, _report17;
+        private Transform _safe17, _lid17, _tray17, _dock17, _report17, _memo17, _socket17;
         private GameObject _key17, _blank17;
         private static LobbyDirectory _station17;
         private PressMotion _press17;
@@ -17,6 +17,22 @@ namespace HowToVibeCoder.Entities
         // committed leg is never ready on the strength of the preceding leg.
         internal static bool DispatchMoving(Leg step) => _station17 && _station17.isActiveAndEnabled &&
             _station17._restored17 && _station17._press17.Moving(step);
+
+        // Use the physical part itself, not the collider centre. A single
+        // generous E target still covers the whole appliance.
+        internal static Vector3 DispatchAim(Leg step)
+        {
+            var desk = _station17;
+            if (!desk || !desk._lid17 || !desk._safe17) return default;
+            return step switch
+            {
+                Leg.Sheet => desk._memo17.position,
+                Leg.Unlocked => desk._key17.transform.position + Vector3.up * .075f,
+                Leg.CarryBoth => desk._socket17.position + desk._socket17.up * .038f,
+                Leg.Printed => desk._report17.position,
+                _ => desk._blank17.transform.position
+            };
+        }
 
         private struct PressMotion
         {
@@ -78,6 +94,7 @@ namespace HowToVibeCoder.Entities
             var label = Node(_safe17, "Job number", new Vector3(.05f, .027f, -.078f));
             Letter(label, 0, .173f, .101f, Stop.None, "17");
             var slip = Node(_safe17, "Folded memo", new Vector3(.045f, -.071f, -.087f));
+            _memo17 = slip;
             slip.localRotation = Quaternion.Euler(-9, 0, -6);
             Plate(slip, Vector3.zero, .153f, .095f, .006f, paper);
             Plate(slip, new Vector3(.015f, .042f, -.004f), .077f, .014f, .005f, apricot);
@@ -121,6 +138,7 @@ namespace HowToVibeCoder.Entities
             volume.size = new Vector3(.94f, .218f, .62f);
 
             var reader = Node(_lid17, "Stamp socket", new Vector3(.23f, 1.153f, -.018f));
+            _socket17 = reader;
             reader.localRotation = Quaternion.Euler(-11.5f, 0, 0);
             var unit = new ArchitecturalProfiles();
             var flat = Quaternion.Euler(90, 0, 0);

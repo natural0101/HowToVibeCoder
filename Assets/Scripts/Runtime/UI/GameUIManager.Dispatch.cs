@@ -527,9 +527,11 @@ namespace HowToVibeCoder.UI
 
         private string _lastJobLabel;
         private int _lastJobDistance;
+        private DispatchWalk _dispatchWalk;
 
         private void RefreshDispatchArrow(GameStateManager game)
         {
+            if (game.CurrentFloor != 1 || !Job.Pending(game)) _dispatchWalk = null;
             if (game.CurrentFloor == 4 && _evidenceDesk || game.CurrentFloor == 2 && _agendaDesk ||
                 game.CurrentFloor == 3 && _batchDesk) return;
             var player = PlayerFPSController.Instance;
@@ -537,6 +539,16 @@ namespace HowToVibeCoder.UI
                 !player || !player.PlayerCamera || player.transform.position.y < -.34f || JobInputBlocked())
             {
                 if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+                return;
+            }
+
+            if (WalkEnabled)
+            {
+                if (_dispatchWalk == null || !_dispatchWalk.Matches(player))
+                    _dispatchWalk = new DispatchWalk(player);
+                if (_dispatchWalk.Sight(Job.Step(game), out var point, out var part))
+                    ShowWaypoint(player, point, part);
+                else if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
                 return;
             }
 

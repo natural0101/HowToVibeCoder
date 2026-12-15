@@ -65,6 +65,7 @@ namespace HowToVibeCoder.Narrative
         }
 
         internal bool AtStation(bool cabinet) => cabinet ? _isLocker : _isPrintout;
+        internal static FloorOneShiftNote Station(bool cabinet) => cabinet ? _locker : _counter;
 
         public bool CanInteract()
         {
