@@ -752,10 +752,13 @@ namespace HowToVibeCoder.Player
             ClearInteraction();
         }
 
+        private bool _showingHirePass;
+
         private void ClearInteraction()
         {
             CurrentInteractable = null;
             CurrentPromptText = string.Empty;
+            _showingHirePass = false;
             _reviveHoldTimer = 0f;
             _revivingPartner = null;
         }
@@ -787,7 +790,15 @@ namespace HowToVibeCoder.Player
                         return;
                     }
                     // Resolve aim, eligibility and input every frame. Only throttle rebuilding HUD strings.
-                    bool refresh = interactable != CurrentInteractable || _promptLanguage != LocalizationDB.CurrentLanguage
+                    // The same E must never become a paid signature (or
+                    // open HR's shop) in the frame a guest loses this prompt.
+                    var game = GameStateManager.Instance;
+                    bool pass = game && game.CarriedCoder is VibeCoderNPC && Narrative.HireRelay.Guest(game) &&
+                        interactable is VeronikaBoothController or InteractableStation { Kind: StationKind.GalleyWorkstation };
+                    bool changed = _showingHirePass != pass;
+                    bool stale = changed && interactable == CurrentInteractable;
+                    _showingHirePass = pass;
+                    bool refresh = changed || interactable != CurrentInteractable || _promptLanguage != LocalizationDB.CurrentLanguage
                         || Time.unscaledTime >= _nextPromptRefresh;
                     CurrentInteractable = interactable;
                     _promptLanguage = LocalizationDB.CurrentLanguage;
@@ -851,7 +862,7 @@ namespace HowToVibeCoder.Player
                         CurrentPromptText = interactable.GetPromptText();
                         _nextPromptRefresh = Time.unscaledTime + PromptRefreshSeconds;
                     }
-                    if (GameInput.GetKeyDown(KeyCode.E))
+                    if (!stale && GameInput.GetKeyDown(KeyCode.E))
                     {
                         GameStateManager.Instance?.NotifyPlayerActivity();
                         interactable.Interact(gameObject);

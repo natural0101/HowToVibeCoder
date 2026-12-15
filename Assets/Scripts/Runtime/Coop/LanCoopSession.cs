@@ -1634,6 +1634,10 @@ namespace HowToVibeCoder.Coop
             VibeCoderNPC coder = sync != null ? sync.FindCoderByNetId(pkt.intArg) : null;
             if (coder != null)
             {
+                // A late pass is not a second hire after the host has
+                // already signed this seat or picked the candidate up.
+                if (coder.State == CoderAIState.SeatedAtDesk || Role == CoopRole.Host &&
+                    coder.State == CoderAIState.Carried) return;
                 coder.LaunchThrown(origin, velocity);
                 StudioAudioSystem.Instance?.PlaySfxAtPoint("belt_whip", origin, 0.8f, 1.3f);
             }

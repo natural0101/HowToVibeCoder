@@ -2023,6 +2023,11 @@ namespace HowToVibeCoder.Entities
         {
             var game = GameStateManager.Instance;
             if (!game || State != CoderAIState.SeatedAtDesk || !IsSlacking) return false;
+            if (game.CurrentFloor == 1 && GameSaveSystem.DetachedGuest)
+            {
+                game.RequestBanner(GameSaveSystem.DisconnectedHint, 4f);
+                return false;
+            }
             var room = LanCoopSession.Instance;
             if (room && room.Role == CoopRole.Guest)
             {
@@ -3002,6 +3007,8 @@ namespace HowToVibeCoder.Entities
         {
             if (State == CoderAIState.SeatedAtDesk)
                 return LocalizationDB.T("[E] Напомнить о задаче", "[E] Give a task reminder", "[E] 提醒工作任务");
+            if (Narrative.HireRelay.Guest(GameStateManager.Instance))
+                return LocalizationDB.T("[E] Взять кодера для передачи", "[E] Pick up coder for a pass", "[E] 接起程序员准备传球");
             if (GameStateManager.Instance && GameStateManager.Instance.FulfillsHire(Species, true))
                 return LocalizationDB.T("[E] Оформить NDA для контракта", "[E] Sign NDA for the contract", "[E] 签署合约保密协议");
             return LocalizationDB.FormatT("[E] Оформить NDA и взять ({0})", "[E] Sign NDA & Carry ({0})", LocalizationDB.Tr(Species.NameRu));

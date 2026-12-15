@@ -399,6 +399,8 @@ namespace HowToVibeCoder.Entities
                     LocalizationDB.T("[E] Продлить Wi-Fi", "[E] Extend Wi-Fi", "[E] 延长 Wi-Fi 时间"),
                 StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить Wi-Fi и взять приманки", "[E] Enable Wi-Fi and collect bait", "[E] 开启 Wi-Fi 并领取诱饵"),
                 StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер", "[E] Tip over the water cooler", "[E] 推倒饮水机"),
+                StationKind.GalleyWorkstation when gsm.CarriedCoder is VibeCoderNPC && Narrative.HireRelay.Guest(gsm) =>
+                    Narrative.HireRelay.Prompt(gsm, false),
                 StationKind.GalleyWorkstation => (gsm.CarriedCoder as VibeCoderNPC) != null
                     ? string.Format(LocalizationDB.T("[E] Посадить за стол: +${0}, +10% к выплатам, растёт техдолг", "[E] Seat coder: +${0}, +10% payouts, tech debt rises", "[E] 安排就座：+${0}，报酬 +10%，技术债务增加"), SeatingBonus)
                     : LocalizationDB.T("[E] Свободное место в Опенспейсе (принеси кадра)", "[E] Empty Open-Space Desk (bring a coder)", "[E] 空闲工位（带程序员来）"),
@@ -576,6 +578,11 @@ namespace HowToVibeCoder.Entities
                     var coder = gsm.CarriedCoder as VibeCoderNPC;
                     if (coder)
                     {
+                        if (Narrative.HireRelay.Guest(gsm))
+                        {
+                            Narrative.HireRelay.Mark(gsm, SeatPosition + Vector3.up * .55f, false);
+                            break;
+                        }
                         gsm.CarriedCoder = null;
                         SeatCoder(coder);
                         gsm.SeatedCodersCount++;

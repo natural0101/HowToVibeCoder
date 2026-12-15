@@ -470,6 +470,7 @@ namespace HowToVibeCoder.Entities
             var gsm = GameStateManager.Instance;
             if (gsm != null && gsm.CarriedCoder is VibeCoderNPC hire)
             {
+                if (Narrative.HireRelay.Guest(gsm)) return Narrative.HireRelay.Prompt(gsm, true);
                 return string.Format(LocalizationDB.T("[E] Вайб-чек у Вероники: +${0}", "[E] Veronika’s vibe check: +${0}",
                     "[E] 维罗妮卡的风格鉴定：+${0}"), gsm.HrOffer(hire));
             }
@@ -605,6 +606,12 @@ namespace HowToVibeCoder.Entities
 
         private void ProcessCoderTurnIn(GameStateManager gsm, VibeCoderNPC coder)
         {
+            if (Narrative.HireRelay.Guest(gsm))
+            {
+                // Leave the frog's side of the counter clear.
+                Narrative.HireRelay.Mark(gsm, transform.TransformPoint(-.55f, 1.098f, .193f), true);
+                return;
+            }
             gsm.NotifyPlayerActivity();
             var spec = coder.Species;
             bool isShiny = coder.IsShiny;

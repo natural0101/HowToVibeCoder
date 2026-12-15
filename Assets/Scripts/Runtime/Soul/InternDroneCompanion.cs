@@ -262,7 +262,8 @@ namespace HowToVibeCoder.Soul
             var gsm = GameStateManager.Instance;
             var player = PlayerFPSController.Instance;
             var coop = LanCoopSession.Instance;
-            bool solo = gsm != null && player != null && (coop == null || coop.ConnectedPlayerCount <= 1);
+            bool solo = gsm != null && player != null && (coop == null || coop.ConnectedPlayerCount <= 1) &&
+                !Narrative.HireRelay.Guest(gsm);
             IsActiveInSolo = solo && gsm.CurrentScreen == GameScreen.Playing;
 
             if (!IsActiveInSolo)
@@ -642,7 +643,8 @@ namespace HowToVibeCoder.Soul
         {
             var coder = _carriedCoder;
             _carriedCoder = null;
-            if (coder != null) coder.DropFromCarry(transform.position + transform.forward * 0.9f);
+            if (coder != null && coder.State == CoderAIState.Carried && coder.isActiveAndEnabled)
+                coder.DropFromCarry(transform.position + transform.forward * 0.9f);
         }
 
         private bool MoveTowardsFlat(Vector3 targetPos, float speed, float stopRadius, float dt)

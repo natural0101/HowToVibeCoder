@@ -317,7 +317,21 @@ namespace HowToVibeCoder.Soul
 
             string phrase = NextPhraseFor(category);
             gsm.RequestBanner(phrase, 3.6f);
+            PlacePing(markerPos, category);
+        }
 
+        // Share T's visible marker, gesture, cooldown and existing ping
+        // categories. No money or gameplay command travels with this pin.
+        internal bool TryMarkHire(Vector3 point, bool hr)
+        {
+            if (!isActiveAndEnabled || !_pingMarkerRoot || _pingCooldownTimer > 0f) return false;
+            _pingCooldownTimer = PingCooldown;
+            PlacePing(point, hr ? PingTargetCategory.Veronika : PingTargetCategory.EmptyOrGeneric);
+            return true;
+        }
+
+        private void PlacePing(Vector3 markerPos, PingTargetCategory category)
+        {
             if (AudioListener.volume > 0f && !AudioListener.pause)
             {
                 float pitch = category == PingTargetCategory.Boss || category == PingTargetCategory.ServerOrP1 ? 0.92f : 1.18f;

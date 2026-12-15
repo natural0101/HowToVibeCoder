@@ -1724,6 +1724,7 @@ namespace HowToVibeCoder.Core
             // before meeting HR, drop a coder, load mid-lure or skip the net entirely.
             if (CarriedCoder)
             {
+                if (Narrative.HireRelay.Guest(this)) return Narrative.HireRelay.Goal(this);
                 bool seatOpen = WestUnlocked && InteractableStation.HasVacantDesk;
                 if (CarriedCoder is VibeCoderNPC courier && FulfillsHire(courier.Species, true))
                 {
