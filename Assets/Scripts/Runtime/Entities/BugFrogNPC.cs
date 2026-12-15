@@ -29,6 +29,10 @@ namespace HowToVibeCoder.Entities
 
         private Transform _visualRoot;
         private FrogClockwork _clockwork;
+        private Transform _casting;
+        private const float PerchScale = .645f;
+        internal Vector3 MarkerTip => _clockwork ? _clockwork.Mark(transform, _airborne, _onCounter)
+            : transform.position + Vector3.up*.15f;
 
         internal void PlaceEcho(Vector3 offset, float phase = 0f)
         {
@@ -44,6 +48,7 @@ namespace HowToVibeCoder.Entities
         internal void Perch(Vector3 at)
         {
             _onCounter = true;
+            if (_casting) _casting.localScale = Vector3.one * PerchScale;
             transform.position = at;
             // The display model has a key on top. Let E reach it without stealing
             // the gaze ray through Veronika's face or blocking movement.
@@ -59,7 +64,7 @@ namespace HowToVibeCoder.Entities
 
         private void FinishDisplayToy()
         {
-            // The right candle passes within 6 cm of the eye. Link only this receiver
+            // Keep the eye highlights soft under the shelf lights. Link this receiver
             // to the much softer centre key and the room sun. The rest of the desk
             // keeps all its lamps. Layer 7 belongs to the first-person view model.
             const uint displayLayer = 1u << 6;
@@ -174,18 +179,20 @@ namespace HowToVibeCoder.Entities
                 }
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
-                // prop_bug_frog.glb is 0.171m tall natively -> scale 1.55x (~26cm) for crisp readability on marble floor
-                model.transform.localScale = Vector3.one * (Tier == BugFrogTier.Hotfix8Dollar ? 1.75f : 1.55f);
+                // The catch volume and reach are independent of the visible shell.
+                // A 171 mm original is palm sized on the counter; a little larger on tile.
+                _casting = model.transform;
+                _casting.localScale = Vector3.one * (Tier == BugFrogTier.Hotfix8Dollar ? .843f : .76f);
                 ApplyTierTint(model, tint, Tier == BugFrogTier.Hotfix8Dollar);
-                _clockwork = FrogClockwork.Fit(model);
+                _clockwork = FrogClockwork.Fit(model,Tier);
             }
             else
             {
                 var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 body.name = "FrogBody";
                 body.transform.SetParent(_visualRoot, false);
-                body.transform.localPosition = new Vector3(0f, 0.14f, 0f);
-                body.transform.localScale = new Vector3(0.32f, 0.22f, 0.36f);
+                body.transform.localPosition = new Vector3(0f, .056f, 0f);
+                body.transform.localScale = new Vector3(.143f, .11f, .15f);
                 Destroy(body.GetComponent<Collider>());
                 var bodyMaterial = RuntimeModelLoader.CreateUrpLitMaterial(tint, 0.25f, 0.6f, (Color)tint * 0.25f);
                 body.GetComponent<Renderer>().sharedMaterial = bodyMaterial;
@@ -295,7 +302,7 @@ namespace HowToVibeCoder.Entities
             front = Mathf.Max(front, Sole(.07750f, .00094f, .11726f));
             float back = Mathf.Max(Sole(.12090f, 0, -.00620f), Sole(.12640f, .00106f, -.02312f));
             back = Mathf.Max(back, Sole(.13950f, .00078f, .03410f));
-            _visualRoot.localPosition = Vector3.up * ((Mathf.Max(front, back) - .0024f) * weight);
+            _visualRoot.localPosition = Vector3.up * ((Mathf.Max(front, back) * PerchScale / 1.55f - .0024f) * weight);
         }
 
         private void LateUpdate()
@@ -316,7 +323,7 @@ namespace HowToVibeCoder.Entities
             float size = Mathf.Clamp01(1f - (transform.position.y - _shelf.y - .0024f) * 11f);
             if (size <= 0f) return;
             Graphics.RenderMesh(new RenderParams(_counterShade), _patch, 0,
-                Matrix4x4.TRS(_shelf, Quaternion.Euler(90f, 0, 0), new Vector3(.457f * size, .324f * size, 1)));
+                Matrix4x4.TRS(_shelf, Quaternion.Euler(90f, 0, 0), new Vector3(.295f * PerchScale * size, .209f * PerchScale * size, 1)));
         }
 
         private void Update()

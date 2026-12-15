@@ -131,7 +131,7 @@ namespace HowToVibeCoder.Soul
             _mesh.colors = _lastOpen < .32f ? _closed : _inks;
         }
 
-        internal void Face(Camera camera, float age, float remaining)
+        internal void Face(Camera camera, float age, float remaining, bool aboveFrog)
         {
             if (!camera || !camera.isActiveAndEnabled)
             {
@@ -150,7 +150,7 @@ namespace HowToVibeCoder.Soul
                 - Mathf.SmoothStep(0f, .10f, (age - .14f) / .12f);
             float exit = Mathf.SmoothStep(0f, 1f, remaining / .27f);
             _pivot.rotation = view.rotation;
-            _pivot.localScale = Vector3.one * (height * .077f * pop * exit);
+            _pivot.localScale = Vector3.one * ((aboveFrog ? Mathf.Min(.072f, height * .031f) : height * .077f) * pop * exit);
 
             // Blink twice, without moving the tip off the hit point.
             float open = Mathf.SmoothStep(.14f, 1f,

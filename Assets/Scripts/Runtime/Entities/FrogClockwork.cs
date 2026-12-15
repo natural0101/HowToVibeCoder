@@ -8,7 +8,7 @@ namespace HowToVibeCoder.Entities
     // Wind-up tin toy. Keep the authored shell, face and materials together,
     // but give the separate parts of the casting real pivots. Nothing here
     // writes to the pickup, its collider, destination, clock or random stream.
-    internal sealed class FrogClockwork : MonoBehaviour
+    internal sealed partial class FrogClockwork : MonoBehaviour
     {
         enum Joint
         {
@@ -34,7 +34,7 @@ namespace HowToVibeCoder.Entities
         static readonly Vector3 Spindle = (KeyBoss-KeyBase).normalized;
         static readonly Vector3 Mouth = new(0,54,54);
 
-        internal static FrogClockwork Fit(GameObject model)
+        internal static FrogClockwork Fit(GameObject model, BugFrogTier tier)
         {
             if (!model.TryGetComponent<MeshRenderer>(out var source) ||
                 !model.TryGetComponent<MeshFilter>(out var filter)) return null;
@@ -48,6 +48,8 @@ namespace HowToVibeCoder.Entities
             if (weights == null) return null;
             var clock = model.AddComponent<FrogClockwork>();
             clock.casing = model.transform.parent;
+            clock.lidPhase = 1;
+            clock.nextBlink = .52f+Mathf.Abs(model.transform.position.x*.36f % 1.8f);
             var binds = new Matrix4x4[Count];
             for (int i=0;i<Count;i++)
             {
@@ -57,8 +59,10 @@ namespace HowToVibeCoder.Entities
             }
             clock.skin = Instantiate(mesh);
             clock.skin.name = "Wind-up frog";
-            clock.FindStops(mesh.vertices,weights);
             SeatKey(clock.skin);
+            clock.Expression(model, materials, weights, tier);
+            FingerPads(clock.skin,ref weights);
+            clock.FindStops(clock.skin.vertices,weights);
             clock.skin.bindposes = binds;
             clock.skin.boneWeights = weights;
             var obj = new GameObject("Enamel") { layer = model.layer };
@@ -115,6 +119,10 @@ namespace HowToVibeCoder.Entities
         void OnDestroy()
         {
             if (skin) Destroy(skin);
+            if (lids) Destroy(lids);
+            if (glaze) Destroy(glaze);
+            if (iris) Destroy(iris);
+            ReleaseInk();
         }
 
         // Import optimises vertex order, so no index ranges. Discover the
@@ -278,9 +286,8 @@ namespace HowToVibeCoder.Entities
                 (stops[id] ??= new List<Vector3>()).Add(vertices[i]*1000f);
             }
         }
-        void Slide(Joint joint,Vector3 pin,Vector3 target,Quaternion rotation,float support,float length=1f)
+        void Slide(Joint joint,Vector3 pin,Vector3 target,Quaternion rotation,float support,Vector3 stretch)
         {
-            var stretch=new Vector3(1f,length,1f);
             var pos=target-rotation*Vector3.Scale(pin,stretch);
             if (support>0)
             {
@@ -371,10 +378,11 @@ namespace HowToVibeCoder.Entities
             var frontPivot = body*shoulder+origin;
             // Let the sleeve travel down its pin on the low side of a step.
             float extend=1f+Mathf.Max(0,-levels[i]-7f)*support/36f;
-            var arm=new Vector3(hand.x-shoulder.x,(hand.y-shoulder.y)*extend,hand.z-shoulder.z);
+            var reachScale=new Vector3(1/extend,extend,1/extend);
+            var arm=Vector3.Scale(hand-shoulder,reachScale);
             var steer = Quaternion.FromToRotation(arm,fore-frontPivot);
             Vector3 sleeve = Vector3.Lerp(frontPivot,fore-steer*arm,.45f);
-            Slide(left?Joint.LeftArm:Joint.RightArm,shoulder,sleeve,steer,support,extend);
+            Slide(left?Joint.LeftArm:Joint.RightArm,shoulder,sleeve,steer,support,reachScale);
             Hinge(left?Joint.LeftHand:Joint.RightHand,hand,fore,Tilt(19*tuck-14*reach));
             Hinge(left?Joint.LeftFoot:Joint.RightFoot,ball,back,Tilt(36*kick-11*gather));
             var rearPivot=body*hip+origin;
@@ -389,8 +397,10 @@ namespace HowToVibeCoder.Entities
             var knee = new Vector3(side*69,36,-44);
             Vector3 joint = rearPivot+hinge*(knee-hip);
             Vector3 end = back+Tilt(36*kick-11*gather)*new Vector3(-side*2,2,-1);
-            var strut = Quaternion.FromToRotation(tip-ring,joint-end);
-            Slide(left?Joint.LeftLink:Joint.RightLink,ring,end,strut,support);
+            float length=1f+Mathf.Max(0,-levels[2+i]-23f)*support/46.24f;
+            var strutScale=new Vector3(1,1,length);
+            var strut = Quaternion.FromToRotation(Vector3.Scale(tip-ring,strutScale),joint-end);
+            Slide(left?Joint.LeftLink:Joint.RightLink,ring,end,strut,support,strutScale);
         }
 
         internal void Animate(Transform root,bool counter,bool air,float t,float coil,float rest,int floor,float dt)
@@ -405,6 +415,7 @@ namespace HowToVibeCoder.Entities
             float carry=air ? lostHeight*(1f-Mathf.Sin(Mathf.PI*Mathf.Min(.5f,t))) : 0f;
             casing.position=root.position+recoil+Vector3.up*(ground*contact+carry);
 
+            Follow(counter,air,dt);
             Cycle(air,t,coil,rest,contact,elapsed+root.position.x*.091f,dt,false);
         }
 
@@ -473,18 +484,9 @@ namespace HowToVibeCoder.Entities
             var rubber=joints[(int)Joint.Rubber];
             rubber.localScale=stretch;
             Pose(Joint.Rubber,body,Centre+shift-body*Vector3.Scale(Centre,stretch));
-            float scan=Beat(.13f,.64f,1.9f,Mathf.Repeat(time,3.8f))-.83f*Beat(1.92f,2.46f,3.73f,Mathf.Repeat(time,3.8f));
-            var head=body*Quaternion.Euler(-5f*chirp-3.7f*tuck+1.1f*squash,4.2f*scan*idle,1.5f*chirp);
-            var neck=body*Neck+origin;
-            Hinge(Joint.Head,Neck,neck,head);
-            Hinge(Joint.Chin,Mouth,neck+head*(Mouth-Neck),head*Tilt(8*chirp+1.9f*lift));
+            ReadFace(body,origin,time,wind,idle,lift,tuck,squash,reach,chirp,startle,dt);
             for (int i=0;i<2;i++)
-            {
-                var socket=new Vector3(i==0?-38:38,104,64);
-                var pupil=head*Quaternion.Euler(-5*chirp+5.5f*reach,8.5f*scan*idle,0);
-                Hinge(i==0?Joint.LeftEye:Joint.RightEye,socket,neck+head*(socket-Neck),pupil);
                 Pair(i,body,origin,tuck,reach,kick,spread,gather,load,contact);
-            }
 
             // The base and rivets are bolted to the shell. Only the two
             // winding loops turn. One click back, a loose return on impact.

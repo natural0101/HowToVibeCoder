@@ -73,6 +73,7 @@ namespace HowToVibeCoder.Soul
         private GameObject _pingMarkerRoot;
         private readonly RaycastHit[] _pingHits = new RaycastHit[32];
         private PagerFrogPin _pin;
+        private BugFrogNPC _frogPin;
         private float _pingMarkerTimer;
 
         // 3D First-person Enamel Mug prop
@@ -127,6 +128,7 @@ namespace HowToVibeCoder.Soul
         {
             RemoveSpeedBuff();
             _pingMarkerTimer = 0f;
+            _frogPin = null;
             _toastPartner = null;
             _lastRadioLine = null;
             if (_pingMarkerRoot != null) _pingMarkerRoot.SetActive(false);
@@ -217,7 +219,7 @@ namespace HowToVibeCoder.Soul
             _toastPartner = null;
             if (RadioFree() && !player.IsDowned)
                 Say(gsm, Inspect(validHit?.collider, category, gsm), 3.6f);
-            PlacePing(markerPos, category);
+            PlacePing(markerPos, category, validHit?.collider.GetComponentInParent<BugFrogNPC>());
         }
 
         // Share T's visible marker, gesture, cooldown and existing ping
@@ -231,7 +233,7 @@ namespace HowToVibeCoder.Soul
             return true;
         }
 
-        private void PlacePing(Vector3 markerPos, PingTargetCategory category)
+        private void PlacePing(Vector3 markerPos, PingTargetCategory category, BugFrogNPC frog = null)
         {
             if (AudioListener.volume > 0f && !AudioListener.pause)
             {
@@ -239,6 +241,7 @@ namespace HowToVibeCoder.Soul
                 StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.72f, pitch);
             }
 
+            _frogPin = frog;
             ShowPingMarker(markerPos, category);
 
             // Non-verbal co-op ping gesture
@@ -462,7 +465,22 @@ namespace HowToVibeCoder.Soul
             var player = PlayerFPSController.Instance;
             var camera = player ? player.PlayerCamera : null;
             if (!camera || !camera.isActiveAndEnabled) camera = Camera.main;
-            _pin.Face(camera, PingMarkerLifetime - _pingMarkerTimer, _pingMarkerTimer);
+            if (!ReferenceEquals(_frogPin,null))
+            {
+                if (!_frogPin || _frogPin.IsCaught)
+                {
+                    _pingMarkerRoot.SetActive(false);
+                    _frogPin = null;
+                    return;
+                }
+                _pingMarkerRoot.transform.position = _frogPin.MarkerTip;
+            }
+            _pin.Face(camera, PingMarkerLifetime - _pingMarkerTimer, _pingMarkerTimer, _frogPin != null);
+        }
+
+        private void LateUpdate()
+        {
+            if (_frogPin && _pingMarkerRoot && _pingMarkerRoot.activeSelf) FacePing();
         }
 
         private void UpdatePingMarker(float dt)
@@ -471,6 +489,7 @@ namespace HowToVibeCoder.Soul
             _pingMarkerTimer -= dt;
             if (_pingMarkerTimer <= 0f)
             {
+                _frogPin = null;
                 _pingMarkerRoot.SetActive(false);
                 return;
             }

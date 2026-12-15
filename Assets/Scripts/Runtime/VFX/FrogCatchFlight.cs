@@ -22,7 +22,9 @@ namespace HowToVibeCoder.VFX
             if (!Application.isPlaying || !visual.gameObject.activeInHierarchy) return false;
             var camera = Camera.main;
             if (!camera || camera.orthographic) return false;
-            var screen = camera.WorldToViewportPoint(visual.position + Vector3.up * .13f);
+            var clock = visual.GetComponentInChildren<FrogClockwork>();
+            Vector3 centre = clock ? clock.transform.TransformPoint(Vector3.up*.085f) : visual.position + Vector3.up*.06f;
+            var screen = camera.WorldToViewportPoint(centre);
             if (screen.z < .45f || screen.z > 5f || screen.x < -.1f || screen.x > 1.1f ||
                 screen.y < -.1f || screen.y > 1.1f) return false;
 
@@ -35,7 +37,7 @@ namespace HowToVibeCoder.VFX
             flight._rotation = visual.rotation;
             flight._scale = visual.localScale;
             flight._startTime = Time.time;
-            flight._clockwork = visual.GetComponentInChildren<FrogClockwork>();
+            flight._clockwork = clock;
             if (flight._clockwork) flight._clockwork.Takeoff(0f);
             return true;
         }
@@ -85,13 +87,15 @@ namespace HowToVibeCoder.VFX
             }
             float radial = 1f / Mathf.Sqrt(spring);
             float tuck = 1f - Mathf.SmoothStep(0f, 1f, (t - .24f) / .76f);
-            transform.localScale = Vector3.Scale(Vector3.Lerp(_scale, Vector3.one, t),
+            transform.localScale = Vector3.Scale(_scale,
                 new Vector3(radial, spring, radial)) * tuck;
 
             if (!_glinted && t >= .18f)
             {
                 _glinted = true;
-                CombatJuiceVFX.Instance?.EmitCatchGlints(position + transform.up * .20f, _tint);
+                var key = _clockwork ? _clockwork.transform.TransformPoint(new Vector3(0,.141f,-.032f))
+                    : position + transform.up * .07f;
+                CombatJuiceVFX.Instance?.EmitCatchGlints(key, _tint);
             }
         }
 
