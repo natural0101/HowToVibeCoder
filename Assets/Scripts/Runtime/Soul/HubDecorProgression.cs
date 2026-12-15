@@ -271,7 +271,7 @@ namespace HowToVibeCoder.Soul
             IsCycleLocked = true;
             SavePersistentState();
 
-            ApplyCoffeeBonusIfNeeded(gsm);
+            if (id == HubDecorId.CoffeeBar) ApplyCoffeeBar(gsm, pour: true);
             RebuildHubPropsIfReceptionPresent();
 
             if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.85f, 1.1f);
@@ -305,7 +305,7 @@ namespace HowToVibeCoder.Soul
             if (gsm == null) return;
 
             // Detect brand-new shift start (ShiftTimer reset to near 0 while HasStartedShift is true)
-            if (gsm.HasStartedShift && gsm.CurrentScreen == GameScreen.Playing)
+            if (gsm.HasStartedShift && gsm.CurrentScreen == GameScreen.Playing && !GameSaveSystem.IsLoadPending)
             {
                 if (_lastShiftTimer > 5f && gsm.ShiftTimer < 1.5f)
                 {
@@ -320,7 +320,6 @@ namespace HowToVibeCoder.Soul
                     SavePersistentState();
                 }
 
-                ApplyCoffeeBonusIfNeeded(gsm);
                 ApplyTechDebtReduction(gsm);
                 EnsureHubPropsSpawned();
             }
@@ -328,13 +327,29 @@ namespace HowToVibeCoder.Soul
             AnimateHubProps();
         }
 
-        private void ApplyCoffeeBonusIfNeeded(GameStateManager gsm)
+        // A lift or Continue carries the actual cups, not a new order. Restore
+        // the bar before clamping the saved count, even if a report opens first.
+        internal void RestoreForArrival(GameStateManager gsm, int savedMask)
         {
-            if (gsm == null || _coffeeBonusOwner == gsm) return;
-            if (!IsActiveForCurrentCycle(HubDecorId.CoffeeBar)) return;
-            _coffeeBonusOwner = gsm;
+            int valid = Mathf.Max(0, savedMask) & ((1 << Catalog.Length) - 1);
+            int owned = OwnedMask | valid;
+            if (owned != OwnedMask || owned != LockedCycleBonusMask)
+            {
+                OwnedMask = LockedCycleBonusMask = owned;
+                IsCycleLocked = owned != 0;
+                SavePersistentState();
+                RebuildHubPropsIfReceptionPresent();
+            }
+            ApplyCoffeeBar(gsm, pour: false);
+        }
+
+        internal void ApplyCoffeeBar(GameStateManager gsm, bool pour)
+        {
+            if (gsm == null || !IsOwned(HubDecorId.CoffeeBar)) return;
             gsm.MaxCoffeeCharges = Mathf.Max(gsm.MaxCoffeeCharges, 4);
-            gsm.CoffeeCharges = Mathf.Min(gsm.MaxCoffeeCharges, gsm.CoffeeCharges + 1);
+            if (pour && _coffeeBonusOwner != gsm && gsm.CoffeeCharges < gsm.MaxCoffeeCharges)
+                gsm.CoffeeCharges++;
+            _coffeeBonusOwner = gsm;
         }
 
         private void ApplyTechDebtReduction(GameStateManager gsm)

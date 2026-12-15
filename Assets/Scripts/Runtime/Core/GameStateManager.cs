@@ -1401,6 +1401,7 @@ namespace HowToVibeCoder.Core
             HasStartedShift = true;
             ShiftTimer = 0f;
             FloorSpinSpend = 0;
+            HubDecorProgression.Instance?.ApplyCoffeeBar(this, pour: true);
             HowToVibeCoder.Player.PlayerFPSController.Instance?.TeleportToEntranceSpawn();
             SetScreen(skipIntroComic ? GameScreen.Playing : GameScreen.Eyecatch);
         }

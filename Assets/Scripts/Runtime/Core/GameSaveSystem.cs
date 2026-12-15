@@ -575,6 +575,7 @@ namespace HowToVibeCoder.Core
             gsm.PocketFrogCount = Mathf.Max(0, data.PocketFrogCount);
             // The old dollar total is metadata for legacy rarity recovery only.
             gsm.PocketRareFrogs = Mathf.Clamp(data.PocketRareFrogs, 0, gsm.PocketFrogCount);
+            HubDecorProgression.Instance?.RestoreForArrival(gsm, data.HubDecorOwnedMask);
             gsm.CoffeeCharges = Mathf.Clamp(data.CoffeeCharges, 0, gsm.MaxCoffeeCharges);
             gsm.BaitStock = Mathf.Max(0, data.BaitStock);
             gsm.TechDebt = Mathf.Clamp(data.TechDebt, 0f, 100f);
@@ -644,7 +645,6 @@ namespace HowToVibeCoder.Core
             else
                 progression.InitializeDefaults(); // The singleton survives scene loads; legacy saves predate it.
             RestoreStyleAndMicroGrants(gsm, data.StylePoints, data.MicroGrantsIssued);
-            RestoreHubDecorOwnedMask(data.HubDecorOwnedMask);
             foreach (var gate in UnityEngine.Object.FindObjectsByType<QuarantineGateController>(FindObjectsSortMode.None))
                 gate.ApplyImmediate(gate.Unlocked(gsm));
             var player = PlayerFPSController.Instance;
@@ -726,21 +726,6 @@ namespace HowToVibeCoder.Core
             typeof(GameStateManager).GetProperty(nameof(GameStateManager.StylePoints), flags)?.SetValue(gsm, clampedStyle);
             typeof(GameStateManager).GetProperty(nameof(GameStateManager.StyleMultiplier), flags)?.SetValue(gsm, EconomyProgressionConfig.GetStyleMultiplier(clampedStyle));
             typeof(GameStateManager).GetProperty(nameof(GameStateManager.MicroGrantsIssued), flags)?.SetValue(gsm, Mathf.Max(0, microGrantsIssued));
-        }
-
-        private static void RestoreHubDecorOwnedMask(int savedMask)
-        {
-            var decor = HubDecorProgression.Instance;
-            if (decor == null || savedMask <= 0) return;
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            int validMask = savedMask & ((1 << HubDecorProgression.Catalog.Length) - 1);
-            int mergedOwned = decor.OwnedMask | validMask;
-            int mergedLocked = decor.LockedCycleBonusMask | mergedOwned;
-            typeof(HubDecorProgression).GetProperty(nameof(HubDecorProgression.OwnedMask), flags)?.SetValue(decor, mergedOwned);
-            typeof(HubDecorProgression).GetProperty(nameof(HubDecorProgression.LockedCycleBonusMask), flags)?.SetValue(decor, mergedLocked);
-            typeof(HubDecorProgression).GetProperty(nameof(HubDecorProgression.IsCycleLocked), flags)?.SetValue(decor, mergedLocked != 0);
-            typeof(HubDecorProgression).GetMethod("SavePersistentState", flags)?.Invoke(decor, null);
-            typeof(HubDecorProgression).GetMethod("RebuildHubPropsIfReceptionPresent", flags)?.Invoke(decor, null);
         }
 
         private static bool IsCoordinate(JToken token) => token?.Type == JTokenType.Float || token?.Type == JTokenType.Integer;
