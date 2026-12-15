@@ -521,6 +521,7 @@ namespace HowToVibeCoder.Entities
                 if (_callingOver && StudioAudioSystem.Instance)
                     StudioAudioSystem.Instance.VeronikaVoiceSource?.Stop();
                 _callingOver = false;
+                string assignment = FirstAssignment(gsm, atDesk, out bool frogs);
                 _briefing = new (string text, float duration)[]
                 {
                     (gsm.TriedLobbyLift
@@ -531,10 +532,14 @@ namespace HowToVibeCoder.Entities
                     (LocalizationDB.T("Вероника: Директор теперь ИИ. Сократил все лифты. Северный ещё можно починить.",
                         "Veronika: Our director’s an AI now. Laid off all the lifts. We can still fix the north one.",
                         "维罗妮卡：现在总监是人工智能。把电梯全裁了。北边那台还能修。"), 4.2f),
-                    (LocalizationDB.T("Петрович: Паяльник найдётся? С железом я договорюсь.",
+                    (frogs
+                        ? LocalizationDB.T("Петрович: Лифт починю. А лягушек кто в штат взял?",
+                            "Petrovich: I’ll fix it. Who put the frogs on payroll?",
+                            "彼得罗维奇：电梯我来修。谁把青蛙招进公司的？")
+                        : LocalizationDB.T("Петрович: Паяльник найдётся? С железом я договорюсь.",
                         "Petrovich: Got a soldering iron? I speak hardware.",
                         "彼得罗维奇：有烙铁吗？跟机器我聊得来。"), 3.2f),
-                    (FirstAssignment(gsm, atDesk), 4.8f)
+                    (assignment, frogs ? 5.8f : 4.8f)
                 };
                 _yieldToCatch = !gsm.HasUsedTracker && !gsm.WestUnlocked && gsm.Cash == 0;
                 gsm.QueueDialogue(_briefing);
@@ -554,16 +559,20 @@ namespace HowToVibeCoder.Entities
 
         // A pocket lure lets a player bring a hire before saying hello. The
         // tutorial step can jump ahead without a single tracker deposit.
-        private static string FirstAssignment(GameStateManager game, bool atDesk)
+        private static string FirstAssignment(GameStateManager game, bool atDesk, out bool frogs)
         {
+            frogs = false;
             if (game.InOutage && !game.NorthUnlocked)
                 return LocalizationDB.T("Вероника: У нас авария P1. Сначала к баг-трекеру слева от стойки.",
                     "Veronika: We’ve got a P1. Bug Tracker first, left of my desk.",
                     "维罗妮卡：出了 P1 故障。先去柜台左边的漏洞追踪器处理一下。");
             if (game.NeedsTrackerVisit)
-                return LocalizationDB.T("Вероника: Жабыч уже в кармане? Тестовое зачту. Сдайте улов в баг-трекер слева.",
-                    "Veronika: Got a bug-frog already? You pass. Turn it in at the Bug Tracker on the left.",
-                    "维罗妮卡：已经捉到漏洞蛙了？测试通过。把它交到左边的漏洞追踪器吧。");
+            {
+                frogs = true;
+                return LocalizationDB.T("Вероника: Вайбкодеры попросили ИИ: «Пусть баги сами прыгают в трекер».\nВаш прыгнул в карман. Отнесите в баг-трекер слева.",
+                    "Veronika: The vibe coders told the AI, “Make bugs hop into the tracker.”\nYours hopped into your pocket. Bug Tracker’s on the left.",
+                    "维罗妮卡：氛围程序员对 AI 说：“让漏洞自己跳进追踪器。”\n您这只跳进了口袋。请送到左边的漏洞追踪器。");
+            }
             if (game.TotalCodersSoldToHr > 0)
                 return LocalizationDB.T("Вероника: Обычно мне присылают резюме. А вы принесли прямо с человеком.",
                     "Veronika: People usually email me a résumé. Nobody’s ever delivered it with the applicant.",
@@ -580,13 +589,14 @@ namespace HowToVibeCoder.Entities
                 return LocalizationDB.T("Вероника: Паяльник продаю я. Приманка с Wi-Fi бесплатно.",
                     "Veronika: I sell soldering irons. I can throw in some Wi-Fi bait, too.",
                     "维罗妮卡：我店里有烙铁。还可以送您一份无线网诱饵。");
+            frogs = true;
             return atDesk
-                ? LocalizationDB.T("Вероника: Видите жабыча на стойке? Это ваше тестовое. Ловите! Одного хватит.",
-                    "Veronika: See that bug-frog on my counter? That’s your interview test. Catch it. One’s enough.",
-                    "维罗妮卡：看到柜台上那只漏洞蛙了吗？这就是您的面试题。抓一只就够了！")
-                : LocalizationDB.T("Вероника: Ваше тестовое куда-то ускакало. Поймайте в холле одного жабыча. Можно руками.",
-                    "Veronika: Your interview test hopped off. Catch one bug-frog in the lobby. Bare hands are fine.",
-                    "维罗妮卡：您的面试题跳走了。去大厅抓只漏洞蛙吧，徒手就行。");
+                ? LocalizationDB.T("Вероника: Вайбкодеры попросили ИИ: «Пусть баги сами прыгают в трекер».\nЖабыч на стойке промахнулся. Ловите!",
+                    "Veronika: The vibe coders told the AI, “Make bugs hop into the tracker.”\nThe frog on my counter missed. Catch it!",
+                    "维罗妮卡：氛围程序员对 AI 说：“让漏洞自己跳进追踪器。”\n柜台上这只跳偏了。快抓住它！")
+                : LocalizationDB.T("Вероника: Вайбкодеры попросили ИИ: «Пусть баги сами прыгают в трекер».\nВсе промахнулись. Поймайте жабыча в холле!",
+                    "Veronika: The vibe coders told the AI, “Make bugs hop into the tracker.”\nThey all missed. Catch a bug-frog in the lobby!",
+                    "维罗妮卡：氛围程序员对 AI 说：“让漏洞自己跳进追踪器。”\n全都跳偏了。去大厅抓一只漏洞蛙吧！");
         }
 
         public void SpeakLine(string voClipName, string bannerFallback)
