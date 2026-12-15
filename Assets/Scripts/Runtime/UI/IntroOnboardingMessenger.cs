@@ -104,8 +104,6 @@ namespace HowToVibeCoder.UI
         private CanvasGroup _footerGroup;
         private Transform _messagesContainer;
         private GameObject _typingRow;
-        private RawImage _onlineDot;
-        private RawImage _receiptDot;
         private Text _pendingReceipt;
         private Text _headerTitle;
         private Text _headerSub;
@@ -163,16 +161,9 @@ namespace HowToVibeCoder.UI
                 19, ShellTheme.Amber, GetHeavyFont(), TextAnchor.MiddleLeft);
             SetRect(_headerTitle.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-18f, -2f));
 
-            _onlineDot = CreateStatusDot(card.transform, "OnlineDot");
-            var dotRt = _onlineDot.rectTransform;
-            dotRt.anchorMin = dotRt.anchorMax = Vector2.up;
-            dotRt.pivot = new Vector2(0f, 0.5f);
-            dotRt.anchoredPosition = new Vector2(38f, -94f);
-            dotRt.sizeDelta = new Vector2(20f, 20f);
-
             _headerSub = MakeText(card.transform, "Sub", string.Empty,
                 16, ShellTheme.Ink, GetBoldFont(), TextAnchor.MiddleLeft);
-            SetRect(_headerSub.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(66f, -108f), new Vector2(-38f, -80f));
+            SetRect(_headerSub.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(40f, -108f), new Vector2(-38f, -80f));
             SetChatOpen(true);
 
             // Inner kraft paper well (indie_section_kraft.png) with RectMask2D feed inside
@@ -238,7 +229,6 @@ namespace HowToVibeCoder.UI
             _beatAge = 0f;
             _typingRow = null;
             _pendingReceipt = null;
-            _receiptDot = null;
             _dissolving = false;
             _dissolveTimer = 0f;
             ApplyExitPose(0f);
@@ -405,21 +395,9 @@ namespace HowToVibeCoder.UI
             }
         }
 
-        private RawImage CreateStatusDot(Transform parent, string name)
-        {
-            var dot = new GameObject(name).AddComponent<RawImage>();
-            dot.transform.SetParent(parent, false);
-            var sprite = _getIndieSprite("indie_icon_dot_green.png", Vector4.zero);
-            dot.texture = sprite ? sprite.texture : null;
-            dot.color = sprite ? Color.white : Color.clear; // The label alone is preferable to a fallback square.
-            dot.raycastTarget = false;
-            return dot;
-        }
-
         private void SetChatOpen(bool open)
         {
             if (_headerSub == null) return;
-            _onlineDot.enabled = open;
             _headerSub.color = open ? ShellTheme.Online : ShellTheme.Muted;
             _headerSub.text = open
                 ? LocalizationDB.T("Вероника, HR — в сети", "Veronika, HR — online", "维罗妮卡（人力资源）在线")
@@ -430,7 +408,7 @@ namespace HowToVibeCoder.UI
         {
             if (_pendingReceipt == null) return;
             _pendingReceipt.text = LocalizationDB.T("Прочитано", "Read", "已读");
-            _receiptDot.enabled = true;
+            _pendingReceipt.color = new Color32(130, 228, 166, 255);
             _pendingReceipt = null;
         }
 
@@ -527,17 +505,13 @@ namespace HowToVibeCoder.UI
                 MakeText(meta.transform, "Time", beat.TimeLabel, 16, ink, GetBodyFont(), TextAnchor.MiddleRight);
                 if (beat.FromHero)
                 {
-                    _receiptDot = CreateStatusDot(meta.transform, "ReadDot");
-                    var slot = _receiptDot.gameObject.AddComponent<LayoutElement>();
-                    slot.preferredWidth = slot.preferredHeight = 16f;
-                    _receiptDot.enabled = false;
                     _pendingReceipt = MakeText(meta.transform, "Receipt", LocalizationDB.T("Прочитано", "Read", "已读"),
                         16, ShellTheme.HeroMeta, GetBodyFont(), TextAnchor.MiddleRight);
                     // Reserve the longer label so the timestamp stays put when the receipt changes.
                     float readWidth = _pendingReceipt.preferredWidth;
                     _pendingReceipt.text = LocalizationDB.T("Отправлено", "Sent", "已发送");
                     _pendingReceipt.gameObject.AddComponent<LayoutElement>().preferredWidth =
-                        Mathf.Ceil(Mathf.Max(readWidth, _pendingReceipt.preferredWidth)) + 2f;
+                        Mathf.Ceil(Mathf.Max(readWidth, _pendingReceipt.preferredWidth)) + 10f;
                 }
                 meta.CalculateLayoutInputHorizontal();
                 metaWidth = meta.preferredWidth;

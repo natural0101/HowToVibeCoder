@@ -56,6 +56,7 @@ namespace HowToVibeCoder.Floor2
         private float _gestureTime, _nextStartle, _folioTime;
         private bool _armedPass;
         private Floor2OfficeRoutine _routine;
+        private TeamLeadStride _stride;
         private List<OfficePoint> _route;
         private int _officeStop, _routeStep;
         private float _officeWait, _repathWait;
@@ -73,6 +74,7 @@ namespace HowToVibeCoder.Floor2
             {
                 _visualRest = VisualRoot.localRotation;
                 var bones = VisualRoot.GetComponentsInChildren<Transform>(true);
+                if (Role == Floor2EmployeeRole.CatTeamLead) _stride = new TeamLeadStride(VisualRoot, bones);
                 _head = Array.Find(bones, bone => bone.name == "Head");
                 _leftHand = Array.Find(bones, bone => bone.name == "LeftHand");
                 _rightHand = Array.Find(bones, bone => bone.name == "RightHand");
@@ -101,6 +103,7 @@ namespace HowToVibeCoder.Floor2
         };
         private void Update()
         {
+            _stride?.Release();
             _gesture = OfficeGesture.None;
             var gsm = GameStateManager.Instance;
             if (GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive ||
@@ -479,6 +482,12 @@ namespace HowToVibeCoder.Floor2
         }
         private void LateUpdate()
         {
+            if (_stride != null)
+            {
+                bool playing = GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing
+                    && !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive;
+                _stride.Pose(transform.position, playing ? Time.deltaTime : 0f);
+            }
             if (!VisualRoot || VisualRoot == transform || !GameStateManager.Instance ||
                 GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
             PoseOfficeGesture();
@@ -616,6 +625,7 @@ namespace HowToVibeCoder.Floor2
 
         private void ClearOfficePose()
         {
+            _stride?.Reset();
             ClearRecoil();
             if (_coffeeCup) _coffeeCup.SetActive(false);
             if (_slate) _slate.SetActive(false);

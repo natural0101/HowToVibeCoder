@@ -33,9 +33,16 @@ namespace HowToVibeCoder.Floor2
             p.Install(props, "Print bench return and studio suspension");
             WorkLight("East office fill", new(19, 3.67f, -2.825f), 36f, 7.9f);
             WorkLight("Print station fill", new(-8, 3.994f, 1.938f), 12f, 4.45f);
+            // The archive pendants light the carpet in the bake, but the
+            // moving figure went black between the high shelves and table.
+            WorkLight("Archive aisle pendant", new(-12, 4.24f, -20), 34f, 7.5f);
+            var rim = WorkLight("Archive transom", new(-17.4f, 3.65f, -23.73f), 32f, 7.2f);
+            rim.transform.rotation = Quaternion.LookRotation(new Vector3(-.2f, -.86f, 1));
+            rim.color = new Color32(207, 220, 255, 255);
+            rim.spotAngle = 110;
         }
 
-        private void WorkLight(string name, Vector3 position, float intensity, float range)
+        private Light WorkLight(string name, Vector3 position, float intensity, float range)
         {
             var lamp = new GameObject(name).AddComponent<Light>();
             lamp.transform.SetParent(props, false);
@@ -47,6 +54,7 @@ namespace HowToVibeCoder.Floor2
             lamp.intensity = intensity;
             lamp.range = range;
             lamp.shadows = LightShadows.None;
+            return lamp;
         }
     }
 }

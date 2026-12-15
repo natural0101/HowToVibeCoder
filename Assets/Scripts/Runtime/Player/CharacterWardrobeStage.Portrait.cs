@@ -7,7 +7,9 @@ namespace HowToVibeCoder.Player
     {
         private Transform _portraitStudio, _chest, _leftArm, _rightArm, _leftSleeve, _rightSleeve;
         private Quaternion _chestRest, _leftRest, _rightRest, _leftFold, _rightFold;
-        private float _breath;
+        private Transform _portraitHead;
+        private Quaternion _headRest;
+        private float _breath, _portraitYaw, _turnFollow;
         private Mesh _portraitScan;
         private byte[] _complexion;
         private Color32[] _tints;
@@ -117,7 +119,7 @@ namespace HowToVibeCoder.Player
             (float height, float forward, float width, float depth) = style switch
             {
                 "hat_tinfoil" => (.019f, .014f, 1.04f, 1.06f),
-                "hat_chef" => (.014f, .016f, 1f, 1.1f),
+                "hat_chef" => (.016f, .009f, 1.065f, 1.17f),
                 "hat_cowboy" => (.026f, .019f, 1.04f, 1.15f),
                 "hat_traffic_cone" => (.048f, .022f, 1f, 1.06f),
                 "hat_crown" => (.054f, .027f, .85f, .88f),
@@ -249,7 +251,10 @@ namespace HowToVibeCoder.Player
             _rightArm = Bone("RightUpperArm", out _rightRest);
             _leftSleeve = Bone("LeftLowerArm", out _leftFold);
             _rightSleeve = Bone("RightLowerArm", out _rightFold);
-            var head = FindChildRecursive(HeroModelInstance.transform, "Head");
+            _portraitYaw = _yawDeg;
+            _turnFollow = 0f;
+            _portraitHead = Bone("Head", out _headRest);
+            var head = _portraitHead;
             if (!head) return;
             if (SocketHat && SocketHat.parent == HeroModelInstance.transform) SocketHat.SetParent(head, true);
             if (SocketEyewear && SocketEyewear.parent == HeroModelInstance.transform) SocketEyewear.SetParent(head, true);
@@ -269,18 +274,36 @@ namespace HowToVibeCoder.Player
                 }
             }
             _breath += dt * 1.58f;
-            float lift = Mathf.Sin(_breath);
-            _chest.localRotation = _chestRest * Quaternion.Euler(-.7f * lift, .65f * Mathf.Sin(_breath * .5f), .35f);
+            // The feet rotate with the dais. Let the shoulders and gaze
+            // settle independently, without turning the preview camera.
+            float turn = Mathf.DeltaAngle(_portraitYaw, _yawDeg);
+            _portraitYaw = _yawDeg;
+            float rate = dt > .0001f ? Mathf.Clamp(turn / (115f * dt), -1f, 1f) : 0f;
+            _turnFollow = Mathf.Lerp(_turnFollow, rate, 1f - Mathf.Exp(-8f * dt));
+            float lift = Mathf.Sin(_breath), shift = Mathf.Sin(_breath * .57f);
+            _chest.localRotation = _chestRest * Quaternion.Euler(-.85f * lift, 1.65f * shift, .45f + .55f * shift);
+            _chest.rotation = Quaternion.AngleAxis(-3f * _turnFollow, TurntableRoot.up) * _chest.rotation;
+            if (_portraitHead)
+            {
+                _portraitHead.localRotation = _headRest;
+                float glance = 5f * Mathf.Sin(_breath * .72f + .42f) - 6.5f * _turnFollow;
+                var nod = Quaternion.AngleAxis(1.7f * Mathf.Sin(_breath - .68f), TurntableRoot.right);
+                _portraitHead.rotation = Quaternion.AngleAxis(glance, TurntableRoot.up) * nod * _portraitHead.rotation;
+            }
+
             void Ease(Transform arm, Quaternion rest, Transform sleeve, Quaternion fold, float bend)
             {
                 arm.localRotation = rest;
                 float sign = Mathf.Sign(TurntableRoot.InverseTransformPoint(arm.position).x);
-                arm.rotation = Quaternion.AngleAxis(-sign * (7.2f - .56f * lift), TurntableRoot.forward) * arm.rotation;
+                float swing = sign * (3.4f * _turnFollow + 1.4f * shift);
+                arm.rotation = Quaternion.AngleAxis(swing, TurntableRoot.right)
+                    * Quaternion.AngleAxis(-sign * (7.9f - .85f * lift), TurntableRoot.forward) * arm.rotation;
                 sleeve.localRotation = fold;
-                sleeve.rotation = Quaternion.AngleAxis(-bend, TurntableRoot.right) * sleeve.rotation;
+                float flex = bend + 1.65f * Mathf.Sin(_breath - sign * .72f) + 2.5f * Mathf.Abs(_turnFollow);
+                sleeve.rotation = Quaternion.AngleAxis(-flex, TurntableRoot.right) * sleeve.rotation;
             }
-            Ease(_leftArm, _leftRest, _leftSleeve, _leftFold, 7f);
-            Ease(_rightArm, _rightRest, _rightSleeve, _rightFold, 4f);
+            Ease(_leftArm, _leftRest, _leftSleeve, _leftFold, 11f);
+            Ease(_rightArm, _rightRest, _rightSleeve, _rightFold, 6f);
         }
     }
 }
