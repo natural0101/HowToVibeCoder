@@ -30,6 +30,37 @@ namespace HowToVibeCoder.Floor2
         {
             new Vector3(-10f, 0f, 9f), new Vector3(-15f, 0f, -1f), new Vector3(11f, 0f, -4f)
         };
+        internal bool HasAgendaBoard { get; set; }
+        internal RetroPlan Agenda { get; private set; }
+        internal int SignatureSeconds => ReadyForDirector ? 0 : PendingContact().seconds;
+        internal bool NeedsAgenda => ReadyForDirector && RetroNotes.Local(this) && !Agenda.Filed;
+        private float _magnetReady;
+        internal bool BoardSettled => Time.time >= _magnetReady;
+
+        internal bool MoveMagnet(int topic)
+        {
+            var game = GameStateManager.Instance;
+            var player = PlayerFPSController.Instance;
+            if (!game || game.CurrentFloor != 2 || game.CurrentScreen != GameScreen.Playing ||
+                !player || player.IsDowned || player.CarriedPartner || !BoardSettled ||
+                !NeedsAgenda || !RetroNotes.Available(this) || RetroNotes.Reading(game)) return false;
+            var next = Agenda.Toggle(topic);
+            if (next.Code == Agenda.Code) return false;
+            _magnetReady = Time.time + .25f;
+            // Publish the final arrangement before any cash/notification callbacks.
+            Agenda = next;
+            if (AudioListener.volume > 0f)
+                StudioAudioSystem.Instance?.PlaySfx("ui_click", .75f, next.Slot(topic) < 0 ? .8f : 1f + .11f * next.Count);
+            if (next.Filed)
+            {
+                game.PayReport(ScaleFloor2Payout(300), RetroNotes.Reward);
+                game.QueueBanner(RetroNotes.Signed, 4.5f);
+            }
+            else if (next.Count == 3)
+                game.RequestBanner(RetroNotes.Diagnosis(next), 3f);
+            return true;
+        }
+
         public bool ReadyForDirector => (CompletedNodes & 7) == 7;
         public Vector3 EntryPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0f, .05f, 20f);
         public string ObjectiveText => Objective;
@@ -118,7 +149,7 @@ namespace HowToVibeCoder.Floor2
         }
 
         private (bool finished, bool defeated, bool briefed, int verdict, int nodes, int records, int frogs,
-            bool interview, int pocket, (Floor2EmployeeRole? role, int seconds, int stop) contact, string language) _objectiveKey;
+            bool interview, int pocket, (Floor2EmployeeRole? role, int seconds, int stop) contact, string language, int agenda) _objectiveKey;
         private string _objectiveCache;
         public string Objective
         {
@@ -130,7 +161,8 @@ namespace HowToVibeCoder.Floor2
                 var gsm = GameStateManager.Instance;
                 int pocket = gsm ? gsm.PocketFrogCount : 0;
                 var key = (Finished, Boss && Boss.Defeated, Briefed, Verdict, CompletedNodes, EmployeeRecords,
-                    FrogsDelivered, InterviewVerified, pocket, PendingContact(), LocalizationDB.CurrentLanguage);
+                    FrogsDelivered, InterviewVerified, pocket, PendingContact(), LocalizationDB.CurrentLanguage,
+                    ReadyForDirector && RetroNotes.Local(this) ? Agenda.Code : 0);
                 if (_objectiveCache == null || _objectiveKey != key)
                 {
                     _objectiveKey = key;
@@ -190,6 +222,7 @@ namespace HowToVibeCoder.Floor2
             if (ReadyForDirector)
             {
                 destination = IntakeDirectory.Stop.Retro;
+                if (_objectiveKey.agenda != 0) return RetroNotes.Objective(Agenda);
                 return LocalizationDB.T(
                     "Иди в конец коридора к питч-арене.\nЗапусти ретро на стойке [E].",
                     "Pitch arena, end of the hall.\nStart the retro at the desk [E].",
@@ -273,7 +306,13 @@ namespace HowToVibeCoder.Floor2
         }
         public int RecordCount => ((EmployeeRecords & 1) != 0 ? 1 : 0) + ((EmployeeRecords & 2) != 0 ? 1 : 0) + ((EmployeeRecords & 4) != 0 ? 1 : 0);
 
-        private void Awake() { Instance = this; CampaignHud.Source = this; }
+        private void Awake()
+        {
+            Instance = this;
+            CampaignHud.Source = this;
+            // Independent of the office RNG. Loading a checkpoint replaces this edition.
+            Agenda = new RetroPlan(Guid.NewGuid().ToByteArray()[0] % 3);
+        }
         private void OnDestroy() { if (Instance == this) Instance = null; if (ReferenceEquals(CampaignHud.Source, this)) CampaignHud.Source = null; }
         private void Start()
         {
@@ -471,7 +510,9 @@ namespace HowToVibeCoder.Floor2
 
         private void QueueNodeNews(int node, GameStateManager gsm)
         {
-            if (ReadyForDirector) gsm?.QueueBanner(LocalizationDB.T(
+            if (RetroNotes.Local(this))
+                gsm?.QueueBanner(RetroNotes.Collected(node, ReadyForDirector), 4.2f);
+            else if (ReadyForDirector) gsm?.QueueBanner(LocalizationDB.T(
                 "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
                 "Pitch arena access granted. Max awaits the mandatory retrospective.", "路演区已开放。麦克斯在等你参加复盘会。"));
             if (node == 0 && FactoryShare.CanPrint(this, gsm))
@@ -481,6 +522,11 @@ namespace HowToVibeCoder.Floor2
         {
             if (!ReadyForDirector) { Banner("Сначала восстанови три кадровых узла.", "Restore the three department systems first.", "先恢复三个人事系统。"); return false; }
             if (!Boss || Boss.Defeated) return false;
+            if (NeedsAgenda)
+            {
+                GameStateManager.Instance?.RequestBanner(RetroNotes.Objective(Agenda), 4f);
+                return false;
+            }
             ApplyBossCoopScaling();
             if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); return true;
         }
@@ -575,6 +621,8 @@ namespace HowToVibeCoder.Floor2
             public bool Briefed, Finished, InterviewVerified, CatRecruited;
             public bool HasPlunger, CrabDefeated;
             public int PlungeStage, LeftPlunges, RightPlunges;
+            public int AgendaCode;
+            public bool AgendaSigned;
             public float ClawPinchTime;
             public ClaudeCrabNPC.Snapshot Crab;
             public int CompletedNodes, EmployeeRecords, FrogsDelivered, Verdict;
@@ -598,6 +646,8 @@ namespace HowToVibeCoder.Floor2
                 LeftPlunges = Floor2ClaudeCrabToilet.Stall(0)?.ClearPlungeCount ?? 0,
                 RightPlunges = Floor2ClaudeCrabToilet.Stall(2)?.ClearPlungeCount ?? 0,
                 CompletedNodes = CompletedNodes,
+                AgendaCode = Agenda.Code,
+                AgendaSigned = Agenda.Filed,
                 EmployeeRecords = EmployeeRecords, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed,
                 Boss = Boss ? Boss.CaptureState() : null,
                 Employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).Select(employee => employee.CaptureState()).ToArray()
@@ -611,6 +661,11 @@ namespace HowToVibeCoder.Floor2
             EmployeeRecords = saved.EmployeeRecords & 7; FrogsDelivered = Mathf.Clamp(saved.FrogsDelivered, 0, 3);
             Verdict = Mathf.Clamp(saved.Verdict, 0, 2); Elapsed = Mathf.Max(0f, saved.Elapsed);
             SharedReport = saved.SharedReport;
+            bool pastDesk = saved.AgendaSigned || Verdict != 0 || Finished ||
+                (saved.Boss != null && (saved.Boss.Active || saved.Boss.Defeated)) ||
+                (saved.AgendaCode == 0 && ReadyForDirector);
+            Agenda = RetroPlan.Restore(saved.AgendaCode, pastDesk, CompletedNodes);
+            _magnetReady = 0f;
             MeetingMinutes.Remember(GameStateManager.Instance, Verdict);
             Floor2PlungerPickup.RestoreSavedState(saved.HasPlunger);
             Floor2ClaudeCrabToilet.RestoreStalls(saved);

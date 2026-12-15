@@ -308,6 +308,39 @@ namespace HowToVibeCoder.Editor
             Physics.SyncTransforms();
             if (!arena.Contains(player.transform.position))
                 throw new InvalidOperationException("Start station is outside the arena: " + startStation.name);
+            // The HR desk now needs a valid 15-minute booking before the
+            // existing arena contract can be tested. Exercise the real magnets.
+            if (startStation is Floor2InteractableStation hr && hr.Kind == Floor2StationKind.BossStart &&
+                !Array.Exists(Environment.GetCommandLineArgs(), flag =>
+                    string.Equals(flag, "-storyClassicAgenda", StringComparison.OrdinalIgnoreCase)))
+            {
+                var director = Floor2Director.Instance;
+                var state = director.CaptureState();
+                if (state.CompletedNodes != 7)
+                    throw new InvalidOperationException("Three HR jobs must precede the booking");
+                if (!state.AgendaSigned)
+                {
+                    if (state.AgendaCode % 1000 != 0 || state.AgendaCode < 1000 || state.AgendaCode > 3000)
+                        throw new InvalidOperationException("Expected an empty three-topic agenda");
+                    hr.Interact(player.gameObject);
+                    if (arena.IsClosing || bossActive())
+                        throw new InvalidOperationException("An empty agenda started the retro");
+                    await frame();
+                    var magnets = Object.FindObjectsByType<RetroMagnet>(FindObjectsSortMode.None);
+                    if (magnets.Length != 3)
+                        throw new InvalidOperationException("The three HR magnets were not delivered");
+                    int first = state.AgendaCode / 1000 - 1;
+                    for (int i = 0; i < 3; ++i)
+                    {
+                        var piece = magnets.Single(m => m.Topic == (first + i) % 3);
+                        for (int wait = 0; wait < 80 && !piece.CanInteract(); ++wait) await frame();
+                        if (!piece.CanInteract()) throw new InvalidOperationException("Unreachable agenda piece " + piece.Topic);
+                        piece.Interact(player.gameObject);
+                    }
+                    if (!director.CaptureState().AgendaSigned)
+                        throw new InvalidOperationException("The conflict-free agenda was not filed");
+                }
+            }
             startStation.Interact(player.gameObject);
             if (!arena.IsClosing || bossActive())
                 throw new InvalidOperationException("Start station did not initiate gate closure: " + startStation.name);

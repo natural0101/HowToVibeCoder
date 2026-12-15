@@ -326,6 +326,8 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.RingLight => LocalizationDB.T("[E] Навести лампу и включить вспышку", "[E] Aim the light and flash", "[E] 瞄准并开启闪光灯"),
             Floor2StationKind.BossStart when !Floor2Director.Instance.ReadyForDirector =>
                 LocalizationDB.T("[E] Проверить доступ к ретро", "[E] Check retro access", "[E] 查看复盘会权限"),
+            Floor2StationKind.BossStart when Floor2Director.Instance.NeedsAgenda =>
+                LocalizationDB.T("[E] Проверить повестку слева", "[E] Check the agenda on the left", "[E] 查看左边的议程"),
             Floor2StationKind.BossStart => LocalizationDB.T("[E] Начать обязательное ретро", "[E] Start mandatory retrospective", "[E] 启动强制复盘会"),
             Floor2StationKind.VerdictContain => Floor2Director.Instance.ReportPrompt(cancel: true),
             Floor2StationKind.VerdictRelease => Floor2Director.Instance.ReportPrompt(cancel: false),

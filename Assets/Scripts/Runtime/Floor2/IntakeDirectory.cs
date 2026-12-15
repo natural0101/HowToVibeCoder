@@ -4,7 +4,7 @@ using UnityEngine;
 namespace HowToVibeCoder.Floor2
 {
     // At the glass junction the existing door labels are edge-on to the visitor.
-    public sealed class IntakeDirectory : OfficeDirectory<IntakeDirectory.Stop>
+    public sealed partial class IntakeDirectory : OfficeDirectory<IntakeDirectory.Stop>
     {
         public enum Stop { None, Reception, Tray, Kitchen, Interview, Archive, Retro }
         private Floor2Director _floor;
@@ -12,7 +12,7 @@ namespace HowToVibeCoder.Floor2
         private int _screen = -1, _files = -1;
         private readonly GameObject[] _intake = new GameObject[4];
         private int _received = -1;
-        private readonly GameObject[] _agenda = new GameObject[6];
+        private readonly GameObject[] _agenda = new GameObject[7];
         private int _session = -1;
         private Renderer _signal;
         private int _slot;
@@ -33,6 +33,12 @@ namespace HowToVibeCoder.Floor2
             int nodes = _floor.CompletedNodes;
             int state = _floor.Boss && _floor.Boss.Defeated ? 5 : _floor.BossActive ? 4 :
                 (nodes & 1) + ((nodes >> 1) & 1) + ((nodes >> 2) & 1);
+            if (_rail)
+            {
+                bool local = RetroNotes.Local(_floor);
+                if (state == 3 && local && !_floor.Agenda.Filed) state = 6;
+                ShowRail(local);
+            }
             int accepted = Mathf.Clamp(_floor.FrogsDelivered, 0, 3);
             if (_received != accepted)
             {
@@ -127,6 +133,8 @@ namespace HowToVibeCoder.Floor2
             Letter(_agenda[3].transform, 0, .514f, .05f, Stop.Retro, "Начать ретро", "Start retro", "开始复盘会");
             Letter(_agenda[4].transform, 0, .514f, .05f, Stop.None, "Идёт созвон", "In a call", "会议进行中");
             Letter(_agenda[5].transform, 0, .514f, .05f, Stop.None, "Созвон окончен", "Call ended", "会议已结束");
+            Letter(_agenda[6].transform, 0, .514f, .05f, Stop.Retro, "Собери повестку", "Set agenda", "安排议程");
+            if (RetroNotes.Enabled && props.Find("F2_RetroPrompt")) BuildRail(props);
         }
 
         // The GLB's +Z faces the customer. The inset lettering faces -Z.
