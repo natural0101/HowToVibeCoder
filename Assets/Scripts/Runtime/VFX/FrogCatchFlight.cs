@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HowToVibeCoder.Entities;
 using UnityEngine;
 
 namespace HowToVibeCoder.VFX
@@ -14,6 +15,7 @@ namespace HowToVibeCoder.VFX
         private Color _tint;
         private float _startTime;
         private bool _glinted;
+        private FrogClockwork _clockwork;
 
         internal static bool TryLaunch(Transform visual, Color tint, List<Material> materials)
         {
@@ -33,11 +35,20 @@ namespace HowToVibeCoder.VFX
             flight._rotation = visual.rotation;
             flight._scale = visual.localScale;
             flight._startTime = Time.time;
+            flight._clockwork = visual.GetComponentInChildren<FrogClockwork>();
+            if (flight._clockwork) flight._clockwork.Takeoff(0f);
             return true;
         }
 
         private void LateUpdate()
         {
+            // Esc changes the screen in Update, after the frame clock has
+            // advanced. Do not spend that tick on either side of the pause.
+            if (Time.timeScale <= 0f)
+            {
+                _startTime = Mathf.Min(Time.time, _startTime + Time.deltaTime);
+                return;
+            }
             float age = Time.time - _startTime;
             if (age >= .36f || !_camera || !_camera.isActiveAndEnabled)
             {
@@ -67,6 +78,11 @@ namespace HowToVibeCoder.VFX
             float spring = Mathf.Lerp(1f, .78f, Mathf.Clamp01(age / .045f));
             spring = Mathf.Lerp(spring, 1.18f, Mathf.SmoothStep(0f, 1f, t / .22f));
             spring = Mathf.Lerp(spring, 1f, Mathf.SmoothStep(0f, 1f, (t - .22f) / .23f));
+            if (_clockwork)
+            {
+                _clockwork.Pocket(age, t, Time.deltaTime);
+                spring = 1f; // Real joints compress, not the metal key and eyes.
+            }
             float radial = 1f / Mathf.Sqrt(spring);
             float tuck = 1f - Mathf.SmoothStep(0f, 1f, (t - .24f) / .76f);
             transform.localScale = Vector3.Scale(Vector3.Lerp(_scale, Vector3.one, t),

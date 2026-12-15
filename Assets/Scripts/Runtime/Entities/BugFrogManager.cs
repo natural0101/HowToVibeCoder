@@ -207,7 +207,7 @@ namespace HowToVibeCoder.Entities
             frog.Initialize(tier, pos);
             go.transform.rotation = rotation;
             var visual = go.transform.Find("FrogVisualRoot");
-            if (visual && emerging) visual.localPosition = Vector3.back * EmergenceDistance;
+            if (visual && emerging) frog.PlaceEcho(Vector3.back * EmergenceDistance);
             _frogs.Add(new FloorFrog { Npc = frog, Visual = visual,
                 SpawnedAt = emerging ? _floorTime : _floorTime - EmergenceDuration });
             return frog;
@@ -280,14 +280,14 @@ namespace HowToVibeCoder.Entities
             if (age < EmergenceDuration)
             {
                 float t = age / EmergenceDuration;
-                frog.Visual.localPosition = Vector3.back * (EmergenceDistance * (1f - t))
-                    + Vector3.up * (4f * EmergenceHeight * t * (1f - t));
+                frog.Npc.PlaceEcho(Vector3.back * (EmergenceDistance * (1f - t))
+                    + Vector3.up * (4f * EmergenceHeight * t * (1f - t)), t);
                 return;
             }
             // A short sideways recoil lives inside the catch sphere; the NPC still owns locomotion and squash.
             float beat = Mathf.Clamp01((_floorTime - frog.EchoAt) / EchoDuration);
             float arc = 4f * beat * (1f - beat);
-            frog.Visual.localPosition = frog.Npc.transform.InverseTransformDirection(frog.EchoOffset) * arc;
+            frog.Npc.PlaceEcho(frog.Npc.transform.InverseTransformDirection(frog.EchoOffset) * arc, beat);
         }
     }
 }

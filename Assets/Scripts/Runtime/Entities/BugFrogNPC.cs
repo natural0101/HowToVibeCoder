@@ -28,6 +28,14 @@ namespace HowToVibeCoder.Entities
         public bool RequiresNet = false;
 
         private Transform _visualRoot;
+        private FrogClockwork _clockwork;
+
+        internal void PlaceEcho(Vector3 offset, float phase = 0f)
+        {
+            if (_caught || !_visualRoot) return;
+            if (_clockwork) _clockwork.Nudge(transform.TransformDirection(offset), phase);
+            else _visualRoot.localPosition = offset;
+        }
         private float _hopCooldown;
         private bool _airborne;
         private bool _onCounter;
@@ -89,7 +97,9 @@ namespace HowToVibeCoder.Entities
 
         internal void WindUp()
         {
-            if (_onCounter && !_airborne) _hopCooldown = WindupDuration;
+            if (!_onCounter || _caught) return;
+            if (_clockwork) _clockwork.Reply();
+            if (!_airborne) _hopCooldown = WindupDuration;
         }
         private Vector3 _hopStart;
         private Vector3 _hopEnd;
@@ -167,6 +177,7 @@ namespace HowToVibeCoder.Entities
                 // prop_bug_frog.glb is 0.171m tall natively -> scale 1.55x (~26cm) for crisp readability on marble floor
                 model.transform.localScale = Vector3.one * (Tier == BugFrogTier.Hotfix8Dollar ? 1.75f : 1.55f);
                 ApplyTierTint(model, tint, Tier == BugFrogTier.Hotfix8Dollar);
+                _clockwork = FrogClockwork.Fit(model);
             }
             else
             {
@@ -289,7 +300,19 @@ namespace HowToVibeCoder.Entities
 
         private void LateUpdate()
         {
-            if (!_onCounter || _caught || !_counterShade || !_patch) return;
+            if (_caught) return;
+            if (_clockwork && GameStateManager.Instance is { CurrentScreen: GameScreen.Playing } game && Time.deltaTime > 0f)
+            {
+                _clockwork.Animate(transform, _onCounter, _airborne, Mathf.Clamp01(_hopElapsed / HopDuration),
+                    Mathf.Clamp01(1f - _hopCooldown / WindupDuration), 1f - _landingTimeLeft / LandingSettle,
+                    game.CurrentFloor, Time.deltaTime);
+            }
+            if (!_onCounter)
+            {
+                if (_clockwork && GameStateManager.Instance) _clockwork.DrawContact(GameStateManager.Instance.CurrentFloor);
+                return;
+            }
+            if (!_counterShade || !_patch) return;
             float size = Mathf.Clamp01(1f - (transform.position.y - _shelf.y - .0024f) * 11f);
             if (size <= 0f) return;
             Graphics.RenderMesh(new RenderParams(_counterShade), _patch, 0,
@@ -313,15 +336,8 @@ namespace HowToVibeCoder.Entities
 
                 if (_visualRoot != null)
                 {
-                    // Extend out of the actual crouch; an escape hop may start mid-pose.
-                    float pushOff = Mathf.SmoothStep(0f, 1f, t / 0.20f);
-                    float stretch = Mathf.Lerp(_takeoffHeight, 1f + arc * 0.22f, pushOff);
-                    Quaternion pitch = Quaternion.Euler(-14f * Mathf.Sin(t * 2f * Mathf.PI), 0f, 0f);
-                    _visualRoot.localRotation = Quaternion.Slerp(_takeoffPitch, pitch, pushOff);
                     SetWindupGlint(Mathf.MoveTowards(_windupGlint, 0f, dt * 7f));
-                    float inv = 1f / Mathf.Sqrt(stretch);
-                    _visualRoot.localScale = new Vector3(inv, stretch, inv);
-                    if (_onCounter) SupportToy(1f - pushOff);
+                    if (!_clockwork) AirFallback(t);
                 }
 
                 if (t >= 1f)
@@ -332,9 +348,12 @@ namespace HowToVibeCoder.Entities
                     if (_visualRoot != null)
                     {
                         _landingTimeLeft = LandingSettle;
-                        _visualRoot.localScale = new Vector3(1.09f, 0.84f, 1.09f);
-                        _visualRoot.localRotation = Quaternion.identity;
-                        if (_onCounter) SupportToy(1f);
+                        if (!_clockwork)
+                        {
+                            _visualRoot.localScale = new Vector3(1.09f, 0.84f, 1.09f);
+                            _visualRoot.localRotation = Quaternion.identity;
+                            if (_onCounter) SupportToy(1f);
+                        }
                     }
                 }
             }
@@ -344,29 +363,43 @@ namespace HowToVibeCoder.Entities
                 if (_visualRoot != null)
                 {
                     _idlePhase += dt * 6.5f;
-                    float idleSquash = 1f + Mathf.Sin(_idlePhase) * 0.04f;
                     _landingTimeLeft = Mathf.Max(0f, _landingTimeLeft - dt);
-                    // Rise, compress, then hold the spring for the last beat before release.
                     float windup = Mathf.Clamp01(1f - _hopCooldown / WindupDuration);
-                    float rise = Mathf.SmoothStep(0f, 1f, windup / 0.25f);
                     float crouch = Mathf.SmoothStep(0f, 1f, (windup - 0.25f) / 0.53f);
-                    idleSquash = Mathf.Lerp(Mathf.Lerp(idleSquash, 1.09f, rise), _onCounter ? .78f : .67f, crouch);
                     float coilRock = Mathf.Sin(windup * Mathf.PI * 3f) * crouch;
-                    _visualRoot.localRotation = Quaternion.Euler(Mathf.Lerp(-5f * rise, 9f, crouch), 0f, 2.4f * coilRock);
                     SetWindupGlint(crouch * (0.76f + 0.24f * coilRock) * (_onCounter ? .35f : 1f));
-                    idleSquash = Mathf.Lerp(idleSquash, 0.84f, _landingTimeLeft / LandingSettle);
-                    _visualRoot.localScale = new Vector3(1f / Mathf.Sqrt(idleSquash), idleSquash, 1f / Mathf.Sqrt(idleSquash));
-                    if (_onCounter) SupportToy(1f);
+                    if (!_clockwork) IdleFallback(windup, crouch, coilRock);
                 }
-                if (_hopCooldown <= 0f)
-                {
-                    StartHop();
-                }
+                if (_hopCooldown <= 0f) StartHop();
             }
+        }
+
+        // The small geometric fallback has no hinges or separate paws.
+        private void AirFallback(float t)
+        {
+            float pushOff = Mathf.SmoothStep(0f, 1f, t / 0.20f);
+            float stretch = Mathf.Lerp(_takeoffHeight, 1f + Mathf.Sin(t * Mathf.PI) * 0.22f, pushOff);
+            Quaternion pitch = Quaternion.Euler(-14f * Mathf.Sin(t * 2f * Mathf.PI), 0f, 0f);
+            _visualRoot.localRotation = Quaternion.Slerp(_takeoffPitch, pitch, pushOff);
+            float inv = 1f / Mathf.Sqrt(stretch);
+            _visualRoot.localScale = new Vector3(inv, stretch, inv);
+            if (_onCounter) SupportToy(1f - pushOff);
+        }
+
+        private void IdleFallback(float windup, float crouch, float coilRock)
+        {
+            float idleSquash = 1f + Mathf.Sin(_idlePhase) * 0.04f;
+            float rise = Mathf.SmoothStep(0f, 1f, windup / 0.25f);
+            idleSquash = Mathf.Lerp(Mathf.Lerp(idleSquash, 1.09f, rise), _onCounter ? .78f : .67f, crouch);
+            _visualRoot.localRotation = Quaternion.Euler(Mathf.Lerp(-5f * rise, 9f, crouch), 0f, 2.4f * coilRock);
+            idleSquash = Mathf.Lerp(idleSquash, 0.84f, _landingTimeLeft / LandingSettle);
+            _visualRoot.localScale = new Vector3(1f / Mathf.Sqrt(idleSquash), idleSquash, 1f / Mathf.Sqrt(idleSquash));
+            if (_onCounter) SupportToy(1f);
         }
 
         private void StartHop()
         {
+            if (_clockwork) _clockwork.Takeoff(_airborne && !_onCounter ? transform.position.y - .01f : 0f);
             _airborne = true;
             _hopElapsed = 0f;
             if (_visualRoot != null)
