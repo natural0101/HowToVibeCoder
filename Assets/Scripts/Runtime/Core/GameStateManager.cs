@@ -711,6 +711,8 @@ namespace HowToVibeCoder.Core
         public event Action<string, float> OnBannerRequested;
         public event Action<string, float> OnBannerQueued;
         public int StoryBeatsMask { get; set; }
+        private const int FirstTrackerDeposit = 1 << 1;
+        internal bool HasUsedTracker => (StoryBeatsMask & FirstTrackerDeposit) != 0;
 
         public bool TryTriggerStoryBeat(int bitMask, string line, float duration = 4.2f, bool queue = true)
         {
@@ -1198,14 +1200,16 @@ namespace HowToVibeCoder.Core
         public int ScreenChangedFrame { get; private set; } = -1;
         private bool _inPauseMenu;
 
-        private void TryIssueMicroGrant()
-        {
-            bool eligibleForGrant = (CurrentFloor > 1 || (MetVeronika && Onboarding >= OnboardingStep.BuyNet))
+        internal bool EligibleForMicroGrant =>
+            (CurrentFloor > 1 || (MetVeronika && Onboarding >= OnboardingStep.BuyNet))
                 && Cash < EconomyProgressionConfig.MicroGrantThresholdCash
                 && PocketFrogCount == 0
                 && CarriedCoder == null
                 && _microGrantCooldown <= 0f;
-            if (eligibleForGrant)
+
+        private void TryIssueMicroGrant()
+        {
+            if (EligibleForMicroGrant)
             {
                 _microGrantCooldown = EconomyProgressionConfig.MicroGrantCooldownSeconds;
                 MicroGrantsIssued++;
@@ -1464,10 +1468,10 @@ namespace HowToVibeCoder.Core
             PocketRareFrogs = 0;
             AddCash(payout, LocalizationDB.FormatT("Сдано жабычей: {0}", "Bug-frogs deposited: {0}", count));
             if (CurrentFloor != 1) return payout;
-            TryTriggerStoryBeat(1 << 1, LocalizationDB.T(
-                "Герой: За баги теперь платят? А у нас за них премии лишали!",
-                "Hero: They pay you for bugs now? We used to lose our bonuses over those!",
-                "主角：现在有漏洞还能拿钱？我们那会儿可要扣奖金！"), 4.2f, queue: true);
+            TryTriggerStoryBeat(FirstTrackerDeposit, LocalizationDB.T(
+                "Баг-трекер: Жабыч опознал Петровича.\nПетрович: Так. А кто кого сдал?",
+                "Bug Tracker: Bug-frog identified Petrovich.\nPetrovich: Wait. Who turned whom in?",
+                "漏洞追踪器：漏洞蛙认出了彼得罗维奇。\n彼得罗维奇：等会儿，到底谁把谁交上去了？"), 4.2f, queue: true);
             if (Onboarding <= OnboardingStep.DepositFrogs) AdvanceOnboarding(OnboardingStep.BuyNet);
             return payout;
         }

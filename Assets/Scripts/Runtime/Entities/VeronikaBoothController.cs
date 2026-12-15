@@ -299,7 +299,8 @@ namespace HowToVibeCoder.Entities
             if (line == 3 || _gesture > 0f)
             {
                 var frogs = BugFrogManager.Instance;
-                bool showFrog = gsm && gsm.PocketFrogCount == 0 && frogs && frogs.HasDeskFrog;
+                bool showFrog = gsm && gsm.Onboarding == OnboardingStep.CatchFrogs && !gsm.InOutage
+                    && gsm.PocketFrogCount == 0 && frogs && frogs.HasDeskFrog;
                 if (line == 3 && !_pointedOutFrog && showFrog)
                 {
                     frogs.DeskFrog.WindUp();
@@ -514,7 +515,6 @@ namespace HowToVibeCoder.Entities
                 gsm.BaitStock = Mathf.Max(gsm.BaitStock, 1);
                 bool caught = gsm.PocketFrogCount > 0;
                 bool atDesk = BugFrogManager.Instance && BugFrogManager.Instance.HasDeskFrog;
-                bool deposited = gsm.Onboarding >= OnboardingStep.BuyNet;
                 gsm.AdvanceOnboarding(caught ? OnboardingStep.DepositFrogs : OnboardingStep.CatchFrogs);
                 // Interrupt only the invitation, so that the reply cannot overlap it.
                 if (_callingOver && StudioAudioSystem.Instance)
@@ -523,33 +523,19 @@ namespace HowToVibeCoder.Entities
                 _briefing = new (string text, float duration)[]
                 {
                     (gsm.TriedLobbyLift
-                        ? LocalizationDB.T("Петрович: Мне к директору. Лифт даже не дёрнулся.",
-                            "Petrovich: I need the director. That lift won’t budge.", "彼得罗维奇：我要见总监。楼下的电梯一点反应都没有。")
-                        : LocalizationDB.T("Петрович: Мне к директору. Как наверх попасть?",
-                            "Petrovich: I’m here to see the director. How do I get upstairs?", "彼得罗维奇：我要见总监。怎么上楼？"), 2.9f),
-                    (LocalizationDB.T("Вероника: У нас теперь директор — ИИ. Он отключил лифты. Северный ещё можно починить.",
-                        "Veronika: Our new director is an AI. It shut down the lifts. We can still fix the north one.",
-                        "维罗妮卡：新总监是人工智能，它关停了所有电梯。北边那台还能修。"), 4.2f),
-                    (LocalizationDB.T("Петрович: Дайте паяльник. Я здесь ещё на заводе платы собирал.",
-                        "Petrovich: Get me a soldering iron. I used to build circuit boards right here.",
-                        "彼得罗维奇：给我一把烙铁。我以前就在这里组装电路板。"), 3.2f),
-                    (caught
-                        ? LocalizationDB.T("Вероника: Уже поймали жабыча? Вон слева баг-трекер. За каждого даст доллар.",
-                            "Veronika: Caught one already? The Bug Tracker on your left pays a dollar each.",
-                            "维罗妮卡：已经抓到漏洞蛙了？左边的追踪器每只付一美元。")
-                        : deposited
-                        ? LocalizationDB.T("Вероника: Жабычей уже сдавали? Тогда вам положен грант. Загляните в мой магазин.",
-                            "Veronika: You already turned one in? You qualify for a grant. Come see me at the shop.",
-                            "维罗妮卡：已经提交过漏洞蛙了？那就能领补贴了。来我的商店吧。")
-                        : atDesk
-                        ? LocalizationDB.T("Вероника: Паяльник придётся заработать. Ловите жабыча на стойке. За каждого доллар.",
-                            "Veronika: You’ll have to earn that iron. Catch the bug-frog on my counter. A dollar each.",
-                            "维罗妮卡：烙铁得自己挣钱买。抓住柜台上的漏洞蛙，每只一美元。")
-                        : LocalizationDB.T("Вероника: Начните с жабычей. Они скачут по холлу. Ловите руками, за каждого доллар.",
-                            "Veronika: Start with the bug-frogs hopping around the lobby. Catch them by hand. A dollar each.",
-                            "维罗妮卡：先抓大厅里蹦跳的漏洞蛙。徒手抓，每只一美元。"), 4.8f)
+                        ? LocalizationDB.T("Петрович: Я к директору за долей. Лифт даже не дёрнулся.",
+                            "Petrovich: I need the director. It’s about my share. Lift’s dead.", "彼得罗维奇：我找总监要回我的股份。电梯动都没动。")
+                        : LocalizationDB.T("Петрович: Я к директору за долей в заводе. Как наверх?",
+                            "Petrovich: I’m here for my share of the factory. How do I get up there?", "彼得罗维奇：我找总监要回我的股份。怎么上楼？"), 2.9f),
+                    (LocalizationDB.T("Вероника: Директор теперь ИИ. Сократил все лифты. Северный ещё можно починить.",
+                        "Veronika: Our director’s an AI now. Laid off all the lifts. We can still fix the north one.",
+                        "维罗妮卡：现在总监是人工智能。把电梯全裁了。北边那台还能修。"), 4.2f),
+                    (LocalizationDB.T("Петрович: Паяльник найдётся? С железом я договорюсь.",
+                        "Petrovich: Got a soldering iron? I speak hardware.",
+                        "彼得罗维奇：有烙铁吗？跟机器我聊得来。"), 3.2f),
+                    (FirstAssignment(gsm, atDesk), 4.8f)
                 };
-                _yieldToCatch = !deposited && gsm.Cash == 0;
+                _yieldToCatch = !gsm.HasUsedTracker && !gsm.WestUnlocked && gsm.Cash == 0;
                 gsm.QueueDialogue(_briefing);
                 return;
             }
@@ -563,6 +549,43 @@ namespace HowToVibeCoder.Entities
             // Open Veronika's Arsenal & Upgrades Shop
             SpeakLine("vo_veronika_shop_open", null);
             gsm.SetScreen(GameScreen.Shop);
+        }
+
+        // A pocket lure lets a player bring a hire before saying hello. The
+        // tutorial step can jump ahead without a single tracker deposit.
+        private static string FirstAssignment(GameStateManager game, bool atDesk)
+        {
+            if (game.InOutage && !game.NorthUnlocked)
+                return LocalizationDB.T("Вероника: У нас авария P1. Сначала к баг-трекеру слева от стойки.",
+                    "Veronika: We’ve got a P1. Bug Tracker first, left of my desk.",
+                    "维罗妮卡：出了 P1 故障。先去柜台左边的漏洞追踪器处理一下。");
+            if (game.NeedsTrackerVisit)
+                return LocalizationDB.T("Вероника: Жабыч уже в кармане? Тестовое зачту. Сдайте улов в баг-трекер слева.",
+                    "Veronika: Got a bug-frog already? You pass. Turn it in at the Bug Tracker on the left.",
+                    "维罗妮卡：已经捉到漏洞蛙了？测试通过。把它交到左边的漏洞追踪器吧。");
+            if (game.TotalCodersSoldToHr > 0)
+                return LocalizationDB.T("Вероника: Обычно мне присылают резюме. А вы принесли прямо с человеком.",
+                    "Veronika: People usually email me a résumé. Nobody’s ever delivered it with the applicant.",
+                    "维罗妮卡：一般都是发简历。把应聘者一块儿送来的，您还是头一个。");
+            if (game.SeatedCodersCount > 0)
+                return LocalizationDB.T("Вероника: Вы уже посадили человека за стол? А я вам ещё даже вакансию не открыла.",
+                    "Veronika: You’ve got someone at a desk already? I haven’t even posted the job.",
+                    "维罗妮卡：人都已经坐下开工了？我还没发招聘启事呢。");
+            if (game.HasUsedTracker && game.EligibleForMicroGrant)
+                return LocalizationDB.T("Вероника: Грант за жабыча заберёте в магазине. Да, там тоже я.",
+                    "Veronika: That bug-frog earned you a grant. See me at the shop. Yes, I work there too.",
+                    "维罗妮卡：交了漏洞蛙还能领补贴。来商店找我。对，那边也是我值班。");
+            if (game.Onboarding >= OnboardingStep.BuyNet)
+                return LocalizationDB.T("Вероника: Паяльник продаю я. Приманка с Wi-Fi бесплатно.",
+                    "Veronika: I sell soldering irons. I can throw in some Wi-Fi bait, too.",
+                    "维罗妮卡：我店里有烙铁。还可以送您一份无线网诱饵。");
+            return atDesk
+                ? LocalizationDB.T("Вероника: Видите жабыча на стойке? Это ваше тестовое. Ловите! Одного хватит.",
+                    "Veronika: See that bug-frog on my counter? That’s your interview test. Catch it. One’s enough.",
+                    "维罗妮卡：看到柜台上那只漏洞蛙了吗？这就是您的面试题。抓一只就够了！")
+                : LocalizationDB.T("Вероника: Ваше тестовое куда-то ускакало. Поймайте в холле одного жабыча. Можно руками.",
+                    "Veronika: Your interview test hopped off. Catch one bug-frog in the lobby. Bare hands are fine.",
+                    "维罗妮卡：您的面试题跳走了。去大厅抓只漏洞蛙吧，徒手就行。");
         }
 
         public void SpeakLine(string voClipName, string bannerFallback)
