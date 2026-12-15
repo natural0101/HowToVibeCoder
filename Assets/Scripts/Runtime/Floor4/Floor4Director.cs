@@ -41,6 +41,8 @@ namespace HowToVibeCoder.Floor4
         private readonly List<BugFrogNPC> _frogs = new List<BugFrogNPC>();
         private bool _tacticalHintShown;
         private int _kitsIssued;
+        private ArchiveDesk.Question _recheck;
+        internal string IdentityPrompt => ArchiveDesk.Prompt(GameStateManager.Instance, _recheck);
         private readonly Floor4SecurityPanel _securityPanel = new Floor4SecurityPanel();
         private (string template, int first, int second) _objectiveKey;
         private string _objectiveText;
@@ -53,7 +55,7 @@ namespace HowToVibeCoder.Floor4
         public bool ReadyForBoss => LeaksSealed && IdentityVerified && (LaserMask & 7) == 7;
         public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 4 закрыт. Акт подписан.", "Floor 4 cleared. Report signed.", "第 4 层已通关。报告已签署。")
             : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostExitHint
-            : Boss && Boss.Defeated ? (Verdict == 0 ? VerdictObjective : LocalizationDB.T("Акт подписан. Открой аварийный выход у северного лифта.", "Report signed. Open the emergency exit by the north lift.", "报告已签署。打开北侧电梯旁的紧急出口。"))
+            : Boss && Boss.Defeated ? (Verdict == 0 ? VerdictObjective : ArchiveDesk.Destination(GameStateManager.Instance, Verdict, false))
             : BossActive ? Boss.Hint
             : !Briefed && !LeaksSealed ? LocalizationDB.T("От лифта сразу направо. Поговори с Викторией в бюро допуска.", "Turn right out of the lift. Talk to Viktoria at reception.", "出电梯后立即右转。到接待处找维多利亚。")
             : ReadyForBoss ? LocalizationDB.T("Вернись в главный коридор. Открой архив NDA на центральной стойке.", "Return to the main hall. Open the NDA archive at the centre stand.", "回到主走廊。在中央操作台打开保密档案室。")
@@ -178,6 +180,7 @@ namespace HowToVibeCoder.Floor4
             Briefed = tasks.briefed;
             AuditMask = tasks.logs; KeyMask = tasks.keys; LaserMask = tasks.lasers;
             IdentityVerified = tasks.verified; LeaksSealed = tasks.leaks;
+            if (!IdentityVerified) _recheck = ArchiveDesk.Question.None;
             EvidenceChoice = LeaksSealed ? 2 : 0;
             bool signed = Verdict != tasks.verdict;
             bool cleared = tasks.cleared && Boss && !Boss.Defeated;
@@ -358,7 +361,10 @@ namespace HowToVibeCoder.Floor4
             if (BossActive || (Arena && Arena.IsClosing))
                 Banner("Дежурный: пост на связи. В архиве тревога, держись подальше от створок.", "Duty officer: line clear. Archive alarm is active. Stand clear of the gates.", "值班员：线路畅通。档案室已报警，请远离闸门。");
             else if (Verdict != 0)
-                Banner("Дежурный: акт получен. Северный выход в конце коридора.", "Duty officer: report received. The north exit is at the end of the hall.", "值班员：报告已收到。北出口在走廊尽头。");
+            {
+                var game = GameStateManager.Instance;
+                if (game) game.RequestBanner(ArchiveDesk.Phone(game, Verdict), 5f);
+            }
             else
                 Banner("Дежурный: проверяю камеры. Зелёная вспышка у объектива — ответ посту.", "Duty officer: testing the cameras. A green flash at the lens means the camera answered.", "值班员：正在测试摄像头。镜头旁闪绿灯表示摄像头已响应。");
         }
@@ -402,13 +408,16 @@ namespace HowToVibeCoder.Floor4
         }
         public void VerifyIdentity()
         {
+            var game = GameStateManager.Instance;
+            if (!game) return;
             if (!IdentityVerified)
             {
-                if ((KeyMask & 3) != 3) { Banner("Полиграф ждёт оба биоключа. Они у удалённых терминалов.", "The polygraph needs both biometric keys from the remote terminals."); return; }
+                if ((KeyMask & 3) != 3) { game.RequestBanner(ArchiveDesk.MissingKey(KeyMask), 5f); return; }
                 IdentityVerified = true;
+                _recheck = ArchiveDesk.Question.None;
                 Reward();
             }
-            Banner("Полиграф: ложь не обнаружена. Допуск в архив подтверждён.", "Polygraph: no deception detected. Archive clearance confirmed.");
+            game.RequestBanner(ArchiveDesk.Verify(game, ref _recheck), 5.4f);
         }
         public void DisableLaser(int index)
         {
@@ -430,8 +439,10 @@ namespace HowToVibeCoder.Floor4
         }
         internal static string HostExitHint => GameSaveSystem.DetachedGuest ? GameSaveSystem.DisconnectedHint
             : Instance && Instance.Verdict != 0
-                ? LocalizationDB.T("Акт подписан. Дождись ведущего у выхода.",
-                    "Report signed. Wait for the host at the exit.", "报告已签署。请在出口等候房主。")
+                ? ArchiveDesk.Destination(GameStateManager.Instance, Instance.Verdict, true)
+                : Instance && (!Instance.Boss || !Instance.Boss.Defeated)
+                ? LocalizationDB.T("Ведущий подпишет акт после победы над Хранителем.",
+                    "The host can sign after the Warden is defeated.", "击败守卫后由房主签署报告。")
                 : LocalizationDB.T("Акт подписывает ведущий. Дождись его у выхода.",
                     "The host signs the report. Wait by the exit.", "由房主签署报告。请在出口等候。");
 
@@ -447,8 +458,9 @@ namespace HowToVibeCoder.Floor4
         public void SignVerdict(int choice)
         {
             if (WaitForHost()) return;
-            if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
+            if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report.", "先击败部门首领，再签署报告。"); return; }
             var game = GameStateManager.Instance;
+            if (!game || Finished) return;
             if (Verdict != 0)
             {
                 if (FactoryShare.HasCopy(game)) game.RequestBanner(FactoryShare.Signed(Verdict == 1), 5.2f);
@@ -458,14 +470,8 @@ namespace HowToVibeCoder.Floor4
             }
             if (choice < 1 || choice > 2) return;
             Verdict = choice;
-            AwardCash(8100, "Акт отдела безопасности", "Security department report");
-            if (FactoryShare.HasCopy(game))
-            {
-                game.RequestBanner(FactoryShare.Signed(choice == 1), 5.2f);
-                return;
-            }
-            Banner(choice == 1 ? "Архив опечатан. Ключи переданы Виктории." : "Архив открыт для внутреннего аудита. Решение внесено в акт.",
-                choice == 1 ? "Archive sealed. Keys handed to Viktoria." : "Archive opened for internal audit. Decision entered in the report.");
+            int? capped = AwardCash(8100, "Акт отдела безопасности", "Security department report", "安保部报告");
+            game.RequestBanner(ArchiveDesk.Signature(game, choice == 1, capped), capped.HasValue ? 6.5f : 5.2f);
         }
         public void CompleteFloor()
         {
@@ -473,7 +479,7 @@ namespace HowToVibeCoder.Floor4
             var g = GameStateManager.Instance;
             if (!g) return;
             if (!Boss || !Boss.Defeated)
-            { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
+            { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report.", "先击败部门首领，再签署报告。"); return; }
             if (Verdict == 0) { g.RequestBanner(VerdictObjective, 5f); return; }
             if (Finished) { g.SetScreen(GameScreen.Victory); return; }
             Finished = true;
@@ -499,16 +505,20 @@ namespace HowToVibeCoder.Floor4
             Boss.MaxHealth = scaled;
             Boss.Health = scaled;
         }
-        private static void AwardCash(int baseSoloAmount, string ru, string en, string zh = null)
+        // Preserve the earned amount and contract events. Only the wallet
+        // popup and the receipt show what actually fit below the cap.
+        private static int? AwardCash(int baseSoloAmount, string ru, string en, string zh = null)
         {
             var gsm = GameStateManager.Instance;
-            if (!gsm) return;
+            if (!gsm) return null;
             float coopScale = EconomyProgressionConfig.GetCashFlowScale();
             float pactMult = WeaponProgressionState.Instance != null ? WeaponProgressionState.Instance.GetAggregatedPassiveStats().RewardMultiplier : 1f;
             int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
-            gsm.AddCash(gsm.ComputeActivePayout(scaled, false), LocalizationDB.T(ru, en, zh));
+            int amount = gsm.ComputeActivePayout(scaled, false);
+            int credited = gsm.ReportCredit(amount);
+            return gsm.PayReport(amount, LocalizationDB.T(ru, en, zh)) ? credited : null;
         }
-        private static void Reward() => AwardCash(2450, "Контур защиты восстановлен", "Security circuit restored");
+        private static void Reward() => AwardCash(2450, "Контур защиты восстановлен", "Security circuit restored", "安全回路已恢复");
         private static void Banner(string ru, string en, string zh = null)
         {
             var gsm = GameStateManager.Instance;
@@ -523,6 +533,7 @@ namespace HowToVibeCoder.Floor4
             var data = JsonUtility.FromJson<Save>(json);
             if (data == null) return;
             _kitsIssued = 0;
+            _recheck = ArchiveDesk.Question.None;
             Briefed = data.Briefed; LeaksSealed = data.LeaksSealed; IdentityVerified = data.IdentityVerified;
             FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); KeyMask = data.KeyMask & 3; LaserMask = data.LaserMask & 7;
             Verdict = data.Verdict is 1 or 2 ? data.Verdict : 0;

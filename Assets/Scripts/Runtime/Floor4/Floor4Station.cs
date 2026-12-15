@@ -131,6 +131,8 @@ namespace HowToVibeCoder.Floor4
         {
             Floor4StationKind.VerdictSeal or Floor4StationKind.VerdictPublish or Floor4StationKind.Exit
                 when GameSaveSystem.HostOwnsCheckpoint => Floor4Director.HostExitHint,
+            Floor4StationKind.DutyPhone when Floor4Director.Instance.Verdict != 0 =>
+                LocalizationDB.T("[E] Узнать у дежурного, как там жабычи", "[E] Ask the duty desk about the frogs", "[E] 问问值班员，蛙怎么样了"),
             Floor4StationKind.DutyPhone => LocalizationDB.T("[E] Вызвать дежурного СБ", "[E] Call the SEC duty desk", "[E] 呼叫安保值班台"),
             Floor4StationKind.LaserNode when (Floor4Director.Instance.LaserMask & (1 << Index)) != 0 =>
                 LocalizationDB.T("[E] Проверить отключённый лазерный узел", "[E] Check isolated laser node", "[E] 检查已断电的激光节点"),
@@ -148,7 +150,7 @@ namespace HowToVibeCoder.Floor4
             Floor4StationKind.LeakIntake => LocalizationDB.T("[E] Вывод: украдены личные ключи", "[E] Conclusion: personal keys were stolen", "[E] 结论：个人密钥被盗"),
             Floor4StationKind.BiometricKey => LocalizationDB.T("[E] Забрать биометрический ключ", "[E] Take biometric key"),
             Floor4StationKind.Polygraph when Floor4Director.Instance.IdentityVerified =>
-                LocalizationDB.T("[E] Проверить результат полиграфа", "[E] Check the polygraph result", "[E] 查看测谎结果"),
+                Floor4Director.Instance.IdentityPrompt,
             Floor4StationKind.Polygraph => LocalizationDB.T("[E] Пройти полиграф", "[E] Complete the polygraph"),
             Floor4StationKind.LaserNode => LocalizationDB.T("[E] Обесточить лазерный узел", "[E] Disconnect laser node"),
             Floor4StationKind.Coffee when Floor4Director.Instance.BossActive =>
