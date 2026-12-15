@@ -17,7 +17,7 @@ namespace HowToVibeCoder.Floor2
         Quaternion pelvisPose, backPose, chestPose, headPose;
         Vector3 rest, prior, speed, lastRoot;
         float heading, lastVisual, yawRate, contactTime, period, fraction;
-        float effort, swivel, sway, lowering, cross, rush;
+        float effort, swivel, sway, lowering, cross, rush, catchUp;
         Leg swing, next;
 
         internal OfficeStride(Transform visual, Transform[] bones, Floor2EmployeeRole role, TypingFingers fingers)
@@ -69,6 +69,7 @@ namespace HowToVibeCoder.Floor2
             prior = lastRoot = origin;
             lastVisual = heading = direction;
             speed = Vector3.zero;
+            catchUp = 0f;
             effort = swivel = sway = yawRate = contactTime = fraction = cross = rush = lowering = 0f;
             left.Stand(direction);
             right.Stand(direction);
@@ -204,11 +205,12 @@ namespace HowToVibeCoder.Floor2
             sway = Mathf.Lerp(sway, supported, 1f - Mathf.Exp(-dt * 12f));
         }
 
-        internal void Pose(Vector3 position, float dt, OfficeStop? laptop, Vector3? counter)
+        internal void Pose(Vector3 position, float dt, OfficeStop? laptop, Vector3? counter, float faceVisitor)
         {
             if (!visual || !hips || !back || !chest || !head || !left.Ready || !right.Ready) return;
             var origin = Plane(position);
             float direction = visual.eulerAngles.y;
+            float requested = direction + faceVisitor;
             rest = hips.localPosition;
             pelvisPose = hips.localRotation;
             backPose = back.localRotation;
@@ -239,7 +241,7 @@ namespace HowToVibeCoder.Floor2
                 // The authored stop has an occupancy radius. Align the last
                 // footfall to the straight counter, not a diagonal from the
                 // navigation pivot to the look target.
-                Advance(origin, contact, counter.HasValue ? 0f : keyboard?.Face(direction) ?? direction, dt);
+                Advance(origin, contact, counter.HasValue ? 0f : keyboard?.Face(requested) ?? requested, dt);
             }
             else origin = prior;
 
@@ -265,7 +267,11 @@ namespace HowToVibeCoder.Floor2
             left.Plant(heading, direction);
             right.Plant(heading, direction);
 
-            float catchUp = Mathf.Clamp(Mathf.DeltaAngle(heading, counter.HasValue ? 0f : direction), -71f, 71f);
+            // If a distraction ends behind us, navigation may turn 24 degrees
+            // in one frame. Let the eyes and shoulders lead the planted feet
+            // without immediately spending the whole neck range.
+            float glance = Mathf.Clamp(Mathf.DeltaAngle(heading, counter.HasValue ? 0f : requested), -68f, 68f);
+            catchUp = Mathf.MoveTowards(catchUp, glance, 103f * dt);
             float stride = cross * effort;
             back.rotation = Quaternion.AngleAxis(2.4f * effort + 6f * rush, across)
                 * Yaw(18f * stride + 4f * swivel + .36f * catchUp)
@@ -606,7 +612,7 @@ namespace HowToVibeCoder.Floor2
                 bool trailing = sampled && follow > 0f;
                 if (trailing)
                 {
-                    float speed = Mathf.Lerp(900f, 358f, Ease(0f, .29f, follow));
+                    float speed = Mathf.Lerp(388f, 346f, Ease(0f, .29f, follow));
                     head.rotation = Quaternion.RotateTowards(look, head.rotation, speed * dt);
                 }
                 look = head.rotation;

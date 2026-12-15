@@ -13,8 +13,9 @@ namespace HowToVibeCoder.Floor2
         readonly Vector3 saucer;
         readonly OfficeTailoring tailoring;
         readonly Quaternion gripToArm;
-        float study, breakTime, taking, lift, sip, lean, tapping;
+        float study, breakTime, taking, lift, sip, lean, tapping, readingDown;
         bool carrying;
+        internal bool CanAcknowledge => study <= .28f && (!coach || taking <= .01f);
         Vector3 lastAim;
         static readonly Quaternion Aperture = Quaternion.Euler(0, 180f, 0);
 
@@ -46,7 +47,7 @@ namespace HowToVibeCoder.Floor2
             carrying = false;
             tailoring.Close(0f);
             tailoring.Bend(0f);
-            study = breakTime = taking = lift = sip = lean = tapping = 0f;
+            study = breakTime = taking = lift = sip = lean = tapping = readingDown = 0f;
             lastAim = saucer;
         }
 
@@ -92,7 +93,11 @@ namespace HowToVibeCoder.Floor2
                 float near = Ease(7.5f, 8.08f, shoulder.position.z) * Ease(8.82f, 8.51f, shoulder.position.z)
                     * Ease(1.7f, 1.3f, Mathf.Abs(shoulder.position.x - saucer.x));
                 float reach = Mathf.Max(0f, down.z - 8.262f);
-                down.x -= near * Mathf.Min(.06f, .72f * reach);
+                // Along the bar the wrist must travel forward, not into
+                // the crossing thigh. Lead with the edge of the folio
+                // until the hips have turned to face the cup.
+                float parallel = Ease(.29f, .85f, (frame * Vector3.forward).x);
+                down.x += near * Mathf.Lerp(-Mathf.Min(.06f, .72f * reach), .14f * Ease(-.075f, .04f, down.z - 8.262f), parallel);
                 down.z -= near * reach;
             }
             Vector3 arc = frame * new Vector3(-.042f, 0, .056f) * (4f * raise * (1f - raise));
@@ -115,11 +120,9 @@ namespace HowToVibeCoder.Floor2
             if (!coach) center += angle * new Vector3(-.001f, -.0015f, 0);
             tablet.transform.SetPositionAndRotation(center, angle);
             if (!tablet.activeSelf) tablet.SetActive(true);
-            if (!watching)
-            {
-                float look = 8f * (1f - Ease(2.2f, 2.67f, beat) + Ease(3.21f, 3.78f, beat));
-                head.rotation = Quaternion.AngleAxis((6f + look) * raise, rim) * head.rotation;
-            }
+            float look = 8f * (1f - Ease(2.2f, 2.67f, beat) + Ease(3.21f, 3.78f, beat));
+            readingDown = Mathf.MoveTowards(readingDown, watching ? 0f : (6f + look) * raise, 64f * dt);
+            head.rotation = Quaternion.AngleAxis(readingDown, rim) * head.rotation;
         }
 
         void Drink(Quaternion frame, float dt, bool atBar, float remaining)

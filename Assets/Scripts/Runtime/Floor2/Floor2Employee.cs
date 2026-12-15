@@ -56,6 +56,7 @@ namespace HowToVibeCoder.Floor2
         private OfficeGesture _lastPose;
         private float _gestureTime, _nextStartle;
         private OfficeHands _hands;
+        private OfficeReply _reply;
         private bool _armedPass;
         private Floor2OfficeRoutine _routine;
         private TeamLeadStride _stride;
@@ -84,6 +85,7 @@ namespace HowToVibeCoder.Floor2
                 var bones = VisualRoot.GetComponentsInChildren<Transform>(true);
                 _spine = Array.Find(bones, bone => bone.name == "Spine");
                 if (_spine) _pause = new StillFrame(bones);
+                _reply = new OfficeReply(VisualRoot, bones, Role);
                 if (Role == Floor2EmployeeRole.CatTeamLead)
                 {
                     _leadSkin = new TeamLeadSkin(VisualRoot);
@@ -125,6 +127,7 @@ namespace HowToVibeCoder.Floor2
         private void Update()
         {
             _pause?.Release();
+            _reply?.Release();
             _stride?.Release();
             _walk?.Release();
             _gesture = OfficeGesture.None;
@@ -420,7 +423,7 @@ namespace HowToVibeCoder.Floor2
             _lure = point; _lureTime = duration;
             _route = null; _repathWait = 0f;
             BreakAttack();
-            if (Role == Floor2EmployeeRole.CatTeamLead) { Ego = Mathf.Max(0, Ego - 75f); if (Ego == 0) Subdue(); }
+            if (Role == Floor2EmployeeRole.CatTeamLead) { Ego = Mathf.Max(0, Ego - 75f); if (Ego == 0) { _reply?.Hear(); Subdue(); } }
         }
         public void ApplyCounter(Floor2Counter counter, Vector3 origin)
         {
@@ -465,6 +468,7 @@ namespace HowToVibeCoder.Floor2
                     // short the first invitation or announce less time.
                     if (interview && _signing > window) return;
                     _signing = window;
+                    _reply?.Hear();
                     duration = window;
                     string line = interview ? FrogInterview.Question(frog)
                         : string.Format(LocalizationDB.T(
@@ -518,6 +522,7 @@ namespace HowToVibeCoder.Floor2
                 && !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive && Time.deltaTime > 0f;
             if (!playing && _pause != null && _pause.Show()) return;
             float elapsed = playing ? Time.deltaTime : 0f;
+            _reply?.Tick(elapsed);
             _stride?.Pose(transform.position, elapsed);
             OfficeStop? desk = Role == Floor2EmployeeRole.CameraOffRemote && _gesture == OfficeGesture.Typing
                 && !Resolved && !Subdued && _stun <= 0f && _lureTime <= 0f
@@ -526,7 +531,7 @@ namespace HowToVibeCoder.Floor2
                 && !Resolved && !Subdued && _stun <= 0f && _lureTime <= 0f;
             Vector3? bar = coffee ? Role == Floor2EmployeeRole.OfficeManager
                 ? new Vector3(-18, 0, 8) : new Vector3(19, 0, 9.925f) : null;
-            _walk?.Pose(transform.position, elapsed, desk, bar);
+            _walk?.Pose(transform.position, elapsed, desk, bar, _reply?.FacingOffset ?? 0f);
             if (!playing) return;
             if (_spine && (_recoilAngle > 0f || _flinch > 0f))
             {
@@ -606,24 +611,24 @@ namespace HowToVibeCoder.Floor2
             bool watching = _gesture == OfficeGesture.WatchingFrog && _noticedFrog;
             bool holding = _slate && (_gesture == OfficeGesture.Typing ||
                 (watching && _routine.Stops[_officeStop].Gesture == OfficeGesture.Typing));
-            if (_hands != null) _hands.Pose(_walk.Facing, Time.deltaTime, holding, watching, coffee, _officeWait);
-            if (_gesture == OfficeGesture.None) { _gestureTime = 0f; return; }
-            _gestureTime += Time.deltaTime;
-            float blend = Mathf.SmoothStep(0f, 1f, _gestureTime * 3f);
-            var right = VisualRoot.right;
+            _gestureTime = _gesture == OfficeGesture.None ? 0f : _gestureTime + Time.deltaTime;
+            float tilt = 0f;
             bool bait = _gesture == OfficeGesture.InspectingBait;
             if (_head && (bait || watching))
             {
                 var delta = (bait ? _lure : _noticedFrog.transform.position) - _head.position;
                 float down = Mathf.Atan2(-delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
-                float tilt = Mathf.Clamp(down, 0f, 27f) * blend * Mathf.SmoothStep(0f, 1f, (bait ? _lureTime : _frogLook) * 3f);
-                _head.rotation = Quaternion.AngleAxis(tilt, right) * _head.rotation;
+                float blend = Mathf.SmoothStep(0f, 1f, _gestureTime * 3f);
+                tilt = Mathf.Clamp(down, 0f, 27f) * blend * Mathf.SmoothStep(0f, 1f, (bait ? _lureTime : _frogLook) * 3f);
             }
+            _reply?.Pose(_walk?.Facing ?? VisualRoot.rotation, Time.deltaTime, tilt, _hands == null || _hands.CanAcknowledge);
+            if (_hands != null) _hands.Pose(_walk.Facing, Time.deltaTime, holding, watching, coffee, _officeWait);
         }
 
         private void ClearOfficePose()
         {
             _pause?.Reset();
+            _reply?.Reset();
             _stride?.Reset();
             _walk?.Reset();
             ClearRecoil();
@@ -656,6 +661,8 @@ namespace HowToVibeCoder.Floor2
         {
             if (!CanInteract()) return;
             bool signed = CanSign;
+            var visitor = interactor ? interactor.transform : PlayerFPSController.Instance?.transform;
+            if (visitor) _reply?.Accept(visitor.position + Vector3.up * 1.52f, signed);
             Resolved = true;
             Floor2Director.Instance.RegisterEmployee(Role, signed);
             StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
