@@ -11,7 +11,7 @@ namespace HowToVibeCoder.Floor4
     {
         private Floor4Director _director;
         private Transform _chest, _neck, _head;
-        private Quaternion _chestRest, _neckRest;
+        private Quaternion _chestRest, _neckRest, _idleHead, _lastHead;
         private Arm _left, _right;
         private bool _briefed;
         private float _gestureTime = 3f, _yaw, _pitch, _clock;
@@ -49,6 +49,7 @@ namespace HowToVibeCoder.Floor4
             pose._head = head;
             pose._chestRest = chest.localRotation;
             pose._neckRest = neck.localRotation;
+            pose._idleHead = head.localRotation;
         }
 
         private void LateUpdate()
@@ -82,8 +83,17 @@ namespace HowToVibeCoder.Floor4
             float shift = Mathf.Sin(_clock * .91f);
             float turn = 11f * offer + .19f * _yaw;
             _chest.localRotation = _chestRest * Quaternion.Euler(.5f * shift, turn, -.9f + .5f * shift);
-            _neck.localRotation = _neckRest * Quaternion.Euler(_pitch + 5f * nod + 2f * glance,
+            // Keep the base of the neck inside the shirt stand. Finish the
+            // turn at the skull, preserving the original gaze and nod.
+            // Idle may not resample the head during a pause or LOD switch.
+            Quaternion idle = _head.localRotation;
+            if (idle != _lastHead) _idleHead = idle;
+            var look = Quaternion.Euler(_pitch + 5f * nod + 2f * glance,
                 Mathf.Lerp(_yaw, 41f, glance) - turn, 1.2f - .5f * shift);
+            var baseTurn = Quaternion.Slerp(Quaternion.identity, look, .20f);
+            _neck.localRotation = _neckRest * baseTurn;
+            _head.localRotation = Quaternion.Inverse(baseTurn) * look * _idleHead;
+            _lastHead = _head.localRotation;
 
             // Model-space directions, not absolute wrist positions. Follow the
             // shoulder line so both hands breathe together in front of the jacket.

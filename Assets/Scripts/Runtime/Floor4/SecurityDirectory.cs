@@ -5,11 +5,14 @@ namespace HowToVibeCoder.Floor4
 {
     // Physical fixtures only. The changing destination highlights a useful route,
     // but no interaction or save depends on following that order.
-    public sealed class SecurityDirectory : OfficeDirectory<SecurityDirectory.Stop>
+    public sealed partial class SecurityDirectory : OfficeDirectory<SecurityDirectory.Stop>
     {
         public enum Stop { None, Reception, Log1, Log2, Log3, Key1, Key2, Node1, Node2, Node3, Archive }
         private Floor4Director _floor;
         private Material _signal;
+        // The nine instrument screens and forms share this atlas with the signs.
+        // Allocate only on the first request for Chinese, retaining one texture.
+        protected override int ChineseAtlasSize => 2048;
 
         internal static void Install(Floor4Director director)
         {
@@ -17,6 +20,7 @@ namespace HowToVibeCoder.Floor4
             var signs = director.gameObject.AddComponent<SecurityDirectory>();
             signs._floor = director;
             signs.Build();
+            signs.Instruments();
             signs.Refresh();
         }
 
@@ -43,6 +47,10 @@ namespace HowToVibeCoder.Floor4
             _trim = Finish(new Color32(174, 193, 195, 255), true);
             _ink = Finish(new Color32(19, 34, 41, 255), false);
             _signal = Finish(Amber, false);
+
+            var duty = Node(transform, "Duty desk lettering", new Vector3(-6.587f, 2.207f, 14), 270);
+            Letter(duty, 0, 1.83f, .206f, Stop.None,
+                "ДЕЖУРНЫЙ СБ", "SECURITY DESK", "安保值班台");
 
             // The first rib has a clear opening up to y=4.17 m. Mount to its inner edge.
             var gate = Pendant("Visitor reception", new Vector3(0, 3.28f, 16), 180, 2.92f, .43f, 4.19f);
@@ -112,7 +120,7 @@ namespace HowToVibeCoder.Floor4
             };
             var post = Node(transform, "Audit mast " + stop, mount, yaw + 180f);
             float top = reader ? 1.47f : 1.59f;
-            float offset = reader ? .07f : .14f;
+            float offset = reader ? .07f : .063f;
             float mid = reader ? 1.84f : 2.09f;
             float width = reader ? .78f : 1.06f;
             Plate(post, new Vector3(0, top, offset), .16f, .035f, .092f, _shell);

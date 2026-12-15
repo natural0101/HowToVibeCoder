@@ -20,6 +20,7 @@ namespace HowToVibeCoder.Core
         private string _language;
 
         protected abstract TStop Destination();
+        protected virtual int ChineseAtlasSize => 1024;
 
         protected virtual bool PointsTo(TStop sign, TStop next) =>
             !EqualityComparer<TStop>.Default.Equals(sign, default) && EqualityComparer<TStop>.Default.Equals(sign, next);
@@ -38,7 +39,7 @@ namespace HowToVibeCoder.Core
             var next = Destination();
             string language = LocalizationDB.CurrentLanguage;
             if (_language == language && EqualityComparer<TStop>.Default.Equals(_next, next)) return;
-            if (LocalizationDB.IsZh && !_chinese) _chinese = Typeface(LocalizationDB.GetGameplayFont());
+            if (LocalizationDB.IsZh && !_chinese) _chinese = Typeface(LocalizationDB.GetGameplayFont(), ChineseAtlasSize);
             foreach (var item in _labels)
             {
                 if (_language != language)
@@ -54,10 +55,10 @@ namespace HowToVibeCoder.Core
             _language = language;
         }
 
-        protected TMP_FontAsset Typeface(Font face)
+        protected TMP_FontAsset Typeface(Font face, int atlasSize = 1024)
         {
             var font = TMP_FontAsset.CreateFontAsset(face, 82, 9,
-                UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, false);
+                UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, atlasSize, atlasSize, AtlasPopulationMode.Dynamic, false);
             _owned.Add(font.atlasTexture);
             _owned.Add(font.material);
             _owned.Add(font);

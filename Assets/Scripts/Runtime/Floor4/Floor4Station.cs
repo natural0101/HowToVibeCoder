@@ -272,13 +272,26 @@ namespace HowToVibeCoder.Floor4
             foreach (Transform prop in transform.parent)
             {
                 if (prop.name != "f4_contract_lectern" || (prop.position - transform.position).sqrMagnitude > .04f) continue;
+                SecurityFixtures.FitRecord(prop);
                 foreach (var renderer in prop.GetComponentsInChildren<MeshRenderer>())
                 {
                     if (!renderer.TryGetComponent(out MeshFilter filter) || !filter.sharedMesh) continue;
                     int slot = System.Array.FindIndex(renderer.sharedMaterials,
-                        m => m && m.name.StartsWith("Printed agreement", System.StringComparison.Ordinal));
+                        m => m && (m.name == SecurityFixtures.ReportStock ||
+                                   m.name.StartsWith("Printed agreement", System.StringComparison.Ordinal)));
                     if (slot < 0 || slot >= filter.sharedMesh.subMeshCount) continue;
-                    Bounds face = filter.sharedMesh.GetSubMesh(slot).bounds;
+                    var mesh = filter.sharedMesh;
+                    Bounds face = mesh.GetSubMesh(slot).bounds;
+                    if (mesh.isReadable)
+                    {
+                        // The fitted paper has moved, but the imported submesh
+                        // descriptor still contains the original print bounds.
+                        var ids = mesh.GetIndices(slot);
+                        if (ids.Length == 0) continue;
+                        var vertices = mesh.vertices;
+                        face = new Bounds(vertices[ids[0]], Vector3.zero);
+                        foreach (int i in ids) face.Encapsulate(vertices[i]);
+                    }
                     var stamp = new GameObject("SEC file stamp", typeof(RectTransform), typeof(TextMeshPro));
                     var ink = stamp.GetComponent<TextMeshPro>();
                     ink.transform.SetParent(renderer.transform, false);

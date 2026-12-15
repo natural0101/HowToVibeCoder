@@ -221,6 +221,10 @@ namespace HowToVibeCoder.Core
             float length = 0;
             int last = path.Length - 1;
             bool loop = last > 2 && path[0] == path[last];
+            // Open leads may bend out of plane. A zero axis selects a
+            // transported section; planar rails retain their fixed normal.
+            bool spatial = axis == Vector3.zero;
+            Vector3 previousTangent = default;
             for (int i = 0; i < path.Length; ++i)
             {
                 if (i > 0) length += (path[i] - path[i - 1]).magnitude;
@@ -228,7 +232,18 @@ namespace HowToVibeCoder.Core
                 Vector3 b = i + 1 < path.Length ? (path[i + 1] - path[i]).normalized : Vector3.zero;
                 if (loop && i == 0) a = (path[last] - path[last - 1]).normalized;
                 if (loop && i == last) b = (path[1] - path[0]).normalized;
-                Vector3 tangent = (a + b).normalized, cross = Vector3.Cross(tangent, axis);
+                Vector3 tangent = (a + b).normalized;
+                if (spatial)
+                {
+                    if (i == 0)
+                    {
+                        Vector3 reference = Mathf.Abs(tangent.y) > .9f ? Vector3.right : Vector3.up;
+                        axis = Vector3.Cross(reference, tangent).normalized;
+                    }
+                    else axis = Quaternion.FromToRotation(previousTangent, tangent) * axis;
+                    previousTangent = tangent;
+                }
+                Vector3 cross = Vector3.Cross(tangent, axis);
                 for (int s = 0; s <= sides; ++s)
                 {
                     float phi = 2 * Mathf.PI * (s % sides) / sides;

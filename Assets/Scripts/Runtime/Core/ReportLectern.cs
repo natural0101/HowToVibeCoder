@@ -5,6 +5,8 @@ namespace HowToVibeCoder.Core
 {
     internal static class ReportLectern
     {
+        internal const string FittedName = "Reader facing report";
+
         // The lecterns facing the lift are turned 180 degrees in the scene.
         // Rotate the *entire* writing set back toward the reader, including
         // the binding, paper edges and pen, without mirroring the print.
@@ -24,7 +26,22 @@ namespace HowToVibeCoder.Core
                 string finish = materials[slot].name;
                 bool ceramic = finish.StartsWith("Warm ceramic powdercoat", System.StringComparison.Ordinal);
                 bool graphite = finish.StartsWith("Graphite anodized alloy", System.StringComparison.Ordinal);
-                foreach (int i in mesh.GetIndices(slot))
+                var indices = mesh.GetIndices(slot);
+                // The stitched mat has coincident poles on each corner.
+                // Discard only zero-area triangles, keeping the UV seams.
+                if (finish.StartsWith("Deep forest upholstery", System.StringComparison.Ordinal))
+                {
+                    var retained = new List<int>(indices.Length);
+                    for (int i = 0; i < indices.Length; i += 3)
+                    {
+                        int a = indices[i], b = indices[i + 1], c = indices[i + 2];
+                        if (Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]).sqrMagnitude <= 1e-23f)
+                            continue;
+                        retained.Add(a); retained.Add(b); retained.Add(c);
+                    }
+                    if (retained.Count != indices.Length) mesh.SetTriangles(retained, slot, false);
+                }
+                foreach (int i in indices)
                 {
                     if (!visited.Add(i)) continue;
                     var v = vertices[i];
@@ -51,7 +68,7 @@ namespace HowToVibeCoder.Core
                     normals[i] = n.normalized;
                 }
             }
-            mesh.name = "Reader facing report";
+            mesh.name = FittedName;
             mesh.vertices = vertices;
             mesh.normals = normals;
             mesh.RecalculateBounds();

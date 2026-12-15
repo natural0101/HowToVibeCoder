@@ -63,6 +63,8 @@ namespace HowToVibeCoder.Floor4
         private bool _initialized;
         private bool _resumeDrones;
         private DepartmentBossPresentation _presentation;
+        private WardenMotion _motion;
+        private bool _settling;
         private string _introBannerText;
         private const float EntranceStep = .65f;
         private void Start() => Initialize();
@@ -94,12 +96,13 @@ namespace HowToVibeCoder.Floor4
             // After a close charge the player is directly in front of the visor.
             // Tip away from them, not through their first-person camera.
             _presentation = new DepartmentBossPresentation(transform, VisualRoot, fallBack: true);
+            if (VisualRoot) _motion = new WardenMotion(transform, VisualRoot);
             transform.position = _upper; _presentation.SetColliders(false); ParkEntrance();
         }
         public void BeginEncounter()
         {
             if (Active || Defeated) return;
-            Initialize(); _presentation.Restore(); Active = true; _intro = 3; _attack = 2;
+            Initialize(); _motion?.Reset(); _presentation.Restore(); Active = true; _intro = 3; _attack = 2;
             transform.position = _upper; AnimateEntrance();
             if (RemainingDroneHealth <= 0f) BeginLanding();
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
@@ -113,7 +116,14 @@ namespace HowToVibeCoder.Floor4
                 _resumeDrones = false;
                 if (Active) UpdateEntranceDrones(3f - _intro);
             }
-            if (Defeated) { _presentation?.Tick(Time.deltaTime); return; }
+            if (Defeated)
+            {
+                if (Time.deltaTime <= 0f) return;
+                if (_settling) _motion.Settle(Time.deltaTime);
+                else _presentation?.Tick(Time.deltaTime);
+                return;
+            }
+            _motion?.Release();
             if (!Active || !GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
             float dt = Time.deltaTime; _elapsed += dt;
             if (_intro > 0) { _intro = Mathf.Max(0, _intro - dt); AnimateEntrance(); return; }
@@ -198,6 +208,7 @@ namespace HowToVibeCoder.Floor4
         }
         private void LateUpdate()
         {
+            if (!Defeated) _motion?.Pose(Grounded, 10f * Mathf.Clamp01(_recovery / .35f));
             bool vulnerable = Active && !Defeated && _intro <= 0f;
             for (int i = 0; i < _drones.Length; i++)
                 SetWeakpointShimmer(ref _droneShimmers[i], _drones[i] ? _drones[i].transform : null,
@@ -380,6 +391,7 @@ namespace HowToVibeCoder.Floor4
             if (Health == 0)
             {
                 Active = false; Defeated = true; _charge = 0; CancelWindup(); _presentation.PowerDown();
+                _settling = _motion?.Fall(false) == true;
                 Floor2Projectile.ClearFrom(gameObject);
                 CombatJuiceVFX.Instance?.SpawnExplosionBurst(transform.position + Vector3.up * 1.5f, 1.4f);
                 Floor4Director.Instance?.BossCompleted();
@@ -438,6 +450,7 @@ namespace HowToVibeCoder.Floor4
         }
         private void OnDisable()
         {
+            if (!Defeated) _motion?.Release();
             CancelWindup();
             if (_recoveryShimmer) _recoveryShimmer.enabled = false;
             foreach (var line in _droneShimmers) if (line) line.enabled = false;
@@ -455,7 +468,7 @@ namespace HowToVibeCoder.Floor4
         public void ResetEncounter()
         {
             ClearIntroBanner();
-            Initialize(); _presentation.Restore(); Active = Defeated = false; Health = MaxHealth;
+            Initialize(); _motion?.Reset(); _presentation.Restore(); Active = Defeated = false; Health = MaxHealth;
             CancelWindup();
             _intro = _landing = _charge = _recovery = _elapsed = 0; _attack = 2; _attackIndex = _droneCursor = 0;
             foreach (var drone in _drones) if (drone) drone.ReturnToStation();
@@ -482,7 +495,7 @@ namespace HowToVibeCoder.Floor4
             }
             ClearIntroBanner();
             Floor2Projectile.ClearFrom(gameObject);
-            Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated;
+            Initialize(); _motion?.Reset(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated;
             if (float.IsFinite(saved.MaxHealth) && saved.MaxHealth > 0f) MaxHealth = saved.MaxHealth;
             else if (float.IsFinite(saved.Health)) MaxHealth = Mathf.Max(MaxHealth, saved.Health);
             Health = float.IsNaN(saved.Health) ? MaxHealth : Mathf.Clamp(saved.Health, 0, MaxHealth);
@@ -509,7 +522,7 @@ namespace HowToVibeCoder.Floor4
             _attack = 2; _intro = float.IsFinite(saved.Intro) ? Mathf.Clamp(saved.Intro, 0, 3) : 0f; _windup = _charge = _recovery = 0;
             if (Active && _landing <= 0f && RemainingDroneHealth <= 0f && transform.position == _upper && _upper != _ground)
                 BeginLanding();
-            if (Defeated) { SetEntranceDoors(1f); _presentation.PowerDown(true); }
+            if (Defeated) { SetEntranceDoors(1f); _presentation.PowerDown(true); _settling = _motion?.Fall(true) == true; }
             else if (!Active) { transform.position = _upper; _presentation.SetColliders(false); ParkEntrance(); }
             else if (_intro > 0) AnimateEntrance();
             else

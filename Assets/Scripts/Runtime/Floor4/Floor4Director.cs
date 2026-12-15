@@ -140,6 +140,7 @@ namespace HowToVibeCoder.Floor4
             _securityPanel.Bind(this);
             SecurityDirectory.Install(this);
             ViktoriaBriefingPose.Install(this);
+            SecurityFixtures.Install(this);
             var g = GameStateManager.Instance;
             if (!g) return;
             g.CurrentFloor = 4; g.HasStartedShift = true;
@@ -335,6 +336,8 @@ namespace HowToVibeCoder.Floor4
                 "Viktoria: Compare logs from three remote terminals and identify the leak at the audit desk. Two biometric keys unlock the polygraph; three laser nodes clear the archive route. In combat, destroy the Warden's cameras first.",
                 "维多利亚：核对三个远程终端的日志，在审计台判断泄漏原因。两枚生物密钥用于测谎仪，关闭三个激光节点可通往档案室。战斗时先摧毁守卫的摄像头。");
         }
+        internal bool TestingCameraLine => _securityPanel.Testing;
+
         public void CallDutyDesk()
         {
             _securityPanel.CheckCameraLine();
@@ -638,6 +641,7 @@ namespace HowToVibeCoder.Floor4
         private int _baseColor, _baseColorFactor, _emissionColor, _emissiveFactor;
         private float _clock, _nextTick, _lineTestUntil;
         private bool _wasTesting;
+        internal bool Testing => _wasTesting;
 
         internal void Bind(Floor4Director director)
         {
