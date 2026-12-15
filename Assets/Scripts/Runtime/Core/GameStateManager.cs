@@ -700,6 +700,17 @@ namespace HowToVibeCoder.Core
             ActiveBaitPosition = position;
             ActiveBaitYaw = yaw;
         }
+        internal void ReceiveOfficeWifi(bool active, Vector3 position)
+        {
+            // The wire carries no seconds, origin or yaw. Keep a known clock
+            // and orientation for the same signal, not 35 seconds per packet.
+            if (active && FreeWifiBaitActive && ActiveBaitPosition == position &&
+                ActiveBaitOrigin != WifiBaitOrigin.Unknown && float.IsFinite(FreeWifiBaitTimer)) return;
+            var origin = active && InteractableStation.AtWifiDesk(position)
+                ? WifiBaitOrigin.Desk : WifiBaitOrigin.Portable;
+            RestoreWifiBait(active, active ? 35f : 0f, position, origin, 0f);
+        }
+
         public string LastTarotVerdict = string.Empty;
         public SlotRouletteState Slot = new SlotRouletteState();
 
@@ -865,7 +876,9 @@ namespace HowToVibeCoder.Core
                     ProdStability = Mathf.Clamp(100f - TechDebt * 0.65f, 35f, 100f);
                 }
 
-                if (!asleep && !InOutage)
+                // A mirror already receives the team's wallet. Locally
+                // earning the same desk ticks would also advance contracts.
+                if (!asleep && !InOutage && (CurrentFloor != 1 || !GameSaveSystem.HostOwnsCheckpoint))
                 {
                     double incomePerSec = (double)(_openSpaceIncomePerSec > 0.001f
                         ? _openSpaceIncomePerSec
@@ -891,10 +904,13 @@ namespace HowToVibeCoder.Core
 
             if (FreeWifiBaitActive)
             {
+                if (CurrentFloor == 1 && ReceivedLiftWorld && FreeWifiBaitTimer <= 0f)
+                    VibeCoderManager.AdoptOffice(this);
                 FreeWifiBaitTimer -= dt;
                 if (FreeWifiBaitTimer <= 0f)
                 {
-                    FreeWifiBaitActive = false;
+                    FreeWifiBaitActive = CurrentFloor == 1 && ReceivedLiftWorld &&
+                        LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest;
                     FreeWifiBaitTimer = 0f;
                 }
             }
@@ -1025,7 +1041,30 @@ namespace HowToVibeCoder.Core
             OpenSpaceCashBuffer = _openSpaceCashBuffer, AfkTimer = _afkTimer
         };
 
-        public void RestoreContracts(ContractSaveState saved)
+        // Never synthesize a hire or pay for a seat while mirroring a room.
+        // Old hosts can send only the count, without any individual rates.
+        internal void ReceiveOfficeRates(List<CoderSnapshotDto> roster)
+        {
+            int missing = SeatedCodersCount;
+            _openSpaceIncomePerSec = _seatedTechDebtPerSec = _openSpaceCashBuffer = 0f;
+            if (roster != null)
+                foreach (var actor in roster)
+                {
+                    if (missing <= 0) break;
+                    if (actor.state != (int)CoderAIState.SeatedAtDesk) continue;
+                    var species = VibeCoderSpecies[actor.speciesIdx];
+                    _openSpaceIncomePerSec += EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(species.Rarity, species.Bounty);
+                    _seatedTechDebtPerSec += EconomyProgressionConfig.GetRarityEconomy(species.Rarity).TechDebtPerMinute / 60f;
+                    missing--;
+                }
+            if (missing <= 0) return;
+            _openSpaceIncomePerSec += missing * EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(VibeCoderRarity.Common);
+            _seatedTechDebtPerSec += missing * EconomyProgressionConfig.CommonEconomy.TechDebtPerMinute / 60f;
+        }
+
+        public void RestoreContracts(ContractSaveState saved) => RestoreContracts(saved, false);
+
+        internal void RestoreContracts(ContractSaveState saved, bool sharedDesks)
         {
             TotalEarned = Mathf.Max(0, saved?.TotalEarned ?? Cash);
             CompletedMask = (saved?.CompletedMask ?? 0) & ((1 << Contracts.Length) - 1);
@@ -1035,13 +1074,16 @@ namespace HowToVibeCoder.Core
 
             _microGrantCooldown = saved != null && saved.MicroGrantCooldown > 0f
                 ? Mathf.Min(saved.MicroGrantCooldown, EconomyProgressionConfig.MicroGrantCooldownSeconds) : 0f;
-            // Older saves kept the desk count but not the workers' individual rates.
-            _openSpaceIncomePerSec = saved != null && saved.OpenSpaceIncomePerSec > 0f && !float.IsInfinity(saved.OpenSpaceIncomePerSec)
-                ? saved.OpenSpaceIncomePerSec : SeatedCodersCount * EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(VibeCoderRarity.Common);
-            _seatedTechDebtPerSec = saved != null && saved.SeatedTechDebtPerSec > 0f && !float.IsInfinity(saved.SeatedTechDebtPerSec)
-                ? saved.SeatedTechDebtPerSec : SeatedCodersCount * EconomyProgressionConfig.CommonEconomy.TechDebtPerMinute / 60f;
-            _openSpaceCashBuffer = saved != null && saved.OpenSpaceCashBuffer > 0f && saved.OpenSpaceCashBuffer < 5f
-                ? saved.OpenSpaceCashBuffer : 0f;
+            if (!sharedDesks)
+            {
+                // Older saves kept the desk count but not the workers' individual rates.
+                _openSpaceIncomePerSec = saved != null && saved.OpenSpaceIncomePerSec > 0f && !float.IsInfinity(saved.OpenSpaceIncomePerSec)
+                    ? saved.OpenSpaceIncomePerSec : SeatedCodersCount * EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(VibeCoderRarity.Common);
+                _seatedTechDebtPerSec = saved != null && saved.SeatedTechDebtPerSec > 0f && !float.IsInfinity(saved.SeatedTechDebtPerSec)
+                    ? saved.SeatedTechDebtPerSec : SeatedCodersCount * EconomyProgressionConfig.CommonEconomy.TechDebtPerMinute / 60f;
+                _openSpaceCashBuffer = saved != null && saved.OpenSpaceCashBuffer > 0f && saved.OpenSpaceCashBuffer < 5f
+                    ? saved.OpenSpaceCashBuffer : 0f;
+            }
             _afkTimer = saved != null && saved.AfkTimer > 0f
                 ? Mathf.Min(saved.AfkTimer, EconomyProgressionConfig.AntiAfkTimeoutSeconds) : 0f;
             ClearActiveContract();

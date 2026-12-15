@@ -24,6 +24,7 @@ namespace HowToVibeCoder.Entities
         private bool _distanceHintShown;
         private int _nextSpeciesCursor;
         private bool _baitWaveStarted;
+        private bool _pendingRoster;
         private float _lastBaitRemaining;
         private Vector3 _lastBaitPosition;
         private readonly DeskGlance _speaker = new DeskGlance();
@@ -75,9 +76,12 @@ namespace HowToVibeCoder.Entities
             for (int i = 0; i < npcs.Length; i++)
             {
                 var npc = npcs[i];
-                saved[i] = new SavedCoder { SpeciesIndex = npc.SpeciesIndex, State = npc.State,
+                // A rollback without a new packet must not attach the former
+                // host's cargo to the first free pair of hands.
+                bool remote = npc.RemoteCarry(out var ground);
+                saved[i] = new SavedCoder { SpeciesIndex = npc.SpeciesIndex, State = remote ? CoderAIState.Subdued : npc.State,
                     OfficeRig = npc.LocalHirePose ? npc.OfficeRig : 0,
-                    Position = npc.SavePosition, Rotation = npc.transform.rotation,
+                    Position = remote ? ground : npc.SavePosition, Rotation = npc.transform.rotation,
                     Delivery = InternDroneCompanion.Instance ? InternDroneCompanion.Instance.CaptureDelivery(npc) : default,
                     Health = npc.Health, Ego = npc.Ego, Shiny = npc.IsShiny,
                     DeskKey = npc.DeskKey, Distracted = npc.IsSlacking,
@@ -117,6 +121,7 @@ namespace HowToVibeCoder.Entities
                 npc.gameObject.SetActive(false);
                 Destroy(npc.gameObject);
             }
+            _pendingRoster = false;
             _active.Clear();
             var gsm = GameStateManager.Instance;
             gsm.CarriedCoder = null;
@@ -209,10 +214,45 @@ namespace HowToVibeCoder.Entities
                 !CampaignLiftTransition.IsActive && !GameSaveSystem.IsLoadPending && !DeveloperConsoleController.IsFloorChangePending;
         }
 
+        internal void MarkTeamRoster() => _pendingRoster = true;
+
+        // A host handoff can reset the session counters even when there are
+        // no other players left. The scene keeps the roster, including empty.
+        internal static void AdoptOffice(GameStateManager game)
+        {
+            var owner = Instance;
+            if (!owner || !owner._pendingRoster || !game || game.CurrentFloor != 1 ||
+                GameSaveSystem.IsLoadPending || !LanCoopSession.Instance || LanCoopSession.Instance.Role != CoopRole.Host) return;
+            owner._pendingRoster = false;
+            owner._active.Clear();
+            foreach (var actor in FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None))
+            {
+                if (!actor || !actor.isActiveAndEnabled) continue;
+                actor.AdoptTeamState(game);
+                if (actor.IsGuru || actor.IsEnforcer)
+                    FloorThreatDirector.Instance?.RegisterRestoredActor(actor);
+                else if (actor.State != CoderAIState.SeatedAtDesk && actor.name != "RogueCoder")
+                    owner._active.Add(actor);
+            }
+            // No timer, spawn cursor or arrival history is transmitted.
+            // Treat a live signal like Continue, never a free first arrival.
+            // If the host renewed the very same signal after our estimate
+            // expired, keep at most one arrival interval on takeover.
+            if (game.FreeWifiBaitActive && game.FreeWifiBaitTimer <= 0f)
+                game.FreeWifiBaitTimer = ArrivalInterval;
+            owner._lastBaitRemaining = game.FreeWifiBaitTimer;
+            owner._lastBaitPosition = game.ActiveBaitPosition;
+            owner._baitWaveStarted = game.FreeWifiBaitActive;
+            owner._distanceHintShown = false;
+            owner._spawnTimer = ArrivalInterval / EconomyProgressionConfig.GetSpawnScale();
+            owner._nextSpeciesCursor = Mathf.Max(owner._nextSpeciesCursor, owner._active.Count);
+        }
+
         internal static bool CanPopulateFloor(GameStateManager gsm)
         {
-            return IsOfficeActive(gsm) &&
-                !(LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest);
+            if (!IsOfficeActive(gsm) || GameSaveSystem.HostOwnsCheckpoint) return false;
+            AdoptOffice(gsm);
+            return true;
         }
 
         private static bool CanGlance(VibeCoderNPC npc, GameStateManager gsm)

@@ -1412,6 +1412,7 @@ namespace HowToVibeCoder.Coop
                                         (gsm.BossDefeated || gsm.BossEscapedPursuit)) gsm.SharedLiftAct = true;
                                     gsm.Cash = pkt.cash;
                                     gsm.SeatedCodersCount = pkt.seated;
+                                    if (gsm.CurrentFloor == 1) gsm.ReceiveOfficeRates(null);
                                 }
                                 var boss = ElevatorBossController.Instance;
                                 if (boss != null && boss.IsActive)

@@ -239,6 +239,34 @@ namespace HowToVibeCoder.Entities
         public Vector3 SeatPosition => transform.Find(WorkSeat) is Transform seat
             ? seat.position : transform.TransformPoint(Vector3.back * SeatDepth);
 
+        internal static bool AtWifiDesk(Vector3 point)
+        {
+            foreach (var station in Stations)
+            {
+                if (!station || station.Kind != StationKind.MacBookBaitDesk) continue;
+                var offset = station.transform.position - point;
+                if (offset.x * offset.x + offset.z * offset.z < .0001f) return true;
+            }
+            return false;
+        }
+
+        internal static void ClearTeamSeats()
+        {
+            foreach (var station in Stations)
+                if (station && station.Kind == StationKind.GalleyWorkstation)
+                    station.IsOccupied = false;
+        }
+
+        private string _teamSeatKey;
+        internal static void BindTeamSeat(VibeCoderNPC actor, Vector3 position)
+        {
+            // Use the packet position, not the interpolated guest transform.
+            var desk = ResolveDesk(null, position);
+            if (!desk || desk.IsOccupied) return;
+            desk.IsOccupied = true;
+            actor.DeskKey = desk._teamSeatKey ??= desk.SaveKey;
+        }
+
         internal static bool HasVacantDesk
         {
             get
@@ -600,16 +628,39 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        private void SpillCooler()
+        private Vector3 SpillDirection()
         {
-            if (IsEmpty) return;
-            IsEmpty = true;
             Vector3 spillDir = transform.forward;
             spillDir.y = 0f;
             if (spillDir.sqrMagnitude < 0.001f) spillDir = Vector3.forward;
             spillDir.Normalize();
+            return spillDir;
+        }
 
-            Vector3 floorPos = new Vector3(transform.position.x, 0f, transform.position.z) + spillDir * 1.15f;
+        private Vector3 SpillPoint(Vector3 direction) =>
+            new Vector3(transform.position.x, 0f, transform.position.z) + direction * 1.15f;
+
+        private (Vector3 position, Quaternion rotation) TippedPose(Vector3 direction) =>
+            (new Vector3(transform.position.x + direction.x * .26f, .28f, transform.position.z + direction.z * .26f),
+                transform.rotation * Quaternion.Euler(78f, 0f, 0f));
+
+        internal void RestoreTeamSpill()
+        {
+            if (Kind != StationKind.WaterCooler || IsEmpty) return;
+            var direction = SpillDirection();
+            var point = SpillPoint(direction);
+            var (position, rotation) = TippedPose(direction);
+            IsEmpty = true;
+            transform.SetPositionAndRotation(position, rotation);
+            CreatePuddle(point);
+        }
+
+        private void SpillCooler()
+        {
+            if (IsEmpty) return;
+            IsEmpty = true;
+            Vector3 spillDir = SpillDirection();
+            Vector3 floorPos = SpillPoint(spillDir);
             CreatePuddle(floorPos);
             CombatJuiceVFX.Instance?.SpawnWaterSplash(transform.position + Vector3.up * 0.72f + spillDir * 0.35f, spillDir);
             StartCoroutine(TipWaterCoolerCoroutine(spillDir));
@@ -625,8 +676,7 @@ namespace HowToVibeCoder.Entities
         {
             Vector3 startPos = transform.position;
             Quaternion startRot = transform.rotation;
-            Vector3 endPos = new Vector3(startPos.x + spillDir.x * 0.26f, 0.28f, startPos.z + spillDir.z * 0.26f);
-            Quaternion endRot = startRot * Quaternion.Euler(78f, 0f, 0f);
+            var (endPos, endRot) = TippedPose(spillDir);
 
             const float duration = 0.25f;
             float elapsed = 0f;

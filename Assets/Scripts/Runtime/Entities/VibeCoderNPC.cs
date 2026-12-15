@@ -1189,6 +1189,7 @@ namespace HowToVibeCoder.Entities
         {
             var gsm = GameStateManager.Instance;
             if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+            if (_hasNetworkSnapshot && gsm.CurrentFloor == 1) VibeCoderManager.AdoptOffice(gsm);
 
             float dt = Time.deltaTime;
             if (_fallbackBob > 0f && VisualRoot != null)
@@ -1222,10 +1223,8 @@ namespace HowToVibeCoder.Entities
             }
 
             // Co-op Guest: smoothly mirror Host's authoritative NPC snapshot unless locally carried
-            bool isGuestRemote = _hasNetworkSnapshot &&
-                LanCoopSession.Instance != null &&
-                LanCoopSession.Instance.Role == CoopRole.Guest &&
-                State != CoderAIState.Carried;
+            bool isGuestRemote = _hasNetworkSnapshot && GameSaveSystem.HostOwnsCheckpoint &&
+                (State != CoderAIState.Carried || !LocalCarrier(gsm));
             if (isGuestRemote)
             {
                 float moveDist = Vector3.Distance(transform.position, _netTargetPos);
@@ -2663,6 +2662,15 @@ namespace HowToVibeCoder.Entities
         {
             if (_wasSeated && state == CoderAIState.SeatedAtDesk && (_netTargetPos - pos).sqrMagnitude > .45f * .45f)
                 ClearDeskReflection();
+            if (state != CoderAIState.SeatedAtDesk || State != state || distracted != IsSlacking)
+                _deskPhaseTimer = 0f;
+            // A signed seat supersedes a throw already being shown locally.
+            // Landing it later would make the hired person collectible again.
+            if (state is CoderAIState.SeatedAtDesk or CoderAIState.Carried && IsThrown)
+            {
+                IsThrown = _shoulderFlight = false;
+                _thrownVelocity = Vector3.zero;
+            }
             _hasNetworkSnapshot = true;
             _netTargetPos = pos;
             _netTargetYaw = yaw;
@@ -2704,6 +2712,42 @@ namespace HowToVibeCoder.Entities
                 transform.position = pos;
                 transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
+        }
+
+        private bool LocalCarrier(GameStateManager game)
+        {
+            if (game.CarriedCoder == this) return true;
+            var helper = HowToVibeCoder.Soul.InternDroneCompanion.Instance;
+            return helper && helper.CaptureDelivery(this).IsHauling;
+        }
+
+        internal bool RemoteCarry(out Vector3 ground)
+        {
+            ground = new Vector3(_netTargetPos.x, .01f, _netTargetPos.z);
+            return _hasNetworkSnapshot && State == CoderAIState.Carried && GameStateManager.Instance &&
+                !LocalCarrier(GameStateManager.Instance);
+        }
+
+        internal void AdoptTeamState(GameStateManager game)
+        {
+            if (!_hasNetworkSnapshot) return;
+            _hasNetworkSnapshot = false;
+            if (IsThrown || LocalCarrier(game)) return;
+            // Do not turn another player's cargo into a local pickup event.
+            // As with Continue, an airborne pose alone has no usable velocity.
+            if (State == CoderAIState.Carried || State == CoderAIState.Subdued && _netTargetPos.y > .1f)
+            {
+                DropFromCarry(new Vector3(_netTargetPos.x, .01f, _netTargetPos.z));
+                return;
+            }
+            var facing = Quaternion.Euler(0f, _netTargetYaw, 0f);
+            if (State == CoderAIState.SeatedAtDesk)
+            {
+                var desk = InteractableStation.ResolveDesk(DeskKey, _netTargetPos);
+                if (desk && DeskKey != null) desk.SeatCoder(this, _deskPhaseTimer, IsSlacking);
+                else SeatAtWorkstation(_netTargetPos, facing, _deskPhaseTimer, IsSlacking);
+            }
+            else transform.SetPositionAndRotation(_netTargetPos, facing);
         }
 
         private void UpdateActiveClassBuffs(float dt)

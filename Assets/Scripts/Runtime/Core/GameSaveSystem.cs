@@ -566,7 +566,8 @@ namespace HowToVibeCoder.Core
             }
             gsm.TotalCodersSoldToHr = Mathf.Max(0, data.TotalCodersSoldToHr);
             gsm.PriorDeskPlacements = Mathf.Max(0, data.PriorDeskPlacements);
-            gsm.SeatedCodersCount = Mathf.Max(0, data.SeatedCodersCount);
+            bool sharedDesks = receivedWorld && gsm.CurrentFloor == 1;
+            if (!sharedDesks) gsm.SeatedCodersCount = Mathf.Max(0, data.SeatedCodersCount);
             gsm.PocketFrogCount = Mathf.Max(0, data.PocketFrogCount);
             // The old dollar total is metadata for legacy rarity recovery only.
             gsm.PocketRareFrogs = Mathf.Clamp(data.PocketRareFrogs, 0, gsm.PocketFrogCount);
@@ -580,23 +581,35 @@ namespace HowToVibeCoder.Core
             gsm.StoryBeatsMask = data.StoryBeatsMask;
             gsm.ShinyCodersCaught = Mathf.Max(0, data.ShinyCodersCaught);
             gsm.LastTarotVerdict = data.LastTarotVerdict ?? string.Empty;
-            gsm.RestoreWifiBait(data.FreeWifiBaitActive, data.FreeWifiBaitTimer, data.ActiveBaitPosition,
-                data.ActiveBaitOrigin, data.ActiveBaitYaw);
+            if (!liveLift)
+                gsm.RestoreWifiBait(data.FreeWifiBaitActive, data.FreeWifiBaitTimer, data.ActiveBaitPosition,
+                    data.ActiveBaitOrigin, data.ActiveBaitYaw);
             if (gsm.CurrentFloor == 1 && BugFrogManager.Instance)
                 BugFrogManager.Instance.RestoreState(data.Floor1Frogs, gsm.PocketFrogCount);
-            gsm.RestoreContracts(data.Contracts);
+            gsm.RestoreContracts(data.Contracts, sharedDesks);
             gsm.HasStartedShift = true;
             if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.RestoreState(data.Threats);
             var stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
             if (data.Stations != null)
                 foreach (var station in stations)
                 {
+                    // An early full F1 packet has already seated this scene's
+                    // replicas. Only the unrelated stations belong to departure.
+                    if (liveLift && station.Kind is StationKind.GalleyWorkstation or StationKind.WaterCooler) continue;
                     var saved = Array.Find(data.Stations, entry => entry != null && entry.Key == station.SaveKey);
                     if (saved != null) station.RestoreState(saved);
                 }
-            // Resolve workers and intern routes against restored desks, not their initial scene poses.
-            if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders, data.Floor1Arrivals);
-            if (data.Stations == null) RestoreLegacySeats(stations, gsm.SeatedCodersCount);
+            if (liveLift)
+            {
+                if (CoopWorldSync.Instance) CoopWorldSync.Instance.FinishEarlyOffice();
+                VibeCoderManager.AdoptOffice(gsm);
+            }
+            else
+            {
+                // Memory-only travel alone is not proof of a newer roster.
+                if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders, data.Floor1Arrivals);
+                if (data.Stations == null) RestoreLegacySeats(stations, gsm.SeatedCodersCount);
+            }
             if (!liveLift && ElevatorBossController.Instance) ElevatorBossController.Instance.RestoreState(data.Boss);
             if (gsm.CurrentFloor == 1 && !liveLift && guestArrival && gsm.Verdict == AgentVerdict.Pending &&
                 (gsm.BossDefeated || gsm.BossEscapedPursuit)) gsm.SharedLiftAct = true;

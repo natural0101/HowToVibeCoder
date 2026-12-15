@@ -115,6 +115,7 @@ namespace HowToVibeCoder.Coop
         private readonly WorldSnapshotDto _outgoingSnapshot = new WorldSnapshotDto();
 
         private bool _coolersCached;
+        private int _earlySpills;
         private bool _hasBossTarget;
         private Vector3 _bossTargetPos;
         private float _bossTargetYaw;
@@ -182,7 +183,8 @@ namespace HowToVibeCoder.Coop
 
             if (_session.Role == CoopRole.Host)
             {
-                if (_session.ConnectedPlayerCount < 2) return;
+                VibeCoderManager.AdoptOffice(GameStateManager.Instance);
+                if (_session.ConnectedPlayerCount < 2 || GameSaveSystem.IsLoadPending) return;
                 _sendTimer -= GameStateManager.UnscaledStep;
                 if (_sendTimer <= 0f)
                 {
@@ -386,7 +388,7 @@ namespace HowToVibeCoder.Coop
         private void BroadcastWorldSnapshot(bool reliable = false)
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null) return;
+            if (gsm == null || GameSaveSystem.IsLoadPending) return;
             var boss = ElevatorBossController.Instance;
             CacheWaterCoolersIfNeeded();
 
@@ -539,10 +541,18 @@ namespace HowToVibeCoder.Coop
             gsm.SeatedCodersCount = snap.seated;
             gsm.HasElevatorKeycard = snap.hasKeycard;
             gsm.ElevatorRepaired = snap.elevatorRepaired;
-            gsm.FreeWifiBaitActive = snap.wifiActive;
-            gsm.ActiveBaitPosition = new Vector3(snap.baitX, snap.baitY, snap.baitZ);
+            var bait = new Vector3(snap.baitX, snap.baitY, snap.baitZ);
+            if (gsm.CurrentFloor == 1) gsm.ReceiveOfficeWifi(snap.wifiActive, bait);
+            else
+            {
+                gsm.FreeWifiBaitActive = snap.wifiActive;
+                gsm.ActiveBaitPosition = bait;
+            }
 
-            ApplyCoolerBitmask(snap.spilledCoolersMask);
+            // Start may still be preparing the room. Keep just the newest
+            // mask (including zero) and restore it without replaying input.
+            if (gsm.CurrentFloor == 1 && GameSaveSystem.IsLoadPending) _earlySpills = snap.spilledCoolersMask;
+            else ApplyCoolerBitmask(snap.spilledCoolersMask);
             ApplyBossSnapshot(snap);
             if (gameObject.scene.name == GameSaveSystem.SceneForFloor(1))
                 gsm.ReceiveLiftAct((ElevatorBossState)snap.bossState);
@@ -589,7 +599,13 @@ namespace HowToVibeCoder.Coop
 
         private static bool IsValidHealth(float hp) => hp >= 0f && !float.IsInfinity(hp);
 
-        private void ApplyCoolerBitmask(int mask)
+        internal void FinishEarlyOffice()
+        {
+            ApplyCoolerBitmask(_earlySpills, true);
+            _earlySpills = 0;
+        }
+
+        private void ApplyCoolerBitmask(int mask, bool silent = false)
         {
             if (mask == 0) return;
             CacheWaterCoolersIfNeeded();
@@ -599,13 +615,13 @@ namespace HowToVibeCoder.Coop
                 var cooler = _waterCoolers[i];
                 if (cooler != null && !cooler.IsEmpty)
                 {
-                    if (cooler.CanInteract())
+                    if (!silent && cooler.CanInteract())
                     {
                         cooler.Interact(gameObject);
                     }
                     else
                     {
-                        cooler.IsEmpty = true;
+                        cooler.RestoreTeamSpill();
                     }
                 }
             }
@@ -680,9 +696,17 @@ namespace HowToVibeCoder.Coop
                     if (gsm.CarriedCoder == npc)
                     {
                         if (matches && _coderLookup.TryGetValue(c.netId, out var previous) && previous == npc)
-                            continue;
-                        npc.NetId = 0;
-                        npc = null;
+                        {
+                            if (gsm.CurrentFloor != 1 || c.state != (int)CoderAIState.SeatedAtDesk) continue;
+                            // The very same employee has a signed desk now.
+                            // The guest cannot keep a second copy on a shoulder.
+                            gsm.CarriedCoder = null;
+                        }
+                        else
+                        {
+                            npc.NetId = 0;
+                            npc = null;
+                        }
                     }
                     else if (!matches)
                     {
@@ -715,8 +739,14 @@ namespace HowToVibeCoder.Coop
                 {
                     if (gsm.CarriedCoder == npc)
                     {
-                        npc.NetId = 0;
-                        continue;
+                        if (gsm.CurrentFloor != 1 || !_coderLookup.TryGetValue(npc.NetId, out var previous) || previous != npc)
+                        {
+                            npc.NetId = 0;
+                            continue;
+                        }
+                        // A known replica is gone from the complete roster.
+                        // It cannot remain available for another HR payment.
+                        gsm.CarriedCoder = null;
                     }
                     npc.gameObject.SetActive(false);
                     Destroy(npc.gameObject);
@@ -724,11 +754,23 @@ namespace HowToVibeCoder.Coop
             }
             _coderLookup.Clear();
             gsm.SlackingCount = 0;
+            bool office = gsm.CurrentFloor == 1 && gsm.ReceivedLiftWorld;
+            if (office) InteractableStation.ClearTeamSeats();
             foreach (var coder in coders)
             {
                 if (coder.distracted) gsm.SlackingCount++;
                 ReserveId(coder.netId);
-                _coderLookup.Add(coder.netId, _rosterCandidates[coder.netId]);
+                var actor = _rosterCandidates[coder.netId];
+                _coderLookup.Add(coder.netId, actor);
+                if (!office) continue;
+                actor.DeskKey = null;
+                if (coder.state == (int)CoderAIState.SeatedAtDesk)
+                    InteractableStation.BindTeamSeat(actor, new Vector3(coder.px, coder.py, coder.pz));
+            }
+            if (office)
+            {
+                gsm.ReceiveOfficeRates(coders);
+                if (VibeCoderManager.Instance) VibeCoderManager.Instance.MarkTeamRoster();
             }
             _hasSessionRoster = true;
         }
