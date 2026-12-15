@@ -172,10 +172,7 @@ namespace HowToVibeCoder.Soul
         // 3D Ping Marker
         private GameObject _pingMarkerRoot;
         private readonly RaycastHit[] _pingHits = new RaycastHit[32];
-        private Transform _pingRing;
-        private Transform _pingChevron;
-        private Light _pingLight;
-        private Material _pingMat;
+        private PagerFrogPin _pin;
         private float _pingMarkerTimer;
 
         // 3D First-person Enamel Mug prop
@@ -219,7 +216,7 @@ namespace HowToVibeCoder.Soul
         private void OnDestroy()
         {
             if (_pingMarkerRoot != null) Destroy(_pingMarkerRoot);
-            if (_pingMat != null) Destroy(_pingMat);
+            _pin?.Release();
             if (Instance == this) Instance = null;
         }
 
@@ -640,21 +637,7 @@ namespace HowToVibeCoder.Soul
             _pingMarkerRoot = new GameObject("SatirePagerPingMarker_Soul");
             DontDestroyOnLoad(_pingMarkerRoot);
 
-            _pingMat = CreateUrpLitMaterial(new Color(1f, 0.82f, 0.18f), 0.1f, 0.9f, new Color(1f, 0.78f, 0.15f) * 2.2f);
-            _pingRing = CreatePart("PingRing", PrimitiveType.Cylinder, _pingMarkerRoot.transform,
-                new Vector3(0f, 0.04f, 0f), new Vector3(0.75f, 0.03f, 0.75f), Quaternion.identity, _pingMat).transform;
-            _pingChevron = CreatePart("PingChevron", PrimitiveType.Cube, _pingMarkerRoot.transform,
-                new Vector3(0f, 0.75f, 0f), new Vector3(0.22f, 0.22f, 0.22f), Quaternion.Euler(45f, 45f, 45f), _pingMat).transform;
-
-            var lGo = new GameObject("PingLight");
-            lGo.transform.SetParent(_pingMarkerRoot.transform, false);
-            lGo.transform.localPosition = new Vector3(0f, 0.65f, 0f);
-            _pingLight = lGo.AddComponent<Light>();
-            _pingLight.type = LightType.Point;
-            _pingLight.range = 4.5f;
-            _pingLight.intensity = 1.8f;
-            _pingLight.shadows = LightShadows.None;
-
+            _pin = new PagerFrogPin(_pingMarkerRoot);
             _pingMarkerRoot.SetActive(false);
         }
 
@@ -675,8 +658,16 @@ namespace HowToVibeCoder.Soul
                 _ => new Color(1f, 0.78f, 0.26f)
             };
 
-            SetMaterialColor(_pingMat, c, c * 2.2f);
-            if (_pingLight != null) _pingLight.color = c;
+            _pin.Accent(c);
+            FacePing();
+        }
+
+        private void FacePing()
+        {
+            var player = PlayerFPSController.Instance;
+            var camera = player ? player.PlayerCamera : null;
+            if (!camera || !camera.isActiveAndEnabled) camera = Camera.main;
+            _pin.Face(camera, PingMarkerLifetime - _pingMarkerTimer, _pingMarkerTimer);
         }
 
         private void UpdatePingMarker(float dt)
@@ -689,16 +680,7 @@ namespace HowToVibeCoder.Soul
                 return;
             }
 
-            float pulse = 1f + Mathf.Sin(Time.time * 7f) * 0.18f;
-            if (_pingRing != null)
-            {
-                _pingRing.localScale = new Vector3(0.75f * pulse, 0.03f, 0.75f * pulse);
-            }
-            if (_pingChevron != null)
-            {
-                _pingChevron.localPosition = new Vector3(0f, 0.75f + Mathf.Sin(Time.time * 5.5f) * 0.14f, 0f);
-                _pingChevron.Rotate(0f, 140f * dt, 0f, Space.World);
-            }
+            FacePing();
         }
 
         private GameObject CreatePart(string partName, PrimitiveType type, Transform parent, Vector3 localPos, Vector3 localScale, Quaternion localRot, Material mat)
