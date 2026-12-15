@@ -661,8 +661,7 @@ namespace HowToVibeCoder.Entities
                 {
                     if (UnityEngine.Random.value < 0.25f)
                     {
-                        int luckyBonus = gsm.Slot.Cashback > 0 ? gsm.Slot.Cashback : Mathf.Max(25, bounty);
-                        gsm.AddCash(luckyBonus, LocalizationDB.T("Дискета 3.5\" на удачу: ×2 выигрыш 777!", "Lucky 3.5\" Floppy: 2x 777 payout!"));
+                        gsm.Slot.CreditHireBonus(gsm, bounty);
                     }
                     else
                     {

@@ -188,6 +188,9 @@ namespace HowToVibeCoder.UI
         private Text _slotHeadlineText;
         private Text _slotSubText;
         private Text _slotReceiptText;
+        private Text _slotTerms, _slotStoreText;
+        private bool _chargingSpin, _quotedCoupon, _quotedGuest;
+        private int _slotOpenedFrame = -1;
         private Text _spinAgainText;
         private Text _shopSpinStatus;
         private string _slotRefusal;
@@ -751,6 +754,9 @@ namespace HowToVibeCoder.UI
                     if (GameInput.GetKeyDown(KeyCode.Escape)) CloseSettingsReturn();
                     break;
                 case GameScreen.Shop:
+                    if (_shopTab == 3 && SpinPriceChanged(gsm)) RebuildShopEntries();
+                    if (GameInput.GetKeyDown(KeyCode.Escape)) gsm.SetScreen(GameScreen.Playing);
+                    break;
                 case GameScreen.Contracts:
                     if (GameInput.GetKeyDown(KeyCode.Escape)) gsm.SetScreen(GameScreen.Playing);
                     break;
@@ -4151,13 +4157,14 @@ namespace HowToVibeCoder.UI
                 passive.GoldenSkinsEligible ? LocalizationDB.T("ДА", "YES", "是") : LocalizationDB.T("НЕТ", "NO", "否"));
             SummaryRow(7, LocalizationDB.T("Купоны автомата 777", "777 slot coupons", "777 兑换券"), game.SlotCoupons.ToString());
 
-            _shopSpinStatus = CreateIndieText(summary.transform, "SpinStatus", string.Empty, 20,
-                new Color32(255, 183, 166, 255), new Vector2(464f, -536f), new Vector2(386f, 56f),
+            RememberSpinPrice(game);
+            _shopSpinStatus = CreateIndieText(summary.transform, "SpinStatus", SpinTerms(game), 18,
+                new Color32(255, 226, 177, 255), new Vector2(464f, -536f), new Vector2(386f, 56f),
                 TextAnchor.MiddleLeft, heavy: false);
             FitLabelWithinCell(_shopSpinStatus, 16);
             string spin777Label = game.SlotCoupons > 0
-                ? LocalizationDB.FormatT("КРУТИТЬ 777 (КУПОН: {0})", "SPIN 777 (COUPON: {0})", game.SlotCoupons)
-                : LocalizationDB.FormatT("КРУТИТЬ 777 — ${0}", "SPIN 777 — ${0}", PaidSlotSpinCost);
+                ? LocalizationDB.T("КРУТИТЬ ЗА КУПОН", "USE ONE COUPON", "使用一张兑换券")
+                : LocalizationDB.T("КРУТИТЬ ЗА $", "SPIN FOR $", "转一次 $") + PaidSlotSpinCost;
             CreateIndieStickerButton(summary.transform, "Spin777FromShopBtn",
                 spin777Label,
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
@@ -4664,7 +4671,7 @@ namespace HowToVibeCoder.UI
                 Vector2.zero, new Vector2(270f, 60f), () => FinishSlotMachine(true),
                 iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
-            CreateIndieStickerButton(_slotButtonsRow.transform, "StorePrize",
+            var store = CreateIndieStickerButton(_slotButtonsRow.transform, "StorePrize",
                 LocalizationDB.T("В КОЛЛЕКЦИЮ", "STORE IN COLLECTION", "收入图鉴"),
                 "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
                 Vector2.zero, new Vector2(260f, 60f), () => FinishSlotMachine(false),
@@ -4675,6 +4682,15 @@ namespace HowToVibeCoder.UI
                 "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
                 Vector2.zero, new Vector2(220f, 60f), () => TryTriggerPaidSlotSpin(GameStateManager.Instance),
                 iconFile: null, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+
+            _slotStoreText = store.transform.Find("Label").GetComponent<Text>();
+            FitLabelWithinCell(_slotStoreText, 15);
+            _slotTerms = CreateIndieText(cabinetGo.transform, "SlotTerms", string.Empty,
+                20, IndieCream, new Vector2(0f, 76f), new Vector2(812f, 48f),
+                TextAnchor.MiddleCenter, new Vector2(0.48f, 0f), new Vector2(0.5f, 0.5f), heavy: false);
+            _slotTerms.raycastTarget = false;
+            AddTextShadow(_slotTerms);
+            FitLabelWithinCell(_slotTerms, 16);
 
             _spinAgainText = again.transform.Find("Label").GetComponent<Text>();
             FitLabelWithinCell(_spinAgainText, 15);
@@ -4693,6 +4709,40 @@ namespace HowToVibeCoder.UI
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
         }
 
+        private void RememberSpinPrice(GameStateManager game)
+        {
+            _quotedCoupon = game.SlotCoupons > 0;
+            _quotedGuest = GameSaveSystem.HostOwnsCheckpoint;
+        }
+
+        private bool SpinPriceChanged(GameStateManager game) =>
+            _quotedCoupon != (game.SlotCoupons > 0) || _quotedGuest != GameSaveSystem.HostOwnsCheckpoint;
+
+        private static string SpinTerms(GameStateManager game)
+        {
+            // The shop always draws Rare or better. Count only those 45
+            // designs, excluding the common designs on the passing cards.
+            int owned = 0;
+            for (int row = 0; row < 5; row++)
+                for (int id = 4; id <= 12; id++)
+                    if (game.HasWeaponSkin(GameStateManager.WeaponOrder[row], id)) owned++;
+            string series = owned == 45
+                ? LocalizationDB.T("Серия собрана. ", "Set complete. ", "已集齐。")
+                : LocalizationDB.T("В серии ", "Set: ", "已收集 ") + owned + "/45. ";
+            string stock = game.CoffeeCharges < game.MaxCoffeeCharges
+                ? LocalizationDB.T("кофе", "coffee", "咖啡")
+                : game.BaitStock < int.MaxValue
+                    ? LocalizationDB.T("приманка Wi-Fi", "Wi-Fi bait", "Wi-Fi 诱饵")
+                    : LocalizationDB.T("запас полон", "stock full", "库存已满");
+            if (game.SlotCoupons > 0)
+                return series + LocalizationDB.T("Дубль за купон: ", "Coupon duplicate: ", "用券重复：") + stock;
+            if (GameSaveSystem.HostOwnsCheckpoint)
+                return series + LocalizationDB.T("Платить может ведущий.", "Only the host can pay.", "仅房主可付款。");
+            if (game.CoffeeCharges >= game.MaxCoffeeCharges && game.BaitStock == int.MaxValue)
+                return series + LocalizationDB.T("Дубль: деньги и купон.", "Duplicate: cash and a coupon.", "重复：现金和兑换券。");
+            return series + LocalizationDB.T("Дубль: деньги, купон и ", "Duplicate: cash, coupon & ", "重复：现金、券和") + stock;
+        }
+
         private void ResetAndPopulateSlotStrip()
         {
             var gsm = GameStateManager.Instance;
@@ -4703,6 +4753,14 @@ namespace HowToVibeCoder.UI
             if (gsm == null || gsm.Slot == null || _slotStripRoot == null) return;
 
             _slotRefusalUntil = 0f;
+            RememberSpinPrice(gsm);
+            _slotOpenedFrame = Time.frameCount;
+            _slotTerms.text = gsm.Slot.Active
+                ? LocalizationDB.T("[Пробел] Сразу к результату", "[Space] Show result", "[空格] 查看结果")
+                : LocalizationDB.T("[Esc] Назад", "[Esc] Back", "[Esc] 返回");
+            _slotStoreText.text = gsm.Slot.Duplicate
+                ? LocalizationDB.T("ГОТОВО", "DONE", "完成")
+                : LocalizationDB.T("В КОЛЛЕКЦИЮ", "STORE IN COLLECTION", "收入图鉴");
             _slotReceiptText.text = string.Empty;
             _slotSubText.rectTransform.anchoredPosition = new Vector2(0f, 14f);
             _spinAgainText.text = gsm.SlotCoupons > 0
@@ -4743,15 +4801,22 @@ namespace HowToVibeCoder.UI
         private void UpdateSlotMachine()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null || !gsm.Slot.Active) return;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.SlotMachine) return;
+            if (!gsm.Slot.Active)
+            {
+                if (GameInput.GetKeyDown(KeyCode.Escape)) gsm.SetScreen(GameScreen.Playing);
+                return;
+            }
 
-            if (!_slotStripPopulated || gsm.Slot.Elapsed < _slotLastElapsed)
+            if (!_slotStripPopulated || gsm.Slot.Elapsed < _slotLastElapsed || SpinPriceChanged(gsm))
             {
                 ResetAndPopulateSlotStrip();
             }
 
             bool wasRevealed = gsm.Slot.Revealed;
-            gsm.Slot.Elapsed += HowToVibeCoder.Core.GameStateManager.UnscaledStep;
+            if (!wasRevealed && _slotOpenedFrame != Time.frameCount && GameInput.GetKeyDown(KeyCode.Space))
+                gsm.Slot.Elapsed = SlotRouletteState.SpinDuration;
+            else gsm.Slot.Elapsed += HowToVibeCoder.Core.GameStateManager.UnscaledStep;
             _slotLastElapsed = gsm.Slot.Elapsed;
 
             float pos = gsm.Slot.Position;
@@ -4772,7 +4837,9 @@ namespace HowToVibeCoder.UI
                 int idx = Mathf.Clamp(Mathf.RoundToInt(pos), 0, SlotCardCount - 1);
                 int skinId = Mathf.Clamp(gsm.Slot.TicketSkinIds[idx], 0, GameStateManager.WeaponSkinNamesRu.Length - 1);
                 int wRow = Mathf.Clamp(gsm.Slot.TicketWeaponRows[idx], 0, GameStateManager.WeaponCatalog.Length - 1);
-                _slotHeadlineText.text = LocalizationDB.T("БАШКА КРУТИТСЯ — КЭШ МУТИТСЯ!", "HEAD SPINNING — LOOT ROLLING!", "脑袋转起来——爆装来咯！");
+                _slotHeadlineText.text = gsm.PocketFrogCount > 0
+                    ? LocalizationDB.T("ЖАБЫЧ, УБЕРИ ЛАПУ С КНОПКИ!", "FROG, PAWS OFF THE BUTTON!", "小蛙，爪子别碰按钮！")
+                    : LocalizationDB.T("ВЕРОНИКА СВЕРЯЕТ ЗВЁЗДЫ", "VERONIKA IS CHECKING THE STARS", "维罗妮卡正在核对星象");
                 _slotSubText.text = LocalizationDB.Tr(GameStateManager.WeaponCatalog[wRow].TitleRu)
                     + "  —  " + LocalizationDB.Tr(GameStateManager.WeaponSkinNamesRu[skinId]);
                 _slotButtonsRow.SetActive(false);
@@ -4799,19 +4866,21 @@ namespace HowToVibeCoder.UI
                     _slotCardRects[winIdx].localScale = new Vector3(scale, scale, 1f);
                 }
 
-                bool duplicate = gsm.Slot.Cashback > 0;
+                bool duplicate = gsm.Slot.Duplicate;
                 _slotHeadlineText.text = duplicate
-                    ? LocalizationDB.T("ПОВТОРНЫЙ СКИН", "DUPLICATE SKIN", "重复皮肤") + "  +$" + gsm.Slot.Cashback
+                    ? LocalizationDB.T("ПОВТОРНЫЙ СКИН", "DUPLICATE SKIN", "重复皮肤")
+                        + (gsm.Slot.Cashback > 0 ? "  +$" + gsm.Slot.Cashback : "")
                     : skinId >= 10
-                        ? LocalizationDB.T("МЕГА-КРУТ — БАШКУ СНЕСЛО!", "MEGA SPIN — MIND BLOWN!")
-                        : LocalizationDB.T("НОВЫЙ СКИН ИЗ HR-КРУТИЛКИ!", "NEW HR WHEEL SKIN!");
+                        ? LocalizationDB.T("НОВЫЙ ЛЕГЕНДАРНЫЙ СКИН!", "NEW LEGENDARY SKIN!", "新传说皮肤！")
+                        : LocalizationDB.T("НОВЫЙ СКИН В КОЛЛЕКЦИИ", "NEW SKIN IN YOUR COLLECTION", "已收集新皮肤");
                 string skinName = LocalizationDB.Tr(GameStateManager.WeaponSkinNamesRu[skinId]);
                 string weaponName = LocalizationDB.Tr(GameStateManager.WeaponCatalog[wRow].TitleRu);
                 _slotSubText.text = $"{skinName} — {weaponName}";
                 bool declined = Time.unscaledTime < _slotRefusalUntil;
-                _slotReceiptText.text = declined ? _slotRefusal : duplicate ? gsm.Slot.CurrentReceiptCaption : string.Empty;
+                _slotReceiptText.text = declined ? _slotRefusal : gsm.Slot.CurrentReceiptCaption;
                 _slotReceiptText.color = declined ? new Color32(255, 178, 166, 255) : new Color32(255, 215, 136, 255);
-                _slotSubText.rectTransform.anchoredPosition = new Vector2(0f, duplicate || declined ? 33f : 14f);
+                _slotSubText.rectTransform.anchoredPosition = new Vector2(0f, _slotReceiptText.text.Length > 0 ? 33f : 14f);
+                if (!_slotButtonsRow.activeSelf) _slotTerms.text = SpinTerms(gsm);
                 _slotButtonsRow.SetActive(true);
 
                 if (GameInput.GetKeyDown(KeyCode.Return) || GameInput.GetKeyDown(KeyCode.KeypadEnter)) FinishSlotMachine(true);
@@ -4833,7 +4902,36 @@ namespace HowToVibeCoder.UI
 
         private bool TryTriggerPaidSlotSpin(GameStateManager gsm)
         {
-            if (gsm == null) return false;
+            if (_chargingSpin || gsm == null) return false;
+            if (gsm.CurrentScreen == GameScreen.SlotMachine)
+            {
+                // A stale click, a skip, or Enter on a selected button may
+                // finish the current reveal, never pay for the next one.
+                if (!gsm.Slot.Active || !gsm.Slot.Revealed || GameInput.GetKeyDown(KeyCode.Return) ||
+                    GameInput.GetKeyDown(KeyCode.KeypadEnter) || GameInput.GetKeyDown(KeyCode.Escape) ||
+                    GameInput.GetKeyDown(KeyCode.Space)) return false;
+            }
+            else if (gsm.CurrentScreen != GameScreen.Shop) return false;
+            else if (gsm.Slot.Active)
+            {
+                gsm.SetScreen(GameScreen.SlotMachine);
+                return true;
+            }
+
+            // Never silently switch the displayed coupon for a cash charge.
+            if (SpinPriceChanged(gsm))
+            {
+                if (gsm.CurrentScreen == GameScreen.Shop) RebuildShopEntries();
+                else ResetAndPopulateSlotStrip();
+                return false;
+            }
+            _chargingSpin = true;
+            try { return ChargeSpin(gsm); }
+            finally { _chargingSpin = false; }
+        }
+
+        private bool ChargeSpin(GameStateManager gsm)
+        {
             if (_slotSpendFloorIndex != gsm.CurrentFloor)
             {
                 _slotSpendFloorIndex = gsm.CurrentFloor;
@@ -4843,10 +4941,17 @@ namespace HowToVibeCoder.UI
             if (gsm.SlotCoupons > 0)
             {
                 gsm.SlotCoupons--;
-                gsm.Slot.StartRoll(gsm, VibeCoderRarity.Rare);
-                ResetAndPopulateSlotStrip();
-                gsm.SetScreen(GameScreen.SlotMachine);
+                gsm.Slot.StartShopRoll(gsm, coupon: true);
+                if (gsm.CurrentScreen == GameScreen.SlotMachine) ResetAndPopulateSlotStrip();
+                else gsm.SetScreen(GameScreen.SlotMachine);
                 return true;
+            }
+
+            if (GameSaveSystem.HostOwnsCheckpoint)
+            {
+                ShowSpinRefusal(gsm, LocalizationDB.T("За деньги крутит ведущий. Можно за свой купон.",
+                    "Only the host can pay. You can use your coupon.", "仅房主可付费。你可以用自己的兑换券。"), 3.4f);
+                return false;
             }
 
             int players = EconomyProgressionConfig.GetPlayerCount();
@@ -4878,26 +4983,29 @@ namespace HowToVibeCoder.UI
             }
 
             _slotCashSpentThisFloor += PaidSlotSpinCost;
-            gsm.Slot.StartRoll(gsm, VibeCoderRarity.Rare);
-            ResetAndPopulateSlotStrip();
-            gsm.SetScreen(GameScreen.SlotMachine);
+            gsm.Slot.StartShopRoll(gsm, coupon: false);
+            if (gsm.CurrentScreen == GameScreen.SlotMachine) ResetAndPopulateSlotStrip();
+            else gsm.SetScreen(GameScreen.SlotMachine);
             return true;
         }
 
         private void FinishSlotMachine(bool equip)
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null) return;
+            if (gsm == null || _chargingSpin || gsm.CurrentScreen != GameScreen.SlotMachine || !gsm.Slot.Active) return;
             if (equip)
             {
                 gsm.EquipWeaponSkin(GameStateManager.WeaponOrder[gsm.Slot.PrizeWeaponRow], gsm.Slot.PrizeSkinId);
             }
             gsm.Slot.Active = false;
             gsm.SetScreen(GameScreen.Playing);
-            gsm.TryTriggerStoryBeat(1 << 3, LocalizationDB.T(
-                "Герой: Воу, от этой крутилки реально башка крутится! Но подгон жирный — тащу сюда ещё редких кадров!",
-                "Hero: Whoa, that wheel really makes your head spin! Solid drop though — gonna drag more rare coders here!",
-                "主角：哇，这转盘真让人头晕！不过掉的货真香——再去抓几个稀有程序员！"), 4.2f, queue: false);
+            gsm.TryTriggerStoryBeat(1 << 3, gsm.PocketFrogCount > 0
+                ? LocalizationDB.T("Петрович: Жабыч, дай и мне нажать.\nВероника: За сияющего кадра крутим бесплатно.",
+                    "Petrovich: Frog, let me press it too.\nVeronika: Bring a shiny coder for a free spin.",
+                    "彼得罗维奇：小蛙，也让我按一下。\n维罗妮卡：带个闪光程序员来，免费转一次。")
+                : LocalizationDB.T("Петрович: А за спасибо?\nВероника: За сияющего кадра. Тогда бесплатно.",
+                    "Petrovich: Will a thank-you do?\nVeronika: A shiny coder will. Then it’s free.",
+                    "彼得罗维奇：说声谢谢能转吗？\n维罗妮卡：带个闪光程序员来就能免费转。"), 4.2f, queue: false);
         }
 
         // ============================================================

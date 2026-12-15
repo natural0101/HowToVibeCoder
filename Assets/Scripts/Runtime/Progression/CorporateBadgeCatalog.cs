@@ -185,9 +185,9 @@ namespace HowToVibeCoder.Progression
                 Rarity = BadgeRarity.Rare,
                 NameRu = "Дискета 3.5\" на удачу",
                 NameEn = "Lucky 3.5\" Floppy",
-                EffectRu = "Дубликат скина в 777: шанс 25% удвоить выплату. Прокрутка за сияющего кодера: отдельный шанс 25% на денежный бонус.",
-                EffectEn = "Duplicate skin on the 777? 25% chance of double cash. A shiny coder’s spin has a separate 25% chance to pay bonus cash.",
-                EffectZh = "777 转出重复皮肤时，有 25% 的概率获得双倍现金。交出闪光程序员获得的转奖机会另有 25% 的概率奖励现金。",
+                EffectRu = "25% на удвоение денег за дубль. За купон денег нет. У сияющего кадра отдельный шанс 25% на премию HR.",
+                EffectEn = "25% chance to double duplicate cash. No cash on coupons. Shiny hires have a separate 25% chance of an HR bonus.",
+                EffectZh = "重复皮肤有 25% 概率获得双倍现金。用券不返现。交出闪光程序员另有 25% 概率获得人事奖金。",
                 ShopPrice = 390,
                 ShredCashValue = 260,
                 Modifiers = new BadgePassiveModifiers

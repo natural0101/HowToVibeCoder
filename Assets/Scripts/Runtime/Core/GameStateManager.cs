@@ -176,23 +176,47 @@ namespace HowToVibeCoder.Core
         public int Cashback;
         public string ConsolationRewardLabel = string.Empty;
 
-        // Preserve the receipt in its original language, but let the cabinet redraw
-        // the caption after a language change, without consulting the inventory again.
-        private enum ReceiptItem { None, Coffee, Bait }
+        // A coupon is a second chance, not another cash purchase. Snapshot
+        // what was actually handed out, so a locale change cannot pay again.
+        private enum Source { Hire, Purchase, Coupon }
+        private enum ReceiptItem { None, Coffee, Bait, Full }
+        private Source _source;
         private ReceiptItem _receiptItem;
-        private bool _showLuckyCaption;
+        private bool _couponGranted, _lucky, _walletFull, _bonusPaid;
+        private int _baseAward, _hrBonus;
 
+        internal bool Duplicate => _receiptItem != ReceiptItem.None;
         internal string CurrentReceiptCaption
         {
             get
             {
-                if (_receiptItem == ReceiptItem.None) return ConsolationRewardLabel;
-                var text = _receiptItem == ReceiptItem.Coffee
-                    ? LocalizationDB.T("+1 Купон 777 и +1 Кофе", "+1 777 Coupon & +1 Coffee", "+1 张 777 券、+1 杯咖啡")
-                    : LocalizationDB.T("+1 Купон 777 и +1 Wi-Fi наживка", "+1 777 Coupon & +1 Wi-Fi Bait", "+1 张 777 券、+1 个 Wi-Fi 诱饵");
-                return !_showLuckyCaption ? text : text +
-                    LocalizationDB.T(" [Дискета 3.5\": ×2!]", " [Lucky 3.5\": 2x!]", " [3.5 英寸软盘：×2！]");
+                string text = _receiptItem switch
+                {
+                    ReceiptItem.Coffee => LocalizationDB.T("+1 кофе", "+1 coffee", "咖啡 +1"),
+                    ReceiptItem.Bait => LocalizationDB.T("+1 приманка Wi-Fi", "+1 Wi-Fi bait", "Wi-Fi 诱饵 +1"),
+                    ReceiptItem.Full => LocalizationDB.T("Запас полон", "Stock full", "库存已满"),
+                    _ => string.Empty
+                };
+                if (_couponGranted) text = LocalizationDB.T("+1 купон, ", "+1 coupon, ", "兑换券 +1，") + text;
+                if (_lucky) text += LocalizationDB.T("  Дискета: ×2", "  Floppy: ×2", "  软盘：×2");
+                if (_hrBonus > 0) text += (Duplicate ? "  " : "") +
+                    LocalizationDB.T("Бонус HR: +$", "HR bonus: +$", "人事奖励：+$") + _hrBonus;
+                if (_walletFull) text += LocalizationDB.T("  Касса полна", "  Wallet full", "  钱包已满");
+                return text.TrimStart();
             }
+        }
+
+        // Separate 25% chance from the shiny hire, whether or not its
+        // design is new. The first draw may itself have doubled the award.
+        internal void CreditHireBonus(GameStateManager game, int bounty)
+        {
+            if (_source != Source.Hire || !Active || _bonusPaid) return;
+            _bonusPaid = true;
+            int bonus = Duplicate ? _baseAward : Mathf.Max(25, bounty);
+            _hrBonus = game.ReportCredit(bonus);
+            _walletFull |= bonus > _hrBonus;
+            ConsolationRewardLabel = CurrentReceiptCaption;
+            game.PayReport(bonus, LocalizationDB.T("Дискета: премия HR", "Floppy: HR bonus", "软盘：人事奖励"));
         }
 
         public int[] TicketWeaponRows = new int[40];
@@ -205,8 +229,21 @@ namespace HowToVibeCoder.Core
         public int PrizeWeaponRow => TicketWeaponRows[WinnerIndex];
         public int PrizeSkinId => TicketSkinIds[WinnerIndex];
 
-        public void StartRoll(GameStateManager gsm, VibeCoderRarity rarity)
+        public void StartRoll(GameStateManager gsm, VibeCoderRarity rarity) => Draw(gsm, rarity, Source.Hire);
+
+        internal void StartShopRoll(GameStateManager gsm, bool coupon) =>
+            Draw(gsm, VibeCoderRarity.Rare, coupon ? Source.Coupon : Source.Purchase);
+
+        private void Draw(GameStateManager gsm, VibeCoderRarity rarity, Source source)
         {
+            _source = source;
+            _receiptItem = ReceiptItem.None;
+            _couponGranted = _lucky = _walletFull = _bonusPaid = false;
+            _baseAward = _hrBonus = Cashback = 0;
+            ConsolationRewardLabel = string.Empty;
+            Elapsed = 0f;
+            Active = true;
+
             for (int i = 0; i < 40; i++)
             {
                 TicketWeaponRows[i] = UnityEngine.Random.Range(0, 5);
@@ -255,49 +292,48 @@ namespace HowToVibeCoder.Core
                 TicketSkinIds[WinnerIndex] = skin;
             }
 
-            _receiptItem = ReceiptItem.None;
-            _showLuckyCaption = false;
-            ConsolationRewardLabel = string.Empty;
-            if (gsm.HasWeaponSkin(wt, skin))
+            if (!gsm.HasWeaponSkin(wt, skin))
             {
-                Cashback = UnityEngine.Random.Range(45, 111);
-                var passives = gsm.GetActivePassiveStats();
-                bool hasLuckyFloppy = (passives.BadgeFlags & BadgeSpecialFlags.Lucky777DoubleChance) != 0;
-                if (hasLuckyFloppy)
-                {
-                    if (UnityEngine.Random.value < 0.25f)
-                    {
-                        Cashback *= 2;
-                        _showLuckyCaption = true;
-                        StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.95f, 1.2f);
-                    }
-                    else
-                    {
-                        StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.85f, 0.52f);
-                    }
-                }
-                gsm.SlotCoupons++;
-                if (gsm.CoffeeCharges < gsm.MaxCoffeeCharges)
-                {
-                    gsm.CoffeeCharges++;
-                    _receiptItem = ReceiptItem.Coffee;
-                }
-                else
-                {
-                    gsm.BaitStock++;
-                    _receiptItem = ReceiptItem.Bait;
-                }
-                ConsolationRewardLabel = CurrentReceiptCaption;
-                gsm.AddCash(Cashback, $"{LocalizationDB.T("Утешительный приз 777", "777 Consolation", "777 安慰奖")} ({ConsolationRewardLabel})");
-            }
-            else
-            {
-                Cashback = 0;
                 gsm.UnlockWeaponSkin(wt, skin);
+                return;
             }
 
-            Elapsed = 0f;
-            Active = true;
+            if (source != Source.Coupon)
+            {
+                _baseAward = UnityEngine.Random.Range(45, 111);
+                if ((gsm.GetActivePassiveStats().BadgeFlags & BadgeSpecialFlags.Lucky777DoubleChance) != 0)
+                {
+                    _lucky = UnityEngine.Random.value < 0.25f;
+                    if (_lucky)
+                    {
+                        _baseAward *= 2;
+                        StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.95f, 1.2f);
+                    }
+                    else StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.85f, 0.52f);
+                }
+                Cashback = gsm.ReportCredit(_baseAward);
+                _walletFull = Cashback < _baseAward;
+                _couponGranted = gsm.SlotCoupons < int.MaxValue;
+                if (_couponGranted) gsm.SlotCoupons++;
+            }
+
+            if (gsm.CoffeeCharges < gsm.MaxCoffeeCharges)
+            {
+                gsm.CoffeeCharges++;
+                _receiptItem = ReceiptItem.Coffee;
+            }
+            else if (gsm.BaitStock < int.MaxValue)
+            {
+                gsm.BaitStock++;
+                _receiptItem = ReceiptItem.Bait;
+            }
+            else _receiptItem = ReceiptItem.Full;
+
+            ConsolationRewardLabel = CurrentReceiptCaption;
+            if (source == Source.Hire)
+                gsm.PayReport(_baseAward, LocalizationDB.T("Бонус за сияющего", "Shiny bonus", "闪光程序员奖励"));
+            else if (source == Source.Purchase)
+                gsm.CreditRefund(_baseAward, LocalizationDB.T("За повторный скин", "Duplicate refund", "重复皮肤退款"));
         }
     }
 
