@@ -7327,6 +7327,11 @@ namespace HowToVibeCoder.UI
             }
         }
 
+        // A pager joke may replace the pager's own previous message,
+        // never a conversation, a receipt or a queued follow-up.
+        internal bool CanUseRadio(string lastRadioLine) =>
+            _bannerQueue.Count == 0 && (_bannerTimer <= 0f || _hudBannerRawText == lastRadioLine);
+
         private void ShowBanner(string text, float duration)
         {
             _bannerQueue.Clear();

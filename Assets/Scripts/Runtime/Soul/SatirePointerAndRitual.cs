@@ -28,11 +28,11 @@ namespace HowToVibeCoder.Soul
     /// 1) [T] Satire Pager Pointer: raycasts center screen, identifies target (cooler puddle, vibe coder,
     ///    Veronika, 777 slot machine, server/P1, boss, elevator, coffee machine, or empty space),
     ///    spawns a 3D world ping marker, plays pager chirp, broadcasts co-op gesture, and delivers
-    ///    one of 48 satirical 90s/IT RU/EN quips.
+    ///    a contextual line or a short exchange in the current locale.
     /// 2) [J] "Синхронизация!" Ritual (Rock & Stone style): raises a procedural 90s enamel mug in
     ///    first-person view, shouts a toast, triggers drone spin, and grants +5% speed buff for 6s (15s CD).
     /// </summary>
-    public sealed class SatirePointerAndRitual : MonoBehaviour
+    public sealed partial class SatirePointerAndRitual : MonoBehaviour
     {
         public static SatirePointerAndRitual Instance { get; private set; }
 
@@ -50,111 +50,6 @@ namespace HowToVibeCoder.Soul
         public float SyncCooldownRemaining => Mathf.Max(0f, _syncCooldownTimer);
         public event Action<PingTargetCategory, Vector3> OnPagerPinged;
         public event Action OnSyncRitualTriggered;
-
-        private struct BilingualLine
-        {
-            public readonly string Ru;
-            public readonly string En;
-            public BilingualLine(string ru, string en) { Ru = ru; En = en; }
-            public string Text => LocalizationDB.T(Ru, En);
-        }
-
-        // 48 satirical 90s/IT phrases across 9 categories (5-6 per category)
-        private static readonly Dictionary<PingTargetCategory, BilingualLine[]> PingPhrases =
-            new Dictionary<PingTargetCategory, BilingualLine[]>
-            {
-                [PingTargetCategory.WaterPuddle] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: Лужа от кулера — идеальный полигон для паяльника на 220В!", "Pager [T]: Cooler puddle — prime testing ground for a 220V soldering iron!"),
-                    new BilingualLine("Пейджер [T]: Осторожно, скользко! Сейчас тут будет мокрый промпт и короткое замыкание.", "Pager [T]: Slippery floor! Smells like a wet prompt and a short circuit."),
-                    new BilingualLine("Пейджер [T]: Уборщица в отпуске с 1998-го. Зато ток по этой луже бежит бодро!", "Pager [T]: Janitor's been on vacation since '98. Great conductivity though!"),
-                    new BilingualLine("Пейджер [T]: Водяное охлаждение уровня «офис класса Б». Ткни паяльником!", "Pager [T]: Budget liquid cooling. Poke it with the soldering iron!"),
-                    new BilingualLine("Пейджер [T]: Бесплатная ловушка для кодеров: вода + розетка = мгновенный стендап.", "Pager [T]: Free coder trap: water + outlet = instant standup.")
-                },
-                [PingTargetCategory.VibeCoder] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: Вон он, гений на промптах! Щас ремнём проверим знание алгоритмов.", "Pager [T]: There's our prompt wizard! Let's belt-test his algorithms."),
-                    new BilingualLine("Пейджер [T]: Опять коммитит прямо в main без тестов... Забирай тёпленьким!", "Pager [T]: Pushing straight to main without tests again... Bag him!"),
-                    new BilingualLine("Пейджер [T]: Вайб-кодер в дикой природе! Примани его бесплатным Wi-Fi или сачком.", "Pager [T]: Wild Vibe Coder spotted! Lure him with free Wi-Fi or the net."),
-                    new BilingualLine("Пейджер [T]: Глаза стеклянные, в руках латте, в голове только Tab-Tab-Enter.", "Pager [T]: Glassy eyes, oat latte, pure Tab-Tab-Enter energy."),
-                    new BilingualLine("Пейджер [T]: Этот кадр просится либо за стол в Опенспейс, либо к Веронике на Вайб-Чек!", "Pager [T]: This one's begging for an Open-Space desk or Veronika's Vibe Check!"),
-                    new BilingualLine("Пейджер [T]: «У меня локально работает!» — ага, сейчас посмотрим, как ты от ремня убежишь.", "Pager [T]: 'Works on my machine!' — sure, let's see how you outrun this belt.")
-                },
-                [PingTargetCategory.Veronika] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: Вероника! Единственный человек на этаже, у которого сходится дебет и Таро.", "Pager [T]: Veronika! The only soul on this floor whose books and Tarot both balance."),
-                    new BilingualLine("Пейджер [T]: Ресепшен и Арсенал. Тащи сюда пойманных кадров — и крути 777!", "Pager [T]: Reception & Arsenal. Haul subdued coders here and spin 777!"),
-                    new BilingualLine("Пейджер [T]: У Вероники сегодня расклад на ретроградный деплой и скидку на Паяльник.", "Pager [T]: Veronika's reading says retrograde deploy and hot deals on gear."),
-                    new BilingualLine("Пейджер [T]: Не зли HR-отдел — у неё под стойкой обрез 12-го калибра.", "Pager [T]: Don't anger HR — she keeps a sawed-off 12-gauge under the counter."),
-                    new BilingualLine("Пейджер [T]: Барышня с характером 90-х и KPI 2026-го. Уважаемо!", "Pager [T]: 90s grit meets 2026 KPIs. Respect.")
-                },
-                [PingTargetCategory.SlotMachine777] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: Автомат 777! Официальный фонд «корпоративных бонусов».", "Pager [T]: 777 Slot Machine! Official 'corporate bonus' fund."),
-                    new BilingualLine("Пейджер [T]: Крути барабан, может выпадет «Золотой Олигарх 90-х»... или звук ошибки Windows.", "Pager [T]: Spin the reel — maybe Gold Oligarch skin... or a Windows error chime."),
-                    new BilingualLine("Пейджер [T]: Это не лудомания, это венчурные инвестиции в скины!", "Pager [T]: It's not gambling, it's venture capital for weapon skins!"),
-                    new BilingualLine("Пейджер [T]: Однорукий тимлид: три семёрки — джекпот, промах — купон на кофе.", "Pager [T]: One-armed team lead: triple 7s for jackpot, miss for a coffee coupon."),
-                    new BilingualLine("Пейджер [T]: Прод падает, зато барабан крутится стабильно в 60 FPS!", "Pager [T]: Prod is crashing, yet this slot reel spins at a locked 60 FPS!")
-                },
-                [PingTargetCategory.ServerOrP1] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: Серверная дымит! Если это P1 — срочно паяем хотфикс!", "Pager [T]: Server rack is smoking! If that's a P1, deploy the hotfix now!"),
-                    new BilingualLine("Пейджер [T]: База данных держится на синей изоленте и молитве сисадмина.", "Pager [T]: Database held together by blue tape and sysadmin prayers."),
-                    new BilingualLine("Пейджер [T]: Мигают красные лампочки? Значит, кто-то дропнул прод-таблицу в пятницу.", "Pager [T]: Blinking red LEDs? Someone dropped a prod table on Friday."),
-                    new BilingualLine("Пейджер [T]: Стойка гудит как Pentium II под разгоном. Надо проверить!", "Pager [T]: Rack's whining like an overclocked Pentium II. Check it out!"),
-                    new BilingualLine("Пейджер [T]: Здесь живёт Техдолг. Не кормите его после 18:00!", "Pager [T]: Tech Debt lives here. Do not feed after 6 PM!"),
-                    new BilingualLine("Пейджер [T]: Баг-трекер на месте — скидывай сюда жабычей или гаси аварию P1!", "Pager [T]: Bug-tracker spotted — dump bug-frogs here or squash P1!")
-                },
-                [PingTargetCategory.Boss] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: БОСС! Все пушки к бою — сейчас будет агрессивное код-ревью!", "Pager [T]: BOSS! Weapons hot — incoming aggressive code review!"),
-                    new BilingualLine("Пейджер [T]: Ого, вот и главный виновник падения лифта! Сноси щит паяльником!", "Pager [T]: There's the culprit behind the lift outage! Melt its shield!"),
-                    new BilingualLine("Пейджер [T]: Выглядит дорого, злится громко — точно топ-менеджмент!", "Pager [T]: Looks expensive, yells loud — definitely upper management!"),
-                    new BilingualLine("Пейджер [T]: Фокус на цель! Уворачивайся от токенов и бей в окно перегрева!", "Pager [T]: Focus fire! Dodge the tokens and punish the overheat window!"),
-                    new BilingualLine("Пейджер [T]: Этого «Агента» на собеседовании явно не проверяли на вменяемость.", "Pager [T]: Nobody checked this 'Agent' for sanity during the interview.")
-                },
-                [PingTargetCategory.Elevator] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: Северный лифт! Паяльник + Пропуск СБ = билет на следующий этаж.", "Pager [T]: North Elevator! Soldering Iron + Security Pass = ticket upstairs."),
-                    new BilingualLine("Пейджер [T]: Щиток лифта искрит как новогодняя ёлка в 1996-м.", "Pager [T]: Lift panel's sparking like a 1996 New Year's tree."),
-                    new BilingualLine("Пейджер [T]: Лифт не едет, пока не закроем смену. Корпоративный тимбилдинг, блин!", "Pager [T]: Lift won't budge till the shift's done. Peak corporate team-building!"),
-                    new BilingualLine("Пейджер [T]: Кто сломал кнопку вызова? Опять ИИ-Агент балуется с прошивкой.", "Pager [T]: Who broke the call button? AI Agent messing with firmware again."),
-                    new BilingualLine("Пейджер [T]: Наша точка эвакуации. Жми сюда, когда заберёшь всё ценное!", "Pager [T]: Extraction point right here. Move in once the loot is secured!")
-                },
-                [PingTargetCategory.CoffeeMachine] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: Кофемашина! Святой грааль любого дедлайна — лечит душу и ХП.", "Pager [T]: Espresso machine! Holy grail of every deadline — heals soul and HP."),
-                    new BilingualLine("Пейджер [T]: Двойной эспрессо без сахара — и снова можно тащить этот этаж!", "Pager [T]: Double espresso, no sugar — ready to carry this floor again!"),
-                    new BilingualLine("Пейджер [T]: Запах пережжённой робусты и надежды. Заправляемся!", "Pager [T]: Smells like burnt robusta and hope. Refill time!"),
-                    new BilingualLine("Пейджер [T]: Если прострелить эту красотку — выйдет горячая лужа для СБ. Но жалко же!", "Pager [T]: Shoot it for a hot puddle trap... though wasting coffee hurts the soul!"),
-                    new BilingualLine("Пейджер [T]: 90% кода в этой башне написано на топливе из этого аппарата.", "Pager [T]: 90% of this tower's codebase runs on fuel from this exact machine.")
-                },
-                [PingTargetCategory.EmptyOrGeneric] = new[]
-                {
-                    new BilingualLine("Пейджер [T]: Эй, смотри сюда! Тут что-то подозрительно тихо.", "Pager [T]: Hey, look here! Suspiciously quiet over in this corner."),
-                    new BilingualLine("Пейджер [T]: Офисный ремонт уровня «евро-97». Где наш бюджет на мебель?", "Pager [T]: Peak '97 office remodel. Where did our furniture budget go?"),
-                    new BilingualLine("Пейджер [T]: Ставлю метку — собираемся в этой точке!", "Pager [T]: Dropping a marker — regroup on this spot!"),
-                    new BilingualLine("Пейджер [T]: Пейджер пискнул: «Срочно на синк!». Ага, щас, разбежались.", "Pager [T]: Pager beeped: 'Urgent sync!' Yeah, right after I finish this shift."),
-                    new BilingualLine("Пейджер [T]: Чистый сектор... пока из-за угла не выскочил СБшник с дубинкой.", "Pager [T]: Sector clear... until a Security enforcer rounds that corner."),
-                    new BilingualLine("Пейджер [T]: Типичный вторник в «Энтропике»: бардак, искры и дедлайн вчера.", "Pager [T]: Typical Tuesday at Entropic: chaos, sparks, and a deadline due yesterday.")
-                }
-            };
-
-        private static readonly BilingualLine[] SyncToastLines =
-        {
-            new BilingualLine("СИНХРОНИЗАЦИЯ! За прод без деплоя в пятницу! (+5% скорости)", "SYNCHRONIZE! To prod with no Friday deploys! (+5% speed)"),
-            new BilingualLine("КРУЖКИ ВВЕРХ! Наш код хотя бы компилится! (+5% скорости)", "MUGS UP! At least our code compiles! (+5% speed)"),
-            new BilingualLine("СИНХРОНИЗАЦИЯ! За синюю изоленту и паяльник! (+5% скорости)", "SYNCHRONIZE! To blue tape and soldering irons! (+5% speed)"),
-            new BilingualLine("ЗА ЭНТРОПИК 90-Х! Ни шагу назад перед СБ! (+5% скорости)", "FOR 90s ENTROPIC! Never back down from Security! (+5% speed)"),
-            new BilingualLine("БЫСТРЫЙ СИНК БЕЗ МИТИНГОВ! За эмалированную кружку! (+5% скорости)", "QUICK SYNC, ZERO MEETINGS! Raise the enamel mug! (+5% speed)"),
-            new BilingualLine("СИНХРОНИЗАЦИЯ! Погнали закрывать спринт! (+5% скорости)", "SYNCHRONIZE! Let's crush this sprint! (+5% speed)"),
-            new BilingualLine("ЗА ЧИСТЫЙ ГИТ И ПОЛНУЮ КАССУ! (+5% скорости)", "TO CLEAN GIT AND A FULL REGISTER! (+5% speed)"),
-            new BilingualLine("КРУЖКА ТИМЛИДА ВВЕРХ! Вайб-кодеры не пройдут! (+5% скорости)", "TEAM LEAD MUG HIGH! Vibe coders shall not pass! (+5% speed)"),
-            new BilingualLine("СИНХРОНИЗАЦИЯ! За ноль багов и три семёрки! (+5% скорости)", "SYNCHRONIZE! To zero bugs and triple sevens! (+5% speed)"),
-            new BilingualLine("ЗА СТАРУЮ ШКОЛУ! Никаких галлюцинаций в проде! (+5% скорости)", "FOR OLD SCHOOL! No hallucinations in prod! (+5% speed)"),
-            new BilingualLine("КОФЕ ОСТЫВАЕТ, ДЕДЛАЙН ГОРИТ — СИНХРОНИЗАЦИЯ! (+5% скорости)", "COFFEE'S COOLING, DEADLINE'S BURNING — SYNCHRONIZE! (+5% speed)"),
-            new BilingualLine("ЭМАЛИРОВАННАЯ МОЩЬ! Тащим этаж на морали! (+5% скорости)", "ENAMEL MUG POWER! Carrying this floor on pure morale! (+5% speed)")
-        };
 
         private readonly Dictionary<PingTargetCategory, int> _categoryCursors = new Dictionary<PingTargetCategory, int>();
         private int _toastCursor;
@@ -229,6 +124,8 @@ namespace HowToVibeCoder.Soul
         {
             RemoveSpeedBuff();
             _pingMarkerTimer = 0f;
+            _toastPartner = null;
+            _lastRadioLine = null;
             if (_pingMarkerRoot != null) _pingMarkerRoot.SetActive(false);
             ClearMug();
         }
@@ -261,14 +158,19 @@ namespace HowToVibeCoder.Soul
 
             var gsm = GameStateManager.Instance;
             var player = PlayerFPSController.Instance;
-            if (gsm == null || player == null || gsm.CurrentScreen != GameScreen.Playing) return;
+            // Keep maintaining existing effects during an interruption.
+            // New gestures wait for control to return to the player. E gets
+            // first claim on the shared pin in a simultaneous hire request.
+            if (!gsm || !player || !player.isActiveAndEnabled || gsm.CurrentScreen != GameScreen.Playing ||
+                gsm.ScreenChangedFrame == Time.frameCount || Floor2.VibeCodePromptSystem.IsModalOpen ||
+                Floor2.VibeCodePromptSystem.ClosedFrame == Time.frameCount || GameInput.GetKeyDown(KeyCode.E)) return;
 
             if (GameInput.GetKeyDown(KeyCode.T) && _pingCooldownTimer <= 0f)
             {
                 ExecutePagerPing(player, gsm);
             }
 
-            if (GameInput.GetKeyDown(KeyCode.J))
+            else if (!player.IsDowned && GameInput.GetKeyDown(KeyCode.J))
             {
                 TryExecuteSyncRitual(player, gsm);
             }
@@ -312,8 +214,9 @@ namespace HowToVibeCoder.Soul
                 category = ClassifyHit(validHit.Value.collider, gsm);
             }
 
-            string phrase = NextPhraseFor(category);
-            gsm.RequestBanner(phrase, 3.6f);
+            _toastPartner = null;
+            if (RadioFree() && !player.IsDowned)
+                Say(gsm, Inspect(validHit?.collider, category, gsm), 3.6f);
             PlacePing(markerPos, category);
         }
 
@@ -323,6 +226,7 @@ namespace HowToVibeCoder.Soul
         {
             if (!isActiveAndEnabled || !_pingMarkerRoot || _pingCooldownTimer > 0f) return false;
             _pingCooldownTimer = PingCooldown;
+            _toastPartner = null;
             PlacePing(point, hr ? PingTargetCategory.Veronika : PingTargetCategory.EmptyOrGeneric);
             return true;
         }
@@ -420,7 +324,7 @@ namespace HowToVibeCoder.Soul
                 list = PingPhrases[PingTargetCategory.EmptyOrGeneric];
             }
             _categoryCursors.TryGetValue(category, out int idx);
-            BilingualLine line = list[idx % list.Length];
+            Line line = list[idx % list.Length];
             _categoryCursors[category] = (idx + 1) % list.Length;
             return line.Text;
         }
@@ -430,10 +334,10 @@ namespace HowToVibeCoder.Soul
             if (_syncCooldownTimer > 0f)
             {
                 // A second tap during the salute must not replace the successful toast.
-                if (_syncCooldownTimer > SyncCooldown - MugSaluteDuration) return;
-                gsm.RequestBanner(LocalizationDB.FormatT(
-                    "Синхронизация [J] перезаряжается ({0:0} с)",
-                    "Synchronize [J] cooling down ({0:0}s)", Mathf.Ceil(_syncCooldownTimer)), 1.6f);
+                if (_syncCooldownTimer > SyncCooldown - MugSaluteDuration || !RadioFree()) return;
+                Say(gsm, string.Format(LocalizationDB.T(
+                    "Следующий тост [J] через {0:0} с", "Next toast [J] in {0:0}s", "{0:0} 秒后可再次按 [J] 举杯"),
+                    Mathf.Ceil(_syncCooldownTimer)), 1.6f);
                 return;
             }
 
@@ -441,10 +345,10 @@ namespace HowToVibeCoder.Soul
             ApplySpeedBuff(player);
             _syncBuffTimer = SyncBuffDuration;
 
-            // Toast banner
-            BilingualLine toast = SyncToastLines[_toastCursor % SyncToastLines.Length];
-            _toastCursor = (_toastCursor + 1) % SyncToastLines.Length;
-            gsm.RequestBanner(toast.Text, 3.2f);
+            // The gesture still works while Veronika is talking. Do not
+            // replace her next line with a toast or a cooldown notification.
+            if (RadioFree()) Say(gsm, Toast(gsm), 3.2f);
+            _toastPartner = null;
 
             // Audio + Drone reaction + Co-op gesture
             if (AudioListener.volume > 0f && !AudioListener.pause)
