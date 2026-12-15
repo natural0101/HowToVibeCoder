@@ -7,10 +7,8 @@ using HowToVibeCoder.Core;
 namespace HowToVibeCoder.UI
 {
     /// <summary>
-    /// Hand-crafted 2026 indie cardstock onboarding messenger -> Live 3D Cold Open (B->A format).
-    /// Overlaid directly on top of the live 3D Floor 1 lobby using the exact indie cardstock
-    /// sprite language (indie_panel_cream, indie_section_kraft, indie_btn_*, indie_keycap, indie_tape),
-    /// dissolving smoothly into gameplay. Zero flat grey boxes, zero AI-slop raster panels.
+    /// A page of the first shift: one illustration per message, on the optional hall board.
+    /// The text remains live and the whole spread shares one skip, fade and replay state.
     /// </summary>
     public sealed class IntroOnboardingMessenger
     {
@@ -57,35 +55,45 @@ namespace HowToVibeCoder.UI
                 fromHero: true, isSystemBadge: false,
                 "Ты", "You", "你",
                 "09:00",
-                "Я и сам не вчерашний. На этом месте мы платы паяли. Завода нет, а доля моя осталась.",
-                "I’m no spring chicken either. We soldered boards right here. Factory’s gone, but I still own my share.",
-                "我也不年轻了。当年我们就在这里焊电路板。工厂没了，我的股份还在。",
+                "Здесь мы платы паяли. Гляжу, одна до небес выросла. Завода нет, а доля моя осталась.",
+                "We soldered boards right here. Looks like one grew into a skyscraper. Factory’s gone. My share isn’t.",
+                "当年我们就在这儿焊电路板。瞧，有一块都长成摩天楼了。厂没了，我的股份可还在。",
                 4.0f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
                 HrRu, HrEn, HrZh,
                 "09:01",
-                "Основатель ночью улетел. Бухгалтерия ищет его с утра. И деньги тоже.",
+                "Основатель ночью улетел. Бухгалтерия с утра ищет его. И деньги.",
                 "The founder flew out last night. Accounting’s been looking for him all morning. And for the money.",
-                "创始人昨晚飞走了。财务部找了他一早上，也在找那笔钱。",
+                "创始人昨晚飞走了。财务部找了他一早上。还在找钱。",
                 4.6f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
                 HrRu, HrEn, HrZh,
                 "09:01",
-                "Если хотите всё-таки поговорить с директором, зайдите ко мне в отдел кадров. Объясню на месте.",
-                "If you still want to speak to the director, stop by HR. I’ll explain in person.",
-                "如果您还是想见总监，就来人事部找我吧。当面说。",
+                "К директору? Зайдите ко мне в отдел кадров. Судя по картам, с вами будет важная персона.",
+                "Want to see the director? Come by HR. The cards say you’re bringing a VIP.",
+                "想见总监？先来人事部找我吧。牌上说，您还会带一位贵客来。",
                 4.2f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: true,
                 "СИСТЕМА ДОСТУПА", "ACCESS SYSTEM", "门禁系统",
                 "09:02",
-                "ПРОПУСК ВЫДАН — ЭТАЖ 1 «ЭНТРОПИК» — СМЕНА НАЧАТА",
-                "BADGE ISSUED — FLOOR 1 'ENTROPIC' — SHIFT STARTED",
-                "门禁卡已发放 — 第1层“熵能大厦” — 开始行动",
+                "Первый этаж. Доступ разрешён. Жабыч, проходите.",
+                "Floor 1. Access granted. Right this way, Mr. Frog.",
+                "一楼，验证通过。蛙先生，您请进。",
                 2.2f),
         };
+
+        private static readonly string[] Prints =
+        {
+            "shift_pass", "shift_board", "shift_jet", "shift_hr", "shift_access"
+        };
+        private const float PrintWidth = 672f;
+        private const float PrintHeight = 832f;
+        private const float Gutter = 24f;
+        private RectTransform _printFrame;
+        private RawImage _illustration;
 
         private const float ReceiptDelay = 0.65f;
         private const float ExitDuration = 0.45f;
@@ -146,6 +154,22 @@ namespace HowToVibeCoder.UI
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             _cardRect = card.GetComponent<RectTransform>();
             _cardGroup = card.AddComponent<CanvasGroup>();
+
+            // The print is a sibling of the feed, never a child of its scrolling mask.
+            // Anchoring outside the unmasked sheet keeps both papers on one CanvasGroup.
+            var outerEdge = new Vector2(0f, .5f);
+            var frame = CreateIndieSliced(card.transform, "ShiftPrint", "indie_panel_cream.png",
+                new Vector4(30, 42, 38, 30), Vector2.left * Gutter, new Vector2(PrintWidth, PrintHeight),
+                outerEdge, outerEdge, new Vector2(1f, .5f));
+            frame.GetComponent<Image>().raycastTarget = false;
+            _printFrame = frame.GetComponent<RectTransform>();
+            _illustration = new GameObject("ShiftIllustration").AddComponent<RawImage>();
+            _illustration.transform.SetParent(frame.transform, false);
+            _illustration.raycastTarget = false;
+            SetRect(_illustration.rectTransform, Vector2.zero, Vector2.one,
+                new Vector2(20f, 30f), new Vector2(-28f, -22f));
+            AddIndieTapeStrip(frame.transform, "PrintTape", new Vector2(0f, -6f), new Vector2(.5f, 1f), -4f, 180f);
+            frame.SetActive(false);
 
             // Diagonal masking tape strips on top corners
             AddIndieTapeStrip(card.transform, "IntroTapeTL", new Vector2(36f, -12f), new Vector2(0f, 1f), 28f, 144f);
@@ -273,8 +297,9 @@ namespace HowToVibeCoder.UI
             if (_cardRect == null || !(_cardRect.parent is RectTransform viewport)) return;
             Vector2 available = viewport.rect.size;
             if (available.x <= 0f || available.y <= 0f) return;
-            // Preserve the five-row layout and space for the corner tape even on ultrawide canvases.
-            Vector2 size = new Vector2(_cardRect.rect.width + 80f, Mathf.Max(820f, _cardRect.rect.height) + 64f);
+            float span = PrintSpan;
+            Vector2 size = new Vector2(_cardRect.rect.width + span + 80f,
+                Mathf.Max(span > 0f ? PrintHeight : 820f, _cardRect.rect.height) + 80f);
             float scale = Mathf.Min(1f, Mathf.Min(available.x / size.x, available.y / size.y));
             if (!Mathf.Approximately(_cardRect.localScale.x, scale))
             {
@@ -283,9 +308,18 @@ namespace HowToVibeCoder.UI
             }
         }
 
-        // Keep the header and earlier lines still. Only the paper below them unfolds.
+        // Unfold the chat downward while keeping the print still, even on a one-line reply.
+        private float PrintSpan => _printFrame && _printFrame.gameObject.activeSelf ? PrintWidth + Gutter : 0f;
+        private float TopOffset => Mathf.Max(0f, (PrintSpan > 0f ? 410f : 370f) - _cardRect.rect.height * .5f);
         private Vector2 SheetPosition => CardAtRest +
-            Vector2.up * (Mathf.Max(0f, 370f - _cardRect.rect.height * 0.5f) * _cardRect.localScale.y);
+            new Vector2(PrintSpan * .5f, TopOffset) * _cardRect.localScale.y;
+
+        private void TurnPage(int index)
+        {
+            var art = index < Prints.Length ? Resources.Load<Texture2D>("ShiftComic/" + Prints[index]) : null;
+            _illustration.texture = art;
+            _printFrame.gameObject.SetActive(art != null);
+        }
 
         private void FitConversation()
         {
@@ -297,6 +331,7 @@ namespace HowToVibeCoder.UI
             float height = Mathf.Max(404f, 226f + Mathf.Ceil(LayoutUtility.GetPreferredHeight(feed)) + spare);
             if (_shownCount > 1 || _typingRow) height = Mathf.Max(height, _cardRect.rect.height);
             _cardRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            _printFrame.anchoredPosition = new Vector2(-Gutter, -TopOffset);
             FitCardToCanvas();
             _cardRect.anchoredPosition = SheetPosition;
         }
@@ -369,6 +404,7 @@ namespace HowToVibeCoder.UI
             if (_shownCount >= Beats.Length || _messagesContainer == null) return;
             ClearTypingPreview();
             MarkReplyRead(); // A manual advance can land before the usual receipt delay.
+            TurnPage(_shownCount);
             var beat = Beats[_shownCount];
             _shownCount++;
             _beatAge = 0f;
@@ -401,7 +437,7 @@ namespace HowToVibeCoder.UI
             _headerSub.color = open ? ShellTheme.Online : ShellTheme.Muted;
             _headerSub.text = open
                 ? LocalizationDB.T("Вероника, HR — в сети", "Veronika, HR — online", "维罗妮卡（人力资源）在线")
-                : LocalizationDB.T("Чат завершён. Вход в холл…", "Chat ended. Entering the lobby…", "聊天已结束，正在进入大厅…");
+                : LocalizationDB.T("Конец переписки", "End of conversation", "聊天记录结束");
         }
 
         private void MarkReplyRead()
@@ -431,7 +467,7 @@ namespace HowToVibeCoder.UI
             var bubble = CreateBubble(next, "TypingRow", true);
             _typingRow = bubble.transform.parent.gameObject;
             string action = next.IsSystemBadge
-                ? LocalizationDB.T("Оформляется пропуск…", "Issuing badge…", "正在办理门禁卡…")
+                ? LocalizationDB.T("Проверяем пропуск…", "Checking badge…", "正在核验门禁卡…")
                 : next.FromHero
                     ? LocalizationDB.T("Ты набираешь ответ…", "You’re typing…", "你正在输入…")
                     : LocalizationDB.T("Вероника печатает…", "Veronika is typing…", "维罗妮卡正在输入…");

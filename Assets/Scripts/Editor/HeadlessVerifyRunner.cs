@@ -477,8 +477,8 @@ namespace HowToVibeCoder.Editor
             CheckScreen(GameScreen.Contracts,"contracts_corkboard","contract_note_card");
             CheckScreen(GameScreen.EscapeDossier,"archive_desk_bg","archive_folder_sheet");
             CheckScreen(GameScreen.SolderingMinigame,"elevator_box_bg","soldering_iron_sprite");
-            CheckScreen(GameScreen.Eyecatch,"session_01_card");
-            CheckScreen(GameScreen.IntroComic);
+            CheckScreen(GameScreen.Eyecatch,"shift_cover");
+            CheckScreen(GameScreen.IntroComic,"shift_pass");
             // The chat opens on its first message; it no longer narrates legacy comic panels.
             foreach (var row in canvas.GetComponentsInChildren<Transform>())
                 if (row.name == "MsgRow_1")

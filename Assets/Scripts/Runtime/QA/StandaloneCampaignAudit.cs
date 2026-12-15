@@ -241,9 +241,9 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
 
-            if (_onlyClerk)
+            if (_onlyShiftComic || _onlyClerk)
             {
-                yield return RunClerkReplay();
+                yield return _onlyShiftComic ? RunShiftComicReplay() : RunClerkReplay();
                 if (!_finished) Finish();
                 yield break;
             }
@@ -1598,6 +1598,7 @@ namespace HowToVibeCoder.QA
                 {
                     LocalizationDB.SetLanguage(locale.lang);
                     yield return WaitSeconds(.35f);
+                    CheckComicFrame("EndingPosterArt", escape ? "shift_escape" : "shift_win");
                     EntryCheck(TextAt("PosterCaptionSub") == LocalizationDB.Tr(outcome) &&
                         TextAt("VictorySub") == LocalizationDB.Tr(decision) + "  +$" + paid, id + " wrong receipt");
                     yield return CaptureFrame("f1_receipt_" + id + locale.suffix + ".png", GameScreen.Victory,
@@ -3280,7 +3281,7 @@ namespace HowToVibeCoder.QA
             string retry = Path.Combine(_folder, "retry_" + fileName);
             int w = Screen.width;
             int h = Screen.height;
-            if ((w != 1920 || h != 1080) && !((_onlyNonCombatPages || _onlyEntry || _onlyAct || _onlyClerk) && w == 1280 && h == 720))
+            if ((w != 1920 || h != 1080) && !((_onlyNonCombatPages || _onlyEntry || _onlyAct || _onlyClerk || _onlyShiftComic) && w == 1280 && h == 720))
             { Fail("Unexpected audit capture resolution: " + w + "x" + h); yield break; }
             if (File.Exists(final) || File.Exists(first) || File.Exists(retry)) { Fail("Screenshot already exists: " + fileName); yield break; }
 
@@ -3420,7 +3421,7 @@ namespace HowToVibeCoder.QA
             string loggedError = _log.FirstError;
             if (loggedError != null && !_report.errors.Contains(loggedError)) _report.errors.Add(loggedError);
             bool pass = _report.errors.Count == 0;
-            string suite = _onlyClerk ? "CLERK_AUDIT" : _onlyAct ? "F1_ACT_AUDIT" : _onlyEntry ? "F1_ENTRY_AUDIT" :
+            string suite = _onlyShiftComic ? "SHIFT_COMIC_AUDIT" : _onlyClerk ? "CLERK_AUDIT" : _onlyAct ? "F1_ACT_AUDIT" : _onlyEntry ? "F1_ENTRY_AUDIT" :
                 _onlyNonCombatPages ? "NON_COMBAT_UI_AUDIT" : "CAMPAIGN_AUDIT";
             _report.status = suite + (pass ? "_PASS" : "_FAIL");
             var state = GameStateManager.Instance;

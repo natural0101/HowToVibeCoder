@@ -21,7 +21,7 @@ namespace HowToVibeCoder.UI
     /// <summary>
     /// Anti-slop Unity 6 uGUI Canvas builder & controller for ALL Floor 1 screens:
     /// - 5-Button Main Menu
-    /// - Full-Bleed 1998 Noir Eyecatch (session_01_card.png + spinning cassette reel, zero progress bars)
+    /// - First-shift cover and cassette reel
     /// - 8-Panel Voiced Intro Comic (RU/EN)
     /// - Ultra-Clean Minimalist Single-Row Bottom-Left HUD (crisp procedural vector Heart/Bolt/Espresso icons + physical keycaps, zero missing glyphs, zero box clutter)
     /// - Borderless Dark Souls / Sekiro Boss Bar (serif/display title + 10px arterial crimson bar + subtle hairline gold border + ghost drain + 2 phase ticks + 4px cyan shield ONLY when shield > 0)
@@ -538,6 +538,7 @@ namespace HowToVibeCoder.UI
             else if (screen == GameScreen.Eyecatch)
             {
                 _eyecatchTimer = 0f;
+                if (_eyecatchImage) _eyecatchImage.rectTransform.localScale = Vector3.one;
                 StudioAudioSystem.Instance?.PlayMusic(MusicTrack.MainMenu);
             }
             else if (screen == GameScreen.IntroComic)
@@ -1330,7 +1331,7 @@ namespace HowToVibeCoder.UI
         }
 
         // ============================================================
-        // 2. FULL-BLEED 1998 NOIR EYECATCH (NO PROGRESS BAR!)
+        // 2. FIRST-SHIFT COVER
         // ============================================================
         private void BuildEyecatchScreen()
         {
@@ -1341,8 +1342,15 @@ namespace HowToVibeCoder.UI
             artGo.transform.SetParent(root.transform, false);
             _eyecatchImage = artGo.AddComponent<RawImage>();
             StretchFull(_eyecatchImage.rectTransform);
-            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "session_01_card.png");
-            if (tex != null) _eyecatchImage.texture = tex;
+            var tex = Resources.Load<Texture2D>("ShiftComic/shift_cover")
+                   ?? RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "session_01_card.png");
+            if (tex != null)
+            {
+                _eyecatchImage.texture = tex;
+                var cover = artGo.AddComponent<AspectRatioFitter>();
+                cover.aspectRatio = tex.width / (float)tex.height;
+                cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            }
             else _eyecatchImage.color = new Color32(22, 16, 18, 255);
 
             // Asymmetric editorial lower-left typography
@@ -5240,7 +5248,7 @@ namespace HowToVibeCoder.UI
                 "Для внутреннего пользования", "Копию наверх не посылать.",
                 "ЗАПИСЬ ВЕРОНИКИ", "Пока Босс был в отъезде, карты для собеседований раскладывала я. Типы MBTI вписаны моей рукой. Приказ о найме лежит в запечатанной папке под бархатом. За каждую освобождённую ставку наверху бухгалтерия начисляет мне премию.");
             BuildDossierPage(folder.transform, 3, "Картотека", "Джаба-жаба",
-                "ИЗ ЛИЧНОГО ДЕЛА", "Справка цеха: материализовавшиеся баги из перегретых стоек, сбегающие через вентиляцию серверной.",
+                "ИЗ ЛИЧНОГО ДЕЛА", "Отладчик Jabba-98. Сборка: Петрович. В цехе прозвали багом, когда первым сбежал с перегретой стойки.",
                 "ТАКТИКА ОТЛОВА", "Лови на E. Для краш-жабычей и золотых нужен сачок. Сдавай в Баг-трекер по $1 за штуку.");
             BuildDossierPage(folder.transform, 4, "Словарь цеха", "Техдолг (Шкала TD)",
                 "НА ЯЗЫКЕ ЦЕХА", "Косяки цеха в общаке",
@@ -6757,7 +6765,6 @@ namespace HowToVibeCoder.UI
             _victoryPosterAspect = posterGo.AddComponent<AspectRatioFitter>();
             _victoryPosterAspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             _victoryPosterAspect.aspectRatio = 16f / 9f;
-            LoadVictoryPosterTexture();
 
             // Subtle warm masking tape corners holding the poster print
             AddIndieTapeStrip(posterFrame.transform, "PosterTapeTL", new Vector2(18f, -6f), new Vector2(0f, 1f), 28f, 92f);
@@ -6977,10 +6984,12 @@ namespace HowToVibeCoder.UI
             }
         }
 
-        private void LoadVictoryPosterTexture()
+        private void LoadVictoryPosterTexture(bool escaped)
         {
             if (_victoryPosterImage == null) return;
-            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "ending_floor1_poster.png")
+            // This picture is the encounter, not the later choice of what to do with the AI.
+            var tex = Resources.Load<Texture2D>(escaped ? "ShiftComic/shift_escape" : "ShiftComic/shift_win")
+                   ?? RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "ending_floor1_poster.png")
                    ?? RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "session_01_card.png");
             if (tex != null)
             {
@@ -6993,6 +7002,7 @@ namespace HowToVibeCoder.UI
             }
             else
             {
+                _victoryPosterImage.texture = null;
                 _victoryPosterImage.color = new Color32(28, 22, 20, 255);
             }
         }
@@ -7027,10 +7037,9 @@ namespace HowToVibeCoder.UI
 
         private void RefreshVictoryScreen()
         {
-            LoadVictoryPosterTexture();
-
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
+            if (gsm.CurrentFloor == 1) LoadVictoryPosterTexture(gsm.BossEscapedPursuit);
 
             float sec = Mathf.Max(0f, gsm.ShiftTimer);
             int mins = Mathf.FloorToInt(sec / 60f);
