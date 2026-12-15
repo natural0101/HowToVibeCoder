@@ -565,7 +565,7 @@ namespace HowToVibeCoder.Coop
             _statusText = steamRequested
                 ? new CoopStatusMessage("Создаём комнату Steam для друзей…", "Creating a Steam room for friends…", "正在创建 Steam 好友房间…")
                 : new CoopStatusMessage("Комната в локальной сети открыта. Порт {0}.", "LAN room is open. Port {0}.", "局域网房间已开启，端口 {0}。", GameplayPort);
-            GameStateManager.Instance?.RequestBanner(StatusText, 3.0f);
+            PresentRoomStatus(3.0f, entering: true);
         }
 
         public void OpenSteamInvite()
@@ -579,7 +579,7 @@ namespace HowToVibeCoder.Coop
             }
 
             _statusText = new CoopStatusMessage("Steam не подключён. Пригласи друзей по IP.", "Steam is offline. Invite friends by IP address.", "Steam 未连接，请通过 IP 地址邀请好友。");
-            GameStateManager.Instance?.RequestBanner(StatusText, 3.2f);
+            PresentRoomStatus(3.2f);
         }
 
         public void StartHost()
@@ -661,7 +661,7 @@ namespace HowToVibeCoder.Coop
                 _joinDeadline = Time.unscaledTime + PeerTimeout;
                 SendHelloPacket();
                 _statusText = new CoopStatusMessage("Подключаемся к {0}…", "Connecting to {0}…", "正在连接到 {0}…", ip);
-                GameStateManager.Instance?.RequestBanner(StatusText, 3.0f);
+                PresentRoomStatus(3.0f, entering: true);
             }
             catch (Exception)
             {
@@ -1202,7 +1202,18 @@ namespace HowToVibeCoder.Coop
         private void AnnounceStatus(CoopStatusMessage reason)
         {
             _statusText = reason;
-            GameStateManager.Instance?.RequestBanner(StatusText, 3.2f);
+            PresentRoomStatus(3.2f);
+        }
+
+        // A room has its own live status line. Writing to the hidden HUD
+        // here would clear a paused conversation and play it on the next shift.
+        private void PresentRoomStatus(float duration, bool entering = false)
+        {
+            var game = GameStateManager.Instance;
+            if (!game || game.CurrentScreen == GameScreen.CoopLobby) return;
+            // Host and Join are dispatched before SetScreen(CoopLobby).
+            if (entering && (game.CurrentScreen is GameScreen.Settings or GameScreen.MainMenu)) return;
+            game.RequestBanner(StatusText, duration);
         }
 
         private void SendRoomFull(IPEndPoint endpoint, int playerId)
