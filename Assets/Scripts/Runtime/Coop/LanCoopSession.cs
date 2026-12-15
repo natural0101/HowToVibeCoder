@@ -617,20 +617,37 @@ namespace HowToVibeCoder.Coop
             }
         }
 
-        public void JoinHost(string ipAddress)
+        internal bool AwaitingLanHost => Role == CoopRole.Offline && _hostEndpoint != null;
+        internal string LanHostAddress => _hostEndpoint?.Address.ToString();
+
+        internal void CancelPendingLanJoin()
         {
-            if (!IPAddress.TryParse(string.IsNullOrWhiteSpace(ipAddress) ? "127.0.0.1" : ipAddress.Trim(), out var ip) ||
+            // A reply processed before Back is an established room. Otherwise
+            // use the normal timeout path to retire the inbox and stop retries.
+            if (AwaitingLanHost)
+                EndLanJoin(new CoopStatusMessage("Подключение отменено.", "Connection cancelled.", "已取消连接。"));
+        }
+
+        internal bool CheckJoinAddress(string ipAddress, out IPAddress ip)
+        {
+            if (!IPAddress.TryParse(string.IsNullOrWhiteSpace(ipAddress) ? "127.0.0.1" : ipAddress.Trim(), out ip) ||
                 ip.AddressFamily != AddressFamily.InterNetwork || ip.Equals(IPAddress.Any) || ip.Equals(IPAddress.Broadcast))
             {
                 _statusText = new CoopStatusMessage("Неверный IP-адрес. Проверь IPv4-адрес ведущего.", "Invalid IP address. Check the host's IPv4 address.", "IP 地址无效，请检查房主的 IPv4 地址。");
-                return;
+                return false;
             }
             if (GameProfile.ReviewRequested && !IPAddress.IsLoopback(ip))
             {
                 _statusText = new CoopStatusMessage("В режиме проверки доступен только этот ПК.",
                     "Review sessions only connect to this PC.", "测试模式仅可连接本机。");
-                return;
+                return false;
             }
+            return true;
+        }
+
+        public void JoinHost(string ipAddress)
+        {
+            if (!CheckJoinAddress(ipAddress, out var ip)) return;
             if (_hostEndpoint != null && _hostEndpoint.Address.Equals(ip)) return;
             ShutdownSession();
             EnsureSteamSubscriptions();

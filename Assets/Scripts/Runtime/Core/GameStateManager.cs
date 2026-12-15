@@ -838,10 +838,19 @@ namespace HowToVibeCoder.Core
             yield return null;
             bool? newShift = _newShiftAfterReload;
             _newShiftAfterReload = null;
+            var lobby = _lobbyAfterReload;
+            _lobbyAfterReload = default;
+            bool loading = GameSaveSystem.IsLoadPending;
             if (GameSaveSystem.ApplyPendingLoad()) yield break;
             if (newShift.HasValue)
             {
                 BeginFreshShift(newShift.Value);
+                yield break;
+            }
+            if (lobby.open && !loading && !HasStartedShift && CurrentScreen == GameScreen.MainMenu &&
+                CurrentFloor == 1 && gameObject.scene.name == GameSaveSystem.SceneForFloor(1))
+            {
+                EnterLobby(lobby.joinIp);
                 yield break;
             }
             SetScreen(CurrentScreen, true);
@@ -1384,6 +1393,48 @@ namespace HowToVibeCoder.Core
         }
 
         private static bool? _newShiftAfterReload;
+        private static (bool open, string joinIp) _lobbyAfterReload;
+
+        // Going to the title screen from Pause does not save the world. Merely
+        // inspecting a room, or failing to connect, must not discard that shift.
+        internal bool CanResumeLobby => HasStartedShift &&
+            !(CurrentFloor == 4 && CampaignProgress.Active?.FloorFinished == true);
+        internal bool LobbyReturnsToPause => _inPauseMenu && CanResumeLobby;
+        internal GameScreen LobbyResumeTarget => CurrentFloor == 1 &&
+            (IsFloor2Unlocked || BossDefeated || BossEscapedPursuit) ? GameScreen.Victory : GameScreen.Playing;
+
+        internal void OpenLobby(string joinIp = null)
+        {
+            if (CurrentScreen is not (GameScreen.Settings or GameScreen.MainMenu) ||
+                GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive ||
+                _newShiftAfterReload.HasValue || _lobbyAfterReload.open) return;
+            var room = LanCoopSession.Instance;
+            if (!room || (joinIp != null && !room.CheckJoinAddress(joinIp, out _))) return;
+
+            // The main menu may still be showing the previous floor. Starting a shift
+            // there would destroy a just-created room, or resume a completed report.
+            // Prepare a clean lobby first. A paused shift keeps its current room.
+            if (!CanResumeLobby && (HasStartedShift || CurrentFloor != 1 ||
+                GameSaveSystem.DetachedGuest || GameSaveSystem.BorrowedHost))
+            {
+                string scene = GameSaveSystem.SceneForFloor(1);
+                if (!Application.CanStreamedLevelBeLoaded(scene)) return;
+                _lobbyAfterReload = (true, joinIp);
+                try { UnityEngine.SceneManagement.SceneManager.LoadScene(scene); }
+                catch { _lobbyAfterReload = default; throw; }
+                return;
+            }
+            EnterLobby(joinIp);
+        }
+
+        private void EnterLobby(string joinIp)
+        {
+            var room = LanCoopSession.Instance;
+            if (!room) { SetScreen(GameScreen.MainMenu, true); return; }
+            if (joinIp != null) room.JoinHost(joinIp);
+            else if (room.Role != CoopRole.Guest && !room.AwaitingLanHost) room.StartCoopHost(true);
+            SetScreen(GameScreen.CoopLobby);
+        }
 
         public void StartNewShift(bool skipIntroComic = false)
         {

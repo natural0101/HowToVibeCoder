@@ -267,7 +267,8 @@ namespace HowToVibeCoder.UI
         private Transform _lobbyLanListRoot;
         private Text _lobbyLanEmptyText;
         private Image _lobbyStartBtnBg;
-        private Text _lobbyStartBtnLabel;
+        private Text _lobbyStartBtnLabel, _lobbyBackBtnLabel;
+        private Button _lobbyStart;
         private float _lobbyRefreshTimer;
         private int _lobbyLastDiscoveredHash = -1;
 
@@ -532,6 +533,8 @@ namespace HowToVibeCoder.UI
             else if (screen == GameScreen.CoopLobby)
             {
                 ShowShiftModeModal(false);
+                var address = LanCoopSession.Instance?.LanHostAddress;
+                if (_lobbyIpInput && !string.IsNullOrEmpty(address)) _lobbyIpInput.SetTextWithoutNotify(address);
                 LanCoopSession.Instance?.StartLanDiscoveryScan();
                 _lobbyLastDiscoveredHash = -1;
                 _lobbyRefreshTimer = 0f;
@@ -1240,8 +1243,7 @@ namespace HowToVibeCoder.UI
                 {
                     StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 1.08f);
                     ShowShiftModeModal(false);
-                    LanCoopSession.Instance?.StartCoopHost(true);
-                    GameStateManager.Instance?.SetScreen(GameScreen.CoopLobby);
+                    GameStateManager.Instance?.OpenLobby();
                 },
                 iconFile: "indie_icon_coop.png", fontSize: 20, tiltDeg: 0.7f, align: TextAnchor.MiddleCenter);
 
@@ -6278,8 +6280,7 @@ namespace HowToVibeCoder.UI
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
                 new Vector2(24f, -100f), new Vector2(834f, 70f), () =>
                 {
-                    LanCoopSession.Instance?.StartCoopHost(true);
-                    GameStateManager.Instance?.SetScreen(GameScreen.CoopLobby);
+                    GameStateManager.Instance?.OpenLobby();
                 },
                 iconFile: "indie_icon_coop.png", fontSize: 22, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
@@ -6310,7 +6311,7 @@ namespace HowToVibeCoder.UI
                 new Vector2(532f, -56f), new Vector2(326f, 68f), () =>
                 {
                     string ip = _coopIpInput != null && !string.IsNullOrWhiteSpace(_coopIpInput.text) ? _coopIpInput.text : "127.0.0.1";
-                    LanCoopSession.Instance?.JoinHost(ip);
+                    GameStateManager.Instance?.OpenLobby(ip);
                     RefreshCoopSettingsStatus();
                 },
                 iconFile: null, fontSize: 21, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
@@ -6542,11 +6543,13 @@ namespace HowToVibeCoder.UI
                 }, fontSize: 17, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
             // ---- BOTTOM FOOTER: BACK + CO-OP CONTROLS HINT + BIG START SHIFT CTA ----
-            CreateIndieStickerButton(card.transform, "Btn_LobbyBack",
+            var backBtn = CreateIndieStickerButton(card.transform, "Btn_LobbyBack",
                 LocalizationDB.T("НАЗАД В МЕНЮ", "BACK TO MENU", "返回主菜单"),
                 "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
                 new Vector2(40f, 116f), new Vector2(248f, 72f), CloseCoopLobbyToMenu,
                 iconFile: "indie_icon_exit.png", fontSize: 19, tiltDeg: 0.5f, align: TextAnchor.MiddleCenter, anchor: Vector2.zero);
+
+            _lobbyBackBtnLabel = backBtn.transform.Find("Label")?.GetComponent<Text>();
 
             var controlsHint = CreateIndieText(card.transform, "LobbyControlsHint",
                 LocalizationDB.T(
@@ -6560,22 +6563,9 @@ namespace HowToVibeCoder.UI
             var startBtn = CreateIndieStickerButton(card.transform, "Btn_LobbyStartShift",
                 LocalizationDB.T("НАЧАТЬ СМЕНУ", "START SHIFT", "开始班次"),
                 "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
-                new Vector2(-380f, 118f), new Vector2(340f, 76f), () =>
-                {
-                    var gsm = GameStateManager.Instance;
-                    if (gsm == null) return;
-                    StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.08f);
-                    var coop = LanCoopSession.Instance;
-                    if (gsm.HasStartedShift)
-                    {
-                        gsm.SetScreen(GameScreen.Playing);
-                    }
-                    else
-                    {
-                        gsm.StartNewShift(coop != null && coop.Role == CoopRole.Guest);
-                    }
-                },
+                new Vector2(-380f, 118f), new Vector2(340f, 76f), StartFromLobby,
                 iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleLeft, anchor: Vector2.right);
+            _lobbyStart = startBtn;
             _lobbyStartBtnBg = startBtn.GetComponent<Image>();
             _lobbyStartBtnLabel = startBtn.transform.Find("Label")?.GetComponent<Text>();
             // Keep the play icon in its own column. A shrink-wrapped shift
@@ -6584,12 +6574,24 @@ namespace HowToVibeCoder.UI
             FitLabelWithinCell(_lobbyStartBtnLabel, 13);
         }
 
+        private void StartFromLobby()
+        {
+            var gsm = GameStateManager.Instance;
+            var coop = LanCoopSession.Instance;
+            if (!gsm || gsm.CurrentScreen != GameScreen.CoopLobby || GameSaveSystem.IsLoadPending ||
+                CampaignLiftTransition.IsActive || (coop && coop.AwaitingLanHost)) return;
+            StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.08f);
+            if (gsm.CanResumeLobby) gsm.SetScreen(gsm.LobbyResumeTarget);
+            else gsm.StartNewShift(coop && coop.Role == CoopRole.Guest);
+        }
+
         private void CloseCoopLobbyToMenu()
         {
             StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.55f, 0.94f);
             var gsm = GameStateManager.Instance;
-            if (gsm == null) return;
-            gsm.SetScreen(gsm.HasStartedShift ? GameScreen.Pause : GameScreen.MainMenu);
+            if (!gsm || gsm.CurrentScreen != GameScreen.CoopLobby) return;
+            LanCoopSession.Instance?.CancelPendingLanJoin();
+            gsm.SetScreen(gsm.LobbyReturnsToPause ? GameScreen.Pause : GameScreen.MainMenu);
         }
 
         private void UpdateCoopLobby()
@@ -6683,12 +6685,19 @@ namespace HowToVibeCoder.UI
                     isGuest ? new Vector4(28, 38, 34, 28) : new Vector4(28, 36, 32, 28));
                 _lobbyStartBtnBg.color = ShellTheme.PaperColor(face, _lobbyStartBtnBg.sprite != null);
             }
-            if (_lobbyStartBtnLabel != null)
-            {
-                _lobbyStartBtnLabel.text = isGuest
-                    ? LocalizationDB.T("ВОЙТИ В СМЕНУ", "JOIN SHIFT", "加入班次")
+            bool resume = GameStateManager.Instance && GameStateManager.Instance.CanResumeLobby;
+            bool waiting = coop && coop.AwaitingLanHost;
+            if (_lobbyStart) _lobbyStart.interactable = !waiting;
+            if (_lobbyBackBtnLabel)
+                _lobbyBackBtnLabel.text = GameStateManager.Instance && GameStateManager.Instance.LobbyReturnsToPause
+                    ? LocalizationDB.T("К ПАУЗЕ", "TO PAUSE", "返回暂停菜单")
+                    : LocalizationDB.T("НАЗАД В МЕНЮ", "BACK TO MENU", "返回主菜单");
+            if (_lobbyStartBtnLabel)
+                _lobbyStartBtnLabel.text = waiting
+                    ? LocalizationDB.T("ПОДКЛЮЧЕНИЕ", "CONNECTING", "连接中")
+                    : resume ? LocalizationDB.T("ПРОДОЛЖИТЬ", "RESUME SHIFT", "继续班次")
+                    : isGuest ? LocalizationDB.T("ВОЙТИ В СМЕНУ", "JOIN SHIFT", "加入班次")
                     : LocalizationDB.T("НАЧАТЬ СМЕНУ", "START SHIFT", "开始班次");
-            }
 
             // Rebuild live discovered LAN rooms if changed
             RebuildLobbyLanRooms(coop, forceLanRebuild);
