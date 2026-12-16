@@ -417,8 +417,8 @@ namespace HowToVibeCoder.Entities
                         : (gsm != null && !gsm.HasElevatorKeycard
                             ? LocalizationDB.T("[E] Щиток Северного лифта (нужен Пропуск СБ)", "[E] North Elevator Panel (need Security Keycard)")
                             : Narrative.TicketSeventeen.Pending(gsm)
-                                ? LocalizationDB.T("[E] Перепаять щиток. Заявка 17 закроется без $250",
-                                    "[E] Solder panel. Ticket 17 will close without $250", "[E] 焊接配电板，17 号工单将关闭，无法领取 $250")
+                                ? LocalizationDB.T("[E] Чинить щиток. $250 за заявку 17 — до починки",
+                                    "[E] Fix the panel. Claim $250 for ticket 17 before repairs finish", "[E] 修配电板。修好前可交 17 号工单领取 $250")
                                 : LocalizationDB.T("[E] Перепаять щиток Северного лифта", "[E] Solder North Elevator Panel"))),
                 StationKind.NorthElevatorCabinEscape => gsm != null && gsm.Verdict != AgentVerdict.Pending
                     ? LocalizationDB.T("[E] Подняться на этаж 2", "[E] Ride to floor 2")

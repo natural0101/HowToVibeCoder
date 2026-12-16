@@ -5561,10 +5561,14 @@ namespace HowToVibeCoder.UI
                     }
                     else if (_solderStatusText != null)
                     {
-                        _solderStatusText.text = LocalizationDB.FormatT(
-                            "Спаяно {0}/4 контактов — припаяй остальные!",
-                            "Soldered {0}/4 pins — solder the rest!",
-                            solderedCount);
+                        _solderStatusText.text = solderedCount == 3 && TicketSeventeen.Pending(gsm)
+                            ? LocalizationDB.T("3/4. За заявку 17 платят $250, пока лифт стоит. [Esc] Отменить ремонт",
+                                "3/4. Ticket 17 pays $250 while the lift is down. [Esc] Cancel repairs",
+                                "3/4。电梯修好前可交 17 号工单领取 $250。[Esc] 取消维修")
+                            : LocalizationDB.FormatT(
+                                "Спаяно {0}/4 контактов — припаяй остальные!",
+                                "Soldered {0}/4 pins — solder the rest!",
+                                solderedCount);
                     }
                 }
             }
@@ -7587,6 +7591,9 @@ namespace HowToVibeCoder.UI
                 {
                     var next = !gsm.MetVeronika
                         ? LocalizationDB.T("Вернёшься ко входу.", "You’ll return to the entrance.", "将返回入口。")
+                        // Recovery starts at HR, not at the position where the player fell.
+                        : TicketSeventeen.Pending(gsm) && !TicketSeventeen.Paused(gsm)
+                        ? TicketSeventeen.Goal(TicketSeventeen.Step(gsm), gate: true)
                         : gsm.NorthUnlocked && !gsm.ElevatorRepaired
                         ? LocalizationDB.T("От стойки HR вернись к северному лифту. Щиток нужно перепаять.",
                             "Return from HR to the north lift. The panel needs soldering.", "从人事部返回北侧电梯，重新焊接控制箱。")

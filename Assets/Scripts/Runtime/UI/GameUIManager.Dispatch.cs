@@ -137,7 +137,7 @@ namespace HowToVibeCoder.UI
             CreateIndieText(stub, "Sub", T("Сверка дубликатов    $250", "Duplicate check    $250", "核对重复工单    $250"),
                 23, ShellTheme.Online, new Vector2(39, -127), new Vector2(485, 51));
             _jobLimit = CreateIndieText(stub, "Deadline",
-                T("До начала ремонта лифта", "Before lift repairs start", "请在维修电梯前完成"), 21, ColStampRed,
+                T("Пока лифт сломан", "While the lift is out of order", "电梯修好前"), 21, ColStampRed,
                 new Vector2(39, -176), new Vector2(485, 42), heavy: false);
             _jobWhere = CreateIndieText(stub, "Next", "", 27, IndieInk, new Vector2(39, -223), new Vector2(485, 231),
                 TextAnchor.UpperLeft, heavy: false);
