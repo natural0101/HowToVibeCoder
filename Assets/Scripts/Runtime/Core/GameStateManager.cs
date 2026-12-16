@@ -1007,7 +1007,7 @@ namespace HowToVibeCoder.Core
                 if (!player) return Arrival.Reception;
                 var feet = player.transform.position;
                 if (feet.y >= -.34f) return Arrival.Reception;
-                if (feet.z > .48f || feet.y > -3.48f) return Arrival.Climb;
+                if (Narrative.FoyerWalk.OnFlights(feet)) return Arrival.Climb;
                 return TriedLobbyLift && !(LobbyCall && LobbyCall.AwaitingFirstResponse)
                     ? Arrival.FindStairs : Arrival.Lobby;
             }
@@ -1901,8 +1901,8 @@ namespace HowToVibeCoder.Core
             switch (ArrivalStage)
             {
                 case Arrival.Lobby:
-                    return LocalizationDB.T("Подойди к лифту и вызови его.",
-                        "Walk up to the lift and call it.", "走到电梯前，按呼叫键。");
+                    return LocalizationDB.T("Подойди к лифту и вызови его [E].",
+                        "Walk up to the lift. Call it [E].", "走到电梯前，按 [E] 呼叫。");
                 case Arrival.FindStairs:
                     return LocalizationDB.T("Вернись к лестнице у входа.",
                         "Take the stairs by the entrance.", "回到入口旁的楼梯。");

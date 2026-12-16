@@ -542,10 +542,20 @@ namespace HowToVibeCoder.UI
             var player = PlayerFPSController.Instance;
             bool ticket = Job.Running(game);
             bool office = WalkEnabled && game.HasStartedShift && _officeStop != GameStateManager.ObjectiveStop.None;
-            if (!ticket && !office || !_objectiveTitleText || !_objectiveTitleText.gameObject.activeInHierarchy ||
-                !player || !player.PlayerCamera || player.transform.position.y < -.34f || JobInputBlocked())
+            bool foyer = WalkEnabled && game.HasStartedShift && player && FoyerWalk.Inside(player.transform.position) &&
+                (game.ArrivalStage != GameStateManager.Arrival.Finished || ticket || office);
+            if (!ticket && !office && !foyer || !_objectiveTitleText || !_objectiveTitleText.gameObject.activeInHierarchy ||
+                !player || !player.PlayerCamera || !foyer && player.transform.position.y < -.34f || JobInputBlocked())
             {
                 if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+                return;
+            }
+
+            if (foyer)
+            {
+                if (FoyerWalk.Sight(game, player, _visitorMoved, out var next, out var name))
+                    ShowWaypoint(player, next, name);
+                else if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
                 return;
             }
 
