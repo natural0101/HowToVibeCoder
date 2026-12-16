@@ -48,12 +48,12 @@ namespace HowToVibeCoder.Narrative
                     "彼得罗维奇：面试官是漏洞蛙。\n我只是帮它举着摄像头。");
             }
             if (delivered > 0)
-                return LocalizationDB.T("Петрович: Комиссия тоже. У Алисы.\nУдалёнщик: А, это она квакает.",
-                    "Petrovich: So does the panel. They’re with Alice.\nRemote worker: Oh, so that’s who’s croaking.",
-                    "彼得罗维奇：面试官也是。它在爱丽丝那儿。\n远程员工：原来是面试官在呱呱叫。");
-            return LocalizationDB.T("Петрович: А в офисе чего?\nУдалёнщик: Дома Wi-Fi платный.",
-                "Petrovich: Then why are you in the office?\nRemote worker: Wi-Fi costs money at home.",
-                "彼得罗维奇：那你怎么来办公室了？\n远程员工：家里的 Wi-Fi 要钱。");
+                return LocalizationDB.T("Петрович: Ну как тебе наш жабыч в комиссии?\nУдалёнщик: А я-то думал, микрофон квакает.",
+                    "Petrovich: How did you like the bug-frog on the panel?\nRemote worker: I thought that was my mic croaking.",
+                    "彼得罗维奇：觉得我们那位漏洞蛙面试官怎么样？\n远程员工：我还以为是麦克风在呱呱叫。");
+            return LocalizationDB.T("Петрович: Из офиса на удалёнке?\nУдалёнщик: Дома Wi-Fi платный.",
+                "Petrovich: Working remotely from the office?\nRemote worker: Wi-Fi costs money at home.",
+                "彼得罗维奇：在办公室远程上班？\n远程员工：家里的 Wi-Fi 要钱。");
         }
 
         internal static string Minutes => LocalizationDB.T(
