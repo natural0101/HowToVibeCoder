@@ -563,7 +563,7 @@ namespace HowToVibeCoder.Floor3
             {
                 int credit = ScaleFloor3Payout(350);
                 if (BatchNotes.Local(this)) gsm.PayReport(credit, BatchNotes.Found(index));
-                else gsm.AddCash(credit, LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
+                else gsm.PayReport(credit, LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
             }
             return true;
         }
@@ -894,7 +894,7 @@ namespace HowToVibeCoder.Floor3
         private static void Reward()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm) gsm.AddCash(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored"));
+            if (gsm) gsm.PayReport(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored", "矿场回路已恢复"));
         }
         private static void Banner(string ru, string en, string zh = null)
         {

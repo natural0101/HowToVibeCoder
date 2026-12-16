@@ -518,7 +518,7 @@ namespace HowToVibeCoder.Floor2
                     return CompleteNode(0, payout, reason);
                 }
             }
-            gsm.AddCash(payout, reason);
+            gsm.PayReport(payout, reason);
             if (_surplusAtIntake)
             {
                 _surplusAtIntake = false;

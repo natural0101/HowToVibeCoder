@@ -1491,12 +1491,16 @@ namespace HowToVibeCoder.Core
         // Preserve the two accounting events but show one itemized receipt in the HUD.
         internal void AddCashWithBonus(int amount, string reason, int bonus, string bonusReason)
         {
-            int before = Cash;
+            int credited = ReportCredit(amount);
             ChangeCash(amount, reason, earned: true, announce: false);
+            int bonusCredit = ReportCredit(bonus);
             ChangeCash(bonus, bonusReason, earned: true, announce: false);
-            LastCashGainAmount = Cash - before;
+            LastCashGainAmount = AddClamped(credited, bonusCredit);
             LastCashGainTime = Time.unscaledTime;
-            RequestBanner($"{reason}: +${amount}\n{bonusReason}: +${bonus}", 3.8f);
+            string limit = credited < amount || bonusCredit < bonus
+                ? "\n" + LocalizationDB.T("Касса заполнена", "Wallet full", "钱包已满")
+                : string.Empty;
+            RequestBanner($"{reason}: +${credited}\n{bonusReason}: +${bonusCredit}{limit}", 3.8f);
         }
 
         internal int ReportCredit(int amount) => AddClamped(Cash, amount) - Cash;
