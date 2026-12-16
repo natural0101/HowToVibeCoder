@@ -62,7 +62,7 @@ namespace HowToVibeCoder.Narrative
             if (step is Leg.Idle or Leg.Paid || LobbyDirectory.DispatchMoving(step)) return false;
             bool filing = step is Leg.Sheet or Leg.Unlocked;
             var target = FloorOneShiftNote.Station(filing);
-            if (!target) return false;
+            if (!target || ReferenceEquals(target, _player.CurrentInteractable) && target.CanInteract()) return false;
             var aim = LobbyDirectory.DispatchAim(step);
             if (aim.y <= 0f) return false;
             Map();

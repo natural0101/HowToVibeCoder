@@ -11,6 +11,7 @@ namespace HowToVibeCoder.Narrative
     // The marker is advisory. E is always the player's own ray, never a remote use.
     internal sealed class DeskWalk
     {
+        internal const float LaneHeight = 1.16f;
         private readonly PlayerFPSController _player;
         private readonly OfficeWalk _map;
         private readonly float _radius;
@@ -187,7 +188,7 @@ namespace HowToVibeCoder.Narrative
             if (here.y < -.35f || here.y > .55f) return false;
             if (_hasStrips && _map.ExitStrip(new(here.x, here.z), out var edge))
             {
-                var safe = new Vector3(edge.x, 1.16f, edge.y);
+                var safe = new Vector3(edge.x, LaneHeight, edge.y);
                 if (Clear(here, safe, _sweep))
                 {
                     point = safe;
@@ -221,13 +222,13 @@ namespace HowToVibeCoder.Narrative
             if (!_canWalk) return false;
             if (_map.Next(start, out var bend, out bool last))
             {
-                point = new Vector3(bend.x, 1.16f, bend.y);
+                point = new Vector3(bend.x, LaneHeight, bend.y);
                 if (!last) label = T("ПРОХОД", "AISLE", "过道");
                 if (Clear(here, point, _sweep)) return true;
             }
             if (_map.Rejoin(start, _rejoin, out bend))
             {
-                point = new Vector3(bend.x, 1.16f, bend.y);
+                point = new Vector3(bend.x, LaneHeight, bend.y);
                 label = T("ПРОХОД", "AISLE", "过道");
                 return true;
             }

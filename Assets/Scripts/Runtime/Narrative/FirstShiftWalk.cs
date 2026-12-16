@@ -78,7 +78,7 @@ namespace HowToVibeCoder.Narrative
         {
             seat = default;
             if (!Sight(Stop.Reception, out hr, out _) || !GuideSeat(true, out seat, out _)) return false;
-            if (hr.y != 1.16f || seat.y != 1.16f) return true;
+            if (hr.y != DeskWalk.LaneHeight || seat.y != DeskWalk.LaneHeight) return true;
             // Both choices can start in a common lane but turn at
             // different distances. Keep the nearer real turn, not a midpoint.
             var a = hr - _player.transform.position;

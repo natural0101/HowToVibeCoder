@@ -125,7 +125,9 @@ namespace HowToVibeCoder.UI
                 needle.anchoredPosition = side == 0 ? new Vector2(0, -30) : new Vector2(side * 91, 0);
                 needle.localRotation = Quaternion.Euler(0, 0, side * 90);
                 return side == 0
-                    ? new Vector2((v.x - .5f) * field.width, Mathf.Clamp((v.y - .5f) * field.height + 86, -194, 224))
+                    ? new Vector2((v.x - .5f) * field.width, floor == 1
+                        ? PathSignY(camera, aim, v.y, field.height, true, 86f)
+                        : Mathf.Clamp((v.y - .5f) * field.height + 86, -194, 224))
                     : new Vector2(side * (field.width * .5f - 136), 86);
             }
             var one = Place(a, _needleOne);

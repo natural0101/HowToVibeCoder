@@ -573,7 +573,7 @@ namespace HowToVibeCoder.UI
                     {
                         if ((hr - seat).sqrMagnitude < .04f)
                         {
-                            ShowWaypoint(player, hr, T("ПРОХОД", "AISLE", "过道"));
+                            ShowWaypoint(player, hr, T("ПРОХОД", "AISLE", "过道"), officeRoute: true);
                             return;
                         }
                         ShowReports(player.PlayerCamera, 1, hr, seat);
@@ -587,7 +587,7 @@ namespace HowToVibeCoder.UI
                 bool found = ticket
                     ? _dispatchWalk.Sight(Job.Step(game), out point, out part)
                     : (_firstShiftWalk ??= new FirstShiftWalk(player, _dispatchWalk)).Sight(_officeStop, out point, out part);
-                if (found) ShowWaypoint(player, point, part);
+                if (found) ShowWaypoint(player, point, part, officeRoute: true);
                 else if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
                 return;
             }
@@ -604,7 +604,22 @@ namespace HowToVibeCoder.UI
             ShowWaypoint(player, destination, label);
         }
 
-        private void ShowWaypoint(PlayerFPSController player, Vector3 destination, string label)
+        // A bend is a standing position, not a clickable object. A sign
+        // above that ray can easily label furniture behind it. Project the
+        // tip onto the floor while preserving the original walking bearing.
+        private static float PathSignY(Camera camera, Vector3 target, float viewY, float height,
+            bool officeRoute, float lift)
+        {
+            float centre = (viewY - .5f) * height;
+            if (!officeRoute || target.y != DeskWalk.LaneHeight)
+                return Mathf.Clamp(centre + lift, -199f, 224f);
+            target.y = .035f;
+            Vector3 floor = camera.WorldToViewportPoint(target);
+            float aboveFloor = floor.z <= 0f ? -199f : (floor.y - .5f) * height + 44f;
+            return Mathf.Clamp(Mathf.Min(centre - 76f, aboveFloor), -199f, 224f);
+        }
+
+        private void ShowWaypoint(PlayerFPSController player, Vector3 destination, string label, bool officeRoute = false)
         {
             var here = player.transform.position;
             var camera = player.PlayerCamera;
@@ -614,7 +629,7 @@ namespace HowToVibeCoder.UI
                 : point.x < .08f ? -1 : point.x > .92f ? 1 : 0;
             var marker = (RectTransform)_jobArrow.transform;
             marker.anchoredPosition = side == 0
-                ? new Vector2((point.x - .5f) * field.width, Mathf.Clamp((point.y - .5f) * field.height + 103, -199, 224))
+                ? new Vector2((point.x - .5f) * field.width, PathSignY(camera, destination, point.y, field.height, officeRoute, 103f))
                 : new Vector2(side * (field.width * .5f - 154), 86);
             _jobChevron.anchoredPosition = side == 0 ? new Vector2(0, -32) : new Vector2(side * 108, 0);
             _jobChevron.localRotation = Quaternion.Euler(0, 0, side * 90);
