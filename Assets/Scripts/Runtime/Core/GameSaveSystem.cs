@@ -544,7 +544,7 @@ namespace HowToVibeCoder.Core
             gsm.CurrentFloor = Mathf.Max(1, data.CurrentFloor);
             // The report and wallet must refer to the same shift. A team
             // balance accepted before scene Start supersedes the lift snapshot.
-            if (!receivedWorld || gsm.CurrentFloor is not (1 or 2 or 3)) gsm.Cash = Mathf.Max(0, data.Cash);
+            if (!receivedWorld) gsm.Cash = Mathf.Max(0, data.Cash);
             // Scene Start grants the tools required by this department (net, then soldering iron).
             gsm.OwnedWeaponsMask |= data.OwnedWeaponsMask;
             gsm.OwnedUpgradesMask = data.UpgradesMask;
