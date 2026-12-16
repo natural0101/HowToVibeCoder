@@ -32,7 +32,11 @@ namespace HowToVibeCoder.UI
             float radius = Mathf.Min(_radius, Mathf.Min(r.width, r.height) * 0.5f);
             if (radius < 2f) return;
             Color face = graphic.color;
-            float aa = Mathf.Clamp(1f / Mathf.Max(0.25f, graphic.canvas.scaleFactor), 0.7f, 2f);
+            // A queued graphic can rebuild after the root HUD canvas was
+            // disabled. Unity also uses local units for its rect in that case.
+            Canvas surface = graphic.canvas;
+            float scale = surface ? surface.scaleFactor : 1f;
+            float aa = Mathf.Clamp(1f / Mathf.Max(0.25f, scale), 0.7f, 2f);
             var zero = _edge;
             zero.a = 0f;
             mesh.Clear();
