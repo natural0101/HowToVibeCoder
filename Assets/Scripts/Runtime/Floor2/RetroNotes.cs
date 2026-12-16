@@ -15,12 +15,13 @@ namespace HowToVibeCoder.Floor2
             value => string.Equals(value, "-storyStandardRetro", System.StringComparison.OrdinalIgnoreCase));
 
         private static bool Personal(Floor2Director d) =>
-            Enabled && d && !d.SharedReport && !GameSaveSystem.PersonalSlotProtected &&
-            (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive);
+            Enabled && d && !d.SharedReport && !GameSaveSystem.PersonalSlotProtected;
 
-        // The arrival checkpoint can precede construction of the physical board.
+        // Preserve the host's paid ticket on arrival, before autosave. The
+        // board stays solo-only even when the host is alone in the room.
         internal static bool CanReadMinutes(Floor2Director d) => MinutesEnabled && Personal(d);
-        internal static bool Local(Floor2Director d) => Personal(d) && d.HasAgendaBoard;
+        internal static bool Local(Floor2Director d) => Personal(d) && d.HasAgendaBoard &&
+            (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive);
 
         internal static bool Available(Floor2Director d) =>
             Local(d) && !d.Finished && !d.BossActive && d.Boss && !d.Boss.Defeated &&
