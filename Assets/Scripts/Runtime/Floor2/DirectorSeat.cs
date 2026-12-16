@@ -109,17 +109,70 @@ namespace HowToVibeCoder.Floor2
                 parts[i].localPosition = anchors[i] + Vector3.up * y;
         }
 
+        private const float Pickup = .37f;
+        private float hoverClock = Pickup, pickupHeight;
+
+        // Only the sprung carriage moves relative to its guides. The hatch,
+        // wings and director collider retain their original linear track.
+        // Deriving this part from elapsed time also handles a mid-lift load.
+        internal void Lower(float elapsed, float height, float rest)
+        {
+            const float length = 2.2f, release = .24f, brake = .19f;
+            float t = Mathf.Max(0, elapsed - .5f);
+            float speed = height / length;
+            float y = height - speed * t;
+            if (t < release)
+            {
+                // Pick up the speed of the rail without a jolt at the hatch.
+                float s = 1f - t / release;
+                y += speed * t * s * s * s;
+            }
+            float stop = t - length;
+            if (stop > -brake)
+            {
+                // Integral of a smoothstep in velocity. Absorb the last
+                // centimetre on the cushion, then ease up into the hover.
+                float u = Mathf.InverseLerp(-brake, brake, stop);
+                float tail = 1f - u;
+                y = speed * brake * tail * tail * tail * (1f + u)
+                    - .013f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-.04f, .16f, stop))
+                    + .062f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.16f, .5f, stop));
+            }
+            pickupHeight = rest + y;
+            hoverClock = 0f;
+            Shift(pickupHeight - root.localPosition.y);
+        }
+
+        internal float Height => root.localPosition.y + parts[0].localPosition.y - anchors[0].y;
+
+        internal void CatchFromRest(float? previous)
+        {
+            pickupHeight = previous ?? root.localPosition.y;
+            hoverClock = 0f;
+            Shift(pickupHeight - root.localPosition.y);
+        }
+
+        internal void Float(float dt)
+        {
+            if (hoverClock >= Pickup) return;
+            hoverClock = Mathf.Min(Pickup, hoverClock + dt);
+            float follow = Mathf.SmoothStep(1f, 0f, hoverClock / Pickup);
+            Shift((pickupHeight - root.localPosition.y) * follow);
+        }
+
         internal void Reset()
         {
+            hoverClock = Pickup;
             clock = TravelTime;
             drop = 0;
             Shift(0);
         }
 
-        internal void Touchdown()
+        internal void Touchdown(float? previous = null)
         {
             clock = 0;
-            start = root.localPosition.y;
+            hoverClock = Pickup;
+            start = previous ?? Height;
         }
 
         internal void Settle(float dt)

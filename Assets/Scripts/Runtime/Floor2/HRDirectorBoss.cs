@@ -172,6 +172,7 @@ namespace HowToVibeCoder.Floor2
                     VisualRoot.localPosition = _visualRest + Vector3.up * (grounded ? -.18f : .12f + Mathf.Sin(Time.time * 2f) * .06f);
             }
             if (CoreExposed) _seat?.Settle(dt);
+            else _seat?.Float(dt);
             if (_windup > 0)
             {
                 _windup -= dt;
@@ -322,7 +323,9 @@ namespace HowToVibeCoder.Floor2
             if (VisualRoot)
             {
                 VisualRoot.gameObject.SetActive(!CeilingHatch || elapsed >= .5f);
-                VisualRoot.localPosition = _visualRest + Vector3.up * ((1 - descent) * (CeilingHatch ? CeilingParkHeight : 2.2f));
+                float travel = CeilingHatch ? CeilingParkHeight : 2.2f;
+                VisualRoot.localPosition = _visualRest + Vector3.up * ((1 - descent) * travel);
+                _seat?.Lower(elapsed, travel, _visualRest.y);
             }
             if (CeilingHatch)
             {
@@ -483,6 +486,7 @@ namespace HowToVibeCoder.Floor2
             }
             ClearIntroBanner();
             Floor2Projectile.ClearFrom(gameObject);
+            float? previousSeat = Active && !Defeated && _intro <= 0f ? _seat?.Height : null;
             Initialize(); _presentation.Restore(); _seat?.Reset(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
             ResetAttackState();
             RestoreMonitors(saved.Monitors);
@@ -500,7 +504,12 @@ namespace HowToVibeCoder.Floor2
             if (Defeated) { _intro = 0; if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; _presentation.PowerDown(true); _seat?.Roll(0); }
             else if (_intro > 0) AnimateEntrance();
             else { bool parked = CeilingHatch && !Active && !Defeated; if (VisualRoot) VisualRoot.localPosition = _visualRest + (parked ? Vector3.up * CeilingParkHeight : Vector3.zero); if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; if (_bodyCollider) _bodyCollider.enabled = !parked; if (parked) Park(); }
-            if (Active && _intro <= 0 && CoreExposed) _seat?.Settle(0);
+            if (Active && _intro <= 0 && CoreExposed)
+            {
+                if (previousSeat.HasValue) _seat?.Touchdown(previousSeat.Value);
+                _seat?.Settle(0);
+            }
+            else if (Active && _intro <= 0) _seat?.CatchFromRest(previousSeat);
         }
     }
 }
