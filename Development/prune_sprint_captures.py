@@ -34,12 +34,10 @@ def canonical_key(stem: str) -> str | None:
     low = stem.lower()
     for pref in CANONICAL_PREFIXES:
         if low.startswith(pref):
+            norm = SUFFIX_RE.sub("", low)
             if pref.endswith("_"):
-                # e.g. before_m1_02 -> before_m1
-                norm = SUFFIX_RE.sub("", low)
                 return norm if len(norm) > len(pref) else pref.rstrip("_")
-            # Fixed canonical scene names (scene_f1, f1_spawn, scene_menu): collapse all variants
-            return pref
+            return norm or pref
     return None
 
 
