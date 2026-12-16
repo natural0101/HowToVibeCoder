@@ -94,26 +94,40 @@ namespace HowToVibeCoder.Floor2
             return shown;
         }
 
-        private bool Board(out Vector3 point, out string label)
+        private bool Board(RetroPlan plan, out Vector3 point, out string label)
         {
             point = default;
             label = T("МАГНИТЫ", "MAGNETS", "磁贴");
-            // CanInteract tests the live camera's 2.5 m range. It cannot be used to
-            // locate a distant piece, or the route disappears at the third hand-in.
-            if (_player.CurrentInteractable is RetroMagnet) return false;
+            // E operates on a magnet, never on a numbered recess. Aim at the
+            // loose row, or the full row after a conflict. Don't inspect the
+            // solution, Unity's enumeration order or the local E range here.
+            bool remove = plan.Count == 3;
             RetroMagnet piece = null;
+            int best = 3;
             foreach (var candidate in _magnets)
-                if (candidate && candidate.isActiveAndEnabled && candidate.gameObject.scene == _player.gameObject.scene)
-                { piece = candidate; break; }
+            {
+                if (!candidate || !candidate.isActiveAndEnabled || candidate.gameObject.scene != _player.gameObject.scene) continue;
+                int slot = plan.Slot(candidate.Topic);
+                if ((slot >= 0) != remove) continue;
+                int column = remove ? slot : candidate.Topic;
+                int rank = column == 1 ? 0 : column == 0 ? 1 : 2;
+                if (rank >= best) continue;
+                best = rank;
+                piece = candidate;
+            }
             if (!piece) return false;
+            // The magnets can be touched through the doorway. Guide the
+            // player inside first so all three are in reach from one spot.
             if (!_route.Sight(piece, piece.transform.position, new(.50f, -10.25f), label,
-                out point, out label, out bool inReach, 1.34f)) return false;
+                out point, out label, out bool inReach, 2.45f, .76f)) return false;
             if (inReach)
             {
-                // Point to the board, never to the answer or across the notes.
-                point = new(.482f, 1.52f, -11.19f);
+                if (_player.CurrentInteractable is RetroMagnet) return false;
+                // Don't cover the timetable or suggest a particular answer
+                // while the player is already looking at the row.
                 var view = _player.PlayerCamera.WorldToViewportPoint(point);
                 if (view.z > 0 && view.x > .23f && view.x < .77f && view.y > .18f && view.y < .82f) return false;
+                label = remove ? T("ВЕРХНИЙ РЯД", "TOP ROW", "上排") : T("НИЖНИЙ РЯД", "LOWER ROW", "下排");
             }
             return true;
         }
@@ -139,7 +153,7 @@ namespace HowToVibeCoder.Floor2
                 label = actor.CanSign ? T("ПОДПИСЬ", "SIGN", "签名") : T("ОФОРМИТЬ", "FILE", "办理");
                 return _route.Sight(actor, aim, new(aim.x, aim.z), label, out point, out label, out _);
             }
-            if (stop == Stop.Retro && d.NeedsAgenda) return d.BoardSettled && Board(out point, out label);
+            if (stop == Stop.Retro && d.NeedsAgenda) return d.BoardSettled && Board(d.Agenda, out point, out label);
             if (!_station || !_station.CanInteract()) return false;
             var target = Destination(stop);
             // The console is visible through the open gate. Finish the approach

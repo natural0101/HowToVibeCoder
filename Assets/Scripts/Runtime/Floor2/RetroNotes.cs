@@ -49,8 +49,12 @@ namespace HowToVibeCoder.Floor2
             : plan.Count == 3
                 ? T("Порядок не подходит. Сними магнит\nиз верхнего ряда [E]. Зажми N.",
                     "Wrong order. Remove a magnet\nfrom the top row [E]. Hold N.", "顺序不对。按 [E] 取下上排磁贴。\n按住 N 看便条。")
-                : T("Питч-арена. Доска слева от экрана.\nВставь магниты [E]. Зажми N: записки.",
-                    "Pitch arena. Board left of screen.\nFit magnets [E]. Hold N for notes.", "路演区，屏幕左边的板子。\n按 [E] 放磁贴，按住 N 查看便条。");
+                : plan.Count == 0
+                    ? T("Питч-арена. Доска слева от экрана.\nВыбери магнит снизу [E]. Записки [N].",
+                        "Pitch arena. Board left of screen.\nPick a bottom magnet [E]. Notes [N].", "路演区，屏幕左边的板子。\n按 [E] 选下排磁贴。按住 N 看便条。")
+                    : string.Format(T("На {0} выбери магнит снизу [E].\nСверху [E] снять. Записки [N].",
+                        "Pick a bottom magnet for {0} [E].\nTop row [E] to undo. Notes [N].",
+                        "按 [E] 选下排磁贴，排在 {0}。\n上排按 [E] 取下。按住 N 看便条。"), Clock(plan.Start(plan.Count)));
 
         internal static string Collected(int topic, bool ready) =>
             T("Получен магнит: ", "Magnet collected: ", "已获得磁贴：") + Title(topic) + (ready
