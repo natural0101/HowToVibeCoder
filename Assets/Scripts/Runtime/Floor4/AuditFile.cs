@@ -70,10 +70,10 @@ namespace HowToVibeCoder.Floor4
                 "Take key 1 behind the two stands\nby Viktoria [E].", "在维多利亚旁的两个审计台后方\n取走 1 号密钥 [E]。"),
             Stop.Log1 => T("Журнал 1 за стеклянной комнатой\nс полиграфом. Забери лист [E].",
                 "Log 1 is past the glass polygraph\nroom. Take the sheet [E].", "日志 1 在玻璃测谎室后面。\n取走记录单 [E]。"),
-            Stop.Node1 => T("Выйди из бюро в коридор.\nПо пути к журналам нажми узел 1 [E].",
-                "Leave reception. Use node 1 [E]\non your way to the logs.", "离开接待处，到走廊。\n去取记录单的路上操作 1 号节点 [E]。"),
-            Stop.Node2 => T("Узел 2 напротив первого [E].\nЗа ним проход к журналам.",
-                "Use node 2 across the hall [E].\nThe logs are beyond it.", "操作走廊对面的 2 号节点 [E]。\n从后面的通道去取记录单。"),
+            Stop.Node1 => T("В коридоре у входа в бюро\nотключи узел 1 [E].",
+                "Disable node 1 [E] in the hall\nby the reception entrance.", "到接待处入口旁的走廊，\n关闭 1 号节点 [E]。"),
+            Stop.Node2 => T("Перейди на другую сторону коридора.\nОтключи узел 2 [E].",
+                "Cross the main hall.\nDisable node 2 [E].", "走到走廊对面，\n关闭 2 号节点 [E]。"),
             Stop.Log2 => T("На другой стороне коридора,\nмежду столами, возьми лист 2 [E].",
                 "Cross the main hall. Take sheet 2\nbetween the desks [E].", "穿过主走廊，在工位之间\n取走 2 号记录单 [E]。"),
             Stop.Log3 => T("Журнал 3 у белых шкафов, рядом\nс лестницей. Возьми лист [E].",
@@ -137,6 +137,14 @@ namespace HowToVibeCoder.Floor4
 
         internal static string Instruction(Floor4Director d) => d.LeaksSealed
             ? T("Токен отозван. Жабыч оправдан.", "Pass revoked. Frog cleared.", "令牌已注销。蛙是清白的。")
+            : d.AuditMask == 7 && !d.IdentityVerified && (d.KeyMask & 2) == 0
+                ? T("Сверь время и номера. Перед возвращением к Виктории забери биоключ 2 у журнала 3.",
+                    "Compare the times and numbers. Take key 2 by log 3 before returning to Viktoria.",
+                    "对照时间和编号。返回维多利亚身边前，先在 3 号日志台旁取走 2 号密钥。")
+            : d.AuditMask == 7 && !d.IdentityVerified && (d.KeyMask & 1) == 0
+                ? T("Сверь время и номера. За стойками у Виктории остался биоключ 1.",
+                    "Compare the times and numbers. Key 1 is behind the stands by Viktoria.",
+                    "对照时间和编号。1 号密钥还在维多利亚旁的审计台后方。")
             : d.AuditMask == 7
                 ? T("Личные ключи или сервисный токен? Сверь время и номера. Ответ оставь у Виктории.",
                     "Personal keys or service token? Match the times and numbers. File your answer by Viktoria.",

@@ -9,7 +9,8 @@ namespace HowToVibeCoder.Floor4
         private readonly Transform[] _keyAtReader = new Transform[2], _keyInSlot = new Transform[2];
         private Transform _recorded, _pressureBar;
         private int _caseBits = -1;
-        private float _clamp;
+        private const float LockTime = .50f;
+        private float _lockAge;
 
         // Only the terminals with working station triggers carry evidence.
         // In particular, the second polygraph across the partition is scenery.
@@ -126,14 +127,38 @@ namespace HowToVibeCoder.Floor4
             }
         }
 
+        // One E commits both keys. Guide the two metal ends into their
+        // numbered slots in sequence before moving the latch across them.
+        // This is presentation only: a reload never replays the operation.
+        private void SetReceiverPose(float age)
+        {
+            for (int i = 0; i < _keyInSlot.Length; ++i)
+            {
+                var key = _keyInSlot[i];
+                if (!key) continue;
+                float side = i == 0 ? 1f : -1f;
+                float approach = 1f - Mathf.SmoothStep(0f, 1f, age / (.13f + i * .12f));
+                float feed = 1f - Mathf.SmoothStep(0f, 1f, (age - .13f - i * .12f) / .105f);
+                key.localPosition = new Vector3(side * (.086f + .035f * approach),
+                    .027f + .085f * feed + (.114f + .035f * i) * approach, .15f * approach);
+                key.localRotation = Quaternion.Euler(-22f * approach, 0f, -side * 9f * approach);
+            }
+            if (_pressureBar)
+            {
+                float shut = Mathf.SmoothStep(0, 1, (age - .355f) / (LockTime - .355f));
+                _pressureBar.localPosition = new Vector3(0, .111f, Mathf.Lerp(.117f, .028f, shut));
+            }
+        }
+
         private void RefreshCaseProps()
         {
             int bits = (_floor.AuditMask & 7) | ((_floor.KeyMask & 3) << 3) |
                 (_floor.IdentityVerified ? 32 : 0) | (_floor.LeaksSealed ? 64 : 0);
             if (bits != _caseBits)
             {
-                if (_caseBits < 0 || GameSaveSystem.IsLoadPending || !_floor.IdentityVerified)
-                    _clamp = _floor.IdentityVerified ? 1f : 0f;
+                if (!_floor.IdentityVerified) _lockAge = 0f;
+                else if (_caseBits < 0 || GameSaveSystem.IsLoadPending) _lockAge = LockTime;
+                if (_floor.IdentityVerified) SetReceiverPose(_lockAge);
                 _caseBits = bits;
                 for (int i = 0; i < _logsOnDesk.Length; ++i)
                     if (_logsOnDesk[i]) _logsOnDesk[i].gameObject.SetActive((_floor.AuditMask & (1 << i)) == 0);
@@ -145,12 +170,12 @@ namespace HowToVibeCoder.Floor4
                 if (_recorded) _recorded.gameObject.SetActive(_floor.LeaksSealed);
                 if (_pressureBar) _pressureBar.gameObject.SetActive(_floor.IdentityVerified);
             }
-            if (_pressureBar && _floor.IdentityVerified)
+            if (_floor.IdentityVerified && _lockAge < LockTime)
             {
                 var game = GameStateManager.Instance;
-                if (game && game.CurrentScreen == GameScreen.Playing)
-                    _clamp = Mathf.MoveTowards(_clamp, 1f, Time.deltaTime * 2.7f);
-                _pressureBar.localPosition = new Vector3(0, .111f, Mathf.Lerp(.117f, .028f, Mathf.SmoothStep(0, 1, _clamp)));
+                if (!game || game.CurrentScreen != GameScreen.Playing) return;
+                _lockAge = Mathf.MoveTowards(_lockAge, LockTime, Time.deltaTime);
+                SetReceiverPose(_lockAge);
             }
         }
     }
