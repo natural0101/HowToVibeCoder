@@ -99,6 +99,22 @@ namespace HowToVibeCoder.Narrative
 
         internal static string Phone(GameStateManager game, int verdict)
         {
+            // A clerk is appointed by the recording, not bought or counted
+            // as a pocket frog. An empty pocket can also mean all three
+            // witnesses stayed with Alice and only their prints came along.
+            if (verdict == 1 && FactoryShare.HasCopy(game))
+            {
+                if (MeetingMinutes.HasClerk(game))
+                    return LocalizationDB.T(
+                        "Дежурный: Подпись секретаря есть?\nПетрович: Две. Зря вы ему две ручки дали.",
+                        "Duty officer: Did your secretary sign?\nPetrovich: Twice. You gave him two pens.",
+                        "值班员：秘书签字了吗？\n彼得罗维奇：签了两次。谁让你们给了他两支笔。");
+                if (game.PocketFrogCount == 0)
+                    return LocalizationDB.T(
+                        "Дежурный: Жабыча тоже забрали?\nПетрович: Нет. Только отпечатки.",
+                        "Duty officer: Did you take the frog too?\nPetrovich: No. Just the prints.",
+                        "值班员：漏洞蛙也带走了吗？\n彼得罗维奇：没有。只带走了爪印。");
+            }
             if (FactoryShare.HasCopy(game))
                 return verdict == 1
                     ? LocalizationDB.T(
