@@ -12,6 +12,13 @@ namespace HowToVibeCoder.Floor4
     {
         internal static readonly bool Enabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
             value => string.Equals(value, "-storyClassicCase", System.StringComparison.OrdinalIgnoreCase));
+        private static readonly bool Glass = Enabled && !System.Array.Exists(System.Environment.GetCommandLineArgs(),
+            value => string.Equals(value, "-storyPlainFile", System.StringComparison.OrdinalIgnoreCase));
+
+        internal static bool CanCompare(Floor4Director d) => Glass && d && (d.AuditMask & 6) == 6;
+
+        internal static bool HandlingPaper(GameStateManager game) =>
+            CanCompare(Floor4Director.Instance) && Reading(game);
 
         internal static Stop Next(Floor4Director d)
         {
@@ -109,6 +116,9 @@ namespace HowToVibeCoder.Floor4
             1 => T("Сервисный токен КВА-06. Выдан разовый код. Получен один обед. Вместо подписи — мокрая лапа.",
                 "Service token KVA-06. One-time code issued. One lunch collected. Signed with a wet paw.",
                 "服务令牌：KVA-06\n已发一次性码。领取午餐一份。\n签名处留下湿爪印。"),
+            _ when Glass => T("Токен КВА-06. Новый код не выдавали. Получена копия ведомости. Вместо подписи — след лапы.",
+                "Token KVA-06. No new code issued. Payroll copy collected. A paw print instead of a signature.",
+                "令牌：KVA-06\n未发新码。领取工资表副本。\n签名处留下爪印。"),
             _ => T("Токен КВА-06. Новый код не выдавали. Получена копия ведомости. Вместо подписи — тот же след.",
                 "Token KVA-06. No new code issued. Payroll copy collected. The very same paw print.",
                 "令牌：KVA-06\n未发新码。领取工资表副本。\n签名处是完全相同的爪印。")

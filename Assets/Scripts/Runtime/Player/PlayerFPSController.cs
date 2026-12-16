@@ -410,14 +410,15 @@ namespace HowToVibeCoder.Player
             CameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }
 
-        // These two held notebooks are full-screen solo puzzles. Keep the
+        // These held notebooks take the movement/aim controls. Keep the
         // office clock, gravity and hazards running, not blind movement input.
         // On release show the target again before accepting a new press.
         private bool _readingSlips, _closingSlips;
 
         private void SampleSlipInput(GameStateManager game)
         {
-            bool reading = Floor2.RetroNotes.Reading(game) || Floor3.BatchNotes.Reading(game);
+            bool reading = Floor2.RetroNotes.Reading(game) || Floor3.BatchNotes.Reading(game) ||
+                Floor4.AuditFile.HandlingPaper(game);
             _closingSlips = _readingSlips && !reading;
             _readingSlips = reading;
         }

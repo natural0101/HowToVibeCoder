@@ -111,6 +111,7 @@ namespace HowToVibeCoder.UI
             _evidenceDesk.AddComponent<CanvasGroup>().blocksRaycasts = false;
             var folder = CreateBox(_evidenceDesk.transform, "Folder", Vector2.zero, new(1488, 756), mid, mid, mid, tint);
             TicketEdge.Cut(folder, IndieInk, 24, 4);
+            BindImpressions(folder);
             var t = folder.transform;
             CreateIndieText(t, "Department", T("БЮРО ДОПУСКА   /   04", "RECEPTION   /   04", "接待处   /   04"),
                 25, brass, new(52, -30), new(640, 52));
@@ -182,6 +183,7 @@ namespace HowToVibeCoder.UI
             }
             if (!reading)
             {
+                CloseImpressions();
                 if (_evidenceDesk.activeSelf) _evidenceDesk.SetActive(false);
                 return;
             }
@@ -201,6 +203,7 @@ namespace HowToVibeCoder.UI
                 }
                 for (int i = 0; i < 2; ++i) _fileKeys[i].text = KeyLocation(d, i);
             }
+            ReadImpressions(d);
             if (!_evidenceDesk.activeSelf) _evidenceDesk.SetActive(true);
         }
     }
