@@ -14,7 +14,7 @@ namespace HowToVibeCoder.Floor3
         private Quaternion[] _idle;
         private bool _applied, _desk, _welcomed;
         private const float BriefDuration = 3.94f, DeskDuration = 2.74f;
-        private float _time = BriefDuration, _yaw, _pitch;
+        private float _time = BriefDuration, _yaw, _pitch, _answer = 1.4f;
         private float Duration => _desk ? DeskDuration : BriefDuration;
 
         public static KristinaBriefingPose Install(Floor3Director floor)
@@ -48,8 +48,15 @@ namespace HowToVibeCoder.Floor3
         // Called by the actual dialogue, not by a restored Briefed flag.
         public void Explain()
         {
-            if (_time < Duration) return;
-            _desk = false;
+            // E during an invitation is a real reply. Acknowledge it with a
+            // glance and a nod without snapping the raised arm back to idle.
+            if (_time < Duration)
+            {
+                if (_answer >= 1.4f) _answer = 0f;
+                return;
+            }
+            _desk = _floor && _floor.PowerOnline && _floor.CoolingMask == 7 && !_floor.FeedOnline;
+            if (_desk) _welcomed = true;
             _time = 0f;
         }
 
@@ -81,6 +88,7 @@ namespace HowToVibeCoder.Floor3
             var game = GameStateManager.Instance;
             float dt = game && game.CurrentScreen == GameScreen.Playing ? Time.deltaTime : 0f;
             _time = Mathf.Min(Duration, _time + dt);
+            _answer = Mathf.Min(1.4f, _answer + dt);
             var player = PlayerFPSController.Instance;
             var camera = player ? player.PlayerCamera : null;
             var eyes = _bones[(int)Joint.Head].position + transform.up * .092f;
@@ -93,7 +101,7 @@ namespace HowToVibeCoder.Floor3
             _yaw = Mathf.Lerp(_yaw, Mathf.Clamp(angle, -35f, 35f) * interest, follow);
             _pitch = Mathf.Lerp(_pitch, Mathf.Clamp(slope, -9f, 14f) * interest, follow);
 
-            // A shorter, lower gesture on the return trip. Do not start it from
+            // A short invitation to the quotes monitor on the return trip. Do not start it from
             // behind her, repeat it at the desk or interrupt the briefing.
             if (distance > 7f) _welcomed = false;
             if (dt > 0f && camera && !_welcomed && _time >= Duration && distance < 4.8f &&
@@ -102,30 +110,50 @@ namespace HowToVibeCoder.Floor3
                 _desk = _welcomed = true;
                 _time = 0f;
             }
-            if (_time >= Duration && Mathf.Abs(_yaw) + Mathf.Abs(_pitch) < .02f) return;
+            // Keep the relaxed arm clearance even after a guest walks away.
+            // Otherwise a completed look snaps both palms back through the hips.
 
             // Eyes lead the hand: acknowledge the visitor, indicate the trading
             // rows on her right, sweep towards the server room, then reconnect.
             float nod = Beat(0f, .19f, .23f, .55f);
-            float look = _desk ? Beat(.25f, .92f, 1.4f, 2.4f) : Beat(.22f, .96f, 2.41f, 3.24f);
+            float look = _desk ? Beat(.16f, 1.04f, 1.48f, 2.55f) : Beat(.22f, .96f, 2.41f, 3.24f);
             float show = _desk ? Beat(.36f, 1.17f, 1.76f, 2.74f) : Beat(.34f, 1.17f, 2.72f, 3.94f);
             float bend = _desk ? Beat(.21f, 1.02f, 1.58f, 2.52f) : Beat(.24f, 1.02f, 2.43f, 3.74f);
             float pan = _desk ? 0f : Ease(1.37f, 2.30f);
-            float torso = Mathf.Lerp(.22f * _yaw, Mathf.Lerp(16f, 7f, pan), show);
-            float target = _desk ? 46f : Mathf.Lerp(46f, 31f, Ease(1.15f, 1.94f));
-            float yaw = Mathf.Clamp(Mathf.Lerp(_yaw, target, look) - torso, -31f, 31f);
-            float pitch = Mathf.Lerp(_pitch, _desk ? 14f : 1f, look) + 4f * nod;
-            Add(Joint.Chest, Quaternion.Euler(show, torso, 0f));
+            float meet = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.04f, .93f, _answer));
+            float reply = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.16f, .38f, _answer))
+                        * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.86f, .43f, _answer));
+            float torso = Mathf.Lerp(.22f * _yaw, _desk ? 22.3f : Mathf.Lerp(16f, 7f, pan), show);
+            float target = _desk ? 76f : Mathf.Lerp(46f, 31f, Ease(1.15f, 1.94f));
+            if (_answer < 1.4f) look *= 1f - meet * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.4f, 1.08f, _answer));
+            float yaw = Mathf.Clamp(Mathf.Lerp(_yaw, target, look) - torso, -51f, 54f);
+            float pitch = Mathf.Lerp(_pitch, _desk ? 8f : 1f, look) + 4f * nod + 6.2f * reply;
+            Add(Joint.Chest, Quaternion.Euler(show + .82f * reply, torso, _desk ? -.5f * show : 0f));
             Add(Joint.Neck, Quaternion.Euler(.62f * pitch, .59f * yaw, 0f));
             Add(Joint.Head, Quaternion.Euler(.38f * pitch, .41f * yaw, .7f * look));
 
             // In this rig local +Y runs down the arm. Spread the sweep across
             // clavicle and sleeve; the fingers share lower-arm skin weights.
-            Add(Joint.Shoulder, Quaternion.Euler(Vector3.Lerp(new Vector3(0, 4, 8), new Vector3(2, -4, 4), pan) * show));
-            Add(Joint.Upper, Quaternion.Euler(Vector3.Lerp(new Vector3(8, -12, 14), new Vector3(19, 7, 3), pan) * show));
-            Add(Joint.Lower, Quaternion.Euler((_desk ? 41f : 59f) * bend, -5f * show, Mathf.Lerp(10f, 2f, pan) * show)
-                * Quaternion.AngleAxis(-12f * bend, Vector3.up));
-            Add(Joint.LeftUpper, Quaternion.Euler(4f * show, 0f, -4f * show));
+            float clear = 9.2f * (1f - show);
+            if (_desk)
+            {
+                // Reach from the shoulder first. Keep the elbow-to-wrist line
+                // inside the centre screen while the palm opens a beat later.
+                float lead = Beat(.22f, 1.10f, 1.78f, 2.67f);
+                float settle = Beat(.56f, 1.10f, 1.74f, 2.36f);
+                Add(Joint.Shoulder, Quaternion.Euler(new Vector3(-1.8f, 3.5f, 14.4f) * lead));
+                Add(Joint.Upper, Quaternion.Euler(new Vector3(14.9f, -21.7f, 24.9f) * show + Vector3.forward * clear));
+                Add(Joint.Lower, Quaternion.Euler(45.5f * bend, -7.4f * show, 23.8f * bend)
+                    * Quaternion.AngleAxis(-12f * settle, Vector3.up));
+            }
+            else
+            {
+                Add(Joint.Shoulder, Quaternion.Euler(Vector3.Lerp(new Vector3(0, 4, 8), new Vector3(2, -4, 4), pan) * show));
+                Add(Joint.Upper, Quaternion.Euler(Vector3.Lerp(new Vector3(8, -12, 14), new Vector3(19, 7, 9.2f), pan) * show + Vector3.forward * clear));
+                Add(Joint.Lower, Quaternion.Euler(59f * bend, -5f * show, Mathf.Lerp(10f, 2f, pan) * show)
+                    * Quaternion.AngleAxis(-12f * bend, Vector3.up));
+            }
+            Add(Joint.LeftUpper, Quaternion.Euler(2.7f * show, 0f, -9.2f - .8f * show));
             Add(Joint.LeftLower, Quaternion.Euler(7f * show, 0f, 0f));
             _applied = true;
         }
