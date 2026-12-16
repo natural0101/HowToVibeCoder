@@ -97,7 +97,20 @@ namespace HowToVibeCoder.Narrative
             }
         }
 
-        internal bool InConversation => phase is Phase.Dialogue or Phase.Opening or Phase.Complete;
+        internal bool InConversation => phase is Phase.Dialogue or Phase.Opening or Phase.Complete ||
+            (phase == Phase.Open && passageRequested);
+
+        // A second E is a skip, not the next compulsory step. Only invite
+        // the player through after both leaves have reached their end stops.
+        internal string ExitObjective => phase is Phase.Dialogue or Phase.Opening
+            ? LocalizationDB.T("Дождись зелёного сигнала.\n[E] у двери — пропустить разговор.",
+                "Wait for green.\n[E] at the door skips the call.", "等绿灯亮起。\n在门前按 [E] 可跳过对话。")
+            : phase != Phase.Open ? null
+            : passageRequested
+                ? LocalizationDB.T("Лун держит дверь.\n[E] у выхода — пропустить прощание.",
+                    "Long is holding the door.\n[E] at the exit skips the goodbye.", "龙在撑着门。\n在出口按 [E] 可跳过道别。")
+                : LocalizationDB.T("Выход открыт. Пройди между створками\nили нажми [E] у выхода.",
+                    "Exit open. Walk through the doors\nor press [E] at the exit.", "出口已打开。走过大门，\n或在出口按 [E]。");
 
         void ShowSignal()
         {
@@ -157,6 +170,7 @@ namespace HowToVibeCoder.Narrative
 
             if (!Eligible) { Director.CompleteFloor(); return; }
             if (!ReferencesValid) { Fallback("missing door references"); return; }
+            if (phase == Phase.Open && passageRequested) { Finish(); return; }
             if (phase == Phase.Open || (phase == Phase.Idle && TryRestoreOpenDoor(g)))
             {
                 passageRequested = true;

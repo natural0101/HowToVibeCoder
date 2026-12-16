@@ -138,9 +138,9 @@ namespace HowToVibeCoder.Floor4
         internal static string Instruction(Floor4Director d) => d.LeaksSealed
             ? T("Токен отозван. Жабыч оправдан.", "Pass revoked. Frog cleared.", "令牌已注销。蛙是清白的。")
             : d.AuditMask == 7 && !d.IdentityVerified && (d.KeyMask & 2) == 0
-                ? T("Сверь время и номера. Перед возвращением к Виктории забери биоключ 2 у журнала 3.",
-                    "Compare the times and numbers. Take key 2 by log 3 before returning to Viktoria.",
-                    "对照时间和编号。返回维多利亚身边前，先在 3 号日志台旁取走 2 号密钥。")
+                ? T("Сверь время и номера. Забери биоключ 2 у журнала 3, рядом с лестницей.",
+                    "Compare times and numbers. Take key 2 beside log 3, near the stairs.",
+                    "对照时间和编号。在楼梯旁的 3 号日志台边取走 2 号密钥。")
             : d.AuditMask == 7 && !d.IdentityVerified && (d.KeyMask & 1) == 0
                 ? T("Сверь время и номера. За стойками у Виктории остался биоключ 1.",
                     "Compare the times and numbers. Key 1 is behind the stands by Viktoria.",

@@ -81,6 +81,9 @@ namespace HowToVibeCoder.Narrative
                         "Archive sealed. Wait for the host at the north exit.", "档案已封存。在北出口等房主。")
                     : LocalizationDB.T("Архив у аудиторов. Жди ведущего у северного выхода.",
                         "Audit has the files. Wait for the host at the north exit.", "档案已交内审。在北出口等房主。");
+            var floor = Floor4.Floor4Director.Instance;
+            if (floor && floor.ExitPresentation && floor.ExitPresentation.isActiveAndEnabled &&
+                floor.ExitPresentation.ExitObjective is string action) return action;
             if (FactoryShare.HasCopy(game))
                 return verdict == 1
                     ? LocalizationDB.T("Выписка у тебя. Открой аварийный выход у северного лифта.",

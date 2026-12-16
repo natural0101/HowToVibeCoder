@@ -56,15 +56,30 @@ namespace HowToVibeCoder.Narrative
         public static void BeginExitPresentation()
         {
             var g=GameStateManager.Instance;if(!g)return;
-            if(!g.TryTriggerStoryBeat(CorporateDenial,LocalizationDB.T("Корпоративный помощник: Аварийный выход недоступен. Поддержка прекращена.", "Corporate assistant: Emergency exit unavailable. Support terminated.", "企业助手：紧急出口不可用。支持已终止。"),4f,queue:false))return;
+            if ((g.StoryBeatsMask & ExitOpened) != 0) return;
+            if (!g.TryTriggerStoryBeat(CorporateDenial,LocalizationDB.T("Корпоративный помощник: Аварийный выход недоступен. Поддержка прекращена.", "Corporate assistant: Emergency exit unavailable. Support terminated.", "企业助手：紧急出口不可用。支持已终止。"),4f,queue:false))
+            {
+                // Continue keeps the refusal, not its queued answer. The door
+                // goes straight into its two-second slide on this path.
+                g.RequestBanner(HasMet
+                    ? LocalizationDB.T("Лун: На связи. Открываю.", "Long: Still here. Opening up.", "龙：我还在。开门了。")
+                    : LocalizationDB.T("Лун: Я Лун. Открываю.", "Long: I’m Long. I’ve got the door.", "龙：我叫龙。我来开门。"), 2f);
+                return;
+            }
             g.QueueBanner(HasMet?LocalizationDB.T("Лун: Я на связи. Блокировку Хранителя снял ты. Теперь я подам питание на дверь.", "Long: I’m still here. You cleared the Warden’s lock. I can power the door now.", "龙：我还在。你解除了守卫的封锁，现在我来给门供电。"):LocalizationDB.T("Лун: Я резервный помощник. Зови меня Лун. Ты снял блокировку — я подам питание на дверь.", "Long: I’m the reserve assistant. Call me Long. You cleared the lock; I’ll power the door.", "龙：我是备用助手，叫我龙就好。你解除了封锁，我来给门供电。"),5.5f);
         }
         // Never call from the verdict itself: caller must have observed the real authored door opening.
         public static void OnDoorActuallyOpened()
         {
             var g=GameStateManager.Instance;if(!g)return;
-            if(g.TryTriggerStoryBeat(ExitOpened,LocalizationDB.T("Лун: Открыто. Иди. Я подержу.", "Long: It’s open. Go. I’ll hold it.", "龙：门开了。走吧，我撑着。"),3f,queue:false))
-                g.QueueBanner(LocalizationDB.T("Герой: Спасибо, Лун. Без тебя бы застрял.", "Hero: Thanks, Long. I’d have been stuck without you.", "主角：谢谢你，龙。没有你我就困在这里了。"),3.2f);
+            bool ticket = TicketSeventeen.Enabled && !GameSaveSystem.PersonalSlotProtected &&
+                TicketSeventeen.Step(g) == TicketSeventeen.Leg.Paid;
+            if (g.TryTriggerStoryBeat(ExitOpened, ticket
+                ? LocalizationDB.T("Лун: Открыто. Закрыть заявку 17?", "Long: It’s open. Close ticket 17?", "龙：门开了。17 号工单能关了吗？")
+                : LocalizationDB.T("Лун: Открыто. Иди. Я подержу.", "Long: It’s open. Go. I’ll hold it.", "龙：门开了。走吧，我撑着。"),3f,queue:false))
+                g.QueueBanner(ticket
+                    ? LocalizationDB.T("Петрович: Вот теперь пиши: «Исправлено».", "Petrovich: Now you can write “Fixed.”", "彼得罗维奇：这回可以写“已修复”了。")
+                    : LocalizationDB.T("Герой: Спасибо, Лун. Без тебя бы застрял.", "Hero: Thanks, Long. I’d have been stuck without you.", "主角：谢谢你，龙。没有你我就困在这里了。"),3.2f);
         }
         public static string FinaleReceipt => LocalizationDB.T("Аварийный выход открыт. Лун остался на связи.", "Emergency exit opened. Long stayed on the line.", "备用出口已打开。龙始终在线。");
     }
