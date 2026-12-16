@@ -39,6 +39,8 @@ namespace HowToVibeCoder.Narrative
             && LeftLeaf.GetComponentInChildren<Collider>() && RightLeaf.GetComponentInChildren<Collider>()
             && Travel>=1.2f && OpenDuration>0f;
         public string Prompt => phase == Phase.Complete || (Director && Director.Finished) ? string.Empty
+            : phase == Phase.Open && passageRequested
+            ? LocalizationDB.T("[E] Пропустить прощание", "[E] Skip goodbye", "[E] 跳过道别")
             : phase==Phase.Dialogue || phase==Phase.Opening
             ? LocalizationDB.T("[E] Пропустить разговор и выйти", "[E] Skip conversation and leave", "[E] 跳过对话并离开")
             : phase==Phase.Open ? LocalizationDB.T("[E] Выйти из башни", "[E] Leave the tower", "[E] 离开大楼")
@@ -103,14 +105,14 @@ namespace HowToVibeCoder.Narrative
         // A second E is a skip, not the next compulsory step. Only invite
         // the player through after both leaves have reached their end stops.
         internal string ExitObjective => phase is Phase.Dialogue or Phase.Opening
-            ? LocalizationDB.T("Дождись зелёного сигнала.\n[E] у двери — пропустить разговор.",
-                "Wait for green.\n[E] at the door skips the call.", "等绿灯亮起。\n在门前按 [E] 可跳过对话。")
+            ? LocalizationDB.T("Дождись, пока дверь откроется.\n[E] у двери — пропустить разговор.",
+                "Wait for the door to open.\n[E] at the door skips the call.", "等门打开。\n在门前按 [E] 可跳过对话。")
             : phase != Phase.Open ? null
             : passageRequested
                 ? LocalizationDB.T("Лун держит дверь.\n[E] у выхода — пропустить прощание.",
                     "Long is holding the door.\n[E] at the exit skips the goodbye.", "龙在撑着门。\n在出口按 [E] 可跳过道别。")
-                : LocalizationDB.T("Выход открыт. Пройди между створками\nили нажми [E] у выхода.",
-                    "Exit open. Walk through the doors\nor press [E] at the exit.", "出口已打开。走过大门，\n或在出口按 [E]。");
+                : LocalizationDB.T("Выход открыт. Пройди в дверь\nили нажми [E] у порога.",
+                    "Exit open. Walk through\nor press [E] by the door.", "出口已打开。走过大门，\n或在出口按 [E]。");
 
         void ShowSignal()
         {

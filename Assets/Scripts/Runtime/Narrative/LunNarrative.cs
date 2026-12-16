@@ -79,7 +79,7 @@ namespace HowToVibeCoder.Narrative
                 : LocalizationDB.T("Лун: Открыто. Иди. Я подержу.", "Long: It’s open. Go. I’ll hold it.", "龙：门开了。走吧，我撑着。"),3f,queue:false))
                 g.QueueBanner(ticket
                     ? LocalizationDB.T("Петрович: Вот теперь пиши: «Исправлено».", "Petrovich: Now you can write “Fixed.”", "彼得罗维奇：这回可以写“已修复”了。")
-                    : LocalizationDB.T("Герой: Спасибо, Лун. Без тебя бы застрял.", "Hero: Thanks, Long. I’d have been stuck without you.", "主角：谢谢你，龙。没有你我就困在这里了。"),3.2f);
+                    : LocalizationDB.T("Петрович: Спасибо, Лун. Без тебя бы застрял.", "Petrovich: Thanks, Long. I’d have been stuck without you.", "彼得罗维奇：谢谢你，龙。没有你我就困在这里了。"),3.2f);
         }
         public static string FinaleReceipt => LocalizationDB.T("Аварийный выход открыт. Лун остался на связи.", "Emergency exit opened. Long stayed on the line.", "备用出口已打开。龙始终在线。");
     }

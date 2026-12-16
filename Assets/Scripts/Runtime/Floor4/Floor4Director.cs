@@ -72,8 +72,8 @@ namespace HowToVibeCoder.Floor4
             {
                 SecurityDirectory.Stop.Log1 => LocalizationDB.T("Журналы {0}/3. №1 у дальней стены за полиграфом, со стороны бюро.",
                     "Logs {0}/3. No. 1 is by the far wall past the polygraph, on the reception side.", "日志 {0}/3。1 号在接待处这侧，测谎室后面的远墙边。"),
-                SecurityDirectory.Stop.Log2 => LocalizationDB.T("Журналы {0}/3. №2 у рабочих мест на другой стороне коридора.",
-                    "Logs {0}/3. No. 2 is by the desks across the main hall.", "日志 {0}/3。2 号在主走廊对面的办公桌旁。"),
+                SecurityDirectory.Stop.Log2 => LocalizationDB.T("Журналы {0}/3. №2 между столами в восточном крыле.",
+                    "Logs {0}/3. No. 2 is between the desks in the east wing.", "日志 {0}/3。2 号在东翼的办公桌之间。"),
                 SecurityDirectory.Stop.Log3 => LocalizationDB.T("Журналы {0}/3. №3 у белых шкафов, рядом с лестницей.",
                     "Logs {0}/3. No. 3 is by the white cabinets near the stairs.", "日志 {0}/3。3 号在楼梯附近的白色档案柜旁。"),
                 _ => LocalizationDB.T("Журналы {0}/3. Выбери причину утечки на одной из двух стоек у Виктории.",
