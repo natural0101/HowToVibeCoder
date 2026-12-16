@@ -1126,7 +1126,10 @@ namespace HowToVibeCoder.Player
                         ? LocalizationDB.T("Попроси приманку у Вероники [E].", "Ask Veronika for bait [E].", "找维罗妮卡领取诱饵 [E]。")
                         : gsm.CurrentFloor == 1
                         ? LocalizationDB.T("Возьми приманки у маячка или у Вероники.", "Get more bait at the beacon or from Veronika.", "在信标处或维罗妮卡那里补充诱饵。")
-                        : LocalizationDB.T("Нет наживки — пополни на столе ЯблоБука или у Вероники", "No bait — refill at the MacBook desk or Veronika", "没有诱饵——在笔记本桌或维罗妮卡处补充"), 2.2f);
+                        : gsm.CurrentFloor == 2
+                        ? LocalizationDB.T("За приманками — к стойке Алисы [E].",
+                            "Out of bait. Ask Alice by the lift for more [E].", "诱饵用完了。去电梯旁找爱丽丝补充 [E]。")
+                        : LocalizationDB.T("Приманки кончились.", "Out of bait.", "诱饵用完了。"), 2.2f);
                 }
             }
 

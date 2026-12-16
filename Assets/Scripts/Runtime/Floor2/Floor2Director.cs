@@ -557,6 +557,14 @@ namespace HowToVibeCoder.Floor2
             _ => true
         };
 
+        internal bool CanDistract(Floor2EmployeeRole role)
+        {
+            if (OnFile(role)) return false;
+            foreach (var actor in _staff)
+                if (actor && actor.Role == role && actor.Subdued && actor.CanInteract()) return false;
+            return true;
+        }
+
         private bool FileEmployee(Floor2EmployeeRole role)
         {
             if (OnFile(role)) return false;
@@ -571,16 +579,36 @@ namespace HowToVibeCoder.Floor2
         // Only the HUD owns the countdown: never put a frozen number in a subtitle.
         internal bool PointToSigner(bool atTerminal = false)
         {
-            if (Wayfinding != IntakeDirectory.Stop.Sign || !CurrentContact) return false;
+            var route = Wayfinding;
+            if (route != IntakeDirectory.Stop.Sign && route != IntakeDirectory.Stop.Printer) return false;
+            // Keep a timed opportunity on top. With no clock, answer the
+            // question asked here, not a different counter's or the bookmark's.
+            if (_objectiveKey.contact.seconds == 0)
+            {
+                foreach (var actor in _staff)
+                {
+                    if (!actor || !actor.Subdued || !actor.CanInteract() || OnFile(actor.Role) ||
+                        actor.Role == Floor2EmployeeRole.CatTeamLead ||
+                        (actor.Role == Floor2EmployeeRole.CameraOffRemote) != atTerminal) continue;
+                    string person = ContactName(actor.Role, actor.NearbyOfficeStop);
+                    string task = route == IntakeDirectory.Stop.Printer
+                        ? LocalizationDB.T("Подойди и оформи [E]. Метка у принтера.",
+                            "Go to them [E]. The marker is on the printer.", "走近后按 [E] 办理手续。标记仍指向打印机。")
+                        : LocalizationDB.T("Подойди и оформи [E].", "Go to them and press [E].", "走近后按 [E] 办理手续。");
+                    GameStateManager.Instance?.RequestBanner(person + "\n" + task, 3.8f);
+                    return true;
+                }
+                return false;
+            }
+            if (!CurrentContact) return false;
             var (role, seconds, stop) = _objectiveKey.contact;
-            string line = atTerminal && seconds > 0 && role == Floor2EmployeeRole.CameraOffRemote
+            string line = atTerminal && role == Floor2EmployeeRole.CameraOffRemote
                 ? LocalizationDB.T("Удалёнщик: У терминала ручки нет. У меня есть.\nПодойди за подписью ко мне [E].",
                     "Remote worker: The terminal has no pen. I do.\nCome to me for the signature [E].",
                     "远程员工：终端没笔，我有。\n到我这儿来签字 [E]。")
-                : ContactName(role.Value, stop) + "\n" + (seconds > 0
-                    ? LocalizationDB.T("Подойди за подписью [E].", "Get close for a signature [E].", "上前请对方签字 [E]。")
-                    : LocalizationDB.T("Подойди к сотруднику [E].", "Go to the employee [E].", "走到员工身边 [E]。"));
-            GameStateManager.Instance?.RequestBanner(line, seconds > 0 ? Math.Min(3, seconds) : 3f);
+                : ContactName(role.Value, stop) + "\n" + LocalizationDB.T(
+                    "Подойди за подписью [E].", "Get close for a signature [E].", "上前请对方签字 [E]。");
+            GameStateManager.Instance?.RequestBanner(line, Math.Min(3, seconds));
             return true;
         }
 

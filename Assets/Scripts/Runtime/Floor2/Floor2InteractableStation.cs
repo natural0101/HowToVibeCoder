@@ -291,8 +291,8 @@ namespace HowToVibeCoder.Floor2
             {
                 Floor2StationKind.Intake => (director.CompletedNodes & 1) == 0 || gsm.PocketFrogCount > 0,
                 Floor2StationKind.Archive => (director.CompletedNodes & 2) == 0,
-                Floor2StationKind.Microwave => !director.OnFile(Floor2EmployeeRole.OfficeManager),
-                Floor2StationKind.Foosball => !director.OnFile(Floor2EmployeeRole.FoosballChampion),
+                Floor2StationKind.Microwave => director.CanDistract(Floor2EmployeeRole.OfficeManager),
+                Floor2StationKind.Foosball => director.CanDistract(Floor2EmployeeRole.FoosballChampion),
                 Floor2StationKind.Interview => (director.CompletedNodes & 4) == 0,
                 Floor2StationKind.BossStart => director.Boss && !director.Boss.Active && !director.Boss.Defeated && !(director.Arena && director.Arena.IsClosing),
                 _ => (uint)Kind <= (uint)Floor2StationKind.PromptTerminal
