@@ -41,7 +41,9 @@ namespace HowToVibeCoder.UI
                     if (direction == 0)
                     {
                         _travel += mouse;
-                        direction = Mathf.Clamp((int)(_travel / 6f), -2, 2);
+                        // Keep every detent of a quick swipe. Only complete
+                        // revolutions cancel out, not large input frames.
+                        direction = (int)(_travel / 6f) % 8;
                         _travel %= 6f;
                     }
                     else _travel = 0f;
