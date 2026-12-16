@@ -1843,7 +1843,7 @@ namespace HowToVibeCoder.Core
                 "Open the panel left of the doors [E]. Solder all four pins.", "打开电梯门左侧的控制箱 [E]，焊好四个触点。");
         }
 
-        internal enum ObjectiveStop { None, Reception, DeskFrog, Tracker, Jobs, Beacon, Panel, WestRack }
+        internal enum ObjectiveStop { None, Reception, DeskFrog, Tracker, Jobs, Beacon, Panel, WestRack, Seat }
 
         public string GetCurrentObjectiveText() => ResolveObjective(out _);
 
@@ -1883,8 +1883,11 @@ namespace HowToVibeCoder.Core
                             "This rare coder qualifies.\nTake him to Veronika [E].", "这名稀有程序员符合合约要求。\n送给维罗妮卡 [E]。");
                 }
                 if (ActiveContractIndex == 0 && SeatedCodersCount < 2 && seatOpen)
-                    return LocalizationDB.T("Для MVP нужны двое за работой.\nПосади кодера за стол на западе [E].",
-                        "The MVP needs two coders at work.\nSeat this one at a west desk [E].", "MVP 需要两人上岗。\n把程序员安置在西翼空位 [E]。");
+                {
+                    stop = ObjectiveStop.Seat;
+                    return string.Format(LocalizationDB.T("MVP: за столами {0}/2.\nПосади кодера на западе [E].",
+                        "MVP: {0}/2 seated.\nSeat the coder at a west desk [E].", "MVP：{0}/2 人已就座。\n把程序员安置在西翼空位 [E]。"), SeatedCodersCount);
+                }
                 var hire = CarriedCoder as VibeCoderNPC;
                 string hr = hire ? string.Format(hire.IsShiny
                     ? LocalizationDB.T("Вероника [E]: ${0} и крутилка.", "Veronika [E]: ${0} and a spin.", "维罗妮卡 [E]：${0} 和转盘机会。")

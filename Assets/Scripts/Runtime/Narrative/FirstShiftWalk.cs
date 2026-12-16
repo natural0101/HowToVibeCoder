@@ -14,6 +14,9 @@ namespace HowToVibeCoder.Narrative
         private readonly PlayerFPSController _player;
         private readonly InteractableStation _board, _tracker, _beacon, _panel, _westRack;
         private readonly DispatchWalk _office;
+        private readonly System.Collections.Generic.List<InteractableStation> _desks = new();
+        private InteractableStation _seat;
+        private VibeCoderNPC _hire;
 
         internal FirstShiftWalk(PlayerFPSController player, DispatchWalk office)
         {
@@ -28,11 +31,47 @@ namespace HowToVibeCoder.Narrative
                     case StationKind.ContractBoard: _board = s; break;
                     case StationKind.MacBookBaitDesk: _beacon = s; break;
                     case StationKind.NorthElevatorPanel: _panel = s; break;
+                    case StationKind.GalleyWorkstation: _desks.Add(s); break;
                     case StationKind.ServerRack when s.transform.position is { x: > -13f and < -11f, z: > .5f and < 2f }:
                         _westRack = s;
                         break;
                 }
             }
+        }
+
+        // Keep the destination stable around the partitions. Hand off
+        // immediately if another free desk is already under the E prompt.
+        private bool GuideSeat(out Vector3 point, out string label)
+        {
+            point = default;
+            label = "";
+            var game = GameStateManager.Instance;
+            if (game.CarriedCoder is not VibeCoderNPC hire || !game.WestUnlocked || HireRelay.Guest(game) ||
+                game.ActiveContractIndex != 0 || game.SeatedCodersCount >= 2) return false;
+            if (_player.CurrentInteractable is InteractableStation desk &&
+                desk.Kind == StationKind.GalleyWorkstation && desk.CanInteract()) return false;
+            if (_hire != hire || !_seat || !_seat.CanInteract())
+            {
+                _hire = hire;
+                _seat = null;
+                var here = _player.transform.position;
+                float nearest = float.PositiveInfinity;
+                foreach (var candidate in _desks)
+                {
+                    if (!candidate || !candidate.CanInteract()) continue;
+                    float distance = (candidate.SeatPosition - here).sqrMagnitude;
+                    if (distance >= nearest) continue;
+                    nearest = distance;
+                    _seat = candidate;
+                }
+                if (!_seat) return false;
+            }
+            // The interaction ray must hit the desk AND the carrier must
+            // be within 2.2 m of the chair, not the monitor across the aisle.
+            var chair = _seat.SeatPosition;
+            var aim = _seat.transform.position + Vector3.up * .83f;
+            return _office.OpenPath().Sight(_seat, aim, new(chair.x, chair.z),
+                T("СТОЛ MVP", "MVP DESK", "MVP 工位"), out point, out label, out _, 3.06f, 1.8f);
         }
 
         internal bool Sight(Stop next, out Vector3 point, out string label)
@@ -41,6 +80,7 @@ namespace HowToVibeCoder.Narrative
             label = "";
             if (_player.IsDowned || _player.CarriedPartner || GameSaveSystem.IsLoadPending ||
                 GameSaveSystem.DetachedGuest || CampaignLiftTransition.IsActive) return false;
+            if (next == Stop.Seat) return GuideSeat(out point, out label);
 
             // Stand in front of the counter. The sign above the tracker also
             // catches E, but the marker belongs on its actual screen.
