@@ -633,6 +633,7 @@ namespace HowToVibeCoder.UI
             }
             else if (screen == GameScreen.Knockout)
             {
+                RetireLiftStart(gsm);
                 RefreshKnockoutScreen();
             }
             if (TicketSeventeen.Enabled) ShowDispatch(screen);
@@ -5554,10 +5555,7 @@ namespace HowToVibeCoder.UI
                                 "电力已恢复！正在启动北翼电梯…");
                         }
                         _solderCompleteDelay = 0.35f;
-                        gsm.TryTriggerStoryBeat(1 << 6, LocalizationDB.T(
-                            "Герой: Контакт есть! Северный лифт ожил... Слышь, а кто там в кабине топает?!",
-                            "Hero: Contact made! North Elevator is live... Wait, who's stomping inside that cab?!",
-                            "主角：通电了！北电梯启动了……等等，轿厢里谁在跺脚？！"), 4.2f, queue: false);
+                        gsm.TryTriggerStoryBeat(1 << 6, LiftStartLine, 4.2f, queue: false);
                     }
                     else if (_solderStatusText != null)
                     {
@@ -7579,6 +7577,21 @@ namespace HowToVibeCoder.UI
                     else
                         GameStateManager.Instance?.SetScreen(GameScreen.Playing);
                 }, fontSize: 20, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
+        }
+
+        private static string LiftStartLine => LocalizationDB.T(
+            "Герой: Контакт есть! Северный лифт ожил... Слышь, а кто там в кабине топает?!",
+            "Hero: Contact made! North Elevator is live... Wait, who's stomping inside that cab?!",
+            "主角：通电了！北电梯启动了……等等，轿厢里谁在跺脚？！");
+
+        private void RetireLiftStart(GameStateManager gsm)
+        {
+            // The first repair line is frozen behind the clipboard. The encounter
+            // may already have reset the lift. Don't drop a replacement or a queued reply.
+            if (!gsm || gsm.CurrentFloor != 1 || gsm.ElevatorRepaired) return;
+            if (DismissBannerIfCurrent(LiftStartLine) && _bannerTimer <= 0f)
+                DisplayBannerImmediate(LocalizationDB.T("Петрович: Контакт был. Короткий.",
+                    "Petrovich: We had a connection. Briefly.", "彼得罗维奇：通电了。就一小会儿。"), 2.8f);
         }
 
         private void RefreshKnockoutScreen()

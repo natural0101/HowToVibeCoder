@@ -479,6 +479,12 @@ namespace HowToVibeCoder.Entities
             if (BriefingLine >= 0)
                 return LocalizationDB.T("[E] Дальше", "[E] Next", "[E] 继续");
             if (_yieldToCatch) return string.Empty;
+            // Only a shop visit pays. A hire, briefing or the desk frog owns E first.
+            if (gsm && gsm.CurrentFloor == 1 && gsm.EligibleForMicroGrant)
+                return string.Format(gsm.CanFundIronAtHr
+                    ? LocalizationDB.T("[E] Забрать грант на паяльник: +${0}", "[E] Claim iron grant: +${0}", "[E] 领取电烙铁补贴：+${0}")
+                    : LocalizationDB.T("[E] Открыть магазин и забрать грант +${0}", "[E] Open shop and claim +${0} grant", "[E] 打开商店，领取 +${0} 补贴"),
+                    EconomyProgressionConfig.MicroGrantFloor1Amount);
             if (gsm && !gsm.WestUnlocked && !gsm.HasElevatorKeycard)
                 return LocalizationDB.T("[E] Магазин Вероники", "[E] Veronika’s shop", "[E] 维罗妮卡的商店");
             if (gsm != null && gsm.HasGuruAccessChip && !gsm.HasElevatorKeycard)
