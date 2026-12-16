@@ -623,7 +623,12 @@ namespace HowToVibeCoder.Core
             {
                 // Older saves can carry only the top-level pickup flag. Restore the
                 // inventory once, before the department reconstructs its encounters.
-                if (data.Floor2 == null) Floor2PlungerPickup.RestoreSavedState(data.HasFloor2Plunger);
+                if (data.Floor2 == null)
+                {
+                    Floor2PlungerPickup.RestoreSavedState(data.HasFloor2Plunger);
+                    if (commitArrival && !guestArrival && gsm.CurrentFloor == 2 && _travelDeparture?.CurrentFloor == 1)
+                        Floor2Director.Instance.OnOfficeArrival(gsm);
+                }
                 else
                 {
                     data.Floor2.HasPlunger |= data.HasFloor2Plunger;

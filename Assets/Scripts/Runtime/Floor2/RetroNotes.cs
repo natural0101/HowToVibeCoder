@@ -11,9 +11,16 @@ namespace HowToVibeCoder.Floor2
         internal static readonly bool Enabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
             value => string.Equals(value, "-storyClassicAgenda", System.StringComparison.OrdinalIgnoreCase));
 
-        internal static bool Local(Floor2Director d) =>
-            Enabled && d && d.HasAgendaBoard && !d.SharedReport && !GameSaveSystem.PersonalSlotProtected &&
+        private static readonly bool MinutesEnabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
+            value => string.Equals(value, "-storyStandardRetro", System.StringComparison.OrdinalIgnoreCase));
+
+        private static bool Personal(Floor2Director d) =>
+            Enabled && d && !d.SharedReport && !GameSaveSystem.PersonalSlotProtected &&
             (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive);
+
+        // The arrival checkpoint can precede construction of the physical board.
+        internal static bool CanReadMinutes(Floor2Director d) => MinutesEnabled && Personal(d);
+        internal static bool Local(Floor2Director d) => Personal(d) && d.HasAgendaBoard;
 
         internal static bool Available(Floor2Director d) =>
             Local(d) && !d.Finished && !d.BossActive && d.Boss && !d.Boss.Defeated &&
@@ -56,8 +63,12 @@ namespace HowToVibeCoder.Floor2
                         "Pick a bottom magnet for {0} [E].\nTop row [E] to undo. Notes [N].",
                         "按 [E] 选下排磁贴，排在 {0}。\n上排按 [E] 取下。按住 N 看便条。"), Clock(plan.Start(plan.Count)));
 
-        internal static string Collected(int topic, bool ready) =>
-            T("Получен магнит: ", "Magnet collected: ", "已获得磁贴：") + Title(topic) + (ready
+        internal static string Collected(int topic, bool ready, bool transcript = false) =>
+            T("Получен магнит: ", "Magnet collected: ", "已获得磁贴：") + Title(topic) + (transcript && ready
+                ? T("\nАлиса: Бот из заявки 17 опять соврал. Сверь записи [N].",
+                    "\nAlice: The ticket 17 bot lied again. Check the notes [N].",
+                    "\n爱丽丝：17 号工单那个机器人又撒谎了。按住 [N] 核对记录。")
+                : ready
                 ? T("\nВсе три на месте. Зажми N и прочти записки.", "\nGot all three. Hold N to read the notes.", "\n已集齐三块。按住 N 阅读便条。")
                 : T("\nК нему приколота записка. Зажми N.", "\nThere’s a note attached. Hold N.", "\n附有一张便条，按住 N 查看。"));
 
@@ -78,6 +89,7 @@ namespace HowToVibeCoder.Floor2
 
         internal static string Note(RetroPlan plan, int topic)
         {
+            if (plan.Transcript) return Minutes(plan.Edition, topic);
             if (topic == plan.Away) return topic switch
             {
                 0 => T("С 18:03 до 18:12 жабыч в кулере. Под водой микрофон булькает.",
@@ -116,10 +128,63 @@ namespace HowToVibeCoder.Floor2
             };
         }
 
+        internal static string Rules(bool transcript) => transcript
+            ? T("Восстанови вчерашнее ретро без пауз. Бот из заявки 17 соврал ровно в одной из трёх записок.",
+                "Rebuild yesterday’s retro. No gaps. The bot from ticket 17 lied in exactly one of the three notes.",
+                "还原昨天的复盘顺序，中间没有休息。17 号工单的机器人写了三张便条，恰好有一张是假的。")
+            : T("Три выступления подряд, без пауз. «После» не значит «сразу». Закончить ровно в 18:12 можно.",
+                "Three talks, no gaps. “After” doesn’t mean “right after”. Finishing at exactly 18:12 counts.",
+                "三组连续发言，不留空档。“之后”不一定是紧接着。刚好 18:12 结束也算准时。");
+
+        private static string Minutes(int edition, int topic) => (edition, topic) switch
+        {
+            (3, 0) => T("Жабычи выступали раньше архива.\n«Кто за?» Четыре лапы. Все у одного.",
+                "Frogs spoke before Files.\n“All in favour?” Four paws went up. Same frog.",
+                "蛙比档案组先发言。\n“谁赞成？”举起四只爪子，全是同一只蛙的。"),
+            (3, 1) => T("В 18:07:30 слово было у архива.\n«Шуршание. Ещё шуршание».",
+                "At 18:07:30 Files had the floor.\n“Rustling. More rustling.”",
+                "18:07:30 是档案组在发言。\n“沙沙声。更多的沙沙声。”"),
+            (3, 2) => T("Собес был позже жабычей.\nКандидат: «А они тоже на эту вакансию?»",
+                "The interview was after Frogs.\n“Are they applying for this job too?”",
+                "面试在蛙发言之后。\n应聘者：“它们也来应聘这个岗位？”"),
+            (4, 0) => T("Жабычи выступали сразу после собеса.\nВ графе «Зарплатные ожидания» — «Мухи».",
+                "Frogs spoke immediately after the interview.\n“Salary expectations: flies.”",
+                "面试一结束就轮到蛙发言。\n“期望薪资：苍蝇。”"),
+            (4, 1) => T("Архив выступал раньше жабычей.\n«Мы нашли папку “Срочно”. За прошлый год».",
+                "Files spoke before Frogs.\n“We found the folder marked Urgent. Last year’s.”",
+                "档案组比蛙先发言。\n“找到‘加急’文件夹了。是去年的。”"),
+            (4, 2) => T("В 18:11:30 шёл собес.\n«У вас гибкий график?»\n«Вчерашнее ретро повторяем сегодня».",
+                "18:11:30 — interview.\n“Flexible hours?”\n“Yesterday’s retro is today.”",
+                "18:11:30 正在面试。\n“能弹性办公吗？”\n“昨天的复盘今天再开一次。”"),
+            (5, 0) => T("Жабычи выступали позже собеса.\nВ кадре одни глаза. Стол высокий.",
+                "Frogs spoke after the interview.\nOnly eyes on camera. Tall desk.",
+                "蛙发言比面试晚。\n镜头里只有眼睛。桌子太高了。"),
+            (5, 1) => T("В 18:10:30 говорил архив.\n«Коллеги, у кого оригинал копии?»",
+                "18:10:30 — Files.\n“Who has the original copy?”",
+                "18:10:30 是档案组在发言。\n“哪位同事拿着复印件的原件？”"),
+            _ => T("Между собесом и архивом было ещё одно выступление.\nВ чате: «У вас лапа на микрофоне».",
+                "One talk separated the interview and Files.\nChat: “Your paw’s on the mic.”",
+                "面试和档案组之间隔了一场发言。\n聊天框：“你的爪子捂住麦克风了。”")
+        };
+
+        internal static string Correction(RetroPlan plan) => !plan.Matches(0)
+            ? T("Алиса: Жабычи были ДО собеса.\nПетрович: Успели переодеться и сели в комиссию.",
+                "Alice: The frogs went BEFORE the interview.\nPetrovich: Just enough time to change and join the panel.",
+                "爱丽丝：蛙在面试之前发言。\n彼得罗维奇：正好来得及换衣服去当面试官。")
+            : !plan.Matches(1)
+                ? T("Алиса: В 18:07:30 шёл собес.\nПетрович: А шуршало резюме. Сорок страниц.",
+                    "Alice: At 18:07:30 it was the interview.\nPetrovich: That rustling was the CV. Forty pages.",
+                    "爱丽丝：18:07:30 正在面试。\n彼得罗维奇：沙沙响的是简历。足足四十页。")
+                : T("Алиса: Архив шёл сразу за собесом.\nПетрович: Быстро они моё резюме списали.",
+                    "Alice: Files was right after the interview.\nPetrovich: They filed my CV pretty fast.",
+                    "爱丽丝：面试后紧接着就是档案组。\n彼得罗维奇：我的简历这么快就归档了。");
+
         internal static string Clock(int minute) => minute >= 10 ? "18:" + minute : "18:0" + minute;
 
         internal static string Diagnosis(RetroPlan plan) => plan.Conflict switch
         {
+            RetroPlan.Issue.Minutes => string.Format(T("Совпадений: {0}/3. Верны ровно две записки.",
+                "Matches: {0}/3. Exactly two notes must be true.", "符合的便条：{0}/3。应该恰好有两张是真的。"), plan.Agreements),
             RetroPlan.Issue.Away => T("Это время занято. Проверь перерыв: ", "That slot overlaps a break: ", "时间冲突，请检查离开时间：") + Title(plan.Away),
             RetroPlan.Issue.Deadline => T("Не успевают закончить к 18:12: ", "Won’t finish by 18:12: ", "无法在 18:12 前结束：") + Title(plan.Leaving),
             RetroPlan.Issue.Sequence => T("Раньше: ", "Earlier: ", "先：") + Title(plan.Away) +

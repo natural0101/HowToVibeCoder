@@ -9,7 +9,7 @@ namespace HowToVibeCoder.UI
     public sealed partial class GameUIManager
     {
         private GameObject _agendaDesk;
-        private Text _agendaHelp;
+        private Text _agendaHelp, _agendaRules;
         private readonly Text[] _agendaQuotes = new Text[3];
         private readonly Text[] _agendaTops = new Text[3];
         private readonly RectTransform[] _agendaIntervals = new RectTransform[3];
@@ -37,10 +37,7 @@ namespace HowToVibeCoder.UI
                 36, IndieAmber, new(50, -21), new(839, 62));
             CreateIndieText(t, "Close", T("ОТПУСТИ N, ЧТОБЫ ВЕРНУТЬСЯ", "RELEASE N TO GO BACK", "松开 N 返回"),
                 20, IndieCream, new(884, -23), new(601, 56), TextAnchor.MiddleRight);
-            CreateIndieText(t, "Constraints", T(
-                    "Три выступления подряд, без пауз. «После» не значит «сразу». Закончить ровно в 18:12 можно.",
-                    "Three talks, no gaps. “After” doesn’t mean “right after”. Finishing at exactly 18:12 counts.",
-                    "三组连续发言，不留空档。“之后”不一定是紧接着。刚好 18:12 结束也算准时。"),
+            _agendaRules = CreateIndieText(t, "Constraints", "",
                 25, IndieCream, new(51, -82), new(1435, 65), TextAnchor.MiddleLeft, heavy: false);
 
             // The same colours and lengths as the three pieces waiting on the rail.
@@ -92,6 +89,9 @@ namespace HowToVibeCoder.UI
             if (mask != 7) return T("Магниты дают за задания. Собери все три и отнеси на стойку у входа в питч-арену.",
                 "Jobs earn magnets. Take all three to the desk at the entrance to the pitch arena.",
                 "完成任务领取磁贴。集齐三块后，带到路演区入口的柜台。");
+            if (plan.Filed && plan.Transcript) return RetroNotes.Correction(plan) +
+                T("\nЗапусти ретро на мониторе справа от доски [E].",
+                    "\nStart the retro at the monitor to the right of the board [E].", "\n按 [E] 在板子右边的显示器上开始复盘会。");
             if (plan.Filed) return T("Все успевают. Запусти ретро на мониторе справа от доски [E].",
                 "Everyone fits. Start the retro at the monitor to the right of the board [E].",
                 "时间安排好了。按 [E] 在板子右边的显示器上开始复盘会。");
@@ -144,6 +144,7 @@ namespace HowToVibeCoder.UI
             int key = ((plan.Code * 8 + mask) << 5) | seconds;
             if (key == _agendaKey) return;
             _agendaKey = key;
+            _agendaRules.text = RetroNotes.Rules(plan.Transcript);
             _agendaHelp.text = seconds > 0 ? RetroNotes.TimeLeft(seconds) : AgendaInstruction(plan, mask);
             for (int i = 0; i < 3; ++i)
             {

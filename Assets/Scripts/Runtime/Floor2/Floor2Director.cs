@@ -38,6 +38,16 @@ namespace HowToVibeCoder.Floor2
         private string _magnetConflict;
         internal bool BoardSettled => Time.time >= _magnetReady;
 
+        // Only a new ride can change the notes, before the arrival autosave.
+        // The life of a saved board never depends on preferences or a re-roll.
+        internal void OnOfficeArrival(GameStateManager game)
+        {
+            if (!game || CompletedNodes != 0 || Agenda.Count != 0 || Agenda.Transcript ||
+                !RetroNotes.CanReadMinutes(this) || !TicketSeventeen.Enabled ||
+                TicketSeventeen.Step(game) != TicketSeventeen.Leg.Paid) return;
+            Agenda = new RetroPlan(Agenda.Edition + 3);
+        }
+
         private void ClearMagnetConflict()
         {
             if (string.IsNullOrEmpty(_magnetConflict)) return;
@@ -65,7 +75,7 @@ namespace HowToVibeCoder.Floor2
             if (next.Filed)
             {
                 game.PayReport(ScaleFloor2Payout(300), RetroNotes.Reward);
-                game.QueueBanner(RetroNotes.Signed, 4.5f);
+                game.QueueBanner(next.Transcript ? RetroNotes.Correction(next) : RetroNotes.Signed, 4.5f);
             }
             else if (next.Count == 3)
             {
@@ -568,7 +578,7 @@ namespace HowToVibeCoder.Floor2
         private void QueueNodeNews(int node, GameStateManager gsm)
         {
             if (RetroNotes.Local(this))
-                gsm?.QueueBanner(RetroNotes.Collected(node, ReadyForDirector), 4.2f);
+                gsm?.QueueBanner(RetroNotes.Collected(node, ReadyForDirector, Agenda.Transcript), 4.2f);
             else if (ReadyForDirector) gsm?.QueueBanner(LocalizationDB.T(
                 "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
                 "Pitch arena access granted. Max awaits the mandatory retrospective.", "路演区已开放。麦克斯在等你参加复盘会。"));

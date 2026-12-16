@@ -375,7 +375,7 @@ namespace HowToVibeCoder.Editor
                     throw new InvalidOperationException("Three HR jobs must precede the booking");
                 if (!state.AgendaSigned)
                 {
-                    if (state.AgendaCode % 1000 != 0 || state.AgendaCode < 1000 || state.AgendaCode > 3000)
+                    if (state.AgendaCode % 1000 != 0 || state.AgendaCode < 1000 || state.AgendaCode > 6000)
                         throw new InvalidOperationException("Expected an empty three-topic agenda");
                     hr.Interact(player.gameObject);
                     if (arena.IsClosing || bossActive())
@@ -384,10 +384,12 @@ namespace HowToVibeCoder.Editor
                     var magnets = Object.FindObjectsByType<RetroMagnet>(FindObjectsSortMode.None);
                     if (magnets.Length != 3)
                         throw new InvalidOperationException("The three HR magnets were not delivered");
-                    int first = state.AgendaCode / 1000 - 1;
+                    int edition = state.AgendaCode / 1000 - 1;
+                    // The three bot transcripts have the opposite ordering.
+                    int first = edition % 3, stride = edition < 3 ? 1 : 2;
                     for (int i = 0; i < 3; ++i)
                     {
-                        var piece = magnets.Single(m => m.Topic == (first + i) % 3);
+                        var piece = magnets.Single(m => m.Topic == (first + stride * i) % 3);
                         for (int wait = 0; wait < 80 && !piece.CanInteract(); ++wait) await frame();
                         if (!piece.CanInteract()) throw new InvalidOperationException("Unreachable agenda piece " + piece.Topic);
                         piece.Interact(player.gameObject);
