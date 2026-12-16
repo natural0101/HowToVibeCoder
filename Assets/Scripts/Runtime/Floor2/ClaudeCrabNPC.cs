@@ -26,7 +26,7 @@ namespace HowToVibeCoder.Floor2
         private Transform _bodyShell, _eyeL, _eyeR, _tailCable;
         private Transform _clawArmL, _clawTopL, _clawBotL;
         private Transform _clawArmR, _clawTopR, _clawBotR;
-        private readonly Vector3[][] _soles = new Vector3[6][];
+        private readonly Leg[] _legs = new Leg[6];
         private float _tileTop = .028f;
         private readonly Transform[] _legsL = new Transform[3];
         private readonly Transform[] _legsR = new Transform[3];
@@ -234,8 +234,8 @@ namespace HowToVibeCoder.Floor2
             {
                 _legsL[i] = FindNode(model.transform, "Leg_L" + (i + 1));
                 _legsR[i] = FindNode(model.transform, "Leg_R" + (i + 1));
-                _soles[i] = Sole(_legsL[i]);
-                _soles[i + 3] = Sole(_legsR[i]);
+                _legs[i] = Leg.Bind(_legsL[i], transform, i);
+                _legs[i + 3] = Leg.Bind(_legsR[i], transform, i);
                 if (_legsL[i]) _legLRest[i] = _legsL[i].localRotation;
                 if (_legsR[i]) _legRRest[i] = _legsR[i].localRotation;
             }
@@ -466,64 +466,231 @@ namespace HowToVibeCoder.Floor2
             if (_clawTopR) _clawTopR.localRotation = _topRRest * Quaternion.Euler(-28f * snapR, 0f, 0f);
             if (_clawBotR) _clawBotR.localRotation = _botRRest * Quaternion.Euler(26f * snapR, 0f, 0f);
 
-            // Alternating tripod gait for 6 jointed crab legs
-            for (int i = 0; i < 3; i++)
+            if (!_onTile)
             {
-                float phL = t * speed + i * (2f * Mathf.PI / 3);
-                float phR = phL + Mathf.PI;
-                if (_legsL[i])
-                    _legsL[i].localRotation = _legLRest[i] * Quaternion.Euler(Mathf.Sin(phL) * 14f, 0f, Mathf.Cos(phL) * 10f);
-                if (_legsR[i])
-                    _legsR[i].localRotation = _legRRest[i] * Quaternion.Euler(Mathf.Sin(phR) * 14f, 0f, -Mathf.Cos(phR) * 10f);
-                float plane = _tileTop + (furious ? transform.position.y - _launchLand.y : 0f);
-                SetFoot(_legsL[i], _soles[i], plane, phL, settle);
-                SetFoot(_legsR[i], _soles[i + 3], plane, phR, settle);
+                // A single tuck before the last part of the drop. Straighten
+                // the hips before the soles meet the physical tile height.
+                float kick = 1f - settle;
+                for (int i = 0; i < 3; i++)
+                {
+                    float lift = kick * (8f + 13f * (2 - i));
+                    float curl = kick * (8f + 11f * i);
+                    if (_legsL[i]) _legsL[i].localRotation = _legLRest[i] * Quaternion.Euler(lift, 0, curl);
+                    if (_legsR[i]) _legsR[i].localRotation = _legRRest[i] * Quaternion.Euler(lift, 0, -curl);
+                }
             }
+            Step(flight);
 
             if (_eyeL) _eyeL.localRotation = _eyeLRest * Quaternion.Euler(Mathf.Sin(t * 6f) * 8f, Mathf.Cos(t * 4f) * 10f, 0f);
             if (_eyeR) _eyeR.localRotation = _eyeRRest * Quaternion.Euler(-Mathf.Sin(t * 6f) * 8f, Mathf.Cos(t * 4f) * 10f, 0f);
             if (_tailCable) _tailCable.localRotation = _tailRest * Quaternion.Euler(Mathf.Sin(t * 8f) * 9f, Mathf.Cos(t * 5f) * 12f, 0f);
         }
 
-        private static Vector3[] Sole(Transform leg)
+        // The six legs use one continuous surface each. Its four rings are
+        // the attachment, knee, ankle and toe. Keep the two links on either
+        // side of the knee rigid; the tiny toe bevel keeps its planted yaw.
+        private sealed class Leg
         {
-            if (!leg || !leg.TryGetComponent<MeshFilter>(out var filter) ||
-                !filter.sharedMesh || !filter.sharedMesh.isReadable) return null;
-            // Keep the twelve points of the bevel on the actual imported
-            // toe. Cache in leg space, so yaw and actor scale remain free.
-            var points = filter.sharedMesh.vertices;
-            float cut = filter.sharedMesh.bounds.min.y + .009f;
-            return Array.FindAll(points, v => v.y <= cut);
+            private const int Ring = 12;
+            private readonly Transform hip, joint;
+            private readonly Mesh skin;
+            private readonly Vector3[] source, points;
+            private readonly Vector3[] pivot = new Vector3[4];
+            private readonly Vector3 knee, shin, home, pole;
+            private readonly float upper, lower, margin;
+            private readonly Quaternion neutral;
+            private Vector3 previous, toe, takeoff;
+            private Quaternion sole, liftYaw;
+            internal Vector3 Home { get; private set; }
+            internal Vector3 Advance { get; private set; }
+            internal float Gap => Vector3.Distance(toe, Home);
+
+            internal static Leg Bind(Transform hip, Transform actor, int pair)
+            {
+                if (!hip || !hip.TryGetComponent<MeshFilter>(out var filter) ||
+                    !filter.sharedMesh || !filter.sharedMesh.isReadable || filter.sharedMesh.vertexCount != 4 * Ring)
+                    return null;
+                return new Leg(hip, actor, filter, pair);
+            }
+
+            private Leg(Transform hip, Transform actor, MeshFilter filter, int pair)
+            {
+                this.hip = hip;
+                joint = hip.childCount == 1 ? hip.GetChild(0) : null;
+                var keep = actor.GetComponent<ProfileResources>();
+                if (!keep) keep = actor.gameObject.AddComponent<ProfileResources>();
+                skin = keep.Own(UnityEngine.Object.Instantiate(filter.sharedMesh));
+                skin.MarkDynamic();
+                filter.sharedMesh = skin;
+                source = skin.vertices;
+                points = new Vector3[source.Length];
+                for (int i = 0; i < source.Length; i++)
+                    pivot[i / Ring] += source[i] / Ring;
+                knee = pivot[1] - pivot[0];
+                shin = pivot[3] - pivot[1];
+                upper = knee.magnitude;
+                lower = shin.magnitude;
+                var foot = actor.InverseTransformPoint(hip.TransformPoint(pivot[3]));
+                // Fan the tips into three distinct lanes, including the
+                // inner side of a turn. Guide the knees out of each other.
+                float lane = 1 - pair;
+                foot.z += .063f * lane;
+                float inward = pair == 1 ? .014f : -.068f;
+                foot.x += Mathf.Sign(foot.x) * inward;
+                home = foot;
+                pole = hip.InverseTransformDirection(actor.TransformDirection(
+                    new Vector3(Mathf.Sign(foot.x) * .28f, 1f, .29f * lane)));
+                neutral = Quaternion.Inverse(actor.rotation) * hip.rotation;
+                for (int i = 3 * Ring; i < source.Length; i++)
+                    margin = Mathf.Max(margin, -hip.TransformVector(source[i] - pivot[3]).y);
+            }
+
+            internal void Locate(Transform actor, float floor, bool start)
+            {
+                Home = actor.TransformPoint(home);
+                Home = new Vector3(Home.x, floor + margin, Home.z);
+                Advance = start ? Vector3.zero : Home - previous;
+                previous = Home;
+                if (start) Land(actor);
+            }
+
+            internal void Land(Transform actor)
+            {
+                toe = Home;
+                sole = actor.rotation * neutral;
+            }
+
+            internal void Lift()
+            {
+                takeoff = toe;
+                liftYaw = sole;
+            }
+
+            internal void Swing(Transform actor, float progress, float prediction)
+            {
+                float f = Mathf.SmoothStep(0f, 1f, progress);
+                Vector3 goal = Home + Vector3.ClampMagnitude(Advance * prediction, .061f);
+                toe = Vector3.Lerp(takeoff, goal, f);
+                float rise = 4f * progress * (1f - progress);
+                toe.y = Home.y + .048f * rise;
+                sole = Quaternion.Slerp(liftYaw, actor.rotation * neutral, f);
+            }
+
+            internal bool AtLimit()
+            {
+                float d = Vector3.Distance(hip.InverseTransformPoint(toe), pivot[0]);
+                return d > upper + lower - .015f || d < lower - upper + .021f;
+            }
+
+            internal void Pose(float weight)
+            {
+                var target = hip.InverseTransformPoint(toe);
+                Vector3 direction = target - pivot[0];
+                float length = Mathf.Clamp(direction.magnitude, lower - upper + .0002f, lower + upper - .0002f);
+                direction.Normalize();
+                // Stay on the upper branch of the solve, even on a pivot.
+                var bend = Vector3.ProjectOnPlane(pole, direction);
+                if (bend.sqrMagnitude < .0001f) bend = Vector3.ProjectOnPlane(knee, direction);
+                float along = .5f * (length + (upper * upper - lower * lower) / length);
+                var elbow = pivot[0] + along * direction +
+                    Mathf.Sqrt(Mathf.Max(0, upper * upper - along * along)) * bend.normalized;
+                var a = Quaternion.FromToRotation(knee, elbow - pivot[0]);
+                var b = Quaternion.FromToRotation(shin, target - elbow);
+                Put(0, pivot[0], a);
+                Put(1, elbow, Quaternion.Slerp(a, b, .5f));
+                Put(2, elbow + b * (pivot[2] - pivot[1]), b);
+                Put(3, target, Quaternion.Inverse(hip.rotation) * sole);
+                if (weight < 1f)
+                    for (int i = 0; i < points.Length; i++)
+                        points[i] = Vector3.Lerp(source[i], points[i], weight);
+                if (joint) joint.localPosition = Vector3.Lerp(pivot[1], elbow, weight);
+                skin.vertices = points;
+                skin.RecalculateNormals();
+                skin.RecalculateBounds();
+            }
+
+            private void Put(int ring, Vector3 at, Quaternion rotate)
+            {
+                for (int i = ring * Ring; i < (ring + 1) * Ring; i++)
+                    points[i] = at + rotate * (source[i] - pivot[ring]);
+            }
         }
 
-        private static void SetFoot(Transform leg, Vector3[] sole, float plane, float phase, float weight)
+        private bool _onTile;
+        private int _swing;
+        private bool _sprung;
+        private float _transfer;
+
+        private void Step(float flight)
         {
-            if (!leg || sole == null || sole.Length == 0 || weight <= 0) return;
-            var basePose = leg.rotation;
-            float transfer = Mathf.Max(0, Mathf.Sin(phase));
-            float height = plane + .035f * transfer * transfer - leg.position.y;
-            // The stance tripod stays planted. Swing the rigid limb about
-            // its real hip and preserve the lateral bearing of the foot.
-            // Re-evaluate the lowest toe vertex as the bevel rolls over.
-            for (int pass = 0; pass < 3; pass++)
+            bool airborne = flight < 1f;
+            float dt = Time.deltaTime;
+            bool spring = _lungeActive > 0;
+            float drift = 0f, gap = 0f;
+            foreach (var leg in _legs)
             {
-                var matrix = leg.localToWorldMatrix;
-                var tip = matrix.MultiplyVector(sole[0]);
-                for (int i = 1; i < sole.Length; ++i)
-                {
-                    var q = matrix.MultiplyVector(sole[i]);
-                    if (q.y < tip.y) tip = q;
-                }
-                if (Mathf.Abs(height - tip.y) < .00004f) break;
-                var flat = new Vector3(tip.x, 0, tip.z);
-                if (flat.sqrMagnitude < .000001f) break;
-                float reach = Mathf.Sqrt(Mathf.Max(0, tip.sqrMagnitude - height * height));
-                var target = flat.normalized * reach + Vector3.up * height;
-                var axis = Vector3.Cross(tip, target);
-                float turn = Mathf.Atan2(axis.magnitude, Vector3.Dot(tip, target)) * Mathf.Rad2Deg;
-                leg.rotation = Quaternion.AngleAxis(turn, axis.normalized) * leg.rotation;
+                if (leg == null) continue;
+                leg.Locate(transform, _tileTop + (airborne ? transform.position.y - _launchLand.y : 0f), !_onTile);
+                drift = Mathf.Max(drift, leg.Advance.magnitude);
+                gap = Mathf.Max(gap, leg.Gap);
             }
-            if (weight < 1) leg.rotation = Quaternion.Slerp(basePose, leg.rotation, weight);
+            if (_sprung && !spring && drift <= .135f)
+            {
+                foreach (var leg in _legs) leg?.Land(transform);
+                _sprung = false;
+            }
+            else if (airborne || !_onTile)
+            {
+                _onTile = !airborne;
+            }
+            else if (spring || drift > .135f)
+            {
+                _sprung = true;
+                // Both tripods clear the floor during the short spring.
+                _transfer = 0f;
+                foreach (var leg in _legs)
+                {
+                    if (leg == null) continue;
+                    leg.Land(transform);
+                    leg.Lift();
+                    leg.Swing(transform, spring ? Mathf.Clamp(_lungeActive / .26f, .15f, .85f) : .5f, 0f);
+                }
+            }
+            else if (_transfer > 0 || gap > .033f || drift > .011f)
+            {
+                if (_transfer <= 0f)
+                {
+                    for (int i = _swing; i < _legs.Length; i += 2)
+                        _legs[i]?.Lift();
+                }
+                // Speed up the transfer on a sharp turn, or take an early
+                // step if the supporting tripod is approaching full reach.
+                bool early = false;
+                for (int i = 1 - _swing; i < _legs.Length; i += 2)
+                    if (_legs[i] != null && _legs[i].AtLimit()) early = true;
+                float duration = Mathf.Lerp(.144f, .084f, Mathf.InverseLerp(.55f, 2.22f, drift / Mathf.Max(dt, .001f)));
+                float increment = dt / duration;
+                _transfer = early || _transfer + 1.28f * increment >= 1f ? 1f : _transfer + increment;
+                for (int i = 0; i < _legs.Length; i++)
+                {
+                    var leg = _legs[i];
+                    if (leg == null) continue;
+                    if ((i & 1) == _swing)
+                        leg.Swing(transform, _transfer, duration * .44f / Mathf.Max(dt, .001f));
+                    else if (early)
+                    {
+                        leg.Lift();
+                        leg.Swing(transform, .25f, 0f);
+                    }
+                }
+                if (_transfer >= 1f)
+                {
+                    _transfer = 0f;
+                    _swing = 1 - _swing;
+                }
+            }
+            float extend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.54f, .97f, flight));
+            foreach (var leg in _legs) leg?.Pose(extend);
         }
 
         private void ClearActiveBubble()
