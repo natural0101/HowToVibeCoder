@@ -95,7 +95,7 @@ namespace HowToVibeCoder.Entities
                 rim.Panel(steel, new Vector3(side * edge, .051f, .12f),
                     new Vector3(.106f, .103f, .106f), .013f, .006f);
             }
-            rim.Install(balcony, "Bronze shoe and handrail");
+            rim.Install(balcony, "Bronze shoe and handrail", renderOnly: true);
             panes.Install(balcony, "Laminated balustrade", false);
 
             // The sixteen bays repeat along the soffit. Four short batches
@@ -146,7 +146,7 @@ namespace HowToVibeCoder.Entities
                             new Vector3(2.094f, .02f, .081f), .009f, .006f);
                     }
                 }
-                frame.Install(balcony, "Hangers and soffit " + run);
+                frame.Install(balcony, "Hangers and soffit " + run, renderOnly: true);
             }
         }
     }

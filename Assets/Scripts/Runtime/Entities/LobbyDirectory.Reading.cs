@@ -54,7 +54,7 @@ namespace HowToVibeCoder.Entities
                 (.436f, .157f, .157f, .078f));
             Ring(_trim, .434f, .444f, .052f, .004f);
             Ring(_binding, .443f, .454f, .03f, .005f);
-            form.Install(lamp, "Opal bank light", false);
+            form.Install(lamp, "Opal bank light", false, renderOnly: true);
             GroundContact(lamp, Vector3.up * .0008f, .382f, .382f);
             float floor = arrangement is >= 1 and <= 4 ? -.012f : .002f;
             GroundContact(table, new Vector3(0, floor, 0), 1.86f, 1.17f);

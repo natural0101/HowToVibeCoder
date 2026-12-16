@@ -123,7 +123,7 @@ namespace HowToVibeCoder.Entities
                     item.localPosition += Vector3.up * .634f;
             }
             LevelMarker(walls);
-            walls.Install(hall, "Stair core / radiused limestone return");
+            walls.Install(hall, "Stair core / radiused limestone return", renderOnly: true);
             Solid("Core north return", new Vector3(-6.837f, 0, .55f), new Vector3(-4.50f, 3.04f, .708f));
             Solid("Stringer infill", new Vector3(-5.064f, Base, .736f), new Vector3(-4.936f, .853f, Mid - .105f));
             Solid("Pocket backing", new Vector3(DoorX - .092f, 0, Far), new Vector3(DoorX + .128f, 3.04f, 3.32f));

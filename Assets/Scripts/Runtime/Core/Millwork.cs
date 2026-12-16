@@ -72,6 +72,7 @@ namespace HowToVibeCoder.Core
                 if (!tools.TryGetValue(key, out var mesh))
                 {
                     mesh = Round(size, radius);
+                    if (Application.isPlaying) mesh.UploadMeshData(true);
                     tools.Add(key, mesh);
                     if (owner) owner.Own(mesh);
                 }

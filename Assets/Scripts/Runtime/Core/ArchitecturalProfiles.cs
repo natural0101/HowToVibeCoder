@@ -364,9 +364,12 @@ namespace HowToVibeCoder.Core
             return CreateMesh(label);
         }
 
-        public GameObject Install(Transform parent, string label, bool shadows = true)
+        public GameObject Install(Transform parent, string label, bool shadows = true, bool renderOnly = false)
         {
             var mesh = CreateMesh(label);
+            // Opt in only at the final use of decorative trims. Some moving
+            // assemblies (e.g. hoist shoes) need the vertices for contacts.
+            if (renderOnly && Application.isPlaying) mesh.UploadMeshData(true);
             var root = new GameObject(label);
             root.transform.SetParent(parent, false);
             root.layer = parent.gameObject.layer;

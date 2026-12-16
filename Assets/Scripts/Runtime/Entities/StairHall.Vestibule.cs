@@ -92,7 +92,7 @@ namespace HowToVibeCoder.Entities
             joinery.Arch(satin, foot, 2.705f, 2.516f, .11f, .034f, .054f, .093f, .115f, .007f, Across);
             foreach (float x in new[] { 1.892f, 1.946f })
                 joinery.Panel(rubber, new Vector3(x, Base + .006f, -2), new Vector3(.012f, 2.654f, .003f), .005f, .001f, Flat);
-            joinery.Install(hall, "Vestibule / bulletin frame, stair and lift reveals");
+            joinery.Install(hall, "Vestibule / bulletin frame, stair and lift reveals", renderOnly: true);
             Shopfront();
         }
 
@@ -134,7 +134,7 @@ namespace HowToVibeCoder.Entities
             }
             Bar(satin, 2.209f, -2.274f, 6.082f, .028f, -10.081f, .006f, .006f);
             Bar(satin, -4.184f, -2.274f, 2.126f, .028f, -10.081f, .006f, .006f);
-            window.Install(hall, "Shopfront / transom, stiles and pull handles");
+            window.Install(hall, "Shopfront / transom, stiles and pull handles", renderOnly: true);
             Lit("Glazed transom", new Vector3(-9.13f, -1.495f, -1.916f), 1.58f, 3.67f);
         }
     }

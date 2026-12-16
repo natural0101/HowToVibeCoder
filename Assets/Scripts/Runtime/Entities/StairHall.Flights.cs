@@ -178,7 +178,7 @@ namespace HowToVibeCoder.Entities
                     rails.Rod(dark, seat, top, .011f);
                 }
             }
-            rails.Install(hall, "Balustrade / continuous return");
+            rails.Install(hall, "Balustrade / continuous return", renderOnly: true);
 
             int marker = 0;
             foreach (Transform t in hall)

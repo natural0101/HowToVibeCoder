@@ -80,7 +80,7 @@ namespace HowToVibeCoder.Entities
                     Piece(_shell, 0, 4.468f, z, 2.51f, .057f, .264f);
                     Piece(_trim, 0, 4.489f, z, 2.52f, .019f, .286f);
                 }
-                joinery.Install(frame, "Rebated stiles and head");
+                joinery.Install(frame, "Rebated stiles and head", renderOnly: true);
             }
 
             // The eastern planter was half sunk into the end of the HR wall.

@@ -114,7 +114,7 @@ namespace HowToVibeCoder.Entities
             metal.Panel(bronze, new Vector3(2.18f, 1.28f, 5.056f), new Vector3(.174f, .263f, .018f), .033f, .008f);
             metal.Panel(rubber, new Vector3(2.18f, 1.265f, 5.013f), new Vector3(.105f, .116f, .012f), .021f, .005f);
             metal.Panel(satin, new Vector3(2.18f, 1.217f, 5.006f), new Vector3(.088f, .012f, .015f), .005f, .003f);
-            metal.Install(entry, "Foyer / walnut portal and glazed leaves");
+            metal.Install(entry, "Foyer / walnut portal and glazed leaves", renderOnly: true);
             FloorInsets(entry);
         }
 

@@ -111,7 +111,7 @@ namespace HowToVibeCoder.Entities
                     var toplight = new ArchitecturalProfiles();
                     Transom(frame, toplight, clerestory, upperX, upperWidth,
                         alongAtrium ? 4.8f : 5.65f);
-                    frame.Install(pitch, "Lift guides and service valance");
+                    frame.Install(pitch, "Lift guides and service valance", renderOnly: true);
                     toplight.Install(pitch, "Overlight", false);
 
                     var track = leaf.gameObject.AddComponent<WingShutter>();
