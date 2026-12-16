@@ -10,8 +10,6 @@ namespace HowToVibeCoder.Floor2
     // rest vertices intact, including the second mesh of the pitch champion.
     internal sealed class OfficeTailoring
     {
-        readonly List<(SkinnedMeshRenderer body, Mesh original, Mesh fitted)> instances = new();
-
         internal TypingFingers Fingers { get; private set; }
 
         static readonly string[] Rig =
@@ -23,7 +21,7 @@ namespace HowToVibeCoder.Floor2
             "RightUpperLeg", "RightLowerLeg", "RightFoot", "RightToes"
         };
 
-        internal OfficeTailoring(Transform visual)
+        internal OfficeTailoring(Transform visual, Core.ProfileResources keep)
         {
             byte[] pattern = Resources.Load<TextAsset>("OfficeTailoring")?.bytes;
             if (pattern == null || pattern.Length < 4) return;
@@ -46,7 +44,7 @@ namespace HowToVibeCoder.Floor2
                 {
                     var mesh = body.sharedMesh;
                     if (!mesh || !mesh.isReadable || mesh.vertexCount != size || !Compatible(body.bones)) continue;
-                    Fit(body, mesh, reader, count, replacements, elbow);
+                    Fit(body, mesh, reader, count, replacements, elbow, keep);
                     break;
                 }
                 input.Position = end;
@@ -61,7 +59,7 @@ namespace HowToVibeCoder.Floor2
             return true;
         }
 
-        void Fit(SkinnedMeshRenderer body, Mesh source, BinaryReader reader, int count, int expected, int elbow)
+        void Fit(SkinnedMeshRenderer body, Mesh source, BinaryReader reader, int count, int expected, int elbow, Core.ProfileResources keep)
         {
             var indices = new Dictionary<Vector3, int>(count);
             var weights = new BoneWeight[count];
@@ -106,7 +104,9 @@ namespace HowToVibeCoder.Floor2
                 Grip(body, copy, rest, source.vertexCount == 70454);
             if (elbow > 0) Elbow(body, copy, rest, reader, elbow);
             body.sharedMesh = copy;
-            instances.Add((body, source, copy));
+            // Only the renderer owns this adjusted suit. Retaining the source
+            // until the end of the shift also pins its CPU vertex buffers.
+            keep.Own(copy);
         }
 
         // A single flex target for the paper sleeve. The four fingers
@@ -213,14 +213,5 @@ namespace HowToVibeCoder.Floor2
             sleeve.SetBlendShapeWeight(shapeIndex, 100f * contact * flex);
         }
 
-        internal void Dispose()
-        {
-            foreach (var (body, original, fitted) in instances)
-            {
-                if (body && body.sharedMesh == fitted) body.sharedMesh = original;
-                if (fitted) Object.Destroy(fitted);
-            }
-            instances.Clear();
-        }
     }
 }

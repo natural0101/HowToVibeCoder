@@ -7,14 +7,11 @@ namespace HowToVibeCoder.Floor2
     // part of his tail on a shoe and parts of his coat on the swinging paw.
     internal sealed class TeamLeadSkin
     {
-        readonly SkinnedMeshRenderer body;
-        readonly Mesh original, fitted;
-
-        internal TeamLeadSkin(Transform visual)
+        internal TeamLeadSkin(Transform visual, Core.ProfileResources keep)
         {
-            body = visual.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            var body = visual.GetComponentInChildren<SkinnedMeshRenderer>(true);
             if (!body) return;
-            original = body.sharedMesh;
+            var original = body.sharedMesh;
             if (!original || !original.isReadable || original.vertexCount != 55108) return;
             var joints = body.bones;
             int Joint(string name) => System.Array.FindIndex(joints, t => t && t.name == name);
@@ -92,10 +89,11 @@ namespace HowToVibeCoder.Floor2
                 else weights[i] = Blend(head, 1, neck, 0, chest, 0);
             }
             if (fur != 1508) return;
-            fitted = Object.Instantiate(original);
+            var fitted = Object.Instantiate(original);
             fitted.name = original.name + " (archive lead)";
             fitted.boneWeights = weights;
             body.sharedMesh = fitted;
+            keep.Own(fitted);
         }
 
         static float Ease(float a, float b, float t) =>
@@ -114,11 +112,5 @@ namespace HowToVibeCoder.Floor2
                 boneIndex2 = c, weight2 = z, boneIndex3 = d, weight3 = w };
         }
 
-        internal void Dispose()
-        {
-            if (!fitted) return;
-            if (body && body.sharedMesh == fitted) body.sharedMesh = original;
-            Object.Destroy(fitted);
-        }
     }
 }

@@ -60,7 +60,6 @@ namespace HowToVibeCoder.Floor2
         private bool _armedPass;
         private Floor2OfficeRoutine _routine;
         private TeamLeadStride _stride;
-        private TeamLeadSkin _leadSkin;
         private OfficeStride _walk;
         private OfficeTailoring _tailoring;
         private Transform _spine;
@@ -88,12 +87,12 @@ namespace HowToVibeCoder.Floor2
                 _reply = new OfficeReply(VisualRoot, bones, Role);
                 if (Role == Floor2EmployeeRole.CatTeamLead)
                 {
-                    _leadSkin = new TeamLeadSkin(VisualRoot);
+                    new TeamLeadSkin(VisualRoot, gameObject.AddComponent<Core.ProfileResources>());
                     _stride = new TeamLeadStride(VisualRoot, bones);
                 }
                 else
                 {
-                    _tailoring = new OfficeTailoring(VisualRoot);
+                    _tailoring = new OfficeTailoring(VisualRoot, gameObject.AddComponent<Core.ProfileResources>());
                     _walk = new OfficeStride(VisualRoot, bones, Role, _tailoring.Fingers);
                 }
                 _head = Array.Find(bones, bone => bone.name == "Head");
@@ -641,11 +640,6 @@ namespace HowToVibeCoder.Floor2
             _armedPass = false;
         }
         private void OnDisable() => ClearOfficePose();
-        private void OnDestroy()
-        {
-            _leadSkin?.Dispose();
-            _tailoring?.Dispose();
-        }
 
         private void Subdue()
         {
