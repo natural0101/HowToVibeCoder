@@ -528,14 +528,21 @@ namespace HowToVibeCoder.UI
         private string _lastJobLabel;
         private int _lastJobDistance;
         private DispatchWalk _dispatchWalk;
+        private FirstShiftWalk _firstShiftWalk;
 
         private void RefreshDispatchArrow(GameStateManager game)
         {
-            if (game.CurrentFloor != 1 || !Job.Pending(game)) _dispatchWalk = null;
-            if (game.CurrentFloor == 4 && _evidenceDesk || game.CurrentFloor == 2 && _agendaDesk ||
-                game.CurrentFloor == 3 && _batchDesk) return;
+            if (game.CurrentFloor != 1)
+            {
+                _dispatchWalk = null;
+                _firstShiftWalk = null;
+                if (!_evidenceDesk && !_agendaDesk && !_batchDesk && _jobArrow.activeSelf) _jobArrow.SetActive(false);
+                return;
+            }
             var player = PlayerFPSController.Instance;
-            if (!Job.Running(game) || !_objectiveTitleText || !_objectiveTitleText.gameObject.activeInHierarchy ||
+            bool ticket = Job.Running(game);
+            bool office = WalkEnabled && game.HasStartedShift && _officeStop != GameStateManager.ObjectiveStop.None;
+            if (!ticket && !office || !_objectiveTitleText || !_objectiveTitleText.gameObject.activeInHierarchy ||
                 !player || !player.PlayerCamera || player.transform.position.y < -.34f || JobInputBlocked())
             {
                 if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
@@ -545,9 +552,16 @@ namespace HowToVibeCoder.UI
             if (WalkEnabled)
             {
                 if (_dispatchWalk == null || !_dispatchWalk.Matches(player))
+                {
                     _dispatchWalk = new DispatchWalk(player);
-                if (_dispatchWalk.Sight(Job.Step(game), out var point, out var part))
-                    ShowWaypoint(player, point, part);
+                    _firstShiftWalk = null;
+                }
+                Vector3 point;
+                string part;
+                bool found = ticket
+                    ? _dispatchWalk.Sight(Job.Step(game), out point, out part)
+                    : (_firstShiftWalk ??= new FirstShiftWalk(player, _dispatchWalk)).Sight(_officeStop, out point, out part);
+                if (found) ShowWaypoint(player, point, part);
                 else if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
                 return;
             }

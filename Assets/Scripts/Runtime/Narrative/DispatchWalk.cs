@@ -47,6 +47,12 @@ namespace HowToVibeCoder.Narrative
             _route.Avoid(new Vector3(-6.8f, 0, .6f), new Vector3(-3.2f, 0, 4.8f));
         }
 
+        internal DeskWalk OpenPath()
+        {
+            Map();
+            return _route;
+        }
+
         internal bool Sight(Leg step, out Vector3 point, out string label)
         {
             point = default;

@@ -2262,11 +2262,14 @@ namespace HowToVibeCoder.UI
             AlignHudPromptAndDownedBanner();
         }
 
-        private static string GetCleanObjectiveCardText(GameStateManager gsm)
+        private GameStateManager.ObjectiveStop _officeStop;
+
+        private string GetCleanObjectiveCardText(GameStateManager gsm)
         {
+            _officeStop = GameStateManager.ObjectiveStop.None;
             if (gsm == null) return string.Empty;
             if (gsm.CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? FloorLabel();
-            return gsm.GetCurrentObjectiveText();
+            return gsm.ResolveObjective(out _officeStop);
         }
 
         private void BuildCoopHudStrip(Transform parent)

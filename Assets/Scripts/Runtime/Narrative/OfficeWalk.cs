@@ -10,7 +10,10 @@ namespace HowToVibeCoder.Narrative
     {
         private readonly int Scale, Side, Centre;
         private readonly float Step, Offset;
-        private const byte Ground = 1, Furniture = 2, Barrier = 4, Occupied = 8;
+        private const byte Ground = 1, Furniture = 2, Barrier = 4, Occupied = 8, Solid = 16;
+        private const int Reserves = Ground | Barrier | Occupied | Solid;
+        private readonly float _body;
+        private bool _extended;
         private readonly byte[] _floor;
         private readonly int[] _towards, _queue;
         private readonly float _clearance;
@@ -26,6 +29,7 @@ namespace HowToVibeCoder.Narrative
             // the diagonal exit and suggests a 40 metre detour instead.
             Scale = largeOffice ? 5 : footTraffic ? 6 : 4;
             Step = 1f / Scale;
+            _body = largeOffice ? radius + .018f : 0f;
             _clearance = radius + (largeOffice ? Step * .5f + .022f : footTraffic ? .12f : .18f);
             Centre = (largeOffice ? 39 : 28) * Scale;
             Offset = largeOffice ? .5f : 0f;
@@ -49,6 +53,21 @@ namespace HowToVibeCoder.Narrative
             bool surface = high.y <= .13f;
             float m = surface ? 0f : _clearance;
             Paint(low.x - m, low.z - m, high.x + m, high.z + m, surface ? Ground : Furniture);
+            if (surface || _body == 0f) return;
+            // Only F1 needs an escape lane between the bin and the PC or
+            // along the landing. Keep the circular capsule corners in a bit
+            // of the existing map, not a second, finer map of the whole office.
+            int x0 = Math.Max(1, Cell(low.x - _body)), x1 = Math.Min(Side - 2, Cell(high.x + _body));
+            int z0 = Math.Max(1, Cell(low.z - _body)), z1 = Math.Min(Side - 2, Cell(high.z + _body));
+            for (int z = z0; z <= z1; ++z)
+            for (int x = x0; x <= x1; ++x)
+            {
+                int id = z * Side + x;
+                var p = Point(id);
+                float dx = Math.Max(0f, Math.Max(low.x - p.x, p.x - high.x));
+                float dz = Math.Max(0f, Math.Max(low.z - p.y, p.y - high.z));
+                if (dx * dx + dz * dz <= _body * _body) _floor[id] |= Solid;
+            }
         }
 
         public void Gate(float x, float z, float halfX, float halfZ, bool closed)
@@ -118,6 +137,7 @@ namespace HowToVibeCoder.Narrative
         {
             _goal = -1;
             _pointing = false;
+            _extended = false;
             Array.Clear(_towards, 0, _towards.Length);
             int cx = Cell(approach.x), cz = Cell(approach.y);
             for (int r = 0; r <= 10; ++r)
@@ -140,7 +160,12 @@ namespace HowToVibeCoder.Narrative
             }
             if (_goal < 0) return false;
             _queue[0] = _towards[_goal] = _goal;
-            int last = 1;
+            Flood(1);
+            return true;
+        }
+
+        private void Flood(int last)
+        {
             for (int head = 0; head < last; ++head)
             {
                 int id = _queue[head];
@@ -149,14 +174,26 @@ namespace HowToVibeCoder.Narrative
                 Append(id - Side, id, ref last);
                 Append(id + Side, id, ref last);
             }
-            return true;
         }
 
         private void Append(int id, int previous, ref int last)
         {
-            if (_floor[id] != Ground || _towards[id] != 0) return;
-            _towards[id] = previous;
+            if (_towards[id] != 0 || (_extended ? _floor[id] & Reserves : _floor[id]) != Ground) return;
+            _towards[id] = _extended ? -previous : previous;
             _queue[last++] = id;
+        }
+
+        private bool EscapePocket()
+        {
+            if (_body == 0f || _extended || _goal < 0) return false;
+            _extended = true;
+            // Start from all the established paths. No normal lane is
+            // replaced with a tighter shortcut, even when it would be shorter.
+            int last = 0;
+            for (int i = 0; i < _towards.Length; ++i)
+                if (_towards[i] != 0) _queue[last++] = i;
+            Flood(last);
+            return true;
         }
 
         // A player can stand closer to a desk than our safety margin. Rejoin
@@ -207,7 +244,7 @@ namespace HowToVibeCoder.Narrative
                 }
                 if (found >= 0) break;
             }
-            if (found < 0) return false;
+            if (found < 0) return EscapePocket() && Rejoin(from, clear, out bend);
             bend = Point(found);
             return true;
         }
@@ -257,18 +294,20 @@ namespace HowToVibeCoder.Narrative
             }
             _pointing = false;
             int n = 0;
+            // A negative link only exists on the route BACK to a wide lane.
+            bool escaping = _towards[node] < 0;
             while (n < _queue.Length)
             {
                 _queue[n++] = node;
-                if (node == _goal) break;
-                node = _towards[node];
+                if (node == _goal || escaping && _towards[node] > 0) break;
+                node = Math.Abs(_towards[node]);
             }
             Vector2 start = _towards[At(from)] == 0 ? Point(_queue[0]) : from;
             for (int i = n - 1; i >= 0; --i)
             {
                 int id = _queue[i];
                 Vector2 p = Point(id);
-                if (!Clear(start, p)) continue;
+                if (!(escaping ? Clear(start, p, Reserves) : Clear(start, p))) continue;
                 bend = p;
                 last = id == _goal;
                 if (!last)

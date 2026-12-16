@@ -1832,6 +1832,9 @@ namespace HowToVibeCoder.Core
                     return LocalizationDB.T("Нужен северный лифт. Обойди шахту со стороны оранжевого KYC.",
                         "Find the north lift. Go around the shaft past the orange KYC desk.", "绕过橙色 KYC 机台，前往井道背面的北侧电梯。");
                 }
+                if (pos.z > -9.4f && Mathf.Abs(pos.x) > 4f)
+                    return LocalizationDB.T("Пройди ещё немного за шлюз.\nОбогни шахту со стороны искр.",
+                        "Walk past the gate. Round the shaft\non the side with the sparks.", "穿过闸门往前走，\n从冒火花的一侧绕过电梯井。");
                 if (Mathf.Abs(pos.x) > 4f)
                     return LocalizationDB.T("Поверни к центру зала. Ищи искры у лифта.",
                         "Turn toward the middle of the hall. Look for sparks by the lift.", "转向大厅中央，寻找电梯旁的火花。");
@@ -1840,8 +1843,15 @@ namespace HowToVibeCoder.Core
                 "Open the panel left of the doors [E]. Solder all four pins.", "打开电梯门左侧的控制箱 [E]，焊好四个触点。");
         }
 
-        public string GetCurrentObjectiveText()
+        internal enum ObjectiveStop { None, Reception, DeskFrog, Tracker, Jobs, Beacon, Panel }
+
+        public string GetCurrentObjectiveText() => ResolveObjective(out _);
+
+        // Choose the instruction and its physical destination together.
+        // Reading the objective for a banner must not overwrite HUD navigation.
+        internal string ResolveObjective(out ObjectiveStop stop)
         {
+            stop = ObjectiveStop.None;
             if (CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? string.Empty;
             if ((BossDefeated || BossEscapedPursuit) && GameSaveSystem.HostOwnsCheckpoint) return HostLiftHint;
             if (IsFloor2Unlocked && Verdict != AgentVerdict.Pending)
@@ -1857,11 +1867,15 @@ namespace HowToVibeCoder.Core
             {
                 if (Narrative.HireRelay.Guest(this)) return Narrative.HireRelay.Goal(this);
                 bool seatOpen = WestUnlocked && InteractableStation.HasVacantDesk;
+                if (!seatOpen) stop = ObjectiveStop.Reception;
                 if (CarriedCoder is VibeCoderNPC courier && FulfillsHire(courier.Species, true))
                 {
                     if (ActiveContractIndex == 2)
+                    {
+                        stop = ObjectiveStop.Reception;
                         return LocalizationDB.T("Это Крипто-Бро.\nОтнеси его Веронике [E] за премией.",
                             "You caught a Crypto Bro.\nTake him to Veronika [E] for the bonus.", "这是加密货币玩家。\n送给维罗妮卡 [E]，领取合约奖金。");
+                    }
                     return seatOpen
                         ? LocalizationDB.T("Редкий кодер подходит для контракта.\nК Веронике или за стол на западе [E].",
                             "This rare coder qualifies.\nUse HR or a west desk [E].", "这名稀有程序员符合合约要求。\n送到人事部或西翼空位 [E]。")
@@ -1896,9 +1910,11 @@ namespace HowToVibeCoder.Core
                     return LocalizationDB.T("Поднимись в холл первого этажа.",
                         "Go up to the first-floor lobby.", "沿楼梯上到一楼大厅。");
                 case Arrival.Reception when TotalCodersSoldToHr > 0:
+                    stop = ObjectiveStop.Reception;
                     return LocalizationDB.T("Кодера приняли. Теперь спроси\nВеронику о лифте [E].",
                         "Hire accepted. Ask Veronika\nabout the lift [E].", "程序员已入职。\n找维罗妮卡打听电梯 [E]。");
                 case Arrival.Reception:
+                    stop = ObjectiveStop.Reception;
                     return LocalizationDB.T("Найди Веронику за стойкой отдела кадров.",
                         "Find Veronika at the HR desk.", "去人事部前台找维罗妮卡。");
             }
@@ -1910,21 +1926,35 @@ namespace HowToVibeCoder.Core
             }
             if (Narrative.TicketSeventeen.Running(this))
                 return Narrative.TicketSeventeen.Directions(this);
-            if (NorthUnlocked) return NorthLiftDirections();
+            if (NorthUnlocked)
+            {
+                stop = ObjectiveStop.Panel;
+                return NorthLiftDirections();
+            }
             if (InOutage)
+            {
+                stop = ObjectiveStop.Tracker;
                 return LocalizationDB.T("Устрани аварию P1 в Баг-трекере у ресепшена [E].",
                     "Fix the P1 outage at the Bug Tracker by reception [E].", "在前台旁的漏洞追踪器修复 P1 故障 [E]。");
+            }
             if (NeedsTrackerVisit)
+            {
+                stop = ObjectiveStop.Tracker;
                 return LocalizationDB.T("Сдай улов [E] в баг-трекер слева от стойки, рядом с доской.",
                     "Deposit the catch [E] by the board to the left of the HR desk.", "在前台左侧白板旁的追踪器提交漏洞蛙 [E]。");
+            }
 
             bool handled = TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;
             int purchase = SuggestedShopItem;
             if (purchase == WeaponCatalog.Length)
+            {
+                stop = ObjectiveStop.Reception;
                 return LocalizationDB.T("Купи пропуск СБ у Вероники [E].", "Buy a Security Pass from Veronika [E].",
                     "找维罗妮卡购买安保通行证 [E]。");
+            }
             if (purchase == 2)
             {
+                stop = ObjectiveStop.Reception;
                 if (EastUnlocked && !HasElevatorKeycard && handled && ActiveContractIndex < 0)
                     return LocalizationDB.T("Купи паяльник у Вероники [E].\nЗа кулером открылось восточное крыло.",
                         "Buy the iron from Veronika [E].\nThe east wing past the cooler is open.", "找维罗妮卡买电烙铁 [E]。\n饮水机后面的东翼已开放。");
@@ -1977,8 +2007,11 @@ namespace HowToVibeCoder.Core
             if (guru && Cash >= withChip && !FreeWifiBaitActive)
                 return GuruDirections(withChip);
             if (CanSuggestBoard)
+            {
+                stop = ObjectiveStop.Jobs;
                 return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПодработка на доске слева от HR [E].",
                     "You need ${0} more for the pass.\nOptional jobs left of HR [E].", "通行证还差 ${0}。\n人事部左侧的公告板上有兼职 [E]。"), CurrentKeycardPrice - Cash);
+            }
             if (TeachingFirstCatch && approachingBeacon && !nearBeacon && !catchInProgress)
                 return LocalizationDB.T("Следи за маячком.\nДай кодеру подойти к нему.",
                     "Watch the beacon.\nLet the coder come to it.", "看着信标。\n等程序员走过去。");
@@ -2007,20 +2040,32 @@ namespace HowToVibeCoder.Core
             if (!available && !handled && !WestUnlocked && !HasElevatorKeycard)
             {
                 if (Cash >= GetEffectivePrice(WeaponCatalog[0]))
+                {
+                    stop = ObjectiveStop.Reception;
                     return LocalizationDB.T("Купи сачок у Вероники за $15 [E]. Откроется западное крыло.",
                         "Buy the $15 net from Veronika [E] to open the west wing.", "找维罗妮卡花 $15 买捕网 [E]，打开西翼。");
+                }
                 if (Onboarding >= OnboardingStep.BuyNet && _microGrantCooldown <= 0f)
+                {
+                    stop = ObjectiveStop.Reception;
                     return LocalizationDB.T("Открой магазин у Вероники [E]. Гранта HR хватит на сачок.",
                         "Open Veronika’s shop [E]. The HR grant covers a net.", "打开维罗妮卡的商店 [E]。人事补贴足够买捕网。");
+                }
                 if (Onboarding >= OnboardingStep.BuyNet && _microGrantCooldown > 0f)
+                {
+                    if (BaitStock == 0) stop = ObjectiveStop.Reception;
                     return BaitStock > 0
                         ? LocalizationDB.T("Сачок подождёт. Поставь Wi-Fi в холле [G].",
                             "Skip the net for now. Set Wi-Fi bait in the lobby [G].", "先不用捕网。在大厅放置 Wi-Fi 诱饵 [G]。")
                         : LocalizationDB.T("Забери бесплатную приманку у Вероники [E].",
                             "Get free bait from Veronika [E].", "找维罗妮卡免费领取诱饵 [E]。");
+                }
                 if (BugFrogManager.Instance && BugFrogManager.Instance.HasDeskFrog)
+                {
+                    stop = ObjectiveStop.DeskFrog;
                     return LocalizationDB.T("Наведи прицел на жабыча на стойке и нажми [E].",
                         "Aim at the bug-frog on the HR counter and press [E].", "瞄准前台柜台上的漏洞蛙，按 [E] 抓住。");
+                }
                 if (!BugFrogManager.Instance || BugFrogManager.Instance.UncaughtOnFloor > 0)
                     return LocalizationDB.T("Поймай жабыча у ресепшена [E]. Сачок пока не нужен.",
                         "Catch a bug-frog near reception [E]. No net needed yet.", "在前台附近抓一只漏洞蛙 [E]，暂时不需要网。");
@@ -2028,8 +2073,25 @@ namespace HowToVibeCoder.Core
             if (!available)
             {
                 if (WestUnlocked)
+                {
+                    stop = ObjectiveStop.Beacon;
+                    if (handled && !HasElevatorKeycard && ActiveContractIndex < 0)
+                    {
+                        int gap = (guru ? withChip : CurrentKeycardPrice) - Cash;
+                        if (gap > 0) return string.Format(guru
+                            ? LocalizationDB.T("До пропуска с чипом ещё ${0}.\nВключи маячок Wi-Fi [E].",
+                                "Need ${0} more with the chip.\nTurn on the Wi-Fi beacon [E].", "用芯片买通行证还差 ${0}。\n按 [E] 开启无线信标。")
+                            : LocalizationDB.T("До пропуска ещё ${0}.\nВключи маячок Wi-Fi [E].",
+                                "Need ${0} more for the pass.\nTurn on the Wi-Fi beacon [E].", "通行证还差 ${0}。\n按 [E] 开启无线信标。"), gap);
+                    }
+                    var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
+                    if (player && player.transform.position.x < -9.6f)
+                        return LocalizationDB.T("У западных столов включи Wi-Fi\nна оранжевом маячке [E].",
+                            "At the west desks, turn on the\norange Wi-Fi beacon [E].", "在西翼工位区，按 [E] 开启\n橙色无线信标。");
                     return LocalizationDB.T("Мимо кофе в западное крыло.\nВключи Wi-Fi на маячке [E].",
                         "Past the coffee bar to the west wing.\nTurn on Wi-Fi at the beacon [E].", "经过咖啡机前往西翼。\n在信标上开启 Wi-Fi [E]。");
+                }
+                if (BaitStock == 0) stop = ObjectiveStop.Reception;
                 return BaitStock > 0
                     ? LocalizationDB.T("Размести приманку с Wi-Fi [G] в холле на первом этаже.",
                         "Place Wi-Fi bait in the Floor 1 lobby [G].", "在一楼大厅放置 Wi-Fi 诱饵 [G]。")
