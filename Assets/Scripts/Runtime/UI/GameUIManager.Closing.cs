@@ -65,6 +65,22 @@ namespace HowToVibeCoder.UI
             if (p && p.PlayerCamera && !p.IsDowned && !p.CarriedPartner &&
                 _objectiveTitleText && _objectiveTitleText.gameObject.activeInHierarchy)
             {
+                if (floor == 2 && signed && Floor2Director.Instance.ExitDeedOffered)
+                {
+                    var hr = Floor2Director.Instance;
+                    if (game.ScreenChangedFrame != Time.frameCount && !JobInputBlocked() &&
+                        GameInput.GetKeyDown(KeyCode.Tab) && !GameInput.GetKeyDown(KeyCode.E))
+                        hr.ToggleExitDeed();
+                    if (hr.DeedRequested)
+                    {
+                        // IntakeWalk already knows the real printer trigger.
+                        // Rebuild each route once after the arena doors reopen.
+                        if (_closing != null) _intakeWalk = null;
+                        _closing = null;
+                        if (_reports && _reports.activeSelf) _reports.SetActive(false);
+                        return false;
+                    }
+                }
                 if (_closing == null || _closing.Player != p || _closing.Floor != floor)
                 {
                     _walker = null;

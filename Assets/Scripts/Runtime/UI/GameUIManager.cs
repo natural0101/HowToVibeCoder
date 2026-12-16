@@ -2075,6 +2075,10 @@ namespace HowToVibeCoder.UI
                         !GameSaveSystem.DetachedGuest => Floor4.AuditFile.Heading,
                     _ when gsm.CurrentFloor == 2 && Floor2.RetroNotes.Offered(Floor2.Floor2Director.Instance) =>
                         Floor2.RetroNotes.Heading(Floor2.Floor2Director.Instance.CompletedNodes),
+                    _ when gsm.CurrentFloor == 2 && Floor2.Floor2Director.Instance && Floor2.Floor2Director.Instance.ExitDeedOffered =>
+                        Floor2.Floor2Director.Instance.DeedRequested
+                            ? LocalizationDB.T("ЭТАЖ 2     [Tab] К ЛИФТУ", "FLOOR 2     [Tab] TO LIFT", "第 2 层     [Tab] 前往电梯")
+                            : LocalizationDB.T("ЭТАЖ 2     [Tab] ЗА ВЫПИСКОЙ", "FLOOR 2     [Tab] GET DEED", "第 2 层     [Tab] 取股权证明"),
                     _ when gsm.CurrentFloor == 3 && Floor3.BatchNotes.Offered(Floor3.Floor3Director.Instance) =>
                         Floor3.BatchNotes.Heading,
                     _ when upperFloor => FloorLabel(),

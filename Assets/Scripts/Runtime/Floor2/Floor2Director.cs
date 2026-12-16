@@ -36,9 +36,22 @@ namespace HowToVibeCoder.Floor2
         internal void DeedCollected() => DeedRequested = false;
         // A local, reversible bookmark, never a fourth condition for the lift.
         // Timed signatures interrupt the trip without erasing the bookmark.
-        internal bool DeedOffered => UI.GameUIManager.WalkEnabled && DeedPrinter && DeedPrinter.isActiveAndEnabled &&
-            DeedPrinter.DetailCollider && DeedPrinter.DetailCollider.enabled && RetroNotes.Available(this) &&
-            FactoryShare.CanPrint(this, GameStateManager.Instance) && SignatureSeconds == 0;
+        private bool GuideToPrinter => UI.GameUIManager.WalkEnabled && DeedPrinter && DeedPrinter.isActiveAndEnabled &&
+            DeedPrinter.DetailCollider && DeedPrinter.DetailCollider.enabled && FactoryShare.CanPrint(this, GameStateManager.Instance);
+        internal bool DeedOffered => RetroNotes.Available(this) && GuideToPrinter && SignatureSeconds == 0;
+
+        // Signing frees up Tab, not the agenda. A missing deed must never
+        // intercept a verdict, reopen the magnets or block the lift button.
+        // A failed ride can restore the signed floor with Finished already set.
+        // CanPrint checks the actual floor and excludes loading and travel.
+        internal bool ExitDeedOffered => Verdict != 0 && Boss && Boss.Defeated && !BossActive &&
+            !(Arena && Arena.IsClosing) && !VibeCodePromptSystem.IsModalOpen && RetroNotes.Local(this) && GuideToPrinter;
+        internal bool ReturningForDeed => DeedRequested && ExitDeedOffered;
+
+        internal void ToggleExitDeed()
+        {
+            if (ExitDeedOffered) DeedRequested = !DeedRequested;
+        }
 
         internal void ToggleDeed()
         {
@@ -200,7 +213,7 @@ namespace HowToVibeCoder.Floor2
                 int pocket = gsm ? gsm.PocketFrogCount : 0;
                 var key = (Finished, Boss && Boss.Defeated, Briefed, Verdict, CompletedNodes, EmployeeRecords,
                     FrogsDelivered, InterviewVerified, pocket, PendingContact(), LocalizationDB.CurrentLanguage,
-                    ReadyForDirector && RetroNotes.Local(this) ? Agenda.Code : 0, DeedRequested && DeedOffered);
+                    ReadyForDirector && RetroNotes.Local(this) ? Agenda.Code : 0, DeedRequested && (DeedOffered || ExitDeedOffered));
                 if (_objectiveCache == null || _objectiveKey != key)
                 {
                     _objectiveKey = key;
@@ -249,7 +262,7 @@ namespace HowToVibeCoder.Floor2
         {
             get
             {
-                if (BossActive || Finished || Boss && Boss.Defeated) return IntakeDirectory.Stop.None;
+                if (BossActive || (Finished || Boss && Boss.Defeated) && !ReturningForDeed) return IntakeDirectory.Stop.None;
                 _ = Objective;
                 return _destination;
             }

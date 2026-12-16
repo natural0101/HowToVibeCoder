@@ -113,7 +113,7 @@ namespace HowToVibeCoder.UI
         {
             var d = Floor2Director.Instance;
             var p = Player.PlayerFPSController.Instance;
-            if (WalkEnabled && RetroNotes.Available(d) &&
+            if (WalkEnabled && (RetroNotes.Available(d) || d && d.ReturningForDeed) &&
                 game.CurrentFloor == 2 && p && p.PlayerCamera && !p.IsDowned && !p.CarriedPartner &&
                 _objectiveTitleText && _objectiveTitleText.gameObject.activeInHierarchy)
             {
