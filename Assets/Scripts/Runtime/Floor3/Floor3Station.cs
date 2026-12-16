@@ -102,6 +102,8 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.RackDiagnostics => LocalizationDB.T("[E] Снять показания стойки GPU", "[E] Read GPU rack telemetry", "[E] 读取 GPU 机架遥测数据"),
             Floor3StationKind.GpuFuse when BatchNotes.Available(Floor3Director.Instance) => BatchNotes.Cabinet(Index),
             Floor3StationKind.GpuFuse => LocalizationDB.T("[E] Забрать GPU-предохранитель", "[E] Take GPU fuse"),
+            Floor3StationKind.PowerPanel when Floor3Director.Instance.PlantOnline =>
+                LocalizationDB.T("[E] Проверить охлаждение", "[E] Check cooling", "[E] 查看冷却状态"),
             Floor3StationKind.PowerPanel when Floor3Director.Instance.PowerOnline => LocalizationDB.T("[E] Проверить порядок открытия клапанов", "[E] Check the valve sequence", "[E] 查看阀门开启顺序"),
             Floor3StationKind.PowerPanel when Floor3Director.Instance.FuseMask != 7 =>
                 LocalizationDB.T("[E] Проверить предохранители", "[E] Check fuses", "[E] 检查保险丝"),
@@ -109,6 +111,8 @@ namespace HowToVibeCoder.Floor3
                 LocalizationDB.T("[E] Проверить щит. Чеки [N]", "[E] Check panel. Slips [N]", "[E] 查看配电箱。小票 [N]"),
             Floor3StationKind.PowerPanel => LocalizationDB.T("[E] Восстановить питание фермы", "[E] Restore farm power", "[E] 恢复矿场供电"),
             Floor3StationKind.CryoValve when Floor3Director.Instance.BossActive => string.Format(LocalizationDB.T("[E] Стравить тепло через клапан {0}", "[E] Vent heat through valve {0}", "[E] 通过阀门 {0} 散热"), Floor3Director.ValveMark(Index)),
+            Floor3StationKind.CryoValve when Floor3Director.Instance.CoolingLatched(Index) =>
+                string.Format(LocalizationDB.T("[E] Клапан {0} открыт. Где следующий?", "[E] Valve {0} is open. Where’s the next one?", "[E] 阀门 {0} 已开启。下一个在哪？"), Floor3Director.ValveMark(Index)),
             Floor3StationKind.CryoValve when Floor3Director.Instance.CoolingMask == 7 =>
                 string.Format(LocalizationDB.T("[E] Проверить ход клапана {0}", "[E] Test valve {0}", "[E] 测试阀门 {0}"), Floor3Director.ValveMark(Index)),
             Floor3StationKind.CryoValve => string.Format(LocalizationDB.T("[E] Открыть криоклапан {0}", "[E] Open cryo valve {0}", "[E] 打开冷却阀 {0}"), Floor3Director.ValveMark(Index)),
@@ -140,7 +144,8 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.Briefing => !director.Briefed,
             Floor3StationKind.GpuFuse => (director.FuseMask & (1 << Index)) == 0,
             Floor3StationKind.PowerPanel => director.FuseMask == 7 && !director.PowerOnline,
-            Floor3StationKind.CryoValve => director.PowerOnline && director.CoolingMask != 7 && !director.BossActive,
+            Floor3StationKind.CryoValve => director.PowerOnline && director.CoolingMask != 7 &&
+                !director.BossActive && !director.CoolingLatched(Index),
             Floor3StationKind.ExchangeFeed => director.PlantOnline && !director.FeedOnline,
             _ => false
         };

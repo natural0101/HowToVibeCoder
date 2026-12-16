@@ -578,13 +578,33 @@ namespace HowToVibeCoder.Floor3
             CoolingInstructions();
             HowToVibeCoder.Narrative.LunNarrative.AfterPowerRestored();
         }
-        private void CoolingInstructions() => Banner("Питание есть. Открой клапаны II → III → I: обратка, насос, серверы. Ошибка сбросит только последовательность.",
-            "Power restored. Open valves II → III → I: return, pump, servers. A wrong valve resets only the sequence.", "电源已接通。按 II → III → I 开阀：回流、泵、服务器。开错只会重置顺序。");
+        private void CoolingInstructions()
+        {
+            if (PlantOnline)
+                Banner("Все три клапана открыты. Охлаждение работает.",
+                    "All three valves are open. Cooling is online.", "三个阀门都已开启，冷却系统运行正常。");
+            else if (CoolingMask == 2)
+                Banner("II уже открыт. Дальше III, у северного лифта.",
+                    "II is open. Next up: III, by the north lift.", "阀门 II 已开启。接下来去北侧电梯旁开 III。");
+            else if (CoolingMask == 6)
+                Banner("II и III открыты. Остался I, со стороны биржи.",
+                    "II and III are open. Only I remains, on the exchange side.", "阀门 II、III 已开启。只剩交易区那边的 I。");
+            else
+                Banner("Питание есть. Открой клапаны II → III → I: обратка, насос, серверы. Ошибка сбросит только последовательность.",
+                    "Power restored. Open valves II → III → I: return, pump, servers. A wrong valve resets only the sequence.", "电源已接通。按 II → III → I 开阀：回流、泵、服务器。开错只会重置顺序。");
+        }
+
+        // A second use on a latched valve is a status check, not another turn.
+        // Only valid prefixes qualify; a malformed save can still reset the loop.
+        internal bool CoolingLatched(int index) => PowerOnline && (CoolingMask is 2 or 6) &&
+            (uint)index < 3u && (CoolingMask & (1 << index)) != 0;
+
         public bool RegisterCooling(int index)
         {
             if (index < 0 || index > 2 || GameSaveSystem.DetachedGuest) return false;
             if (!PowerOnline) { Banner("Сначала восстанови питание сервисной панели.", "Restore power at the service panel first.", "先在检修面板接通电源。"); return false; }
             if (CoolingMask == 7) return true;
+            if (CoolingLatched(index)) { CoolingInstructions(); return false; }
             CircuitRevision++;
             if (index != NextCoolingValve)
             {
