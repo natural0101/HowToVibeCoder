@@ -93,7 +93,7 @@ namespace HowToVibeCoder.Floor2
                 else
                 {
                     _tailoring = new OfficeTailoring(VisualRoot, gameObject.AddComponent<Core.ProfileResources>());
-                    _walk = new OfficeStride(VisualRoot, bones, Role, _tailoring.Fingers);
+                    _walk = new OfficeStride(VisualRoot, bones, Role, _tailoring);
                 }
                 _head = Array.Find(bones, bone => bone.name == "Head");
                 _leftHand = Array.Find(bones, bone => bone.name == "LeftHand");

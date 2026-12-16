@@ -11,6 +11,7 @@ namespace HowToVibeCoder.Floor2
     internal sealed class OfficeTailoring
     {
         internal TypingFingers Fingers { get; private set; }
+        internal (OfficeStride.Sample[] left, OfficeStride.Sample[] right) Soles { get; private set; }
 
         static readonly string[] Rig =
         {
@@ -29,6 +30,7 @@ namespace HowToVibeCoder.Floor2
             using var reader = new BinaryReader(input);
             if (reader.ReadUInt32() != 0x33573246) return; // F2W3
             var bodies = visual.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var main = OfficeStride.Largest(bodies);
             while (input.Position + 16 <= input.Length)
             {
                 int size = reader.ReadInt32();
@@ -44,7 +46,7 @@ namespace HowToVibeCoder.Floor2
                 {
                     var mesh = body.sharedMesh;
                     if (!mesh || !mesh.isReadable || mesh.vertexCount != size || !Compatible(body.bones)) continue;
-                    Fit(body, mesh, reader, count, replacements, elbow, keep);
+                    Fit(body, mesh, reader, count, replacements, elbow, keep, body == main ? visual : null);
                     break;
                 }
                 input.Position = end;
@@ -59,7 +61,7 @@ namespace HowToVibeCoder.Floor2
             return true;
         }
 
-        void Fit(SkinnedMeshRenderer body, Mesh source, BinaryReader reader, int count, int expected, int elbow, Core.ProfileResources keep)
+        void Fit(SkinnedMeshRenderer body, Mesh source, BinaryReader reader, int count, int expected, int elbow, Core.ProfileResources keep, Transform measure)
         {
             var indices = new Dictionary<Vector3, int>(count);
             var weights = new BoneWeight[count];
@@ -98,12 +100,15 @@ namespace HowToVibeCoder.Floor2
             var copy = Object.Instantiate(source);
             copy.name = source.name + " (office fit)";
             copy.boneWeights = skin;
-            if (source.vertexCount == 322164 && copy.normals.Length == rest.Length)
+            if (source.vertexCount == 322164 && copy.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Normal))
                 Fingers = new TypingFingers(body, copy, rest, skin);
             if (source.vertexCount is 70454 or 202024 or 54761)
                 Grip(body, copy, rest, source.vertexCount == 70454);
             if (elbow > 0) Elbow(body, copy, rest, reader, elbow);
             body.sharedMesh = copy;
+            // Keep only the heel and toe samples. Reading the entire suit back
+            // from Unity a second time would allocate another 44 bytes per vertex.
+            if (measure) Soles = OfficeStride.Treads(measure, body, rest, skin);
             // Only the renderer owns this adjusted suit. Retaining the source
             // until the end of the shift also pins its CPU vertex buffers.
             keep.Own(copy);

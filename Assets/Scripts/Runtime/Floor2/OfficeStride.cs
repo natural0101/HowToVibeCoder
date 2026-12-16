@@ -15,12 +15,12 @@ namespace HowToVibeCoder.Floor2
         readonly float shoulder, tempo;
         bool tracked, applied;
         Quaternion pelvisPose, backPose, chestPose, headPose;
-        Vector3 rest, prior, speed, lastRoot;
+        Vector3 rest, prior, speed, lastRoot, supportShift;
         float heading, lastVisual, yawRate, contactTime, period, fraction;
         float effort, swivel, sway, lowering, cross, rush, catchUp;
         Leg swing, next;
 
-        internal OfficeStride(Transform visual, Transform[] bones, Floor2EmployeeRole role, TypingFingers fingers)
+        internal OfficeStride(Transform visual, Transform[] bones, Floor2EmployeeRole role, OfficeTailoring fit)
         {
             this.visual = visual;
             Transform Find(string name) => System.Array.Find(bones, t => t.name == name);
@@ -31,10 +31,16 @@ namespace HowToVibeCoder.Floor2
             int type = role == Floor2EmployeeRole.CameraOffRemote ? 3 : (int)role;
             tempo = type switch { 0 => 1.06f, 1 => .97f, 2 => .93f, _ => 1f };
             shoulder = type switch { 0 => .86f, 1 => 1.1f, 2 => .83f, _ => .96f };
-            Treads(visual, out var port, out var starboard);
+            var (port, starboard) = fit.Soles;
+            if (port == null || starboard == null)
+            {
+                // Missing or incompatible tailoring table: sample the original rig.
+                var body = Largest(visual.GetComponentsInChildren<SkinnedMeshRenderer>(true));
+                if (body) (port, starboard) = Treads(visual, body, body.sharedMesh.vertices, body.sharedMesh.boneWeights);
+            }
             left = new Leg(-1, bones, port);
             right = new Leg(1, bones, starboard);
-            if (role == Floor2EmployeeRole.CameraOffRemote) keyboard = new Keyboard(bones, this, fingers);
+            if (role == Floor2EmployeeRole.CameraOffRemote) keyboard = new Keyboard(bones, this, fit.Fingers);
         }
 
         static Vector3 Plane(Vector3 p) { p.y = 0f; return p; }
@@ -68,7 +74,7 @@ namespace HowToVibeCoder.Floor2
             tracked = true;
             prior = lastRoot = origin;
             lastVisual = heading = direction;
-            speed = Vector3.zero;
+            supportShift = speed = Vector3.zero;
             catchUp = 0f;
             effort = swivel = sway = yawRate = contactTime = fraction = cross = rush = lowering = 0f;
             left.Stand(direction);
@@ -257,9 +263,22 @@ namespace HowToVibeCoder.Floor2
             var weightShift = across * (balance + Mathf.Clamp(.65f * mid, -.074f, .074f));
             var adjust = left.Compensate(origin, frame) + right.Compensate(origin, frame);
             hips.rotation = pelvisTurn * hips.rotation;
-            hips.position += origin - Plane(position) + weightShift + Vector3.ClampMagnitude(adjust, .12f);
+            hips.position += origin - Plane(position) + weightShift;
             float lift = .5f * (OfficeFinish.At(left.place) + OfficeFinish.At(right.place));
-            float required = Mathf.Max(left.Depth(lift), right.Depth(lift));
+            float DepthAt(Vector3 offset) => Mathf.Max(left.Depth(lift, offset), right.Depth(lift, offset));
+            if (dt > 0f)
+            {
+                // A releasing shoe can drop its entire correction in one tick.
+                // Ease the pelvis but never ask the legs for more than 6 mm of
+                // extra compression. The plant points themselves stay fixed.
+                var goal = Vector3.ClampMagnitude(adjust, .12f);
+                var follow = Vector3.Lerp(supportShift, goal, 1f - Mathf.Exp(-10f * dt));
+                float extra = DepthAt(follow) - DepthAt(goal);
+                supportShift = extra > .006f ? Vector3.Lerp(goal, follow, .006f / extra) : follow;
+                if (supportShift.sqrMagnitude < 1e-8f) supportShift = Vector3.zero;
+            }
+            float required = DepthAt(supportShift);
+            hips.position += supportShift;
             float aim = .006f + effort * (.012f + .015f * (1f - Mathf.Abs(sway)) + .014f * rush);
             if (dt > 0) lowering = Mathf.Lerp(lowering, Mathf.Max(aim, required), 1f - Mathf.Exp(-dt * 19f));
             hips.position += Vector3.up * (lift - Mathf.Max(lowering, required));
@@ -438,10 +457,10 @@ namespace HowToVibeCoder.Floor2
                 return (off - Vector3.ClampMagnitude(off, .255f)) * (1f - Ease(.005f, .06f, height));
             }
 
-            internal float Depth(float mean)
+            internal float Depth(float mean, Vector3 shift)
             {
                 float length = lengthA + lengthB;
-                float r = Plane(thigh.position - place).sqrMagnitude;
+                float r = Plane(thigh.position + shift - place).sqrMagnitude;
                 float available = Mathf.Sqrt(Mathf.Max(.20f, length * length - r));
                 return length - available + .011f + mean - OfficeFinish.At(place) - height;
             }
@@ -517,7 +536,7 @@ namespace HowToVibeCoder.Floor2
 
         // Bind-space extreme points under the heel, tread, and toe box.
         // Each displacement includes the fraction weighted to the lower leg.
-        readonly struct Sample
+        internal readonly struct Sample
         {
             internal readonly Vector3 point;
             readonly float shinWeight;
@@ -775,22 +794,23 @@ namespace HowToVibeCoder.Floor2
 
         // Read the two actual soles once. A tiny set of heel and toe markers
         // is not enough on the boundary of the kitchen tile or a raised rug.
-        static void Treads(Transform root, out Sample[] port, out Sample[] starboard)
+        internal static SkinnedMeshRenderer Largest(SkinnedMeshRenderer[] pieces)
         {
-            port = starboard = null;
             SkinnedMeshRenderer body = null;
-            foreach (var piece in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            foreach (var piece in pieces)
             {
                 if (!piece.sharedMesh || !piece.sharedMesh.isReadable) continue;
                 if (!body || piece.sharedMesh.vertexCount > body.sharedMesh.vertexCount) body = piece;
             }
-            if (!body) return;
-            var mesh = body.sharedMesh;
-            var positions = mesh.vertices;
-            var weights = mesh.boneWeights;
+            return body;
+        }
+
+        internal static (Sample[] left, Sample[] right) Treads(Transform root, SkinnedMeshRenderer body,
+            Vector3[] positions, BoneWeight[] weights)
+        {
             var joints = body.bones;
-            var bind = mesh.bindposes;
-            if (weights.Length != positions.Length || joints.Length != bind.Length) return;
+            var bind = body.sharedMesh.bindposes;
+            if (weights.Length != positions.Length || joints.Length != bind.Length) return default;
             float scale = root.lossyScale.y;
             int Joint(string name) => System.Array.FindIndex(joints, t => t && t.name == name);
             Sample[] Read(string side, int sign)
@@ -821,8 +841,7 @@ namespace HowToVibeCoder.Floor2
                 (result[0], result[first]) = (result[first], result[0]);
                 return result;
             }
-            port = Read("Left", -1);
-            starboard = Read("Right", 1);
+            return (Read("Left", -1), Read("Right", 1));
         }
     }
 }
