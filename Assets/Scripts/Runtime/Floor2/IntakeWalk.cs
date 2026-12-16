@@ -162,8 +162,13 @@ namespace HowToVibeCoder.Floor2
                 var printer = d.DeedPrinter;
                 if (!printer || !printer.DetailCollider || ReferenceEquals(_player.CurrentInteractable, printer)) return false;
                 var desk = Destination(stop);
-                return _route.Sight(printer, printer.DetailCollider.bounds.center, desk.foot, desk.label,
-                    out point, out label, out _, 2.45f);
+                if (!_route.Sight(printer, printer.DetailCollider.bounds.center, desk.foot, desk.label,
+                    out point, out label, out _, 2.45f)) return false;
+                // The first bend around the signed desk crosses the lift's
+                // trigger. It is a walking instruction, not a call for E.
+                if (_player.CurrentInteractable is Floor2InteractableStation { Kind: Kind.Exit })
+                    label = T("В ОБХОД", "GO PAST", "绕过电梯");
+                return true;
             }
             if (!_station || !_station.CanInteract()) return false;
             var target = Destination(stop);

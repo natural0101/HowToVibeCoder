@@ -338,6 +338,8 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.Exit when GameSaveSystem.HostOwnsCheckpoint => MeetingMinutes.HostHint,
             Floor2StationKind.Exit when Floor2Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
+            Floor2StationKind.Exit when Floor2Director.Instance.ReturningForDeed =>
+                LocalizationDB.T("[E] Уехать без выписки", "[E] Leave without the deed", "[E] 不取证明，直接上楼"),
             Floor2StationKind.Exit when FactoryShare.CanPrint(Floor2Director.Instance, GameStateManager.Instance) =>
                 FactoryShare.LeavingWithoutCopy,
             Floor2StationKind.Exit => LocalizationDB.T("[E] Завершить этаж и вызвать лифт", "[E] Complete floor and call the lift", "[E] 完成本层并呼叫电梯"),
