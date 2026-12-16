@@ -82,7 +82,7 @@ namespace HowToVibeCoder.Floor4
             Stop.Node2 => T("В коридоре напротив бюро\nотключи узел 2 [E].",
                 "Disable node 2 in the hall\nopposite reception [E].", "在接待处正对面的走廊上\n关闭 2 号节点 [E]。"),
             Stop.Log2 => T("В восточном крыле между столами\nзабери лист 2 [E].",
-                "Take sheet 2 from the desks\nin the east wing [E].", "到东翼的办公桌之间\n取走 2 号记录单 [E]。"),
+                "Log 2 is between the desks\nin the east wing. Take sheet 2 [E].", "到东翼的办公桌之间\n取走 2 号记录单 [E]。"),
             Stop.Log3 => T("Журнал 3 у белых шкафов, рядом\nс лестницей. Возьми лист [E].",
                 "Log 3 is by the white cabinets\nnear the stairs. Take the sheet [E].", "日志 3 在楼梯旁的白色档案柜边。\n取走记录单 [E]。"),
             Stop.Key2 => T("У журнала 3, рядом с лестницей,\nзабери биоключ 2 [E].",
@@ -135,18 +135,18 @@ namespace HowToVibeCoder.Floor4
         };
 
         internal static string Finding(bool correct) => correct
-            ? T("Виктория: Пропуск сработал дважды. Отозвала. С жабыча обвинение снимаю.\nПетрович: А обед оставьте.",
-                "Viktoria: One pass used twice. Revoked. The frog is cleared.\nPetrovich: Let him keep the lunch.",
-                "维多利亚：同一张通行证用了两次。已注销。蛙是清白的。\n彼得罗维奇：午饭给它留着吧。")
-            : T("Виктория: Сейф опечатан. Какая кража?\nСверь секунды и номер пропуска в буфете и в архиве [N].",
-                "Viktoria: How could anyone steal a key from a sealed safe?\nCompare the time and pass number at the canteen and archive [N].",
-                "维多利亚：封条都没动，怎么偷密钥？\n对照食堂和档案室的秒数与通行证编号 [N]。");
+            ? T("Виктория: Две выдачи в одну секунду. Токен отозвала. Жабыч чист.\nПетрович: А обед оставьте.",
+                "Viktoria: Two pickups in one second. Token revoked. The frog is cleared.\nPetrovich: Let him keep the lunch.",
+                "维多利亚：同一秒内领了两次。令牌已注销。蛙是清白的。\n彼得罗维奇：午饭给它留着吧。")
+            : T("Виктория: Сейф опечатан. Какая кража?\nСверь время и номер токена в буфете и архиве [N].",
+                "Viktoria: How could anyone steal a key from a sealed safe?\nCompare times and token IDs at the canteen and archive [N].",
+                "维多利亚：封条都没动，怎么偷密钥？\n对照食堂和档案室的时间与令牌编号 [N]。");
 
         internal static string Missing => T("Собери три листа. Зажми N, чтобы сверить записи.",
             "Collect all three sheets. Hold N to compare them.", "收集三份记录单。按住 N 对照记录。");
 
         internal static string Instruction(Floor4Director d) => d.LeaksSealed
-            ? T("Токен отозван. Жабыч оправдан.", "Pass revoked. Frog cleared.", "令牌已注销。蛙是清白的。")
+            ? T("Токен отозван. Жабыч оправдан.", "Token revoked. Frog cleared.", "令牌已注销。蛙是清白的。")
             : d.AuditMask == 7 && !d.IdentityVerified && (d.KeyMask & 2) == 0
                 ? T("Сверь время и номера. Забери биоключ 2 у журнала 3, рядом с лестницей.",
                     "Compare times and numbers. Take key 2 beside log 3, near the stairs.",

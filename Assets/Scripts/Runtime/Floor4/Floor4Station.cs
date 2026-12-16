@@ -153,7 +153,7 @@ namespace HowToVibeCoder.Floor4
                 when AuditFile.Enabled && Floor4Director.Instance.AuditMask != 7 =>
                 LocalizationDB.T("[E] Узнать, какие записи нужны", "[E] Check which logs to collect", "[E] 查看需要的记录"),
             Floor4StationKind.EvidenceReplay when AuditFile.Enabled =>
-                LocalizationDB.T("[E] Версия B: один код на обед и ведомость", "[E] B: one code for lunch and payroll", "[E] B：同一个码领取午餐和工资表"),
+                LocalizationDB.T("[E] Версия B: обед и ведомость по одному токену", "[E] B: one token for lunch and payroll", "[E] B：同一令牌领取午餐和工资表"),
             Floor4StationKind.LeakIntake when AuditFile.Enabled =>
                 LocalizationDB.T("[E] Версия A: из сейфа украли личный ключ", "[E] A: a personal key was stolen from the safe", "[E] A：保险柜里的个人密钥被盗"),
             Floor4StationKind.EvidenceReplay => LocalizationDB.T("[E] Вывод: повтор сервисного токена", "[E] Conclusion: service-token replay", "[E] 结论：服务令牌重放"),

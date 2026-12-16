@@ -235,7 +235,7 @@ namespace HowToVibeCoder.Floor4
                     {
                         Type(page, 0, .212f, 3.444f, .239f, "Повтор токена", "Token replay", "令牌重放", Ink);
                         if (AuditFile.Enabled)
-                            Type(page, 0, -.297f, 3.444f, .172f, "Один код на две выдачи", "One code, two pickups", "一个码，两次领取", Ink);
+                            Type(page, 0, -.297f, 3.444f, .172f, "Один токен, две выдачи", "One token, two pickups", "同一令牌，两次领取", Ink);
                         else
                             Type(page, 0, -.297f, 3.444f, .172f, "Повторный запрос к архиву", "Repeated archive request", "重复请求访问档案", Ink);
                     }
