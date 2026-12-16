@@ -55,6 +55,15 @@ namespace HowToVibeCoder.Entities
         private int _burstRemaining;
         private const float ShortestBreak = 16f, LongestBreak = 24f, LongestWork = 42f;
         private float _deskPhaseTimer, _baitResistance;
+
+        // A Continue mid-catch must not put a fleeing applicant straight back
+        // in the Wi-Fi queue. Never grant a new eight-second period on load.
+        internal float SavedBaitDelay
+        {
+            get => LocalHirePose && (State is CoderAIState.Fleeing or CoderAIState.Combat) ? _baitResistance : 0f;
+            set => _baitResistance = LocalHirePose && (State is CoderAIState.Fleeing or CoderAIState.Combat) &&
+                float.IsFinite(value) ? Mathf.Clamp(value, 0f, 8f) : 0f;
+        }
         internal string DeskKey { get; set; }
         internal float WorkSecondsLeft => State == CoderAIState.SeatedAtDesk && !IsSlacking ? _deskPhaseTimer : 0f;
         internal float BreakSecondsLeft => State == CoderAIState.SeatedAtDesk && IsSlacking ? _deskPhaseTimer : 0f;

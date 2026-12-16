@@ -65,6 +65,7 @@ namespace HowToVibeCoder.Entities
             public float Health, Ego;
             public string DeskKey;
             public float WorkSecondsLeft, BreakSecondsLeft;
+            public float BaitDelay;
             public bool Distracted;
             public bool Shiny, Guru, Enforcer, BossRogue;
         }
@@ -84,6 +85,7 @@ namespace HowToVibeCoder.Entities
                     Position = remote ? ground : npc.SavePosition, Rotation = npc.transform.rotation,
                     Delivery = InternDroneCompanion.Instance ? InternDroneCompanion.Instance.CaptureDelivery(npc) : default,
                     Health = npc.Health, Ego = npc.Ego, Shiny = npc.IsShiny,
+                    BaitDelay = npc.SavedBaitDelay,
                     DeskKey = npc.DeskKey, Distracted = npc.IsSlacking,
                     WorkSecondsLeft = npc.WorkSecondsLeft, BreakSecondsLeft = npc.BreakSecondsLeft,
                     Guru = npc.IsGuru, Enforcer = npc.IsEnforcer, BossRogue = npc.name == "RogueCoder" };
@@ -180,7 +182,11 @@ namespace HowToVibeCoder.Entities
                         InternDroneCompanion.Instance)
                         InternDroneCompanion.Instance.TryRestoreDelivery(npc, data.Delivery);
                 }
-                else npc.State = data.State;
+                else
+                {
+                    npc.State = data.State;
+                    npc.SavedBaitDelay = data.BaitDelay;
+                }
                 if (!data.Guru && !data.Enforcer && !data.BossRogue && npc.State != CoderAIState.SeatedAtDesk) _active.Add(npc);
                 if (data.BossRogue && ElevatorBossController.Instance) ElevatorBossController.Instance.RegisterRestoredRogue(npc);
                 FloorThreatDirector.Instance?.RegisterRestoredActor(npc);
