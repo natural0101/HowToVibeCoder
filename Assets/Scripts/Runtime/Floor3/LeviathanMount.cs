@@ -4,14 +4,27 @@ namespace HowToVibeCoder.Floor3
 {
     // Follows the authored shot, including seeks, pause, skip and load. It
     // never drives the hatch, the encounter timer, or the actor controller.
-    [DefaultExecutionOrder(850)]
+    [DefaultExecutionOrder(1120)]
     public sealed class LeviathanMount : MonoBehaviour
     {
         private MinerLeviathanBoss boss;
         private Transform saddle, visual, yoke;
         private Leg left, right;
         private Vector3[] rim;
-        private bool folded, unsupported;
+        private bool folded, unsupported, missingStride;
+        private LeviathanStride stride;
+        private void Update() => stride?.Restore();
+        private void OnDisable() => stride?.Restore();
+
+        private LeviathanStride Bearings()
+        {
+            if (stride == null && !missingStride)
+            {
+                stride = LeviathanStride.Bind(visual);
+                missingStride = stride == null;
+            }
+            return stride;
+        }
         private float pitch = -1;
         private Vector3 seated;
 
@@ -53,8 +66,18 @@ namespace HowToVibeCoder.Floor3
                     folded = false;
                     pitch = -1;
                 }
+                if (boss.Active && visual.gameObject.activeInHierarchy)
+                {
+                    var game = Core.GameStateManager.Instance;
+                    float dt = game && game.CurrentScreen == Core.GameScreen.Playing ? Time.deltaTime : 0f;
+                    Bearings()?.Pose(dt, boss.IntroRemaining, boss.CoreExposed);
+                }
+                else stride?.Park();
                 return;
             }
+
+            // The original touchdown solver samples the neutral leg bearings.
+            stride?.Restore();
 
             // Only settle a disabled visual. Renderer bounds are intentionally
             // oversize on the imported skinned meshes and would lift the feet.
@@ -76,6 +99,7 @@ namespace HowToVibeCoder.Floor3
                 folded = true;
             }
             if (visual.localPosition != seated) visual.localPosition = seated;
+            Bearings()?.Brace();
         }
 
         // Use the physical contact edge and the reactor flange, not a
