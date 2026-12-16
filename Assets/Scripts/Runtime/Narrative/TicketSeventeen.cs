@@ -147,12 +147,14 @@ namespace HowToVibeCoder.Narrative
                     ? T("Сначала устрани аварию P1.", "Resolve P1 first.", "先解决 P1 故障。")
                     : T("Сначала освободи руки.", "Free your hands first.", "请先腾出双手。");
             if (Moving(cabinet, step)) return MotionText(step);
+            if (step == Leg.Paid)
+                return T("[E] Прочитать квитанцию по заявке 17", "[E] Read ticket 17 receipt", "[E] 阅读 17 号工单回执");
             if (cabinet)
                 return step switch
                 {
                     Leg.Sheet => T("[E] Ячейка 17. Записка и ПИН", "[E] Locker 17. Read note and enter PIN", "[E] 17 号柜：阅读便条并输入密码"),
                     Leg.Unlocked => T("[E] Взять ключ-печать", "[E] Take the stamp key", "[E] 取出印章钥匙"),
-                    < Leg.Sheet => T("[E] Ячейка 17. Где взять бланк?", "[E] Locker 17. Find the form", "[E] 17 号柜：去哪里取表格？"),
+                    < Leg.Sheet when !Running(game) => T("[E] Ячейка 17. Где взять бланк?", "[E] Locker 17. Find the form", "[E] 17 号柜：去哪里取表格？"),
                     _ => T("[E] Ячейка 17. Перечитать записки", "[E] Locker 17. Read notes", "[E] 17 号柜：重读便条")
                 };
             return step switch
@@ -240,11 +242,10 @@ namespace HowToVibeCoder.Narrative
             if (Moving(cabinet, step)) return;
             if (cabinet)
             {
-                if (step < Leg.Sheet)
+                if (step < Leg.Sheet && !Running(game))
                 {
                     Set(game, Leg.Sent);
-                    game.RequestBanner(T("На дверце: «Сначала забери бланк на западном ксероксе 17».",
-                        "On the door: “Get the form from west copier 17 first.”", "柜门上写着：“先去西翼 17 号复印机取表格。”"), 3.2f);
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", .6f, .84f);
                 }
                 else if (step == Leg.Sheet)
                 {
@@ -255,8 +256,6 @@ namespace HowToVibeCoder.Narrative
                 {
                     Set(game, Leg.CarryBoth);
                     StudioAudioSystem.Instance?.PlaySfx("ui_click", .7f, 1.16f);
-                    game.RequestBanner(T("Взято: ключ-печать. Бланк у тебя.",
-                        "Stamp key collected. You have the form.", "已拿到印章钥匙和表格。"), 2.5f);
                 }
                 else Diary(game);
                 return;

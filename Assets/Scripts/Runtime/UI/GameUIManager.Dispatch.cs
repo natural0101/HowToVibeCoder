@@ -22,13 +22,15 @@ namespace HowToVibeCoder.UI
         private Text _jobOfferLabel, _jobRule, _jobHelp, _jobPin, _jobAction, _jobPocket, _jobWhere, _jobSign;
         private Button _jobAccept, _jobPrimary;
         private RectTransform _jobChevron;
-        private Text _jobLimit, _jobReturn, _taskLeft, _taskRight;
+        private Text _jobSummary, _jobLimit, _jobReturn, _taskLeft, _taskRight;
         private string _usualTaskLeft, _usualTaskRight;
         private bool _showingKit;
         private View _jobView;
+        private enum Page17 { Note, Pin, Receipt }
+        private Page17 _jobPage;
         private string _jobDigits = "";
         private int _jobHint, _jobFrame, _jobClick = -1;
-        private bool _jobWrong, _jobFirstNote, _replaceRejectedPin;
+        private bool _jobWrong, _replaceRejectedPin;
         private Button _jobFlip;
         private Text _jobBy, _jobFlipLabel;
         private const int Erase = 10, Send = 11, Assist = 12, Leave = 13, Flip = 14;
@@ -132,7 +134,7 @@ namespace HowToVibeCoder.UI
 
             _jobStub = Panel("WorkOrder", 143, 564, new Color32(214, 235, 222, 255));
             var stub = _jobStub.transform;
-            CreateIndieText(stub, "Step", T("ПОРУЧЕНИЕ", "ASSIGNMENT", "委托"), 26, IndieInk,
+            _jobSummary = CreateIndieText(stub, "Step", "", 26, IndieInk,
                 new Vector2(39, -57), new Vector2(485, 54));
             CreateIndieText(stub, "Sub", T("Сверка дубликатов    $250", "Duplicate check    $250", "核对重复工单    $250"),
                 23, ShellTheme.Online, new Vector2(39, -127), new Vector2(485, 51));
@@ -174,16 +176,30 @@ namespace HowToVibeCoder.UI
             var game = GameStateManager.Instance;
             if (!_jobSheet || !Job.Available(game) || game.CurrentScreen != GameScreen.Playing) return;
             _jobView = page;
-            _jobFirstNote = false;
+            _jobPage = Job.Step(game) == Leg.Paid ? Page17.Receipt :
+                page != View.Invite && Job.SawLock(game) ? Page17.Pin : Page17.Note;
             _jobDigits = "";
             _jobWrong = _replaceRejectedPin = false;
             _jobHint = 0;
             game.SetScreen(GameScreen.Dispatch);
         }
 
-        private static string DispatchRule(GameStateManager game, bool door)
+        // The PIN note is a physical find. An older save can have a paid
+        // ticket but no record of reading the locker; don't invent a clue.
+        private Page17 NextDispatchPage(GameStateManager game) => _jobPage switch
         {
-            if (door)
+            Page17.Note when _jobView != View.Invite && Job.SawLock(game) => Page17.Pin,
+            Page17.Note or Page17.Pin when Job.Step(game) == Leg.Paid => Page17.Receipt,
+            _ => Page17.Note
+        };
+
+        private static string DispatchRule(GameStateManager game, Page17 page)
+        {
+            if (page == Page17.Receipt)
+                return T("Бот: За смену я починил пять лифтов.\nПетрович: Где ты их нашёл?\nБот: В отчёте.\nВероника: А Алиса ему вчера доверила протокол.",
+                    "Bot: I fixed five lifts today.\nPetrovich: Where did you find them?\nBot: In the report.\nVeronika: Alice let it take the minutes yesterday.",
+                    "机器人：我今天修好了五台电梯。\n彼得罗维奇：哪来的五台？\n机器人：报表里的。\n维罗妮卡：爱丽丝昨天还让它做会议记录呢。");
+            if (page == Page17.Pin)
                 return string.Format(T(
                     "Для ПИНа возьми номер заявки и минуты, когда лифт встал. Каждую цифру используй один раз.\nПервые две в сумме дают {0}.\nПоследняя вдвое больше второй.",
                     "Use the ticket number and the minutes when the lift stopped. Use each digit once.\nThe first two add up to {0}.\nThe last is twice the second.",
@@ -215,20 +231,28 @@ namespace HowToVibeCoder.UI
             _jobStub.SetActive(!pad);
             _jobPad.SetActive(pad);
             _jobPocket.text = DispatchPocket(step);
+            _jobSummary.text = step == Leg.Paid ? T("КВИТАНЦИЯ", "RECEIPT", "回执") : T("ПОРУЧЕНИЕ", "ASSIGNMENT", "委托");
             _jobLimit.gameObject.SetActive(step != Leg.Paid);
             bool invite = _jobView == View.Invite;
-            bool canFlip = !invite && Job.SawLock(game);
-            bool door = canFlip && !_jobFirstNote;
-            _jobBy.text = door ? T("НА ДВЕРЦЕ", "ON THE LOCKER", "柜门上的便条") :
-                T("ОТ ВЕРОНИКИ", "FROM VERONIKA", "维罗妮卡的留言");
-            _jobFlip.gameObject.SetActive(canFlip);
-            _jobFlipLabel.text = door ? T("ПЕРВАЯ ЗАПИСКА [Q]", "FIRST NOTE [Q]", "第一张便条 [Q]") :
-                T("ЗАПИСКА С ПИНОМ [Q]", "PIN REMINDER [Q]", "密码提示 [Q]");
+            var next = NextDispatchPage(game);
+            _jobBy.text = _jobPage switch
+            {
+                Page17.Receipt => T("ПОСЛЕ СВЕРКИ", "AFTER FILING", "核对后"),
+                Page17.Pin => T("НА ДВЕРЦЕ", "ON THE LOCKER", "柜门上的便条"),
+                _ => T("ОТ ВЕРОНИКИ", "FROM VERONIKA", "维罗妮卡的留言")
+            };
+            _jobFlip.gameObject.SetActive(next != _jobPage);
+            _jobFlipLabel.text = next switch
+            {
+                Page17.Receipt => T("КВИТАНЦИЯ [Q]", "RECEIPT [Q]", "回执 [Q]"),
+                Page17.Pin => T("ЗАПИСКА С ПИНОМ [Q]", "PIN REMINDER [Q]", "密码提示 [Q]"),
+                _ => T("ПЕРВАЯ ЗАПИСКА [Q]", "FIRST NOTE [Q]", "第一张便条 [Q]")
+            };
             _jobRule.text = invite
                 ? T("Петрович, я пять раз написала боту, что лифт всё ещё стоит. Теперь у нас по документам шесть сломанных лифтов. Оставь мне один, ладно?",
                     "Petrovich, I told the bot five times the lift was still out. On paper we now have six broken lifts. Can you get me back down to one?",
                     "彼得罗维奇，我跟机器人说了五次，电梯还是坏的。现在账面上有六台坏电梯了。帮我把它们改回一台，好吗？")
-                : DispatchRule(game, door);
+                : DispatchRule(game, _jobPage);
             if (invite)
             {
                 _jobWhere.text = T("Стрелка приведёт к ксероксу за бланком. Разгадай ПИН по двум запискам и достань ключ-печать.",
@@ -242,7 +266,7 @@ namespace HowToVibeCoder.UI
             if (pad) RefreshDispatchPin(game);
             else
             {
-                _jobWhere.text = _jobView == View.Counter
+                _jobWhere.text = step == Leg.Paid ? Job.Goal(step) : _jobView == View.Counter
                     ? T("Возьми бланк с ксерокса. Маршрут приведёт к шкафу 17 за ключом-печатью.",
                         "Take the form from the copier. Follow the marker to locker 17 for the stamp key.",
                         "取走复印机上的核对表。跟随标记前往 17 号柜取印章钥匙。")
@@ -417,9 +441,10 @@ namespace HowToVibeCoder.UI
             }
             if (command == Flip)
             {
-                if (_jobView != View.Invite && Job.SawLock(game))
+                var next = NextDispatchPage(game);
+                if (next != _jobPage)
                 {
-                    _jobFirstNote = !_jobFirstNote;
+                    _jobPage = next;
                     ShowDispatch(GameScreen.Dispatch);
                     StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", .56f, 1.1f);
                 }
@@ -427,6 +452,7 @@ namespace HowToVibeCoder.UI
             }
             if (command == Send)
             {
+                if (!pad && Job.Step(game) == Leg.Paid) return;
                 if (Job.Confirm(game, _jobView, _jobDigits))
                 {
                     StudioAudioSystem.Instance?.PlaySfx(pad ? "radio_chirp" : "comic_page_turn", .63f, 1.12f);
