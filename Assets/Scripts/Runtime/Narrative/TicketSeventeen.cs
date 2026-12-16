@@ -166,7 +166,22 @@ namespace HowToVibeCoder.Narrative
             var player = Player.PlayerFPSController.Instance;
             var step = Step(game);
             if (step is Leg.Unlocked or Leg.Docked or Leg.Printed && Entities.LobbyDirectory.DispatchMoving(step))
-                return MotionText(step);
+            {
+                // Notes freeze the press. Waiting here cannot finish a movement,
+                // and E on this screen shelves the ticket instead of using a prop.
+                if (game.CurrentScreen != GameScreen.Dispatch) return MotionText(step);
+                return step switch
+                {
+                    Leg.Unlocked => T("Закрой записки [N]. Когда ящик выдвинется, забери ключ-печать.",
+                        "Close the notes [N]. Once the drawer opens, take the stamp key.", "按 [N] 合上便条。等抽屉打开，取走印章钥匙。"),
+                    Leg.Docked => T("Закрой записки [N]. Когда ключ встанет в гнездо, вложи бланк в лоток ксерокса.",
+                        "Close the notes [N]. Once the key slides into place, put the form in the copier tray.",
+                        "按 [N] 合上便条。等钥匙插好，再把核对表放进复印机纸盘。"),
+                    _ => T("Закрой записки [N]. Дождись конца печати и забери акт с ксерокса. За сверку заплатят $250.",
+                        "Close the notes [N]. When printing stops, collect the report from the copier for $250.",
+                        "按 [N] 合上便条。等复印机印完，取走核对单就能拿到 $250。")
+                };
+            }
             if (player && player.transform.position.y < -.34f)
                 return T("Вернись к лестнице у входа.\nПоднимись в офис.",
                     "Take the stairs by the entrance\nback up to the office.", "回到入口旁的楼梯。\n上楼回到办公室。");
