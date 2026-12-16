@@ -150,6 +150,14 @@ namespace HowToVibeCoder.Floor4
             }
         }
 
+        internal void RestoreCasePose()
+        {
+            // A restored identity has already crossed the latch. Only a fresh
+            // verification in play should insert the two keys in sequence.
+            _caseBits = -1;
+            RefreshCaseProps();
+        }
+
         private void RefreshCaseProps()
         {
             int bits = (_floor.AuditMask & 7) | ((_floor.KeyMask & 3) << 3) |

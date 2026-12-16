@@ -587,6 +587,9 @@ namespace HowToVibeCoder.Floor4
             if (Arena) Arena.RestoreAfterLoad();
             if (ExitPresentation) ExitPresentation.ResetAfterLoad();
             RefreshStations();
+            // The save system consumes the pending flag before restoring the floor.
+            if (AuditFile.Enabled && TryGetComponent<SecurityDirectory>(out var signs))
+                signs.RestoreCasePose();
         }
 
         private void RefreshStations()
