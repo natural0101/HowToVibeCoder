@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HowToVibeCoder.Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -156,6 +156,20 @@ namespace HowToVibeCoder.Player
 
             ConfigureWardrobeCamera();
 
+            // Menu and shift both own a studio, but the high-detail character
+            // page is only used when the dressing room is actually opened.
+            if (PreviewPending)
+            {
+                if (HeroModelInstance != null) HeroModelInstance.SetActive(false);
+                return;
+            }
+            BuildPreview();
+        }
+
+        private bool PreviewPending => Application.isPlaying && !_runtimeHeroRefreshAttempted;
+
+        private void BuildPreview()
+        {
             // Scene builders serialize a detached preview hierarchy. Resolve the
             // current registry model once per runtime stage, even when that baked
             // preview is non-null after an imported hero has been replaced.
@@ -496,6 +510,11 @@ namespace HowToVibeCoder.Player
             if (active && gsm != null && gsm.PreviousScreen != GameScreen.Wardrobe)
                 _returnScreen = gsm.PreviousScreen == GameScreen.Pause ? GameScreen.Pause
                     : gsm.HasStartedShift && gsm.PreviousScreen != GameScreen.MainMenu ? GameScreen.Playing : GameScreen.MainMenu;
+            if (active && PreviewPending)
+            {
+                BuildPreview();
+                ShowHeroPreview();
+            }
             SetStageView(active);
             if (active)
             {
@@ -523,11 +542,12 @@ namespace HowToVibeCoder.Player
                 SetPreviewYaw(_heroYaw);
             _showingWeaponPreview = false;
             if (_weaponShowcaseRoot != null) _weaponShowcaseRoot.gameObject.SetActive(false);
-            if (HeroModelInstance != null) HeroModelInstance.SetActive(true);
+            if (HeroModelInstance != null && !PreviewPending) HeroModelInstance.SetActive(true);
         }
 
         public void ShowWeaponPreview(WeaponType weapon, int skinId)
         {
+            if (PreviewPending) return;
             if (TurntableRoot == null || WardrobeCamera == null || HeroModelInstance == null)
                 BuildStageIfNeeded();
             if (weapon == WeaponType.BareHands)
@@ -847,7 +867,7 @@ namespace HowToVibeCoder.Player
 
         public void RefreshHeroAppearance(GameAppearance appearance)
         {
-            if (appearance == null || HeroModelInstance == null) return;
+            if (PreviewPending || appearance == null || HeroModelInstance == null) return;
             _displayedAppearance = appearance.Clone();
             ResolveAccessorySockets();
             appearance.ApplyWardrobeMaterialsToCharacter(HeroModelInstance, SocketHat, SocketEyewear);
