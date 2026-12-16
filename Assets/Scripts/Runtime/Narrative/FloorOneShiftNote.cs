@@ -81,6 +81,10 @@ namespace HowToVibeCoder.Narrative
             ? LocalizationDB.T("[E] Прочитать переписку с Вероникой", "[E] Read messages from Veronika", "[E] 查看与维罗妮卡的聊天记录")
             : _isPrintout
             ? LocalizationDB.T("[E] Прочитать пометку на копии", "[E] Read the handwritten note", "[E] 阅读复印件上的批注")
+            : TicketSeventeen.Enabled && GameStateManager.Instance && !GameStateManager.Instance.TriedLobbyLift
+            ? LocalizationDB.T("[E] Прочитать приписку Вероники", "[E] Read Veronika’s note", "[E] 阅读维罗妮卡的留言")
+            : TicketSeventeen.Enabled && GameStateManager.Instance && GameStateManager.Instance.LobbyCall &&
+                GameStateManager.Instance.LobbyCall.AwaitingFirstResponse ? string.Empty
             : LocalizationDB.T("[E] Прочитать заявку № 17", "[E] Read ticket #17", "[E] 阅读 17 号维修工单");
 
         public void Interact(GameObject interactor)
@@ -95,6 +99,24 @@ namespace HowToVibeCoder.Narrative
             {
                 TicketSeventeen.Use(GameStateManager.Instance, _isLocker);
                 return;
+            }
+            if (!_isPrintout && !_isLocker && TicketSeventeen.Enabled)
+            {
+                var game = GameStateManager.Instance;
+                if (TicketSeventeen.CanReadCarbon(game))
+                {
+                    TicketSeventeen.Diary(game);
+                    return;
+                }
+                if (!game.TriedLobbyLift || (game.LobbyCall && game.LobbyCall.AwaitingFirstResponse))
+                {
+                    if (!game.TriedLobbyLift)
+                        game.RequestBanner(LocalizationDB.T(
+                            "Вероника: Петрович, бот говорит, что всё исправил.\nПроверь кнопку под запиской [E].",
+                            "Veronika: Petrovich, the bot says it’s fixed.\nTry the button below the note [E].",
+                            "维罗妮卡：彼得罗维奇，机器人说修好了。\n按便条下方的按钮试试 [E]。"), 5f);
+                    return;
+                }
             }
             string text = _isPrintout
                 ? LocalizationDB.T(

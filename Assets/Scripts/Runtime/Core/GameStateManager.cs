@@ -1926,6 +1926,12 @@ namespace HowToVibeCoder.Core
                     return LocalizationDB.T("Подойди к лифту и вызови его [E].",
                         "Walk up to the lift. Call it [E].", "走到电梯前，按 [E] 呼叫。");
                 case Arrival.FindStairs:
+                    if (Narrative.TicketSeventeen.CanReadCarbon(this))
+                        return Narrative.TicketSeventeen.Marked(this)
+                            ? LocalizationDB.T("Вернись к лестнице у входа.\n[N] Копия в кармане",
+                                "Take the stairs by the entrance.\n[N] Pocketed copy", "回到入口旁的楼梯。\n[N] 查看随身副本")
+                            : LocalizationDB.T("Вернись к лестнице у входа.\n[N] Прочитать заявку 17",
+                                "Take the stairs by the entrance.\n[N] Read ticket 17", "回到入口旁的楼梯。\n[N] 阅读 17 号工单");
                     return LocalizationDB.T("Вернись к лестнице у входа.",
                         "Take the stairs by the entrance.", "回到入口旁的楼梯。");
                 case Arrival.Climb:

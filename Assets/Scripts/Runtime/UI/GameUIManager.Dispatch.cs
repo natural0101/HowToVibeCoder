@@ -23,6 +23,9 @@ namespace HowToVibeCoder.UI
         private Button _jobAccept, _jobPrimary;
         private RectTransform _jobChevron;
         private Text _jobSummary, _jobLimit, _jobReturn, _taskLeft, _taskRight;
+        private GameObject _jobCorrection, _jobStamp;
+        private float _jobInkTime = -1f;
+        private Text _jobFee;
         private string _usualTaskLeft, _usualTaskRight;
         private bool _showingKit;
         private View _jobView;
@@ -118,6 +121,15 @@ namespace HowToVibeCoder.UI
             LogLine("08:42", T("Входной холл. Лифт встал.", "Entrance hall. Lift stopped.", "入口大厅。电梯停运。"), 144, IndieInk);
             LogLine("08:43", T("Бот: «Исправлено».", "Bot: “Fixed.”", "机器人：“已修复。”"), 197, ColStampRed);
             LogLine("08:44", T("Напечатано: 6 копий.", "Six copies printed.", "打印了六份副本。"), 250, IndieInk);
+            // Write on the duplicate, not on the time the player will need.
+            _jobCorrection = CreateBox(paper, "CarbonMark", new(180, -219), new(262, 4), top, top,
+                new Vector2(0f, .5f), IndieInk);
+            _jobCorrection.transform.localRotation = Quaternion.Euler(0, 0, 1.3f);
+            _jobStamp = CreateBox(paper, "CarbonStamp", new(633, -218), new(205, 48), top, top, mid, ColStampRed);
+            _jobStamp.transform.localRotation = Quaternion.Euler(0, 0, 3f);
+            TicketEdge.Cut(_jobStamp, IndieInk, 5, 2);
+            CreateIndieText(_jobStamp.transform, "NotFixed", T("НЕ ЕДЕТ", "STILL STUCK", "仍未修好"), 19,
+                IndieCream, Vector2.zero, new(193, 42), TextAnchor.MiddleCenter, mid, mid);
             var memo = CreateBox(paper, "Pencil", new Vector2(44, -325), new Vector2(727, 277), top, top, top,
                 new Color32(250, 221, 143, 255));
             TicketEdge.Cut(memo, new Color32(174, 123, 53, 255), 8, 1.5f);
@@ -136,7 +148,7 @@ namespace HowToVibeCoder.UI
             var stub = _jobStub.transform;
             _jobSummary = CreateIndieText(stub, "Step", "", 26, IndieInk,
                 new Vector2(39, -57), new Vector2(485, 54));
-            CreateIndieText(stub, "Sub", T("Сверка дубликатов    $250", "Duplicate check    $250", "核对重复工单    $250"),
+            _jobFee = CreateIndieText(stub, "Sub", "",
                 23, ShellTheme.Online, new Vector2(39, -127), new Vector2(485, 51));
             _jobLimit = CreateIndieText(stub, "Deadline",
                 T("Пока лифт сломан", "While the lift is out of order", "电梯修好前"), 21, ColStampRed,
@@ -171,13 +183,23 @@ namespace HowToVibeCoder.UI
             BuildDispatchArrow();
         }
 
+        private void DrawCarbonInk()
+        {
+            float age = Time.unscaledTime - _jobInkTime;
+            _jobCorrection.transform.localScale = new Vector3(Mathf.Clamp01(age / .18f), 1f, 1f);
+            _jobStamp.transform.localScale = age < .18f ? Vector3.zero :
+                Vector3.one * (1f + .22f * Mathf.Clamp01((.32f - age) / .14f));
+            if (age >= .32f) _jobInkTime = -1f;
+        }
+
         internal void OpenDispatch(View page)
         {
             var game = GameStateManager.Instance;
-            if (!_jobSheet || !Job.Available(game) || game.CurrentScreen != GameScreen.Playing) return;
+            if (!_jobSheet || !(page == View.Carbon ? Job.CanReadCarbon(game) : Job.Available(game)) ||
+                game.CurrentScreen != GameScreen.Playing) return;
             _jobView = page;
             _jobPage = Job.Step(game) == Leg.Paid ? Page17.Receipt :
-                page != View.Invite && Job.SawLock(game) ? Page17.Pin : Page17.Note;
+                page is not (View.Invite or View.Carbon) && Job.SawLock(game) ? Page17.Pin : Page17.Note;
             _jobDigits = "";
             _jobWrong = _replaceRejectedPin = false;
             _jobHint = 0;
@@ -188,7 +210,7 @@ namespace HowToVibeCoder.UI
         // ticket but no record of reading the locker; don't invent a clue.
         private Page17 NextDispatchPage(GameStateManager game) => _jobPage switch
         {
-            Page17.Note when _jobView != View.Invite && Job.SawLock(game) => Page17.Pin,
+            Page17.Note when _jobView is not (View.Invite or View.Carbon) && Job.SawLock(game) => Page17.Pin,
             Page17.Note or Page17.Pin when Job.Step(game) == Leg.Paid => Page17.Receipt,
             _ => Page17.Note
         };
@@ -230,7 +252,44 @@ namespace HowToVibeCoder.UI
             bool pad = _jobView == View.Lock;
             _jobStub.SetActive(!pad);
             _jobPad.SetActive(pad);
-            _jobPocket.text = DispatchPocket(step);
+            bool marked = Job.Marked(game);
+            _jobInkTime = -1f;
+            _jobCorrection.SetActive(marked);
+            _jobStamp.SetActive(marked);
+            if (marked) DrawCarbonInk();
+            _jobFee.text = _jobView == View.Carbon
+                ? T("Копия 1 из 6", "Copy 1 of 6", "副本 1 / 6")
+                : T("Сверка дубликатов    $250", "Duplicate check    $250", "核对重复工单    $250");
+            _jobPocket.text = marked && step <= Leg.Sent
+                ? T("Копия заявки 17 с пометкой", "Marked copy of ticket 17", "已标注的 17 号工单副本")
+                : DispatchPocket(step);
+            if (_jobView == View.Carbon)
+            {
+                _jobLimit.gameObject.SetActive(false);
+                _jobFlip.gameObject.SetActive(false);
+                _jobPrimary.gameObject.SetActive(true);
+                _jobSummary.text = T("У ЛИФТА", "AT THE LIFT", "电梯口");
+                _jobBy.text = marked ? T("ОТВЕТ БОТА", "BOT REPLY", "机器人回复") :
+                    T("ОТ ВЕРОНИКИ", "FROM VERONIKA", "维罗妮卡的留言");
+                _jobRule.text = marked
+                    ? T("Петрович: Лифт не едет.\nБот: Уточните, на каком вы этаже.\nПетрович: Всё на том же.",
+                        "Petrovich: The lift’s stuck.\nBot: Which floor are you on?\nPetrovich: Still the same one.",
+                        "彼得罗维奇：电梯不动。\n机器人：请问您在哪一层？\n彼得罗维奇：还是刚才那层。")
+                    : T("Петрович, я третий раз пешком поднимаюсь. А бот мне пишет: «Рады, что вы добрались. Закрываем заявку».",
+                        "Petrovich, I’ve climbed the stairs three times today. The bot says, “Glad you made it. Closing ticket.”",
+                        "彼得罗维奇，我今天第三次爬楼梯了。机器人却说：“很高兴您已抵达。工单已关闭。”");
+                _jobWhere.text = marked
+                    ? T("Время остановки лифта пригодится у шкафа 17.\n\nВероника наверху, за стойкой отдела кадров.",
+                        "You’ll need the time the lift stopped at locker 17.\n\nVeronika is upstairs at the HR desk.",
+                        "开 17 号柜需要电梯停运的时间。\n\n维罗妮卡在楼上的人事部前台。")
+                    : T("Лифт так и не приехал. Зачеркни ответ бота на копии и забери её с собой.",
+                        "The lift never came. Cross out the bot’s reply and take the copy with you.",
+                        "电梯一直没来。划掉机器人在副本上的回复，把副本带走。");
+                _jobReturn.text = T("[N] Убрать записку", "[N] Put note away", "[N] 收起便条");
+                _jobAction.text = marked ? T("УБРАТЬ В КАРМАН   [E]", "POCKET COPY   [E]", "收起副本   [E]") :
+                    T("ЗАЧЕРКНУТЬ   [E]", "CROSS IT OUT   [E]", "划掉回复   [E]");
+                return;
+            }
             _jobSummary.text = step == Leg.Paid ? T("КВИТАНЦИЯ", "RECEIPT", "回执") : T("ПОРУЧЕНИЕ", "ASSIGNMENT", "委托");
             _jobLimit.gameObject.SetActive(step != Leg.Paid);
             bool invite = _jobView == View.Invite;
@@ -255,6 +314,10 @@ namespace HowToVibeCoder.UI
                 : DispatchRule(game, _jobPage);
             if (invite)
             {
+                if (marked)
+                    _jobRule.text = T("Петрович, видела твоё «Не едет». У меня ещё пять таких копий. Бот теперь думает, что у нас шесть лифтов. Оставь один, ладно?",
+                        "Petrovich, I saw your “Still stuck.” I have five more copies. The bot thinks we’ve got six lifts. Get us back down to one?",
+                        "彼得罗维奇，我看到你写的“仍未修好”了。我这儿还有五份。机器人以为我们有六台电梯，帮我改回一台吧。");
                 _jobWhere.text = T("Стрелка приведёт к ксероксу за бланком. Разгадай ПИН по двум запискам и достань ключ-печать.",
                     "Follow the marker to the copier for a form. Use two notes to work out the PIN and get the stamp key.",
                     "跟随标记去复印机取表格。根据两张便条推算密码，拿到印章钥匙。");
@@ -410,6 +473,7 @@ namespace HowToVibeCoder.UI
                 return;
             }
             if (game.CurrentScreen != GameScreen.Dispatch) return;
+            if (_jobInkTime >= 0f) DrawCarbonInk();
             int click = _jobClick;
             _jobClick = -1;
             if (!Job.CanRead(game, _jobView))
@@ -455,6 +519,12 @@ namespace HowToVibeCoder.UI
                 if (!pad && Job.Step(game) == Leg.Paid) return;
                 if (Job.Confirm(game, _jobView, _jobDigits))
                 {
+                    if (_jobView == View.Carbon && game.CurrentScreen == GameScreen.Dispatch)
+                    {
+                        ShowDispatch(GameScreen.Dispatch);
+                        _jobInkTime = Time.unscaledTime;
+                        DrawCarbonInk();
+                    }
                     StudioAudioSystem.Instance?.PlaySfx(pad ? "radio_chirp" : "comic_page_turn", .63f, 1.12f);
                     return;
                 }

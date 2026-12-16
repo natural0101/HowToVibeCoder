@@ -11,18 +11,32 @@ namespace HowToVibeCoder.Narrative
     internal static class TicketSeventeen
     {
         internal enum Leg { Idle, Sent, Sheet, Unlocked, CarryBoth, Docked, Printed, Paid }
-        internal enum View { Counter, Lock, Notes, Invite }
+        internal enum View { Counter, Lock, Notes, Invite, Carbon }
         internal const int Fee = 250;
         const int State = 7 << 20;
         const int Series = 3 << 23;
         const int Shelved = 1 << 25;
         const int ReadLock = 1 << 26;
+        const int Disputed = 1 << 27;
         internal static readonly bool Enabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
             value => string.Equals(value, "-storyClassicDispatch", System.StringComparison.OrdinalIgnoreCase));
 
         internal static Leg Step(GameStateManager game) => (Leg)((game.StoryBeatsMask & State) >> 20);
         internal static bool Paused(GameStateManager game) => (game.StoryBeatsMask & Shelved) != 0;
         internal static bool SawLock(GameStateManager game) => (game.StoryBeatsMask & ReadLock) != 0;
+        internal static bool Marked(GameStateManager game) => (game.StoryBeatsMask & Disputed) != 0;
+
+        // The call is saved on the press, BEFORE the relay has answered.
+        // A copy in the lobby is evidence, not an accepted office contract.
+        internal static bool CanReadCarbon(GameStateManager game) =>
+            Enabled && game && game.CurrentFloor == 1 && game.HasStartedShift && game.TriedLobbyLift &&
+            !game.MetVeronika && !game.ElevatorRepaired && !game.BossDefeated && !game.BossEscapedPursuit && !game.IsFloor2Unlocked &&
+            !game.HasHostWorld && !GameSaveSystem.PersonalSlotProtected &&
+            (!Coop.LanCoopSession.Instance || !Coop.LanCoopSession.Instance.IsCoopActive) &&
+            !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive && !game.InOutage &&
+            !(game.LobbyCall && game.LobbyCall.AwaitingFirstResponse) && HandsFree(game) &&
+            game.ActiveContractIndex < 0 && Step(game) == Leg.Idle &&
+            (game.ArrivalStage == GameStateManager.Arrival.FindStairs || Marked(game));
         internal static bool InOffice(GameStateManager game) =>
             Enabled && game && FloorOneShiftNote.HasPair && game.CurrentFloor == 1 && game.HasStartedShift && game.WestUnlocked &&
             !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive && !GameSaveSystem.PersonalSlotProtected &&
@@ -86,6 +100,11 @@ namespace HowToVibeCoder.Narrative
 
         internal static bool Diary(GameStateManager game)
         {
+            if (CanReadCarbon(game) && game.CurrentScreen == GameScreen.Playing)
+            {
+                GameUIManager.Instance?.OpenDispatch(View.Carbon);
+                return true;
+            }
             if (!Available(game) || game.CurrentScreen != GameScreen.Playing) return false;
             bool invite = Step(game) == Leg.Idle;
             if (invite && !CanInvite(game)) return false;
@@ -94,6 +113,7 @@ namespace HowToVibeCoder.Narrative
         }
 
         internal static bool CanRead(GameStateManager game, View view) =>
+            view == View.Carbon ? CanReadCarbon(game) && game.CurrentScreen == GameScreen.Dispatch :
             Available(game) && game.CurrentScreen == GameScreen.Dispatch &&
             (view switch
             {
@@ -109,6 +129,13 @@ namespace HowToVibeCoder.Narrative
             if (!CanRead(game, view)) return false;
             switch (view)
             {
+                case View.Carbon:
+                    if (!Marked(game))
+                    {
+                        game.StoryBeatsMask |= Disputed;
+                        return true; // Show the reply on the same piece of paper.
+                    }
+                    break;
                 case View.Invite:
                     Set(game, Leg.Sent); // Only the copier can issue the paper and select the PIN.
                     break;
