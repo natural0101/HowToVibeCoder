@@ -419,7 +419,7 @@ namespace HowToVibeCoder.Player
         {
             bool reading = Floor2.RetroNotes.Reading(game) || Floor3.BatchNotes.Reading(game) ||
                 Floor4.AuditFile.HandlingPaper(game);
-            _closingSlips = _readingSlips && !reading;
+            _closingSlips = !reading && (_readingSlips || UI.GameUIManager.SlipWasVisible(game.CurrentFloor));
             _readingSlips = reading;
         }
 
@@ -948,6 +948,21 @@ namespace HowToVibeCoder.Player
             _remoteCarrierShoulderPos = shoulderPos;
         }
 
+        private bool PaperCoversItems(GameStateManager game)
+        {
+            if (game.CurrentScreen != GameScreen.Playing || _readingSlips || _closingSlips) return true;
+            // E may just have handed us the first slip. Check what LateUpdate
+            // will show, not only what was already held before the pickup.
+            return game.CurrentFloor switch
+            {
+                1 => UI.GameUIManager.DispatchRequest(game).HasValue,
+                2 => Floor2.RetroNotes.Reading(game),
+                3 => Floor3.BatchNotes.Reading(game),
+                4 => UI.GameUIManager.AuditCoversInput(game),
+                _ => false
+            };
+        }
+
         private void HandleUtilityHotkeys(GameStateManager gsm)
         {
             // [R] Shoulder-Carry Downed Teammate (or put down)
@@ -989,7 +1004,9 @@ namespace HowToVibeCoder.Player
                 }
             }
 
-            if (IsDowned) return;
+            // Let the partner and emote controls above work, but never
+            // spend an item behind the paper or on the release frame.
+            if (IsDowned || PaperCoversItems(gsm)) return;
 
             // [H] Drink Espresso Coffee (+35 HP, +40 Stamina)
             if (GameInput.GetKeyDown(KeyCode.H))

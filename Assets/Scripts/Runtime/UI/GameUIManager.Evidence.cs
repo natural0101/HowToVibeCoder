@@ -15,6 +15,12 @@ namespace HowToVibeCoder.UI
         internal static bool AuditCoversInput(GameStateManager game) =>
             AuditFile.Reading(game) || (Instance && Instance._evidenceDesk && Instance._evidenceDesk.activeInHierarchy);
 
+        // A pickup or Resume can reveal the notes in LateUpdate after
+        // Player.Update has already run. Protect their first release too.
+        internal static bool SlipWasVisible(int floor) => Instance &&
+            (floor == 2 && Instance._agendaDesk && Instance._agendaDesk.activeInHierarchy ||
+             floor == 3 && Instance._batchDesk && Instance._batchDesk.activeInHierarchy);
+
         private CanvasGroup _fileOverCaption, _fileOverPrompt;
         private Text _auditQuestion;
         private readonly Text[] _fileTime = new Text[3], _fileBody = new Text[3], _fileKeys = new Text[2];

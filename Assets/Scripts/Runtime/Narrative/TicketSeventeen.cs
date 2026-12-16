@@ -98,17 +98,19 @@ namespace HowToVibeCoder.Narrative
             return true;
         }
 
+        internal static View? DiaryView(GameStateManager game)
+        {
+            if (!game || game.CurrentScreen != GameScreen.Playing) return null;
+            if (CanReadCarbon(game)) return View.Carbon;
+            if (!Available(game)) return null;
+            if (Step(game) != Leg.Idle) return View.Notes;
+            return CanInvite(game) ? View.Invite : null;
+        }
+
         internal static bool Diary(GameStateManager game)
         {
-            if (CanReadCarbon(game) && game.CurrentScreen == GameScreen.Playing)
-            {
-                GameUIManager.Instance?.OpenDispatch(View.Carbon);
-                return true;
-            }
-            if (!Available(game) || game.CurrentScreen != GameScreen.Playing) return false;
-            bool invite = Step(game) == Leg.Idle;
-            if (invite && !CanInvite(game)) return false;
-            GameUIManager.Instance?.OpenDispatch(invite ? View.Invite : View.Notes);
+            if (DiaryView(game) is not View page) return false;
+            GameUIManager.Instance?.OpenDispatch(page);
             return true;
         }
 

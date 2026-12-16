@@ -36,7 +36,7 @@ namespace HowToVibeCoder.UI
         private bool _jobWrong, _replaceRejectedPin;
         private Button _jobFlip;
         private Text _jobBy, _jobFlipLabel;
-        private const int Erase = 10, Send = 11, Assist = 12, Leave = 13, Flip = 14;
+        private const int Erase = 10, Send = 11, Assist = 12, Leave = 13, Flip = 14, PointerLeave = 15;
 
         private readonly int[] _lockKeys = new int[32];
         private int _lockCount;
@@ -94,13 +94,17 @@ namespace HowToVibeCoder.UI
             Button Key(Transform parent, string name, string label, int key, float x, float y, float w, float h,
                 string face = "cream", int size = 22)
             {
+                void Queue(int command)
+                {
+                    if (root && _jobSheet && root == _jobSheet && root.activeInHierarchy &&
+                        Time.frameCount != _jobFrame && !JobInputBlocked() && (_jobClick < 0 || command == PointerLeave))
+                        _jobClick = command;
+                }
                 var button = CreateIndieStickerButton(parent, name, label, "indie_btn_" + face + ".png", rim,
-                    IndieInk, new Vector2(x, -y), new Vector2(w, h), () =>
-                    {
-                        if (root && _jobSheet && root == _jobSheet && root.activeInHierarchy &&
-                            Time.frameCount != _jobFrame && _jobClick < 0 && !JobInputBlocked())
-                            _jobClick = key;
-                    }, fontSize: size, align: TextAnchor.MiddleCenter);
+                    IndieInk, new Vector2(x, -y), new Vector2(w, h), () => Queue(key),
+                    fontSize: size, align: TextAnchor.MiddleCenter);
+                if (key == Leave)
+                    button.GetComponent<MenuButtonHighlight>().PrimaryClick += () => Queue(PointerLeave);
                 return button;
             }
 
@@ -432,9 +436,9 @@ namespace HowToVibeCoder.UI
 
         private int DispatchKeys(bool pad, int click, int events)
         {
-            // Esc beats a pending key or click. Enter can also submit a selected
-            // uGUI button, so never replay that synthetic click after typing.
-            if (GameInput.GetKeyDown(KeyCode.Escape) || GameInput.GetKeyDown(KeyCode.N))
+            // A real click on Back cancels even a buffered PIN. Enter can also
+            // submit a selected uGUI button; that isn't a pointer cancellation.
+            if (click == PointerLeave || GameInput.GetKeyDown(KeyCode.Escape) || GameInput.GetKeyDown(KeyCode.N))
                 return Single(Leave);
             if (pad && events > 0) return events;
             bool enter = GameInput.GetKeyDown(KeyCode.Return) || GameInput.GetKeyDown(KeyCode.KeypadEnter);
@@ -460,6 +464,10 @@ namespace HowToVibeCoder.UI
             }
         }
 
+        internal static View? DispatchRequest(GameStateManager game) =>
+            game.ScreenChangedFrame != Time.frameCount && !JobInputBlocked() &&
+            GameInput.GetKeyDown(KeyCode.N) && !GameInput.GetKeyDown(KeyCode.E) ? Job.DiaryView(game) : null;
+
         private void DispatchInput(GameStateManager game)
         {
             int events = _lockCount;
@@ -468,8 +476,7 @@ namespace HowToVibeCoder.UI
             if (game.CurrentScreen == GameScreen.Playing)
             {
                 RefreshDispatchArrow(game);
-                if (game.ScreenChangedFrame != Time.frameCount && !JobInputBlocked() &&
-                    GameInput.GetKeyDown(KeyCode.N) && !GameInput.GetKeyDown(KeyCode.E)) Job.Diary(game);
+                if (DispatchRequest(game) is View page) OpenDispatch(page);
                 return;
             }
             if (game.CurrentScreen != GameScreen.Dispatch) return;

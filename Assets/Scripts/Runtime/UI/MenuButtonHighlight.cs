@@ -214,9 +214,12 @@ namespace HowToVibeCoder.UI
             if (e.button == PointerEventData.InputButton.Left) _pressed = false;
         }
 
+        internal event System.Action PrimaryClick;
+
         public void OnPointerClick(PointerEventData e)
         {
             if (!IsInteractable || e.button != PointerEventData.InputButton.Left) return;
+            PrimaryClick?.Invoke();
             StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.55f, 1.0f);
         }
 
