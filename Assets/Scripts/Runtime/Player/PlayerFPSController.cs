@@ -334,6 +334,7 @@ namespace HowToVibeCoder.Player
                 return;
             }
 
+            SampleSlipInput(gsm);
             HandleMouseLook(dt);
             HandleMovement(dt);
             if (DeveloperConsoleController.GodModeEnabled)
@@ -409,9 +410,21 @@ namespace HowToVibeCoder.Player
             CameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }
 
+        // These two held notebooks are full-screen solo puzzles. Keep the
+        // office clock, gravity and hazards running, not blind movement input.
+        // On release show the target again before accepting a new press.
+        private bool _readingSlips, _closingSlips;
+
+        private void SampleSlipInput(GameStateManager game)
+        {
+            bool reading = Floor2.RetroNotes.Reading(game) || Floor3.BatchNotes.Reading(game);
+            _closingSlips = _readingSlips && !reading;
+            _readingSlips = reading;
+        }
+
         private void HandleMouseLook(float dt)
         {
-            Vector2 delta = GameInput.MouseDelta * MouseSensitivity;
+            Vector2 delta = _readingSlips || _closingSlips ? Vector2.zero : GameInput.MouseDelta * MouseSensitivity;
             transform.Rotate(Vector3.up, delta.x);
             _pitch = Mathf.Clamp(_pitch - delta.y, -82f, 82f);
 
@@ -466,7 +479,7 @@ namespace HowToVibeCoder.Player
             float rise = office ? Mathf.Min(.12f, _authoredStep) : _authoredStep;
             if (_cc.stepOffset != rise) _cc.stepOffset = rise;
 
-            Vector2 input = GameInput.MoveAxis;
+            Vector2 input = _readingSlips ? Vector2.zero : GameInput.MoveAxis;
             // Clearance can change while rising or when a downed player is revived.
             IsCrouching = !IsDowned && (GameInput.GetKey(KeyCode.LeftControl)
                 || ReviewForceCrouch
@@ -522,7 +535,7 @@ namespace HowToVibeCoder.Player
                 _verticalVel = -2.5f;
                 _groundGraceUntil = now + 0.08f;
             }
-            if (IsDowned || IsCrouching)
+            if (IsDowned || IsCrouching || _readingSlips)
                 _jumpBufferedUntil = float.NegativeInfinity;
             else if (GameInput.GetKeyDown(KeyCode.Space))
                 _jumpBufferedUntil = now + 0.10f;
@@ -748,6 +761,7 @@ namespace HowToVibeCoder.Player
 
         private void ClearGameplayInput()
         {
+            _readingSlips = _closingSlips = false;
             _jumpBufferedUntil = _groundGraceUntil = float.NegativeInfinity;
             _sprintResumeAt = 0f;
             ClearInteraction();
@@ -769,8 +783,7 @@ namespace HowToVibeCoder.Player
 
         private void HandleInteractionRaycast()
         {
-            if (PlayerCamera == null || Floor2.RetroNotes.Reading(GameStateManager.Instance) ||
-                Floor3.BatchNotes.Reading(GameStateManager.Instance))
+            if (PlayerCamera == null || _readingSlips)
             {
                 ClearInteraction();
                 return;
@@ -798,7 +811,7 @@ namespace HowToVibeCoder.Player
                     bool pass = game && game.CarriedCoder is VibeCoderNPC && Narrative.HireRelay.Guest(game) &&
                         interactable is VeronikaBoothController or InteractableStation { Kind: StationKind.GalleyWorkstation };
                     bool changed = _showingHirePass != pass;
-                    bool stale = changed && interactable == CurrentInteractable;
+                    bool stale = _closingSlips || changed && interactable == CurrentInteractable;
                     _showingHirePass = pass;
                     bool refresh = changed || interactable != CurrentInteractable || _promptLanguage != LocalizationDB.CurrentLanguage
                         || Time.unscaledTime >= _nextPromptRefresh;

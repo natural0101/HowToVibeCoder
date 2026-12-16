@@ -96,12 +96,12 @@ namespace HowToVibeCoder.UI
                 "Everyone fits. Start the retro at the monitor to the right of the board [E].",
                 "时间安排好了。按 [E] 在板子右边的显示器上开始复盘会。");
             if (plan.Count == 3) return RetroNotes.Diagnosis(plan) + T(
-                "\nСними магнит сверху [E]. Остальные сдвинутся. Снизу [E] вставь нужный.",
-                "\nRemove a top magnet [E]. The rest slide up. Add a magnet from below [E].",
-                "\n按 [E] 取下上排磁贴，其余会向前移动。再按 [E] 从下排放入磁贴。");
-            return T("На доске слева от монитора выбери внизу магнит [E]. Он встанет в первое свободное место.\nЧтобы передумать, сними магнит из верхнего ряда [E].",
-                "On the board left of the monitor, pick a bottom magnet [E]. It goes into the first open slot.\nTo change your mind, remove a magnet from the top row [E].",
-                "在显示器左边的板上，按 [E] 选择下排磁贴，填入第一个空位。\n想更改顺序时，按 [E] 取下上排磁贴。");
+                "\nСверху [E] сними один или несколько магнитов. Остальные сдвинутся влево.\nСнизу [E] верни их в нужном порядке. Каждый встанет в конец.",
+                "\nRemove one or more top magnets [E]. The rest slide left.\nPick them from below [E] in the order you want. Each goes on the end.",
+                "\n按 [E] 从上排取下一块或多块磁贴，其余磁贴会向左移。\n按所需顺序从下排选取磁贴 [E]，每块都会排在末尾。");
+            return T("Доска слева от монитора. Выбери магнит внизу [E], он встанет в конец.\nСверху [E] можно снять любой магнит. Остальные сдвинутся влево.",
+                "On the board left of the monitor, pick a bottom magnet [E] to add it at the end.\nRemove any top magnets [E]. The rest slide left.",
+                "在显示器左边的板上，按 [E] 选择下排磁贴，排到末尾。\n按 [E] 可取下上排任意磁贴，其余磁贴会向左移。");
         }
 
         private void PointToIntake(GameStateManager game)

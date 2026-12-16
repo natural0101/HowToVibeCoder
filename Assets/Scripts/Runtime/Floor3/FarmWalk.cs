@@ -58,6 +58,10 @@ namespace HowToVibeCoder.Floor3
             point = default;
             label = "";
             int socket = batch.Ready ? 1 : batch.Seated;
+            // E can already reach the correct socket before our short final
+            // approach. Once fitted, all three dials and CHECK are valid.
+            if (_player.CurrentInteractable is BatchControl focused && focused && focused.CanInteract() &&
+                (batch.Ready || focused.Index == socket)) return false;
             var key = _columns[socket];
             if (!key || !key.CanInteract()) return false;
             var aim = key.transform.position;

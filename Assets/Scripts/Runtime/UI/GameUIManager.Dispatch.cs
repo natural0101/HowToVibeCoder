@@ -22,7 +22,7 @@ namespace HowToVibeCoder.UI
         private Text _jobOfferLabel, _jobRule, _jobHelp, _jobPin, _jobAction, _jobPocket, _jobWhere, _jobSign;
         private Button _jobAccept, _jobPrimary;
         private RectTransform _jobChevron;
-        private Text _jobLimit, _taskLeft, _taskRight;
+        private Text _jobLimit, _jobReturn, _taskLeft, _taskRight;
         private string _usualTaskLeft, _usualTaskRight;
         private bool _showingKit;
         private View _jobView;
@@ -141,7 +141,7 @@ namespace HowToVibeCoder.UI
                 new Vector2(39, -176), new Vector2(485, 42), heavy: false);
             _jobWhere = CreateIndieText(stub, "Next", "", 27, IndieInk, new Vector2(39, -223), new Vector2(485, 231),
                 TextAnchor.UpperLeft, heavy: false);
-            CreateIndieText(stub, "Replay", T("[N] Перечитать записки в игре", "[N] Reread notes in the office", "[N] 在办公室重读便条"),
+            _jobReturn = CreateIndieText(stub, "Replay", "",
                 21, IndieMuted, new Vector2(39, -466), new Vector2(485, 58), heavy: false);
             _jobPrimary = Key(stub, "DispatchConfirm", "", Send, 32, 551, 500, 79, "amber");
             _jobAction = _jobPrimary.transform.Find("Label").GetComponent<Text>();
@@ -230,7 +230,12 @@ namespace HowToVibeCoder.UI
                     ? T("Возьми бланк с ксерокса. Маршрут приведёт к шкафу 17 за ключом-печатью.",
                         "Take the form from the copier. Follow the marker to locker 17 for the stamp key.",
                         "取走复印机上的核对表。跟随标记前往 17 号柜取印章钥匙。")
-                    : Job.Directions(game);
+                    // This is a reminder, not the interaction prompt. Here E
+                    // toggles tracking; only at the actual device does E use it.
+                    : Job.Directions(game).Replace(" [E]", "");
+                _jobReturn.text = _jobView == View.Counter
+                    ? T("В офисе [N] откроет записки", "In the office, [N] opens your notes", "在办公室按 [N] 查看便条")
+                    : T("[N] Закрыть записки", "[N] Close notes", "[N] 合上便条");
                 _jobPrimary.gameObject.SetActive(step != Leg.Paid);
                 _jobAction.text = _jobView == View.Counter
                     ? T("ВЗЯТЬ БЛАНК   [E]", "TAKE FORM   [E]", "拿取核对表   [E]")
