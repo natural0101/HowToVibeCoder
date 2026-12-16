@@ -395,7 +395,19 @@ namespace HowToVibeCoder.Floor2
             _staff = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None);
             ConfigureScene();
             Floor2InteractableStation.BindOfficeDetails(gameObject.scene);
+            if (Application.isPlaying && _staff.Length != 0) StartCoroutine(ReleasePatterns());
         }
+
+        // All workers, including the two pitch LODs, fit their private
+        // meshes in Start. Wait for the last fitting, then allow Unity to
+        // release only unreferenced source data, once on entry to HR.
+        private System.Collections.IEnumerator ReleasePatterns()
+        {
+            yield return null;
+            if (Instance == this && gameObject.scene.isLoaded)
+                yield return Resources.UnloadUnusedAssets();
+        }
+
         public void ConfigureScene()
         {
             if (!EntryAnchor) EntryAnchor = GameObject.Find("F2_Entry")?.transform;
