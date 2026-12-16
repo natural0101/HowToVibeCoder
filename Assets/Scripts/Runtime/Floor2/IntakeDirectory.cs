@@ -30,6 +30,7 @@ namespace HowToVibeCoder.Floor2
         protected override Stop Destination()
         {
             if (!_floor) return Stop.None;
+            ShowWitness();
             int nodes = _floor.CompletedNodes;
             int state = _floor.Boss && _floor.Boss.Defeated ? 5 : _floor.BossActive ? 4 :
                 (nodes & 1) + ((nodes >> 1) & 1) + ((nodes >> 2) & 1);
@@ -163,6 +164,7 @@ namespace HowToVibeCoder.Floor2
             if (!props) return;
             StudioFitout.Install(props);
             Personnel(props);
+            Witness();
             Retro(props);
             var tray = props.Find("f2_intake_tray");
             if (!tray) return;
