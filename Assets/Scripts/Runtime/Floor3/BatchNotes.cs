@@ -47,7 +47,7 @@ namespace HowToVibeCoder.Floor3
             ? string.Format(T("3/3. Щит «ПИТАНИЕ» у серверной.\nВставь {0} в жёлтое гнездо [E].",
                 "3/3. POWER outside the server room.\nFit {0} in the yellow slot [E].",
                 "3/3。机房门口的配电箱。\n按 [E] 把 {0} 插入黄色槽口。"), NightBatch.Letter(batch.Seated))
-            : T("ПИН на щите: чеки [N].\nКрути [E]. «ПРОВЕРКА» внизу [E].",
+            : T("ПИН по чекам: зажми N.\nКрути [E]. «ПРОВЕРКА» внизу [E].",
                 "POWER PIN: hold N for slips.\nTurn [E]. Press CHECK below [E].",
                 "配电箱密码：按住 N 查看小票。\n按 [E] 转动，再按下方确认键 [E]。");
 

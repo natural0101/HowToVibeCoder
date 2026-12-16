@@ -1,5 +1,30 @@
 namespace HowToVibeCoder.Floor3
 {
+    // The backs offer a visual solution, not a second PIN. Two strips
+    // for the same rack share one punch. Each has one unique stray hole.
+    // Reconstruct from the actual receipts only; no access to the answer key.
+    internal static class SlipPunches
+    {
+        internal static int Layout(int ab, int bc, int ca)
+        {
+            if (ab < 1 || ab > 9 || bc < 1 || bc > 9 || ca < 1 || ca > 9) return 0;
+            int total = ab + bc + ca;
+            if ((total & 1) != 0) return 0;
+            int a = total / 2 - bc, b = total / 2 - ca, c = total / 2 - ab;
+            if ((uint)a > 5 || (uint)b > 5 || (uint)c > 5 || a == b || b == c || c == a) return 0;
+            int ra = 1 << a, rb = 1 << b, rc = 1 << c;
+            int spare = 63 & ~(ra | rb | rc);
+            int first = spare & -spare;
+            spare ^= first;
+            int second = spare & -spare;
+            int last = spare ^ second;
+            return (ra | rb | first) | ((rb | rc | second) << 6) | ((rc | ra | last) << 12);
+        }
+
+        internal static bool Window(int layout, int slip, int digit) =>
+            (uint)slip < 3 && (uint)digit < 6 && (layout & (1 << (slip * 6 + digit))) != 0;
+    }
+
     // One slip per cabinet. A, B and C recorded the number of builds overnight;
     // the printer merged its counters in pairs. Digits are counts, not prices.
     internal readonly struct NightBatch

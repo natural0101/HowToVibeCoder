@@ -29,6 +29,7 @@ namespace HowToVibeCoder.UI
             var blue = new Color32(23, 45, 59, 255);
             var teal = new Color32(114, 226, 218, 255);
             var binder = CreateBox(_batchDesk.transform, "Carbon", Vector2.zero, new(1488, 782), mid, mid, mid, blue);
+            SetSlipFront(binder);
             TicketEdge.Cut(binder, IndieInk, 27, 4);
             var t = binder.transform;
             CreateIndieText(t, "Title", T("НОЧНЫЕ СБОРКИ   /   GPU", "NIGHT BUILDS   /   GPU", "夜间构建   /   GPU"),
@@ -96,10 +97,11 @@ namespace HowToVibeCoder.UI
             }
             if (!reading && game.CurrentScreen == GameScreen.Playing) PointToFarm(game);
             else if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
-            if (!reading) return;
+            if (!reading) { CloseRuler(); return; }
             var d = Floor3Director.Instance;
             var batch = d.Batch;
             int mask = d.FuseMask & 7;
+            ReadRuler(game, d);
             int key = batch.SaveCode * 8 + mask;
             if (key == _billKey) return;
             _billKey = key;
