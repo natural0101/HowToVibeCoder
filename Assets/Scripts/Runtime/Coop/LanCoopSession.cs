@@ -1818,6 +1818,9 @@ namespace HowToVibeCoder.Coop
         private HeroWeaponPoseDriver _shotgunPose;
         private bool _shotgunMountCalibrated;
         private GameObject _heroRoot;
+        private PartnerSuit _suit;
+        private PartnerLocomotion _stride;
+        private bool _crouchVisual;
         private GameObject _mountedWeapon;
         private GameObject _mountedHat;
         private GameObject _mountedEyewear;
@@ -1933,6 +1936,7 @@ namespace HowToVibeCoder.Coop
             if (!HeroWeaponPoseDriver.TryCreate(_heroRoot, SocketWeaponR, out _shotgunPose, out string poseError))
                 Debug.LogWarning("[RemotePartnerAvatar] Reviewed shotgun pose unavailable: " + poseError);
 
+            if (Application.isPlaying) _suit = new PartnerSuit(transform, _heroRoot.transform);
             CreateNameplate();
             RefreshNameplateText();
         }
@@ -1948,6 +1952,8 @@ namespace HowToVibeCoder.Coop
             LocalizationDB.OnLanguageChanged -= HandleNameplateLanguageChanged;
             _shotgunPose?.Release();
         }
+
+        private void OnDestroy() => _suit?.Release();
 
         private void HandleNameplateLanguageChanged(string _)
         {
@@ -2126,6 +2132,7 @@ namespace HowToVibeCoder.Coop
         public void ApplyNetworkState(CoopPacketDto pkt)
         {
             if (!AcceptPoseSequence(pkt.sequence)) return;
+            _crouchVisual = pkt.crouching;
             if (pkt.steamId != 0) SteamId = pkt.steamId;
             if (!string.IsNullOrWhiteSpace(pkt.displayName)) SetDisplayName(pkt.displayName);
 
@@ -2175,6 +2182,7 @@ namespace HowToVibeCoder.Coop
         {
             // Release before the carried-player early return as well as ordinary
             // weapon/emote transitions. Legacy poses never inherit curled fingers.
+            _stride?.RemoveLayer();
             if (!UseReviewedShotgunPose) _shotgunPose?.Release();
             float rawDt = Time.deltaTime;
             float dt = Application.isPlaying ? rawDt : 0.5f;
@@ -2205,6 +2213,7 @@ namespace HowToVibeCoder.Coop
             var localCarrier = IsCarriedByLocal ? PlayerFPSController.Instance : null;
             if (localCarrier != null || IsCarriedByTeammate)
             {
+                _stride?.Reset();
                 Transform carrier = localCarrier != null ? localCarrier.transform : _remoteCarrier.transform;
                 Quaternion yawRot = Quaternion.Euler(0f, carrier.eulerAngles.y, 0f);
                 float bobY = localCarrier != null
@@ -2234,6 +2243,17 @@ namespace HowToVibeCoder.Coop
                 Vector3 localFlinch = transform.InverseTransformDirection(_flinchDir);
                 float flinchPitch = flinchWave * -22f * Mathf.Clamp(localFlinch.z, -1f, 1f);
                 float flinchRoll = flinchWave * 18f * Mathf.Clamp(localFlinch.x, -1f, 1f);
+                if (Application.isPlaying && _hasInitialPose && !IsDowned && ActiveEmote != CoopEmoteKind.Dance90s)
+                {
+                    if (_stride == null) _stride = new PartnerLocomotion(transform, _heroRoot.transform);
+                    if (_stride.Ready && (_currentWeapon == WeaponType.BareHands || ActiveEmote != CoopEmoteKind.None))
+                    {
+                        _stride.Reaction = new Vector2(flinchPitch, flinchRoll);
+                        flinchPitch = flinchRoll = 0f;
+                    }
+                }
+                else _stride?.Reset();
+
                 float danceBobY = (!IsDowned && ActiveEmote == CoopEmoteKind.Dance90s)
                     ? Mathf.Abs(Mathf.Sin(animClock * 9.5f)) * 0.11f
                     : 0f;
@@ -2256,11 +2276,20 @@ namespace HowToVibeCoder.Coop
             }
 
             UpdateArticulatedEmoteAndAim(dt, animClock);
+            if (_stride != null && _stride.Ready && !IsDowned && ActiveEmote != CoopEmoteKind.Dance90s)
+            {
+                Transform model = _heroRoot.transform;
+                if (model.localPosition.sqrMagnitude < .000001f &&
+                    Mathf.Abs(model.localScale.x - 1f) < .001f && Quaternion.Angle(model.localRotation, Quaternion.identity) < .25f)
+                    _stride.Animate(dt, _crouchVisual, ActiveEmote, _currentWeapon == WeaponType.BareHands || ActiveEmote != CoopEmoteKind.None);
+                else _stride.Reset();
+            }
             if (!Application.isPlaying) LateUpdate();
         }
 
         private void LateUpdate()
         {
+            _suit?.Drape();
             if (_nameplateCanvas == null) return;
             var player = PlayerFPSController.Instance;
             Camera cam = player != null ? player.PlayerCamera : null;
@@ -2345,7 +2374,15 @@ namespace HowToVibeCoder.Coop
             else if (ActiveEmote != CoopEmoteKind.None)
             {
                 float t = animClock;
-                switch (ActiveEmote)
+                bool directed = _stride != null && _stride.Signals && ActiveEmote != CoopEmoteKind.Dance90s;
+                if (directed)
+                {
+                    targetRightArm = _rightArmRestLocalRot;
+                    targetRightFore = _rightForearmRestLocalRot;
+                    if (ActiveEmote == CoopEmoteKind.Facepalm)
+                        targetHead *= Quaternion.Euler(12f, Mathf.Sin(t * 5.2f) * 4f, 0f);
+                }
+                else switch (ActiveEmote)
                 {
                     case CoopEmoteKind.Point:
                     {
