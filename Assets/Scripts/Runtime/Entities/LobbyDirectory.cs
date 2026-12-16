@@ -44,7 +44,7 @@ namespace HowToVibeCoder.Entities
             if (Narrative.TicketSeventeen.Interrupted(game))
                 return Narrative.TicketSeventeen.NearWestRack ? Stop.None : Stop.Deposit;
             if (game.NeedsTrackerVisit) return Stop.Deposit;
-            if (game.CarriedCoder || game.NorthUnlocked || game.SuggestedShopItem >= 0) return Stop.None;
+            if (game.CarriedCoder || game.NorthUnlocked || game.SuggestedShopItem >= 0 || game.CanFundIronAtHr) return Stop.None;
             if (game.CanSuggestBoard) return Stop.Contracts;
             return game.WestUnlocked && !game.FreeWifiBaitActive && game.Onboarding <= OnboardingStep.ActivateBait
                 ? Stop.Wireless : Stop.None;

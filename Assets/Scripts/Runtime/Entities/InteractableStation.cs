@@ -405,6 +405,10 @@ namespace HowToVibeCoder.Entities
                     ? string.Format(LocalizationDB.T("[E] Посадить за стол: +${0}, +10% к выплатам, растёт техдолг", "[E] Seat coder: +${0}, +10% payouts, tech debt rises", "[E] 安排就座：+${0}，报酬 +10%，技术债务增加"), SeatingBonus)
                     : LocalizationDB.T("[E] Свободное место в Опенспейсе (принеси кадра)", "[E] Empty Open-Space Desk (bring a coder)", "[E] 空闲工位（带程序员来）"),
                 StationKind.ArsenalCounter => LocalizationDB.T("[E] Открыть Арсенал Вероники", "[E] Open Veronika's Arsenal"),
+                StationKind.ContractBoard when gsm && gsm.UnclaimedTicket =>
+                    string.Format(LocalizationDB.T("[E] Контракты и заявка 17. За сверку +${0}",
+                        "[E] Contracts and ticket 17. +${0} for the audit", "[E] 合约和工单 17。核对报酬 +${0}"),
+                        Narrative.TicketSeventeen.Fee),
                 StationKind.ContractBoard => LocalizationDB.T("[E] Доска контрактов этажа", "[E] Floor Contract Board"),
                 StationKind.NorthElevatorPanel => gsm != null && FloorFixtureState.IsLiftReady(gsm)
                     ? LocalizationDB.T("[E] Панель Северного лифта (исправна)", "[E] North Elevator Panel (repaired)")

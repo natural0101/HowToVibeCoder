@@ -1063,6 +1063,10 @@ namespace HowToVibeCoder.Core
                     return Cash < netPrice && (covers(netPrice) || _microGrantCooldown <= 0f);
                 }
                 if (SuggestedShopItem >= 0) return false;
+                // A last frog prevents a grant. Point at the tracker only
+                // if the resulting balance still qualifies at reception.
+                if (HasElevatorKeycard && !HasSolderingIron &&
+                    CanGrantWithEmptyPockets((long)Cash + PocketFrogPayout)) return true;
                 if (!HasSolderingIron && (TotalCodersSoldToHr > 0 || SeatedCodersCount > 0 || HasElevatorKeycard)
                     && covers(GetEffectivePrice(WeaponCatalog[2]))) return true;
                 return !HasElevatorKeycard && covers(CurrentKeycardPrice);
@@ -1082,15 +1086,26 @@ namespace HowToVibeCoder.Core
                 return -1;
             }
         }
+        internal bool CanFundIronAtHr => CurrentFloor == 1 && HasElevatorKeycard && !HasSolderingIron &&
+            EligibleForMicroGrant && Cash + EconomyProgressionConfig.MicroGrantFloor1Amount >= GetEffectivePrice(WeaponCatalog[2]);
+
+        internal bool UnclaimedTicket => Narrative.TicketSeventeen.Step(this) == Narrative.TicketSeventeen.Leg.Idle &&
+            Narrative.TicketSeventeen.Available(this);
+
         // The job board is optional. Only suggest it when already at HR, not
         // while walking back to the lure or after accepting a different job.
         internal bool CanSuggestBoard
         {
             get
             {
-                if (CurrentFloor != 1 || !MetVeronika || CarriedCoder || !HasSolderingIron ||
-                    HasElevatorKeycard || ActiveContractIndex >= 0 || CompletedMask != 0 ||
-                    Cash >= CurrentKeycardPrice || NeedsTrackerVisit) return false;
+                if (CurrentFloor != 1 || !MetVeronika || CarriedCoder || ActiveContractIndex >= 0 ||
+                    CompletedMask != 0 || NeedsTrackerVisit) return false;
+                if (HasElevatorKeycard)
+                {
+                    if (HasSolderingIron || CanFundIronAtHr || Cash >= GetEffectivePrice(WeaponCatalog[2]) ||
+                        !UnclaimedTicket) return false;
+                }
+                else if (!HasSolderingIron || Cash >= CurrentKeycardPrice) return false;
                 var p = HowToVibeCoder.Player.PlayerFPSController.Instance;
                 var hr = VeronikaBoothController.Instance;
                 if (p && FreeWifiBaitActive && ActiveBaitOrigin == WifiBaitOrigin.Portable &&
@@ -1339,10 +1354,11 @@ namespace HowToVibeCoder.Core
         public int ScreenChangedFrame { get; private set; } = -1;
         private bool _inPauseMenu;
 
-        internal bool EligibleForMicroGrant =>
+        internal bool EligibleForMicroGrant => PocketFrogCount == 0 && CanGrantWithEmptyPockets(Cash);
+
+        private bool CanGrantWithEmptyPockets(long balance) =>
             (CurrentFloor > 1 || (MetVeronika && Onboarding >= OnboardingStep.BuyNet))
-                && Cash < EconomyProgressionConfig.MicroGrantThresholdCash
-                && PocketFrogCount == 0
+                && balance < EconomyProgressionConfig.MicroGrantThresholdCash
                 && CarriedCoder == null
                 && _microGrantCooldown <= 0f;
 
@@ -1977,6 +1993,13 @@ namespace HowToVibeCoder.Core
                     "找维罗妮卡购买电烙铁 [E]。");
             }
 
+            if (CanFundIronAtHr)
+            {
+                stop = ObjectiveStop.Reception;
+                return LocalizationDB.T("Пропуск есть. За грантом к Веронике [E].\nВ магазине хватит на паяльник.",
+                    "Pass secured. Visit Veronika [E].\nHer grant covers the iron.", "已有通行证。找维罗妮卡领补贴 [E]。\n补贴够买烙铁。");
+            }
+
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             bool available = false;
             bool subdued = false, airborne = false;
@@ -2024,6 +2047,16 @@ namespace HowToVibeCoder.Core
             if (CanSuggestBoard)
             {
                 stop = ObjectiveStop.Jobs;
+                if (HasElevatorKeycard)
+                    return string.Format(LocalizationDB.T("На паяльник не хватает ${0}.\nДоска у HR [E]. Заявка 17: +${1}.",
+                        "Need ${0} more for the iron.\nHR board [E]. Ticket 17: +${1}.",
+                        "买烙铁还差 ${0}。\n去人事部旁的公告板 [E]。工单 17：+${1}。"),
+                        GetEffectivePrice(WeaponCatalog[2]) - Cash, Narrative.TicketSeventeen.Fee);
+                if (UnclaimedTicket)
+                    return string.Format(LocalizationDB.T("До пропуска ещё ${0}. Доска у HR [E].\nЗаявка 17 с ПИН-кодом: +${1}.",
+                        "Pass: ${0} more. Board by HR [E].\nTicket 17: PIN puzzle, +${1}.",
+                        "通行证还差 ${0}。去人事部旁的公告板 [E]。\n工单 17：密码谜题，报酬 +${1}。"),
+                        CurrentKeycardPrice - Cash, Narrative.TicketSeventeen.Fee);
                 return string.Format(LocalizationDB.T("До пропуска не хватает ${0}.\nПодработка на доске слева от HR [E].",
                     "You need ${0} more for the pass.\nOptional jobs left of HR [E].", "通行证还差 ${0}。\n人事部左侧的公告板上有兼职 [E]。"), CurrentKeycardPrice - Cash);
             }
