@@ -39,6 +39,22 @@ namespace HowToVibeCoder.Narrative
             _queue = new int[_floor.Length];
         }
 
+        // Two independent goals on the same static office. A flood is
+        // synchronous; only the finished directions persist between calls.
+        internal OfficeWalk(OfficeWalk layout)
+        {
+            Scale = layout.Scale;
+            Side = layout.Side;
+            Centre = layout.Centre;
+            Step = layout.Step;
+            Offset = layout.Offset;
+            _body = layout._body;
+            _clearance = layout._clearance;
+            _floor = layout._floor;
+            _queue = layout._queue;
+            _towards = new int[_floor.Length];
+        }
+
         private int Cell(float v) => Centre + (int)Math.Round(v * Scale - Offset);
         private Vector2 Point(int id) => new((id % Side - Centre + Offset) * Step, (id / Side - Centre + Offset) * Step);
         private int At(Vector2 v)

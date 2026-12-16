@@ -41,13 +41,13 @@ namespace HowToVibeCoder.Narrative
 
         // Keep the destination stable around the partitions. Hand off
         // immediately if another free desk is already under the E prompt.
-        private bool GuideSeat(out Vector3 point, out string label)
+        private bool GuideSeat(bool choice, out Vector3 point, out string label)
         {
             point = default;
             label = "";
             var game = GameStateManager.Instance;
             if (game.CarriedCoder is not VibeCoderNPC hire || !game.WestUnlocked || HireRelay.Guest(game) ||
-                game.ActiveContractIndex != 0 || game.SeatedCodersCount >= 2) return false;
+                !choice && (game.ActiveContractIndex != 0 || game.SeatedCodersCount >= 2)) return false;
             if (_player.CurrentInteractable is InteractableStation desk &&
                 desk.Kind == StationKind.GalleyWorkstation && desk.CanInteract()) return false;
             if (_hire != hire || !_seat || !_seat.CanInteract())
@@ -70,8 +70,27 @@ namespace HowToVibeCoder.Narrative
             // be within 2.2 m of the chair, not the monitor across the aisle.
             var chair = _seat.SeatPosition;
             var aim = _seat.transform.position + Vector3.up * .83f;
-            return _office.OpenPath().Sight(_seat, aim, new(chair.x, chair.z),
+            return _office.OpenPath(choice).Sight(_seat, aim, new(chair.x, chair.z),
                 T("СТОЛ MVP", "MVP DESK", "MVP 工位"), out point, out label, out _, 3.06f, 1.8f);
+        }
+
+        internal bool HiringFork(out Vector3 hr, out Vector3 seat)
+        {
+            seat = default;
+            if (!Sight(Stop.Reception, out hr, out _) || !GuideSeat(true, out seat, out _)) return false;
+            if (hr.y != 1.16f || seat.y != 1.16f) return true;
+            // Both choices can start in a common lane but turn at
+            // different distances. Keep the nearer real turn, not a midpoint.
+            var a = hr - _player.transform.position;
+            var b = seat - _player.transform.position;
+            float cross = a.x * b.z - a.z * b.x;
+            float dot = a.x * b.x + a.z * b.z;
+            if (dot > 0f && cross * cross < .0012f * dot * dot)
+            {
+                if (a.sqrMagnitude < b.sqrMagnitude) seat = hr;
+                else hr = seat;
+            }
+            return true;
         }
 
         internal bool Sight(Stop next, out Vector3 point, out string label)
@@ -80,7 +99,7 @@ namespace HowToVibeCoder.Narrative
             label = "";
             if (_player.IsDowned || _player.CarriedPartner || GameSaveSystem.IsLoadPending ||
                 GameSaveSystem.DetachedGuest || CampaignLiftTransition.IsActive) return false;
-            if (next == Stop.Seat) return GuideSeat(out point, out label);
+            if (next == Stop.Seat) return GuideSeat(false, out point, out label);
 
             // Stand in front of the counter. The sign above the tracker also
             // catches E, but the marker belongs on its actual screen.

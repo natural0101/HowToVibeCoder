@@ -15,7 +15,7 @@ namespace HowToVibeCoder.Narrative
         private readonly PlayerFPSController _player;
         private readonly FloorOneShiftNote _locker;
         private readonly QuarantineGateController[] _gates;
-        private DeskWalk _route;
+        private DeskWalk _route, _other;
         private int _open = -1;
 
         internal DispatchWalk(PlayerFPSController player)
@@ -42,15 +42,17 @@ namespace HowToVibeCoder.Narrative
                     open |= 1 << i;
             if (open == _open) return;
             _open = open;
+            _other = null;
             _route = new DeskWalk(_player, Mobile, largeOffice: true);
             // The sloped stair collider touches Y=0 but is not a bridge.
             _route.Avoid(new Vector3(-6.8f, 0, .6f), new Vector3(-3.2f, 0, 4.8f));
         }
 
-        internal DeskWalk OpenPath()
+        internal DeskWalk OpenPath(bool second = false)
         {
             Map();
-            return _route;
+            if (!second) return _route;
+            return _other ??= new DeskWalk(_route);
         }
 
         internal bool Sight(Leg step, out Vector3 point, out string label)

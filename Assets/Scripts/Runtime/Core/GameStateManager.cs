@@ -1843,7 +1843,7 @@ namespace HowToVibeCoder.Core
                 "Open the panel left of the doors [E]. Solder all four pins.", "打开电梯门左侧的控制箱 [E]，焊好四个触点。");
         }
 
-        internal enum ObjectiveStop { None, Reception, DeskFrog, Tracker, Jobs, Beacon, Panel, WestRack, Seat }
+        internal enum ObjectiveStop { None, Reception, DeskFrog, Tracker, Jobs, Beacon, Panel, WestRack, Seat, HireChoice }
 
         public string GetCurrentObjectiveText() => ResolveObjective(out _);
 
@@ -1867,7 +1867,7 @@ namespace HowToVibeCoder.Core
             {
                 if (Narrative.HireRelay.Guest(this)) return Narrative.HireRelay.Goal(this);
                 bool seatOpen = WestUnlocked && InteractableStation.HasVacantDesk;
-                if (!seatOpen) stop = ObjectiveStop.Reception;
+                stop = seatOpen ? ObjectiveStop.HireChoice : ObjectiveStop.Reception;
                 if (CarriedCoder is VibeCoderNPC courier && FulfillsHire(courier.Species, true))
                 {
                     if (ActiveContractIndex == 2)

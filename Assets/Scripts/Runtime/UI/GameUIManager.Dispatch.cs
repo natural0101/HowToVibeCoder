@@ -566,6 +566,22 @@ namespace HowToVibeCoder.UI
                     _dispatchWalk = new DispatchWalk(player);
                     _firstShiftWalk = null;
                 }
+                if (!ticket && _officeStop == GameStateManager.ObjectiveStop.HireChoice)
+                {
+                    _firstShiftWalk ??= new FirstShiftWalk(player, _dispatchWalk);
+                    if (_firstShiftWalk.HiringFork(out var hr, out var seat))
+                    {
+                        if ((hr - seat).sqrMagnitude < .04f)
+                        {
+                            ShowWaypoint(player, hr, T("ПРОХОД", "AISLE", "过道"));
+                            return;
+                        }
+                        ShowReports(player.PlayerCamera, 1, hr, seat);
+                        _hirePairFrame = Time.frameCount;
+                    }
+                    if (_jobArrow.activeSelf) _jobArrow.SetActive(false);
+                    return;
+                }
                 Vector3 point;
                 string part;
                 bool found = ticket

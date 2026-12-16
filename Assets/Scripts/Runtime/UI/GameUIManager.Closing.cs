@@ -12,6 +12,7 @@ namespace HowToVibeCoder.UI
     {
         private ClosingWalk _closing;
         private GameObject _reports;
+        private int _hirePairFrame = -1;
         private RectTransform _reportOne, _reportTwo, _needleOne, _needleTwo;
 
         private static bool CheckReports(int floor, out bool signed)
@@ -45,6 +46,8 @@ namespace HowToVibeCoder.UI
         private bool PointToReports(GameStateManager game)
         {
             int floor = game.CurrentFloor;
+            if (floor == 1 && game.CurrentScreen == GameScreen.Playing && _hirePairFrame == Time.frameCount)
+                return false;
             if (!WalkEnabled || game.CurrentScreen != GameScreen.Playing ||
                 !(floor == 2 && _agendaDesk && !_agendaDesk.activeSelf ||
                   floor == 3 && _batchDesk && !_batchDesk.activeSelf ||
@@ -102,7 +105,9 @@ namespace HowToVibeCoder.UI
             var parent = _jobArrow.transform.parent;
             if (!_reports || _reports.transform.parent != parent)
             {
-                var text = ClosingWalk.Captions(floor);
+                var text = floor == 1
+                    ? (first: LocalizationDB.T("ВЕРОНИКА", "VERONIKA", "维罗妮卡"), second: LocalizationDB.T("СТОЛ", "DESK", "工位"))
+                    : ClosingWalk.Captions(floor);
                 _reports = CreateBox(parent, "ReportRoutes", Vector2.zero, Vector2.zero,
                     Vector2.zero, Vector2.one, Vector2.one * .5f, Color.clear);
                 _reports.AddComponent<CanvasGroup>().blocksRaycasts = false;

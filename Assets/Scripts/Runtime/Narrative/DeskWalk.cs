@@ -65,6 +65,20 @@ namespace HowToVibeCoder.Narrative
             }
         }
 
+        // Used only by the two destinations on F1, with no foot traffic
+        // layer. Sight lines, arrival radii and retry times are not shared.
+        internal DeskWalk(DeskWalk office)
+        {
+            _player = office._player;
+            _radius = office._radius;
+            _sweep = office._sweep;
+            _moving = office._moving;
+            _stand = CanSee;
+            _rejoin = CanStep;
+            _map = new OfficeWalk(office._map);
+            _hasStrips = office._hasStrips;
+        }
+
         private bool Mobile(Transform t) =>
             t.IsChildOf(_player.transform) || t.GetComponentInParent<BugFrogNPC>() ||
             t.GetComponentInParent<RemotePartnerAvatar>() || _moving(t);
