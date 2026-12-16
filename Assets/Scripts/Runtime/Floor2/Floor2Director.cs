@@ -31,6 +31,20 @@ namespace HowToVibeCoder.Floor2
             new Vector3(-10f, 0f, 9f), new Vector3(-15f, 0f, -1f), new Vector3(11f, 0f, -4f)
         };
         internal bool HasAgendaBoard { get; set; }
+        internal Floor2InteractableStation DeedPrinter { get; set; }
+        internal bool DeedRequested { get; private set; }
+        internal void DeedCollected() => DeedRequested = false;
+        // A local, reversible bookmark, never a fourth condition for the lift.
+        // Timed signatures interrupt the trip without erasing the bookmark.
+        internal bool DeedOffered => UI.GameUIManager.WalkEnabled && DeedPrinter && DeedPrinter.isActiveAndEnabled &&
+            DeedPrinter.DetailCollider && DeedPrinter.DetailCollider.enabled && RetroNotes.Available(this) &&
+            FactoryShare.CanPrint(this, GameStateManager.Instance) && SignatureSeconds == 0;
+
+        internal void ToggleDeed()
+        {
+            if (DeedOffered && RetroNotes.Reading(GameStateManager.Instance)) DeedRequested = !DeedRequested;
+        }
+
         internal RetroPlan Agenda { get; private set; }
         internal int SignatureSeconds => ReadyForDirector ? 0 : PendingContact().seconds;
         internal bool NeedsAgenda => ReadyForDirector && RetroNotes.Local(this) && !Agenda.Filed;
@@ -173,7 +187,7 @@ namespace HowToVibeCoder.Floor2
         }
 
         private (bool finished, bool defeated, bool briefed, int verdict, int nodes, int records, int frogs,
-            bool interview, int pocket, (Floor2EmployeeRole? role, int seconds, int stop) contact, string language, int agenda) _objectiveKey;
+            bool interview, int pocket, (Floor2EmployeeRole? role, int seconds, int stop) contact, string language, int agenda, bool deed) _objectiveKey;
         private string _objectiveCache;
         public string Objective
         {
@@ -186,7 +200,7 @@ namespace HowToVibeCoder.Floor2
                 int pocket = gsm ? gsm.PocketFrogCount : 0;
                 var key = (Finished, Boss && Boss.Defeated, Briefed, Verdict, CompletedNodes, EmployeeRecords,
                     FrogsDelivered, InterviewVerified, pocket, PendingContact(), LocalizationDB.CurrentLanguage,
-                    ReadyForDirector && RetroNotes.Local(this) ? Agenda.Code : 0);
+                    ReadyForDirector && RetroNotes.Local(this) ? Agenda.Code : 0, DeedRequested && DeedOffered);
                 if (_objectiveCache == null || _objectiveKey != key)
                 {
                     _objectiveKey = key;
@@ -244,6 +258,12 @@ namespace HowToVibeCoder.Floor2
         private string BuildObjective(out IntakeDirectory.Stop destination)
         {
             destination = IntakeDirectory.Stop.None;
+            if (_objectiveKey.deed)
+            {
+                destination = IntakeDirectory.Stop.Printer;
+                return LocalizationDB.T("В архиве на принтере спит жабыч.\nЗабери из-под него выписку [E].",
+                    "Archive. Take the deed [E] from\nunder the frog on the printer.", "档案室。到打印机前按 [E]\n从漏洞蛙身下取出股权证明。");
+            }
             if (Finished) return LocalizationDB.T("Этаж пройден. Лифт готов.", "Floor complete. The lift is ready.", "本层已完成。电梯已就绪。");
             if (Boss && Boss.Defeated) return Verdict == 0
                 ? MeetingMinutes.Objective
@@ -583,7 +603,7 @@ namespace HowToVibeCoder.Floor2
                 "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
                 "Pitch arena access granted. Max awaits the mandatory retrospective.", "路演区已开放。麦克斯在等你参加复盘会。"));
             if (node == 0 && FactoryShare.CanPrint(this, gsm))
-                gsm.QueueBanner(FactoryShare.Witnesses, 5.6f);
+                gsm.QueueBanner(FactoryShare.WitnessHint(this), 5.6f);
         }
         public bool BeginBoss()
         {
@@ -695,6 +715,7 @@ namespace HowToVibeCoder.Floor2
             public int PlungeStage, LeftPlunges, RightPlunges;
             public int AgendaCode;
             public bool AgendaSigned;
+            public bool DeedRequested;
             public float ClawPinchTime;
             public ClaudeCrabNPC.Snapshot Crab;
             public int CompletedNodes, EmployeeRecords, FrogsDelivered, Verdict;
@@ -720,6 +741,7 @@ namespace HowToVibeCoder.Floor2
                 CompletedNodes = CompletedNodes,
                 AgendaCode = Agenda.Code,
                 AgendaSigned = Agenda.Filed,
+                DeedRequested = this.DeedRequested && !FactoryShare.HasCopy(GameStateManager.Instance),
                 EmployeeRecords = EmployeeRecords, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed,
                 Boss = Boss ? Boss.CaptureState() : null,
                 Employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).Select(employee => employee.CaptureState()).ToArray()
@@ -737,6 +759,7 @@ namespace HowToVibeCoder.Floor2
                 (saved.Boss != null && (saved.Boss.Active || saved.Boss.Defeated)) ||
                 (saved.AgendaCode == 0 && ReadyForDirector);
             Agenda = RetroPlan.Restore(saved.AgendaCode, pastDesk, CompletedNodes);
+            DeedRequested = saved.DeedRequested && (CompletedNodes & 1) != 0 && FrogsDelivered == 3;
             _magnetReady = 0f;
             ClearMagnetConflict();
             MeetingMinutes.Remember(GameStateManager.Instance, Verdict);

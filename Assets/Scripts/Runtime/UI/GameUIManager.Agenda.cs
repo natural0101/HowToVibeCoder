@@ -9,7 +9,8 @@ namespace HowToVibeCoder.UI
     public sealed partial class GameUIManager
     {
         private GameObject _agendaDesk;
-        private Text _agendaHelp, _agendaRules;
+        private Text _agendaHelp, _agendaRules, _deedAction;
+        private GameObject _deedTab;
         private readonly Text[] _agendaQuotes = new Text[3];
         private readonly Text[] _agendaTops = new Text[3];
         private readonly RectTransform[] _agendaIntervals = new RectTransform[3];
@@ -37,6 +38,10 @@ namespace HowToVibeCoder.UI
                 36, IndieAmber, new(50, -21), new(839, 62));
             CreateIndieText(t, "Close", T("ОТПУСТИ N, ЧТОБЫ ВЕРНУТЬСЯ", "RELEASE N TO GO BACK", "松开 N 返回"),
                 20, IndieCream, new(884, -23), new(601, 56), TextAnchor.MiddleRight);
+            _deedTab = CreateBox(t, "DeedRoute", new(550, -23), new(440, 58), top, top, top, IndieAmber);
+            TicketEdge.Cut(_deedTab, IndieInk, 12, 3f);
+            _deedAction = CreateIndieText(_deedTab.transform, "Action", "", 22, IndieInk, new(8, 0), new(424, 58), TextAnchor.MiddleCenter);
+            _deedTab.SetActive(false);
             _agendaRules = CreateIndieText(t, "Constraints", "",
                 25, IndieCream, new(51, -82), new(1435, 65), TextAnchor.MiddleLeft, heavy: false);
 
@@ -141,11 +146,25 @@ namespace HowToVibeCoder.UI
             var plan = d.Agenda;
             int mask = d.CompletedNodes & 7;
             int seconds = d.SignatureSeconds;
-            int key = ((plan.Code * 8 + mask) << 5) | seconds;
+            bool offered = d.DeedOffered;
+            if (offered && GameInput.GetKeyDown(KeyCode.Tab)) d.ToggleDeed();
+            bool tracking = offered && d.DeedRequested;
+            int key = (((plan.Code * 8 + mask) << 5) | seconds) * 3 + (tracking ? 2 : offered ? 1 : 0);
             if (key == _agendaKey) return;
             _agendaKey = key;
+            _deedTab.SetActive(offered);
+            if (offered) _deedAction.text = tracking
+                ? T("[Tab] К основной задаче", "[Tab] Back to main task", "[Tab] 返回主任务")
+                : T("[Tab] К выписке о доле", "[Tab] Track the deed", "[Tab] 寻找股权证明");
             _agendaRules.text = RetroNotes.Rules(plan.Transcript);
-            _agendaHelp.text = seconds > 0 ? RetroNotes.TimeLeft(seconds) : AgendaInstruction(plan, mask);
+            _agendaHelp.text = seconds > 0 ? RetroNotes.TimeLeft(seconds) : !tracking ? AgendaInstruction(plan, mask)
+                : UseRuler && Floor3.BatchNotes.Enabled
+                ? T("Выписка лежит на принтере в архиве. Забери её [E], и стрелка снова укажет на основную задачу.\nАлиса: На обороте заводская шкала. На третьем пригодится.",
+                    "Take the deed from the archive printer [E]. The arrow will return to your main task.\nAlice: There’s a factory scale on the back. Handy on Floor 3.",
+                    "按 [E] 从档案室的打印机上取走股权证明，箭头就会重新指向主任务。\n爱丽丝：背面是工厂的刻度表，到三楼能用上。")
+                : T("Забери выписку с принтера в архиве [E], и стрелка вернётся к основной задаче.\nАлиса: Сберегите лист для Виктории из СБ.",
+                    "Take the deed from the archive printer [E]. The arrow will return to your main task.\nAlice: Save it for Viktoria in Security.",
+                    "按 [E] 从档案室的打印机上取走股权证明，箭头就会重新指向主任务。\n爱丽丝：把它留给安保部的维多利亚。");
             for (int i = 0; i < 3; ++i)
             {
                 bool got = (mask & (1 << i)) != 0;

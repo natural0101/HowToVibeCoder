@@ -65,6 +65,12 @@ namespace HowToVibeCoder.Narrative
             "Alice: All three confirmed your share. One signed twice and fell asleep on the deed. Archive printer, on the right.",
             "爱丽丝：三只都为您的股份作证了。有一只签了两次，在股权证明上睡着了。去档案室右手边的打印机找他。");
 
+        internal static string WitnessHint(Floor2Director office) => office.DeedOffered && !office.DeedRequested
+            ? LocalizationDB.T("Алиса: Жабыч подписал выписку о доле и лёг на неё.\nЗажмите N и нажмите Tab. Покажу, где он спит.",
+                "Alice: One frog signed your deed and fell asleep on it.\nHold N and press Tab. I’ll show you where he’s napping.",
+                "爱丽丝：一只蛙签完字，趴在您的股权证明上睡着了。\n按住 N 再按 Tab，我带您去找它。")
+            : Witnesses;
+
         internal static void AskAlice(Floor2Director office, GameStateManager game)
         {
             string reply;
@@ -74,7 +80,7 @@ namespace HowToVibeCoder.Narrative
                     "Alice: Keep that copy for Viktoria in Security. Don’t fold it across the paw prints.",
                     "爱丽丝：把证明留给安保部的维多利亚。折的时候避开爪印。");
             else if (CanPrint(office, game))
-                reply = Witnesses;
+                reply = WitnessHint(office);
             else if (GameSaveSystem.DetachedGuest)
                 reply = GameSaveSystem.DisconnectedHint;
             else if (GameSaveSystem.HostOwnsCheckpoint)
@@ -111,6 +117,7 @@ namespace HowToVibeCoder.Narrative
         internal static bool TryPrint(Floor2Director office, GameStateManager game)
         {
             if (!CanPrint(office, game)) return false;
+            office.DeedCollected();
             return game.TryTriggerStoryBeat(Printed, LocalizationDB.T(
                 "Завод электроники, 1998. Совладелец: Петрович.\nПодписи свидетелей: четыре отпечатка лап. Один зачёркнут.",
                 "Electronics factory, 1998. Co-owner: Petrovich.\nWitness signatures: four paw prints. One crossed out.",

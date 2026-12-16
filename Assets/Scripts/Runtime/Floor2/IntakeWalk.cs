@@ -42,6 +42,7 @@ namespace HowToVibeCoder.Floor2
             Stop.Match => (Kind.Foosball, new(13, .99f, 6), new(12.25f, 4), T("ФУТБОЛ", "FOOSBALL", "桌上足球")),
             Stop.Blanket => (Kind.Blanket, new(19.65f, .97f, 2.46f), new(17.25f, 3.5f), T("ПЛЕД", "BLANKET", "毯子")),
             Stop.Archive => (Kind.Archive, new(-13.20f, 1.25f, -3.70f), new(-13.25f, -2), T("АРХИВ", "FILES", "档案室")),
+            Stop.Printer => (Kind.ArchivePrinter, new(-8.13f, 1.48f, 2.84f), new(-8.13f, 1.20f), T("ВЫПИСКА", "DEED", "股权证明")),
             Stop.Light => (Kind.RingLight, new(10.65f, 1.40f, -5.85f), new(12.5f, -3.75f), T("ЛАМПА", "LIGHT", "环形灯")),
             Stop.Interview => (Kind.Interview, new(14.14f, 1.34f, -4.09f), new(13, -3.25f), T("ЭКРАН", "KIOSK", "终端")),
             Stop.Retro => (Kind.BossStart, new(-.48f, 1.33f, -11.32f), new(-.25f, -10.25f), T("РЕТРО", "RETRO", "复盘会")),
@@ -154,6 +155,16 @@ namespace HowToVibeCoder.Floor2
                 return _route.Sight(actor, aim, new(aim.x, aim.z), label, out point, out label, out _);
             }
             if (stop == Stop.Retro && d.NeedsAgenda) return d.BoardSettled && Board(d.Agenda, out point, out label);
+            // Unlike the cabinets this station checks reach in CanInteract.
+            // Use the scanner's actual trigger, not the storage wall behind it.
+            if (stop == Stop.Printer)
+            {
+                var printer = d.DeedPrinter;
+                if (!printer || !printer.DetailCollider || ReferenceEquals(_player.CurrentInteractable, printer)) return false;
+                var desk = Destination(stop);
+                return _route.Sight(printer, printer.DetailCollider.bounds.center, desk.foot, desk.label,
+                    out point, out label, out _, 2.45f);
+            }
             if (!_station || !_station.CanInteract()) return false;
             var target = Destination(stop);
             // The console is visible through the open gate. Finish the approach

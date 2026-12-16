@@ -25,7 +25,7 @@ namespace HowToVibeCoder.UI
         private RectTransform _keysPin, _passPin;
         private CaseWalk _walk;
         private PlayerFPSController _walker;
-        private static readonly bool WalkEnabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
+        internal static readonly bool WalkEnabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
             value => string.Equals(value, "-storyNoGuide", System.StringComparison.OrdinalIgnoreCase));
 
         private void PointToFile(GameStateManager game, Floor4Director d)

@@ -17,6 +17,7 @@ namespace HowToVibeCoder.Floor2
         private float _cooldown, _flashRemaining, _lampRest;
         private Quaternion? _aimBeforeEncounter;
         private BoxCollider _detailCollider;
+        internal BoxCollider DetailCollider => _detailCollider;
         private Renderer _scanner;
         private int _scannerSlot, _reviewCard = -1;
         private MaterialPropertyBlock _scannerBlock;
@@ -81,6 +82,9 @@ namespace HowToVibeCoder.Floor2
                     station.StationId = model.name;
                     station._detailCollider = hit;
                     station.ConfigureDetail(renderer, slot, materials[slot]);
+                    if (kind == Floor2StationKind.ArchivePrinter && Floor2Director.Instance &&
+                        Floor2Director.Instance.gameObject.scene == station.gameObject.scene)
+                        Floor2Director.Instance.DeedPrinter = station;
                     return;
                 }
             }
