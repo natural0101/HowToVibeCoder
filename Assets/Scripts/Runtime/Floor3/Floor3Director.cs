@@ -739,9 +739,9 @@ namespace HowToVibeCoder.Floor3
                 if (best <= Par)
                 {
                     NotebookLine(LocalizationDB.T(
-                        "Кристина: Курс не выше фиксированного. Жабыч даже колпачок не снял.",
-                        "Kristina: Not once above the fixed rate in three seconds. He didn’t even uncap his pen.",
-                        "克里斯蒂娜：这三秒都没超过固定汇率。它连笔帽都没拔。"), 4.5f);
+                        "Кристина: За те три секунды курс не превысил ×1. Жабыч даже колпачок не снял.",
+                        "Kristina: It never topped ×1 in those three seconds. He didn’t even uncap his pen.",
+                        "克里斯蒂娜：刚才那三秒都没超过 ×1。它连笔帽都没拔。"), 4.5f);
                     return true;
                 }
                 _recordedBasis = best;
@@ -753,9 +753,9 @@ namespace HowToVibeCoder.Floor3
             }
             if (ProtectedBasis == 0) return false;
             NotebookLine(string.Format(LocalizationDB.T(
-                "Сейчас ×{0:0.00##}. Жабыч записал ×{1:0.00##}. При расчёте по курсу возьмут больший.",
-                "Now ×{0:0.00##}. Your frog saved ×{1:0.00##}. The market desk takes the higher rate.",
-                "实时 ×{0:0.00##}，漏洞蛙记录 ×{1:0.00##}。市价结算取两者中较高的汇率。"),
+                "При сверке было ×{0:0.00##}. У жабыча ×{1:0.00##}. При выплате снова сравним и возьмём больший курс.",
+                "Last check: ×{0:0.00##}. Frog’s note: ×{1:0.00##}. At payout we’ll compare again and use the higher rate.",
+                "刚才核对时为 ×{0:0.00##}，漏洞蛙记下了 ×{1:0.00##}。市价结算时再比较，取较高值。"),
                 LiveBasis / (float)Par, _recordedBasis / (float)Par), 4f);
             return true;
         }
