@@ -233,6 +233,109 @@ namespace HowToVibeCoder.Player
             shirt.sharedMesh = fit;
         }
 
+        // The shirt cuffs are skinned to the forearms. Rotate the two
+        // small inserts in bind space, not in this frame's moving pose.
+        private void FitCuff(string side, string suffix, float sign)
+        {
+            var node = FindChildRecursive(HeroModelInstance.transform, "Hero90s_ShirtCuff_" + suffix);
+            if (!node || !node.TryGetComponent<SkinnedMeshRenderer>(out var cuff)) return;
+            var mesh = cuff.sharedMesh;
+            if (!mesh || !mesh.isReadable || mesh.vertexCount != 98 || mesh.name.EndsWith(" (fitted)")) return;
+            var rig = cuff.bones;
+            var bind = mesh.bindposes;
+            int hand = System.Array.FindIndex(rig, t => t && t.name == side + "Hand");
+            int elbow = System.Array.FindIndex(rig, t => t && t.name == side + "LowerArm");
+            if (hand < 0 || elbow < 0 || bind.Length != rig.Length) return;
+            Vector3 wrist = bind[hand].inverse.MultiplyPoint3x4(Vector3.zero);
+            Vector3 up = (bind[elbow].inverse.MultiplyPoint3x4(Vector3.zero) - wrist).normalized;
+            var axis = new Vector3(.275637f * sign, .961262f, 0);
+            var tilt = Quaternion.FromToRotation(axis, up);
+            var centre = mesh.bounds.center;
+            var points = mesh.vertices;
+            var normals = mesh.normals;
+            var tangents = mesh.tangents;
+            for (int i = 0; i < points.Length; ++i)
+                points[i] = wrist + .005f * up + tilt * (points[i] - centre);
+            for (int i = 0; i < normals.Length; ++i)
+                normals[i] = tilt * normals[i];
+            for (int i = 0; i < tangents.Length; ++i)
+            {
+                var t = tilt * (Vector3)tangents[i];
+                tangents[i] = new Vector4(t.x, t.y, t.z, tangents[i].w);
+            }
+            var fit = node.gameObject.AddComponent<ProfileResources>().Own(Instantiate(mesh));
+            fit.name = mesh.name + " (fitted)";
+            fit.vertices = points;
+            if (normals.Length == points.Length) fit.normals = normals;
+            if (tangents.Length == points.Length) fit.tangents = tangents;
+            fit.RecalculateBounds();
+            cuff.sharedMesh = fit;
+        }
+
+        private PortraitHand _leftCuff, _rightCuff;
+
+        // The wrist follows the cuff, then the fingertips catch up. Measure
+        // motion in the turntable frame: switching tabs isn't a physical turn.
+        private sealed class PortraitHand
+        {
+            private readonly Transform wrist;
+            private readonly Quaternion wristRest;
+            private readonly Transform[] joints = new Transform[15];
+            private readonly Quaternion[] relaxed = new Quaternion[15], extended = new Quaternion[15];
+            private readonly float side;
+            private float carry, release, trail;
+
+            internal PortraitHand(Transform model, bool left)
+            {
+                side = left ? -1f : 1f;
+                string prefix = left ? "Left" : "Right";
+                wrist = FindChildRecursive(model, prefix + "Hand");
+                if (!wrist) return;
+                wristRest = wrist.localRotation;
+                void Finger(int start, string name, float a, float b, float c)
+                {
+                    Joint(start, name + "Proximal", a);
+                    Joint(start + 1, name + "Intermediate", b);
+                    Joint(start + 2, name + "Distal", c);
+                }
+                void Joint(int index, string name, float pitch)
+                {
+                    var joint = FindChildRecursive(wrist, prefix + name);
+                    if (!joint) return;
+                    joints[index] = joint;
+                    relaxed[index] = joint.localRotation;
+                    extended[index] = relaxed[index] * Quaternion.AngleAxis(pitch, Vector3.right);
+                }
+                Finger(0, "Thumb", 2f, 0f, -1f);
+                Finger(3, "Index", -8f, -9f, -5f);
+                Finger(6, "Middle", -8f, -7f, -5f);
+                Finger(9, "Ring", -6f, -6f, -4f);
+                Finger(12, "Little", -4f, -5f, -3f);
+            }
+
+            internal void Stop() => carry = release = trail = 0f;
+
+            internal void Follow(float turn, float dt, float ease)
+            {
+                if (!wrist) return;
+                carry = Mathf.Lerp(carry, turn, 1f - Mathf.Exp(-10f * dt));
+                // The outside hand unfurls earlier. Let the ring finger and
+                // little finger return to their resting curl last.
+                float demand = Mathf.Abs(carry) * (.79f + .21f * side * carry);
+                release = Mathf.Lerp(release, demand, 1f - Mathf.Exp(-9f * dt));
+                trail = Mathf.Lerp(trail, release, 1f - Mathf.Exp(-12f * dt));
+                wrist.localRotation = wristRest * Quaternion.Euler(
+                    4f * side * carry - .7f * ease, 3f * carry, -1.6f * turn);
+                for (int i = 0; i < joints.Length; ++i)
+                {
+                    if (!joints[i]) continue;
+                    float open = i < 9 ? release : trail;
+                    joints[i].localRotation = Quaternion.Slerp(relaxed[i], extended[i],
+                        Mathf.Clamp01(.08f + .067f * ease + .90f * open));
+                }
+            }
+        }
+
         private void BindPortraitBones()
         {
             Transform Bone(string name, out Quaternion rest)
@@ -245,6 +348,8 @@ namespace HowToVibeCoder.Player
             {
                 FitPlacket("Hero90s_Shirt_Ext", false);
                 FitPlacket("Hero90s_Tie_Ext", true);
+                FitCuff("Left", "L", -1f);
+                FitCuff("Right", "R", 1f);
             }
             _chest = Bone("Chest", out _chestRest);
             _leftArm = Bone("LeftUpperArm", out _leftRest);
@@ -253,6 +358,8 @@ namespace HowToVibeCoder.Player
             _rightSleeve = Bone("RightLowerArm", out _rightFold);
             _portraitYaw = _yawDeg;
             _turnFollow = 0f;
+            _leftCuff = new PortraitHand(HeroModelInstance.transform, true);
+            _rightCuff = new PortraitHand(HeroModelInstance.transform, false);
             _portraitHead = Bone("Head", out _headRest);
             var head = _portraitHead;
             if (!head) return;
@@ -304,6 +411,8 @@ namespace HowToVibeCoder.Player
             }
             Ease(_leftArm, _leftRest, _leftSleeve, _leftFold, 11f);
             Ease(_rightArm, _rightRest, _rightSleeve, _rightFold, 6f);
+            _leftCuff?.Follow(_turnFollow, dt, shift);
+            _rightCuff?.Follow(_turnFollow, dt, lift);
         }
     }
 }

@@ -530,7 +530,10 @@ namespace HowToVibeCoder.Player
 
         private void SetPreviewYaw(float yaw)
         {
-            _yawDeg = yaw;
+            _yawDeg = _portraitYaw = yaw;
+            _turnFollow = 0f;
+            _leftCuff?.Stop();
+            _rightCuff?.Stop();
             _dragging = false;
             _yawVel = 0f;
             if (TurntableRoot != null) TurntableRoot.localRotation = Quaternion.Euler(0f, yaw, 0f);
@@ -780,7 +783,6 @@ namespace HowToVibeCoder.Player
 
             float dt = HowToVibeCoder.Core.GameStateManager.UnscaledStep;
 
-            UpdatePortrait(dt);
             float keyDir = (GameInput.GetKey(KeyCode.D) || GameInput.GetKey(KeyCode.RightArrow) ? -1f : 0f) +
                            (GameInput.GetKey(KeyCode.A) || GameInput.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
             _yawDeg += keyDir * KeyRotateSpeed * dt;
@@ -819,6 +821,8 @@ namespace HowToVibeCoder.Player
                     _yawDeg += 14f * dt;
                 }
                 TurntableRoot.localRotation = Quaternion.Euler(0f, _yawDeg, 0f);
+                // Contacts and follow-through must sample this frame's turn.
+                UpdatePortrait(dt);
             }
 
             if (_showingWeaponPreview && _weaponShowcaseRoot != null)
