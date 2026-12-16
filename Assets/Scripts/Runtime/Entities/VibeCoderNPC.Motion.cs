@@ -244,6 +244,7 @@ namespace HowToVibeCoder.Entities
         private void BeginHandoff(float seconds)
         {
             RememberHandoffJoints();
+            _rideBlend = false;
             var player = Player.PlayerFPSController.Instance;
             _handoffSide = player ? player.transform.right : Vector3.zero;
             _handoffCentre = VisualRoot.position + VisualRoot.up * BodyCentre;
@@ -299,6 +300,8 @@ namespace HowToVibeCoder.Entities
                 rotation = Quaternion.Slerp(_handoffRotation, VisualRoot.rotation, t);
             }
             BlendHandoffJoints(t, 0, _onShoulder ? FirstArmJoint : _handoffJoints.Length);
+            if (_rideBlend && _lowerBack)
+                _lowerBack.localRotation = Quaternion.Slerp(_rideBack, _lowerBack.localRotation, t);
             if (!_onShoulder && _feet != null && _rollingSeat)
                 EaseIntoSeat(ref center,ref rotation,_handoffAge / _handoffDuration);
             VisualRoot.SetPositionAndRotation(center - rotation * Vector3.up * BodyCentre, rotation);
@@ -332,6 +335,122 @@ namespace HowToVibeCoder.Entities
                 var joint = _handoffJoints[i];
                 if (joint) joint.localRotation = Quaternion.Slerp(_handoffFrom[i], joint.localRotation, t);
             }
+        }
+
+        // The cart owns the logical position. Pose only the office rig, at full
+        // height, in the moving frame of the rubber-covered upper deck.
+        private float _rideAge;
+        private int _rideSample = -1;
+        private bool _leavingRide;
+        private Vector3 _rideHip, _rideArc;
+        private Quaternion _rideBack;
+        private bool _rideBlend;
+
+        internal void MarkRideStart()
+        {
+            if (!_jogPelvis) return;
+            _rideSample = Time.frameCount;
+            if (!_lowerBack) _lowerBack = FindPart(VisualRoot, "spine_01");
+            if (_lowerBack) _rideBack = _lowerBack.localRotation;
+            _rideHip = _jogPelvis.position;
+            _handoffRotation = VisualRoot.rotation;
+            RememberHandoffJoints();
+        }
+
+        internal void BeginRide(bool restored)
+        {
+            if (!_jogPelvis) return;
+            if (_rideSample != Time.frameCount) MarkRideStart();
+            _rideAge = restored ? 1f : 0f;
+            _rideArc = Vector3.zero;
+            _onShoulder = false;
+            _handoffDuration = 0f;
+            _rideBlend = false;
+            if (!_deskLeftTip) _deskLeftTip = FindPart(_deskLeftHand, "index_04_leaf_l");
+            if (!_deskRightTip) _deskRightTip = FindPart(_deskRightHand, "index_04_leaf_r");
+            if (!_leftPinky) _leftPinky = FindPart(_deskLeftHand, "pinky_01_l");
+            if (!_rightPinky) _rightPinky = FindPart(_deskRightHand, "pinky_01_r");
+        }
+
+        internal void Ride(Transform deck, Vector3 goal, float dt)
+        {
+            if (!_jogPelvis || _handoffJoints == null) return;
+            // The first rendered pose is the one captured at pickup. Only
+            // advance elapsed time when the trolley itself has advanced.
+            if (_rideSample != Time.frameCount) _rideAge += dt;
+            float u = Mathf.Clamp01(_rideAge / .38f);
+            float t = Mathf.SmoothStep(0f,1f,u);
+            if (_rideAge == 0f)
+            {
+                var side = Vector3.Cross(Vector3.up, goal - deck.position).normalized;
+                _rideArc = side * Mathf.Sign(Vector3.Dot(_rideHip - deck.position, side));
+            }
+            bool second = OfficeRig == 2;
+            float roll = second ? 4f : 6f;
+            float bump = 4f * t * (1f - t);
+            Vector3 end = deck.TransformPoint(0f, second ? .75f : .7385f, .252f);
+            float coast = (1f - Mathf.Pow(1f - u, 2.24f)) * Mathf.SmoothStep(.4f, 1f, u / .27f);
+            Vector3 pivot = Vector3.Lerp(_rideHip, end, coast) + bump * _rideArc * .26f;
+            pivot.y = Mathf.Lerp(_rideHip.y, end.y, t) + bump * .39f;
+            if (u < 1f)
+            {
+                // Step around the sliding screen before crossing the side rail.
+                float Ease(float a, float b) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, u));
+                var p = deck.InverseTransformPoint(pivot);
+                p.z += Ease(.24f,.92f) * Mathf.Max(0f, .252f + .025f * (1f - Ease(.72f,1f)) - p.z);
+                p.y += .14f * Ease(.31f,.68f) * (1f - Ease(.77f,1f));
+                p.x *= 1f - Ease(.60f,.99f);
+                pivot = deck.TransformPoint(p);
+            }
+            Vector3 forward = deck.forward, right = deck.right, up = deck.up;
+            var lean = Quaternion.AngleAxis(roll, forward);
+            var tilt = Quaternion.AngleAxis(17f, right);
+            VisualRoot.localScale = Vector3.one;
+            VisualRoot.rotation = lean * tilt * deck.rotation;
+            VisualRoot.position += end - _jogPelvis.position;
+            if (_lowerBack)
+            {
+                float brace = Mathf.SmoothStep(0f,1f,(_rideAge-.28f)/.12f)
+                    * (1f-Mathf.SmoothStep(0f,1f,(_rideAge-.40f)/.21f));
+                _lowerBack.rotation = Quaternion.AngleAxis(-5f + 6.5f * brace, right)
+                    * Quaternion.Inverse(lean) * _lowerBack.rotation;
+            }
+
+            SeatLeg(_deskLeftFoot, _leftSole, -1f);
+            SeatLeg(_deskRightFoot, _rightSole, 1f);
+            Brace(_deskLeftHand, _deskLeftTip, _leftPinky, -1f);
+            Brace(_deskRightHand, _deskRightTip, _rightPinky, 1f);
+            if (t < 1f)
+            {
+                BlendHandoffJoints(t, 0, _handoffJoints.Length);
+                if (_lowerBack) _lowerBack.localRotation = Quaternion.Slerp(_rideBack, _lowerBack.localRotation, t);
+                VisualRoot.rotation = Quaternion.Slerp(_handoffRotation, VisualRoot.rotation, t);
+                VisualRoot.position += pivot - _jogPelvis.position;
+            }
+
+            void SeatLeg(Transform foot, Quaternion sole, float side)
+            {
+                AimDeskLimb(foot, forward + right * (.045f * side) - up * .025f,
+                    -up + right * (.04f * side) - forward * .10f);
+                foot.rotation = deck.rotation * sole;
+            }
+            void Brace(Transform hand, Transform tip, Transform little, float side)
+            {
+                if (!hand || !tip) return;
+                float y = second ? (side < 0 ? .772f : .763f) : (side < 0 ? .783f : .759f);
+                Vector3 point = deck.TransformPoint(side * .128f, y, .647f);
+                DeskReach.Place(hand, tip, point, forward - right * (side * .32f), right, side, 1f, .45f, little, .82f);
+            }
+        }
+
+        internal void LeaveRide(Transform deck)
+        {
+            if (!_jogPelvis || _handoffJoints == null) return;
+            Ride(deck, deck.position + deck.forward, 0f);
+            BeginHandoff(.52f);
+            _handoffSide = deck.forward;
+            if (_lowerBack) _rideBack = _lowerBack.localRotation;
+            _rideBlend = _leavingRide = true;
         }
 
         internal void PlaceOnShoulder(Vector3 shoulder, Quaternion yaw, float roll)

@@ -78,7 +78,15 @@ namespace HowToVibeCoder.Soul
             transform.SetPositionAndRotation(delivery.Position, Quaternion.Euler(0f, delivery.Yaw, 0f));
             ResetMotion();
             State = delivery.State;
-            if (delivery.IsHauling) AttachCargo(npc);
+            if (delivery.IsHauling)
+            {
+                AttachCargo(npc);
+                if (npc.LocalHirePose)
+                {
+                    _tray = 1f;
+                    npc.BeginRide(true);
+                }
+            }
             else _targetCoder = npc;
 
             // Normal routing checks whether the saved destination is still free on the first tick.
@@ -150,6 +158,11 @@ namespace HowToVibeCoder.Soul
         private float _highlightHoldTimer;
         private float _blinkTimer = 2.4f;
         private float _saluteSpinTimer;
+        private Transform _cargoYaw, _cargoBank, _socket;
+        private float _tray, _saluteStart, _saluteAngle;
+        private float _rollAway, _turnBehind, _passengerTurn;
+
+        internal bool IsCollecting(VibeCoderNPC hire) => _targetCoder == hire && IsActiveInSolo;
         private Vector3 _lastPosition;
         private float _lastYaw;
         private float _bankDegrees;
@@ -180,7 +193,8 @@ namespace HowToVibeCoder.Soul
         public void TriggerHappySpin()
         {
             if (!IsActiveInSolo) return;
-            _saluteSpinTimer = 0.85f;
+            _saluteStart = _saluteAngle;
+            _saluteSpinTimer = .85f;
             AudibleSfx?.PlaySfxAtPoint("radio_chirp", transform.position, 0.55f, 1.38f);
         }
 
@@ -235,7 +249,8 @@ namespace HowToVibeCoder.Soul
             _highlightedPoiLabel = null;
             _highlightedPoiIsP1 = false;
             _highlightHoldTimer = 0f;
-            _saluteSpinTimer = 0f;
+            _saluteSpinTimer = _tray = _saluteAngle = _saluteStart = _rollAway = _passengerTurn = 0f;
+            if (_cargoYaw) _cargoYaw.localRotation = Quaternion.identity;
             _combatAlert = 0f;
             if (_visualRoot != null) _visualRoot.transform.localRotation = Quaternion.identity;
             _poiScanTimer = 0f;
@@ -560,6 +575,7 @@ namespace HowToVibeCoder.Soul
 
         private void PickUpCoder(VibeCoderNPC coder, GameStateManager gsm)
         {
+            if (coder.LocalHirePose) coder.BeginRide(false);
             AttachCargo(coder);
             _targetDesk = FindNearestFreeDesk(transform.position);
             if (_targetDesk != null)
@@ -584,6 +600,8 @@ namespace HowToVibeCoder.Soul
         {
             if (_carriedCoder == null || _cargoMount == null) return;
             _carriedCoder.transform.SetPositionAndRotation(_cargoMount.position, _cargoMount.rotation);
+            if (_carriedCoder.LocalHirePose)
+                _carriedCoder.Ride(_sprungBody, _targetDesk ? _targetDesk.transform.position : transform.position + transform.forward, Time.deltaTime);
         }
 
         private void DeliverCoderToDesk(InteractableStation desk, GameStateManager gsm)
@@ -601,6 +619,13 @@ namespace HowToVibeCoder.Soul
                 if (cols[i] != null) cols[i].enabled = true;
             }
 
+            if (coder.LocalHirePose)
+            {
+                coder.LeaveRide(_sprungBody);
+                _rollAway = .36f;
+                _turnBehind = _passengerTurn;
+                _passengerTurn = 0f;
+            }
             desk.SeatCoder(coder);
             gsm.SeatedCodersCount++;
             gsm.OnCoderHandled(coder.Species, false);
@@ -936,16 +961,40 @@ namespace HowToVibeCoder.Soul
                 wheel.Rotate(0f, -run * Mathf.Rad2Deg / .075f, 0f, Space.Self);
             }
 
-            // Happy salute spin when the player triggers the sync ritual.
+            // Save and delivery positions still use the original cargo frame.
+            // The visible salute makes one full turn and brakes into the heading.
+            _cargoBank.localRotation = _sprungBody.localRotation;
             if (_saluteSpinTimer > 0f)
             {
                 float spinTime = Mathf.Min(dt, _saluteSpinTimer);
                 _saluteSpinTimer -= spinTime;
-                _visualRoot.transform.Rotate(0f, 480f * spinTime, 0f, Space.Self);
+                _cargoYaw.Rotate(0f, 480f * spinTime, 0f, Space.Self);
+                float t = Mathf.SmoothStep(0f, 1f, 1f - _saluteSpinTimer / .85f);
+                _saluteAngle = Mathf.Lerp(_saluteStart, 360f, t);
+                _visualRoot.transform.localRotation = Quaternion.Euler(0f, _saluteAngle, 0f);
             }
             else
             {
-                _visualRoot.transform.localRotation = Quaternion.Slerp(_visualRoot.transform.localRotation, Quaternion.identity, dt * 8f);
+                _saluteAngle = 0f;
+                _cargoYaw.localRotation = Quaternion.Slerp(_cargoYaw.localRotation, Quaternion.identity, dt * 8f);
+                _visualRoot.transform.localRotation = Quaternion.identity;
+            }
+
+            // Let the passenger clear the side rail before the trolley turns back.
+            if (_tray >= .995f && IsHaulingCoder && _carriedCoder.LocalHirePose)
+            {
+                _passengerTurn = Mathf.MoveTowards(_passengerTurn + yawRate * dt, 0f, 410f * dt);
+                _visualRoot.transform.localRotation = Quaternion.Euler(0f, -_passengerTurn, 0f)
+                    * _visualRoot.transform.localRotation;
+            }
+            else _passengerTurn = 0f;
+            if (_rollAway > 0f)
+            {
+                _turnBehind += yawRate * dt;
+                float lag = Mathf.SmoothStep(0f, 1f, _rollAway / .255f);
+                _visualRoot.transform.localRotation = Quaternion.Euler(0f, -_turnBehind * lag, 0f)
+                    * _visualRoot.transform.localRotation;
+                _rollAway -= dt;
             }
 
             // Rotating emergency beacon
@@ -970,7 +1019,13 @@ namespace HowToVibeCoder.Soul
             if (_headPivot != null)
             {
                 float bob = Mathf.Sin(Time.time * 3.1f) * 0.02f;
-                _headPivot.localPosition = new Vector3(0f, 0.78f + bob, 0.06f);
+                // Slide the monitor back on its pedestal to free the upholstered deck.
+                bool seated = _carriedCoder && _carriedCoder.LocalHirePose;
+                _tray = Mathf.MoveTowards(_tray, seated ? 1f : 0f, dt / (seated ? .22f : .45f));
+                float slide = Mathf.SmoothStep(0f, 1f, _tray);
+                _socket.localPosition = Vector3.back * (.239f * slide);
+                _headPivot.localPosition = _socket.localPosition + new Vector3(0f, .78f + bob, .06f);
+                if (_statusLabel) _statusLabel.transform.localPosition = Vector3.up * (1.38f + .56f * slide);
             }
 
             UpdateVisor(player, dt);
@@ -1087,7 +1142,11 @@ namespace HowToVibeCoder.Soul
 
             // Cargo mount + clamps for hauling subdued coders
             var mountGo = new GameObject("CargoMount");
-            mountGo.transform.SetParent(_sprungBody, false);
+            _cargoYaw = new GameObject("Cargo heading").transform;
+            _cargoYaw.SetParent(_suspension, false);
+            _cargoBank = new GameObject("Cargo bank").transform;
+            _cargoBank.SetParent(_cargoYaw, false);
+            mountGo.transform.SetParent(_cargoBank, false);
             mountGo.transform.localPosition = new Vector3(0f, 0.56f, 0.10f);
             _cargoMount = mountGo.transform;
 

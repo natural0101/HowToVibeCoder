@@ -1291,6 +1291,8 @@ namespace HowToVibeCoder.Entities
                     TickCombat(dt);
                     break;
                 case CoderAIState.Subdued:
+                    if (LocalHirePose && Soul.InternDroneCompanion.Instance && Soul.InternDroneCompanion.Instance.IsCollecting(this))
+                        MarkRideStart();
                     TickSubdued(dt);
                     break;
                 case CoderAIState.Carried:
@@ -3105,6 +3107,12 @@ namespace HowToVibeCoder.Entities
                 VisualRoot.localPosition = Vector3.zero;
                 VisualRoot.localRotation = Quaternion.identity;
                 VisualRoot.localScale = Vector3.one;
+                // The courier and the hire can run in either LateUpdate order.
+                if (_leavingRide)
+                {
+                    _leavingRide = false;
+                    VisualRoot.SetPositionAndRotation(_handoffCentre - _handoffRotation * Vector3.up * BodyCentre, _handoffRotation);
+                }
             }
             foreach (var c in GetComponentsInChildren<Collider>(true))
             {

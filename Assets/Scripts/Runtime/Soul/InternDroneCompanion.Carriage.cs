@@ -152,7 +152,9 @@ namespace HowToVibeCoder.Soul
             sprung.Rail(alloy, handle.ToArray(), Vector3.Cross(Vector3.right, axis), .017f);
             Vector3 grip = new Vector3(0, .52f, -.329f) + axis * .311f;
             sprung.Rod(rubber, grip + Vector3.left * .183f, grip + Vector3.right * .183f, .024f, .006f, 20);
-            sprung.Rod(satin, new Vector3(0, .554f, .06f), new Vector3(0, .586f, .06f), .078f, .007f, 24);
+            var socket = new ArchitecturalProfiles();
+            socket.Rod(satin, new Vector3(0, .554f, .06f), new Vector3(0, .586f, .06f), .078f, .007f, 24);
+            _socket = socket.Install(_sprungBody, "Monitor slide").transform;
             sprung.Install(_sprungBody, "Sprung shelf and tubular handle");
         }
 
