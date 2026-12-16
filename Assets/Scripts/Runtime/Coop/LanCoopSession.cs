@@ -1936,6 +1936,13 @@ namespace HowToVibeCoder.Coop
             if (!HeroWeaponPoseDriver.TryCreate(_heroRoot, SocketWeaponR, out _shotgunPose, out string poseError))
                 Debug.LogWarning("[RemotePartnerAvatar] Reviewed shotgun pose unavailable: " + poseError);
 
+            if (HeadBone)
+            {
+                // Capture the authored rest fit once, before the first pose.
+                // Imported sockets already parented to bones stay untouched.
+                if (SocketHat.parent == _heroRoot.transform) SocketHat.SetParent(HeadBone, true);
+                if (SocketEyewear.parent == _heroRoot.transform) SocketEyewear.SetParent(HeadBone, true);
+            }
             if (Application.isPlaying) _suit = new PartnerSuit(transform, _heroRoot.transform);
             CreateNameplate();
             RefreshNameplateText();
@@ -2158,6 +2165,8 @@ namespace HowToVibeCoder.Coop
                 app.ApplyMaterialsToCharacter(_heroRoot);
                 SwapAccessory(ref _mountedHat, SocketHat, app.HatAsset);
                 SwapAccessory(ref _mountedEyewear, SocketEyewear, app.EyewearAsset);
+                if (_mountedHat) CharacterWardrobeStage.FitHeadwear(_mountedHat.transform, app.HatAsset);
+                if (_mountedEyewear) CharacterWardrobeStage.FitEyewear(_mountedEyewear.transform, app.EyewearAsset);
             }
 
             if (pkt.weapon != _lastWeapon)

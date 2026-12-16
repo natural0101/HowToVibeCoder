@@ -114,7 +114,7 @@ namespace HowToVibeCoder.Player
 
         // Fit to the 1760 mm crest of the actual swept-back hairstyle.
         // The socket follows the head, not the stationary turntable pivot.
-        private static void FitHeadwear(Transform hat, string style)
+        internal static void FitHeadwear(Transform hat, string style)
         {
             (float height, float forward, float width, float depth) = style switch
             {
@@ -130,6 +130,13 @@ namespace HowToVibeCoder.Player
             };
             hat.localPosition = new Vector3(0, height, forward);
             hat.localScale = new Vector3(width, 1, depth);
+        }
+
+        internal static void FitEyewear(Transform glasses, string style)
+        {
+            if (style != "eye_aviators" && style != "eye_dealwithit") return;
+            glasses.localPosition = new Vector3(0f, 0f, -0.006f);
+            glasses.localScale = new Vector3(0.91f, 1f, 1f);
         }
 
         // Head albedo is a coloured scan; the hands have no base texture.

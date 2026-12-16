@@ -922,11 +922,7 @@ namespace HowToVibeCoder.Player
                     {
                         _activeEyewearInstance.transform.localPosition = Vector3.zero;
                         _activeEyewearInstance.transform.localRotation = Quaternion.identity;
-                        if (desiredEye == "eye_aviators" || desiredEye == "eye_dealwithit")
-                        {
-                            _activeEyewearInstance.transform.localPosition = new Vector3(0f, 0f, -0.006f);
-                            _activeEyewearInstance.transform.localScale = new Vector3(0.91f, 1f, 1f);
-                        }
+                        FitEyewear(_activeEyewearInstance.transform, desiredEye);
                         foreach (var c in _activeEyewearInstance.GetComponentsInChildren<Collider>(true)) DestroyImmediateSafe(c);
                     }
                     else
