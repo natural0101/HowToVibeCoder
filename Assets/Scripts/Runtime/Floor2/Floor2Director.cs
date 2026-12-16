@@ -483,9 +483,6 @@ namespace HowToVibeCoder.Floor2
             gsm.BaitStock = Mathf.Max(2, gsm.BaitStock);
             FactoryShare.AskAlice(this, gsm);
         }
-        // Turning in the surplus immediately replaces the first receipt. Replay
-        // its follow-up once, not on unrelated visits to the tray.
-        private bool _surplusAtIntake;
         public bool SubmitFrogs()
         {
             var gsm = GameStateManager.Instance;
@@ -512,19 +509,30 @@ namespace HowToVibeCoder.Floor2
             if (!cleared)
             {
                 FrogsDelivered += take;
-                if (FrogsDelivered >= 3)
+                if (FrogsDelivered >= 3) return CompleteNode(0, payout, reason);
+            }
+            // A second E at the tray replaces the cash receipt. Preserve
+            // only the lines that were still waiting behind that receipt.
+            var ui = UI.GameUIManager.Instance;
+            bool follow = cleared && ui && !Finished && !BossActive && !(Boss && Boss.Defeated) && Verdict == 0;
+            (string text, float seconds) unread = default;
+            if (follow && !(Agenda.Filed && RetroNotes.Local(this)))
+            {
+                // A new department receipt supersedes the last one.
+                for (int node = 0; node < 3; node++)
                 {
-                    _surplusAtIntake = gsm.PocketFrogCount > 0;
-                    return CompleteNode(0, payout, reason);
+                    if ((CompletedNodes & (1 << node)) == 0) continue;
+                    var notice = NodeNotice(node);
+                    if (!ui.BannerPending(notice.text)) continue;
+                    unread = notice;
+                    break;
                 }
             }
+            string deed = follow && FactoryShare.CanPrint(this, gsm) ? FactoryShare.WitnessReport(this) : null;
+            bool waiting = follow && ui.BannerPending(deed);
             gsm.PayReport(payout, reason);
-            if (_surplusAtIntake)
-            {
-                _surplusAtIntake = false;
-                if (!Finished && !BossActive && !(Boss && Boss.Defeated) && Verdict == 0)
-                    QueueNodeNews(0, gsm);
-            }
+            if (unread.text != null) gsm.QueueBanner(unread.text, unread.seconds);
+            if (waiting) gsm.QueueBanner(deed, 5.6f);
             return true;
         }
         public void RegisterEmployee(Floor2EmployeeRole role) => RegisterEmployee(role, false);
@@ -675,13 +683,20 @@ namespace HowToVibeCoder.Floor2
             return true;
         }
 
-        private void QueueNodeNews(int node, GameStateManager gsm)
+        private (string text, float seconds) NodeNotice(int node)
         {
             if (RetroNotes.Local(this))
-                gsm?.QueueBanner(RetroNotes.Collected(node, ReadyForDirector, Agenda.Transcript), 4.2f);
-            else if (ReadyForDirector) gsm?.QueueBanner(LocalizationDB.T(
+                return (RetroNotes.Collected(node, ReadyForDirector, Agenda.Transcript), 4.2f);
+            if (!ReadyForDirector) return default;
+            return (LocalizationDB.T(
                 "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
-                "Pitch arena access granted. Max awaits the mandatory retrospective.", "路演区已开放。麦克斯在等你参加复盘会。"));
+                "Pitch arena access granted. Max awaits the mandatory retrospective.", "路演区已开放。麦克斯在等你参加复盘会。"), 3.8f);
+        }
+
+        private void QueueNodeNews(int node, GameStateManager gsm)
+        {
+            var notice = NodeNotice(node);
+            if (notice.text != null) gsm?.QueueBanner(notice.text, notice.seconds);
             if (node == 0 && FactoryShare.CanPrint(this, gsm))
                 gsm.QueueBanner(FactoryShare.WitnessReport(this), 5.6f);
         }

@@ -7640,6 +7640,15 @@ namespace HowToVibeCoder.UI
             DisplayBannerImmediate(text, duration);
         }
 
+        internal bool BannerPending(string text)
+        {
+            if (string.IsNullOrEmpty(text) || !_hudBannerObj || !_hudBannerObj.activeSelf || _bannerTimer <= 0f)
+                return false;
+            foreach (var item in _bannerQueue)
+                if (item.text == text) return true;
+            return false;
+        }
+
         // A follow-up interaction on the same station can answer immediately
         // without swallowing its next line. Never resurrect a dismissed line.
         internal bool ShowBeforeQueuedLine(string expected, string text, float duration)
