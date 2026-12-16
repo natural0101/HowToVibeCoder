@@ -54,6 +54,13 @@ namespace HowToVibeCoder.Entities
             }
         }
         internal bool ExplainingLift => BriefingLine >= 0;
+        internal bool TryGetFacePoint(out Vector3 point)
+        {
+            point = default;
+            if (!_head || !_head.gameObject.activeInHierarchy) return false;
+            point = _head.position + transform.up * .08f;
+            return true;
+        }
         private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
         private const float MaxGazeYaw = 44f;
         private Transform _receptionBody;
