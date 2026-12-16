@@ -483,7 +483,11 @@ namespace HowToVibeCoder.Entities
             if (RequiresNet && (GameStateManager.Instance == null || !GameStateManager.Instance.HasWeapon(WeaponType.CaptureNet)))
             {
                 GameStateManager.Instance?.RequestBanner(
-                    LocalizationDB.T("Выскальзывает из голых рук — купи Сачок за $15 у Вероники!", "Too slippery for bare hands — buy the Capture Net ($15) from Veronika!"),
+                    GameStateManager.Instance && !GameStateManager.Instance.MetVeronika
+                        ? LocalizationDB.T("Выскальзывает! Вероника на стойке выдаёт сачок.",
+                            "Too slippery! Get a free net at the HR desk.", "太滑了！去人事部前台免费领捕网。")
+                        : LocalizationDB.T("Выскальзывает из голых рук — купи сачок за $15 у Вероники!",
+                            "Too slippery for bare hands — buy the Capture Net ($15) from Veronika!", "太滑了，找维罗妮卡花 $15 买捕网！"),
                     2.6f);
                 StartHop();
                 return;

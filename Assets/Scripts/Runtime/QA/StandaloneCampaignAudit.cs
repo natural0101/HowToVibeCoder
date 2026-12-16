@@ -1368,9 +1368,19 @@ namespace HowToVibeCoder.QA
                             paid = GameStateManager.Instance;
                             booth = Require(VeronikaBoothController.Instance, "Interrupted reception");
                             EntryCheck(!booth.ExplainingLift && !paid.NeedsTrackerVisit && !BugFrogManager.Instance.HasDeskFrog &&
-                                paid.GetCurrentObjectiveText().Contains("магазин") && paid.Cash == 1 && paid.TotalEarned == 1,
-                                "Continue lost the grant objective or repeated the catch");
+                                paid.WestUnlocked && paid.HasWeapon(WeaponType.CaptureNet) &&
+                                paid.GetCurrentObjectiveText().Contains("Wi-Fi") && paid.Cash == 1 && paid.TotalEarned == 1,
+                                "Continue lost the starter net or repeated the catch");
                             yield return CaptureFrame("f1_prepaid_continue.png", GameScreen.Playing);
+                            // Old slots at the shop step must still support the paid net and a single grant.
+                            WeaponSystem.Instance.Equip(WeaponType.Belt);
+                            paid.OwnedWeaponsMask &= ~(1 << (int)WeaponType.CaptureNet);
+                            paid.Onboarding = OnboardingStep.BuyNet;
+                            yield return ReloadEntry();
+                            paid = GameStateManager.Instance;
+                            EntryCheck(!paid.WestUnlocked && !paid.HasWeapon(WeaponType.CaptureNet) &&
+                                paid.GetCurrentObjectiveText().Contains("магазин") && paid.Cash == 1 && paid.TotalEarned == 1,
+                                "legacy shop slot was auto-upgraded or lost its grant");
                             for (int visit = 0; visit < 2; visit++)
                             {
                                 AimPlayerAt(PlayerFPSController.Instance, atDesk, face);
@@ -1395,9 +1405,11 @@ namespace HowToVibeCoder.QA
                     var g = GameStateManager.Instance;
                     EntryCheck(booth.GetPromptText().Contains("Поговорить"), "first visit advertised a shop");
                     yield return PressE(booth);
-                    var step = tried ? OnboardingStep.CatchFrogs : OnboardingStep.DepositFrogs;
+                    EntryCheck(g.HasWeapon(WeaponType.CaptureNet) && WeaponSystem.Instance.EquippedWeapon == WeaponType.CaptureNet &&
+                        !g.TryBuyWeapon(0) && !g.IssueStarterNet(), "starter net missing, unequipped or issued twice");
+                    var step = OnboardingStep.ActivateBait;
                     EntryCheck(g.Onboarding == step && g.BaitStock >= 1 && g.PocketFrogPayout == (tried ? 0 : 1) &&
-                        g.Cash == 0 && !g.WestUnlocked, "incorrect first-meeting progression");
+                        g.Cash == 0 && g.TotalEarned == 0 && g.WestUnlocked && !g.EastUnlocked, "incorrect first-meeting progression");
                     var ui = GameUIManager.Instance;
                     string briefing = g.GetCurrentObjectiveText();
                     if (dutyCall)
@@ -1406,7 +1418,7 @@ namespace HowToVibeCoder.QA
                         GameObject.Find("Bug_Tracker_Terminal").GetComponent<InteractableStation>().Interact(null);
                         EntryCheck(speaking == ui.VisibleBanner && booth.ExplainingLift, "empty tracker interrupted Veronika");
                     }
-                    EntryCheck(briefing.Contains("Вероники") && (ui.VisibleBanner ?? "").Contains(
+                    EntryCheck(briefing.Contains("Wi-Fi") && (ui.VisibleBanner ?? "").Contains(
                         tried ? "Лифт даже" : "Как наверх"), "wrong first line or objective for route");
                     yield return CaptureFrame(tried ? "f1_hr_call.png" : "f1_hr_walk.png", GameScreen.Playing,
                         checkFraming: () => CheckEntryCard(Arrival.Finished, tried));
@@ -1419,7 +1431,7 @@ namespace HowToVibeCoder.QA
                             "unexpected dialogue state at line " + i);
                         if (i == 3)
                         {
-                            EntryCheck(text.Contains(tried ? "на стойке" : "баг-трекер"), "wrong cue for the actual catch");
+                            EntryCheck(text.Contains("сачок") && text.Contains("Wi-Fi"), "wrong first hire directions");
                             yield return CaptureFrame(tried ? "f1_hr_counter.png" : "f1_hr_deposit.png",
                                 GameScreen.Playing, checkFraming: () => CheckEntryCard(Arrival.Finished, tried));
                         }
@@ -1430,7 +1442,7 @@ namespace HowToVibeCoder.QA
                     yield return CaptureFrame(tried ? "f1_hr_catch_ready.png" : "f1_hr_tracker_ready.png",
                         GameScreen.Playing, checkFraming: () => CheckEntryCard(Arrival.Finished, tried));
                     EntryCheck(!booth.ExplainingLift && objective != briefing && string.IsNullOrEmpty(booth.GetPromptText()) &&
-                        objective.Contains(tried ? "на стойке" : "Сдай"), "shop obscured the next task");
+                        objective.Contains("Wi-Fi") && !g.NeedsTrackerVisit, "shop obscured the next task");
                     yield return PressE(booth);
                     EntryCheck(g.CurrentScreen == GameScreen.Playing, "last reply double-tap opened the shop");
                     yield return ReloadEntry(legacy: !tried);
@@ -1446,9 +1458,10 @@ namespace HowToVibeCoder.QA
                 var shift = GameStateManager.Instance;
                 shift.SetScreen(GameScreen.Playing);
                 yield return null;
-                EntryCheck(shift.NeedsTrackerVisit && shift.DepositPocketFrogs() == 1, "wrong initial deposit");
+                EntryCheck(!shift.NeedsTrackerVisit && shift.DepositPocketFrogs() == 1, "wrong initial deposit");
                 shift.Cash = 200;
-                EntryCheck(shift.SuggestedShopItem == 0 && shift.TryBuyWeapon(0), "net not offered");
+                EntryCheck(shift.SuggestedShopItem != 0 && shift.HasWeapon(WeaponType.CaptureNet) &&
+                    !shift.TryBuyWeapon(0) && shift.Cash == 200, "starter net charged a second time");
                 shift.TotalCodersSoldToHr = 1;
                 shift.AddPocketFrog();
                 EntryCheck(!shift.NeedsTrackerVisit && shift.SuggestedShopItem == 2, "optional frog obscured iron");

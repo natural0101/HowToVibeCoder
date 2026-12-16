@@ -54,7 +54,7 @@ namespace HowToVibeCoder.Narrative
         // Offer the letter without taking the lift marker or interrupting a timed job.
         internal static bool CanInvite(GameStateManager game) =>
             Available(game) && Step(game) == Leg.Idle && game.ActiveContractIndex < 0 &&
-            !game.TeachingFirstCatch && !game.NeedsTrackerVisit &&
+            game.CodersCaughtThisShift > 0 && !game.TeachingFirstCatch && !game.NeedsTrackerVisit &&
             !(Entities.VeronikaBoothController.Instance && Entities.VeronikaBoothController.Instance.ExplainingLift);
 
         internal static bool Pending(GameStateManager game) =>

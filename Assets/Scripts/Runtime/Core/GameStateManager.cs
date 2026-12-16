@@ -1558,6 +1558,28 @@ namespace HowToVibeCoder.Core
             return true;
         }
 
+        // A one-time issue at the counter, never a cash grant or a shop sale.
+        // Leave older shifts and players already earning from hires alone.
+        internal bool IssueStarterNet()
+        {
+            if (CurrentFloor != 1 || !MetVeronika || EastUnlocked || InOutage ||
+                HasElevatorKeycard || HasWeapon(WeaponType.CaptureNet)) return false;
+            UnlockEquipment(WeaponType.CaptureNet);
+            return true;
+        }
+
+        private void UnlockEquipment(WeaponType wt)
+        {
+            OwnedWeaponsMask |= (1 << (int)wt);
+            if (wt == WeaponType.CaptureNet)
+            {
+                BaitStock = Mathf.Max(BaitStock, 1);
+                AdvanceOnboarding(OnboardingStep.ActivateBait);
+            }
+            OnWeaponUnlocked?.Invoke(wt);
+            OnEconomyChanged?.Invoke();
+        }
+
         public bool TryBuyWeapon(int catalogIndex)
         {
             if (catalogIndex < 0 || catalogIndex >= WeaponCatalog.Length) return false;
@@ -1567,14 +1589,7 @@ namespace HowToVibeCoder.Core
             int price = GetEffectivePrice(WeaponCatalog[catalogIndex]);
             if (!TrySpendCash(price)) return false;
 
-            OwnedWeaponsMask |= (1 << (int)wt);
-            if (wt == WeaponType.CaptureNet)
-            {
-                BaitStock = Mathf.Max(BaitStock, 1);
-                AdvanceOnboarding(OnboardingStep.ActivateBait);
-            }
-            OnWeaponUnlocked?.Invoke(wt);
-            OnEconomyChanged?.Invoke();
+            UnlockEquipment(wt);
             if (CurrentFloor == 1 && wt == WeaponType.CaptureNet && !EastUnlocked)
                 RequestBanner(LocalizationDB.T(
                     "Вероника: За пропуск придётся поработать. Мне нужны кодеры. Они на бесплатный Wi-Fi сбегаются.",
@@ -1912,6 +1927,20 @@ namespace HowToVibeCoder.Core
                         "MVP: {0}/2 seated.\nSeat the coder at a west desk [E].", "MVP：{0}/2 人已就座。\n把程序员安置在西翼空位 [E]。"), SeatedCodersCount);
                 }
                 var hire = CarriedCoder as VibeCoderNPC;
+                if (hire && seatOpen && CodersCaughtThisShift == 0)
+                {
+                    var species = hire.Species;
+                    float rate = EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(species.Rarity, species.Bounty);
+                    int perMinute = Mathf.RoundToInt(rate * 60f * GetActivePassiveStats().DeskIncomeMultiplier);
+                    return string.Format(hire.IsShiny
+                        ? LocalizationDB.T("HR: ${0} и крутилка. Стол: ${1},\nдалее ${2}/мин. Техдолг растёт.",
+                            "HR: ${0} + spin. Desk: ${1},\nthen ${2}/min. Tech debt rises.",
+                            "人事部：${0} 和转盘。工位：${1}，\n再赚 ${2}/分钟，技术债务持续增加。")
+                        : LocalizationDB.T("HR: ${0} сразу. Стол: ${1} сейчас,\nпотом ${2}/мин. Техдолг растёт.",
+                        "HR: ${0} now. Desk: ${1} now,\nthen ${2}/min. Tech debt rises.",
+                        "人事部：立得 ${0}。工位：先拿 ${1}，\n再赚 ${2}/分钟，技术债务持续增加。"),
+                        HrOffer(hire), InteractableStation.SeatingBonus, perMinute);
+                }
                 string hr = hire ? string.Format(hire.IsShiny
                     ? LocalizationDB.T("Вероника [E]: ${0} и крутилка.", "Veronika [E]: ${0} and a spin.", "维罗妮卡 [E]：${0} 和转盘机会。")
                     : LocalizationDB.T("Вероника [E]: сейчас ${0}.", "Veronika [E]: ${0} now.", "维罗妮卡 [E]：现在可得 ${0}。"), HrOffer(hire))
@@ -1953,6 +1982,12 @@ namespace HowToVibeCoder.Core
             if (VeronikaBoothController.Instance && VeronikaBoothController.Instance.ExplainingLift)
             {
                 if (Time.unscaledTime < _briefingBaitUntil) return _briefingBaitFeedback;
+                if (WestUnlocked && !EastUnlocked && !FreeWifiBaitActive && !InOutage)
+                {
+                    stop = ObjectiveStop.Beacon;
+                    return LocalizationDB.T("Сачок у тебя. За кофейней слева\nвключи бесплатный Wi-Fi.",
+                        "Net ready. Turn on free Wi-Fi\npast the coffee bar on the left.", "捕网到手。去左侧咖啡吧后面\n打开免费 Wi-Fi。");
+                }
                 return LocalizationDB.T("Узнай у Вероники, как попасть наверх.",
                     "Ask Veronika how to get upstairs.", "问问维罗妮卡怎么上楼。");
             }

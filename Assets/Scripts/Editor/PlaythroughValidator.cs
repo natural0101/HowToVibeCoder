@@ -752,7 +752,7 @@ namespace HowToVibeCoder.Editor
             var booth = VeronikaBoothController.Instance;
             Use(booth);
             Verify(G.MetVeronika && G.ArrivalStage == GameStateManager.Arrival.Finished &&
-                G.Onboarding == OnboardingStep.CatchFrogs && !G.TriedLobbyLift, "First meeting after direct ascent");
+                G.Onboarding == OnboardingStep.ActivateBait && G.WestUnlocked && !G.TriedLobbyLift, "First meeting after direct ascent");
             Shot("pt_reception",P.PlayerCamera.transform.position,booth.transform.position+Vector3.up);
             string next = LocalizationDB.T("[E] Дальше", "[E] Next", "[E] 继续");
             for (int line = 1; line <= 4; line++)
@@ -772,10 +772,10 @@ namespace HowToVibeCoder.Editor
             var demo = All<BugFrogNPC>().SingleOrDefault(frog => frog.GetPromptText() == catchPrompt);
             Verify(demo && demo.DollarValue == 1, "One visible $1 demonstration frog on the counter");
             Use(demo);
-            Verify(G.PocketFrogCount == 1 && G.PocketFrogPayout == 1 && G.Onboarding == OnboardingStep.DepositFrogs,
+            Verify(G.PocketFrogCount == 1 && G.PocketFrogPayout == 1 && G.Onboarding == OnboardingStep.ActivateBait,
                 "E on the shelf catches the frog without reopening the shop");
             Verify(booth.GetPromptText() ==
-                LocalizationDB.T("[E] Магазин Вероники", "[E] Veronika’s shop", "[E] 维罗妮卡的商店"),
+                LocalizationDB.T("[E] Арсенал и Таро Вероники", "[E] Veronika's Arsenal & Tarot"),
                 "The shop prompt returns after targeting the counter frog");
             Until(()=>All<BugFrogNPC>().Length + G.PocketFrogCount >= 3,600,"frog spawn");
             for(int attempt=0;attempt<20 && G.PocketFrogCount<3;attempt++)
@@ -788,10 +788,8 @@ namespace HowToVibeCoder.Editor
             int beforeFrogs = G.Cash;
             Use(terminal); int frogs=G.Cash;
             Verify(frogs==beforeFrogs+3 && G.PocketFrogCount==0,"Exactly $3 for three frogs");
-            int grants = G.MicroGrantsIssued;
-            Buy(0);
-            Verify(G.MicroGrantsIssued == grants + 1 && G.HasWeapon(WeaponType.CaptureNet) &&
-                G.Cash==frogs+EconomyProgressionConfig.MicroGrantFloor1Amount-15,"Separate HR grant and $15 net debit");
+            Verify(G.HasWeapon(WeaponType.CaptureNet) && !G.TryBuyWeapon(0) &&
+                G.Cash == frogs && G.MicroGrantsIssued == 0, "Free starter net, optional bugs and no forced grant");
             Use(terminal);Pass();
 
             Begin(3);

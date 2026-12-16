@@ -2062,7 +2062,9 @@ namespace HowToVibeCoder.UI
                     if (orient) _foyerControls.text = LocalizationDB.T("WASD   Ходьба       Мышь   Обзор",
                         "WASD   Move       Mouse   Look", "WASD   移动       鼠标   环顾");
                 }
-                bool checklist = !compactJob && !upperFloor && arrival == GameStateManager.Arrival.Finished &&
+                bool firstHire = gsm.CurrentFloor == 1 && gsm.CodersCaughtThisShift == 0 &&
+                    !gsm.HasElevatorKeycard && !gsm.HasSolderingIron && !gsm.IsFloor2Unlocked;
+                bool checklist = !firstHire && !compactJob && !upperFloor && arrival == GameStateManager.Arrival.Finished &&
                     (gsm.WestUnlocked || gsm.HasElevatorKeycard || gsm.HasSolderingIron) &&
                     !gsm.ElevatorRepaired && !gsm.IsFloor2Unlocked;
                 if (_objectiveTitleText) _objectiveTitleText.text = arrival switch
@@ -2087,7 +2089,9 @@ namespace HowToVibeCoder.UI
                     _ when TicketSeventeen.Paused(gsm) && TicketSeventeen.Pending(gsm) &&
                         TicketSeventeen.Available(gsm) => TicketSeventeen.ShelvedHeading,
                     _ when TicketSeventeen.CanInvite(gsm) => TicketSeventeen.InviteHeading,
-                    _ when !gsm.WestUnlocked && !checklist && !gsm.IsFloor2Unlocked => LocalizationDB.T("ПЕРВАЯ СМЕНА", "FIRST SHIFT", "首次值班"),
+                    _ when firstHire && _officeStop == GameStateManager.ObjectiveStop.HireChoice =>
+                        LocalizationDB.T("КУДА ОТНЕСТИ КОДЕРА?", "HR OR A DESK?", "送到哪里？"),
+                    _ when firstHire || (!gsm.WestUnlocked && !checklist && !gsm.IsFloor2Unlocked) => LocalizationDB.T("ПЕРВАЯ СМЕНА", "FIRST SHIFT", "首次值班"),
                     _ => LocalizationDB.T("НА ВТОРОЙ ЭТАЖ", "REACH FLOOR 2", "前往二楼")
                 };
                 if (_objectiveCard)

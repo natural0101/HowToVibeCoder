@@ -17,7 +17,7 @@ namespace HowToVibeCoder.Entities
     {
         public static VeronikaBoothController Instance { get; private set; }
         internal Vector3 CounterPerch => transform.TransformPoint(.55f, 1.098f, .193f);
-        private bool _pointedOutFrog;
+        private bool _pointedOutFrog, _pointWest;
 
         [Header("References")]
         public VeronikaAudioLipSync LipSync;
@@ -285,9 +285,10 @@ namespace HowToVibeCoder.Entities
             if (_westSeconds > 0f && gsm && gsm.CurrentScreen != GameScreen.Shop)
                 _westSeconds = gsm.CurrentScreen == GameScreen.Playing && _visitorAtCounter && line < 0
                     ? Mathf.Max(0f, _westSeconds - dt) : 0f;
-            bool west = _westSeconds > 0f && gsm && gsm.CurrentScreen == GameScreen.Playing;
+            bool assignmentWest = line == 3 && _pointWest;
+            bool west = assignmentWest || (_westSeconds > 0f && gsm && gsm.CurrentScreen == GameScreen.Playing);
             _westCue = Mathf.MoveTowards(_westCue, west ? 1f : 0f, dt * (west ? 2.45f : 1.6f));
-            _gesture = Mathf.SmoothDamp(_gesture, line == 3 ? 1f : 0f, ref _gestureVelocity,
+            _gesture = Mathf.SmoothDamp(_gesture, line == 3 && !assignmentWest ? 1f : 0f, ref _gestureVelocity,
                 line == 3 ? .22f : .32f, Mathf.Infinity, dt);
             if (line != 3 && _gesture < .002f) _gesture = _gestureVelocity = 0f;
             if (_visitorAtCounter || (counterOpen && greeting))
@@ -527,14 +528,21 @@ namespace HowToVibeCoder.Entities
             {
                 gsm.MetVeronika = true;
                 gsm.BaitStock = Mathf.Max(gsm.BaitStock, 1);
+                bool starter = gsm.IssueStarterNet();
                 bool caught = gsm.PocketFrogCount > 0;
                 bool atDesk = BugFrogManager.Instance && BugFrogManager.Instance.HasDeskFrog;
-                gsm.AdvanceOnboarding(caught ? OnboardingStep.DepositFrogs : OnboardingStep.CatchFrogs);
+                if (!starter) gsm.AdvanceOnboarding(caught ? OnboardingStep.DepositFrogs : OnboardingStep.CatchFrogs);
                 // Interrupt only the invitation, so that the reply cannot overlap it.
                 if (_callingOver && StudioAudioSystem.Instance)
                     StudioAudioSystem.Instance.VeronikaVoiceSource?.Stop();
                 _callingOver = false;
-                string assignment = FirstAssignment(gsm, atDesk, out bool frogs);
+                bool frogs = false;
+                string assignment = starter
+                    ? LocalizationDB.T("Вероника: Держите сачок. За кофейней включите бесплатный Wi-Fi.\nКто первым прибежит, того и ловите.",
+                        "Veronika: Take this net. Switch on free Wi-Fi past the coffee bar.\nCatch whoever comes running first.",
+                        "维罗妮卡：拿好捕网。去咖啡吧后面打开免费 Wi-Fi。\n谁先跑来就抓谁。")
+                    : FirstAssignment(gsm, atDesk, out frogs);
+                _pointWest = starter;
                 _briefing = new (string text, float duration)[]
                 {
                     (gsm.TriedLobbyLift
@@ -554,7 +562,7 @@ namespace HowToVibeCoder.Entities
                         "彼得罗维奇：有烙铁吗？跟机器我聊得来。"), 3.2f),
                     (assignment, frogs ? 5.8f : 4.8f)
                 };
-                _yieldToCatch = !gsm.HasUsedTracker && !gsm.WestUnlocked && gsm.Cash == 0;
+                _yieldToCatch = starter || (!gsm.HasUsedTracker && !gsm.WestUnlocked && gsm.Cash == 0);
                 gsm.QueueDialogue(_briefing);
                 return;
             }
