@@ -152,6 +152,10 @@ namespace HowToVibeCoder.Floor4
             Floor4StationKind.EvidenceReplay or Floor4StationKind.LeakIntake
                 when AuditFile.Enabled && Floor4Director.Instance.AuditMask != 7 =>
                 LocalizationDB.T("[E] Узнать, какие записи нужны", "[E] Check which logs to collect", "[E] 查看需要的记录"),
+            Floor4StationKind.EvidenceReplay when AuditFile.Enabled =>
+                LocalizationDB.T("[E] Версия B: один код на обед и ведомость", "[E] B: one code for lunch and payroll", "[E] B：同一个码领取午餐和工资表"),
+            Floor4StationKind.LeakIntake when AuditFile.Enabled =>
+                LocalizationDB.T("[E] Версия A: из сейфа украли личный ключ", "[E] A: a personal key was stolen from the safe", "[E] A：保险柜里的个人密钥被盗"),
             Floor4StationKind.EvidenceReplay => LocalizationDB.T("[E] Вывод: повтор сервисного токена", "[E] Conclusion: service-token replay", "[E] 结论：服务令牌重放"),
             Floor4StationKind.Briefing => LocalizationDB.T("[E] Виктория: допуск в архив NDA", "[E] Viktoria: NDA archive clearance", "[E] 维多利亚：保密档案室通行许可"),
             Floor4StationKind.LeakIntake => LocalizationDB.T("[E] Вывод: украдены личные ключи", "[E] Conclusion: personal keys were stolen", "[E] 结论：个人密钥被盗"),
@@ -224,7 +228,7 @@ namespace HowToVibeCoder.Floor4
             if (!CanInteract()) return;
             var d = Floor4Director.Instance;
             if (interactor && PlayerFPSController.Instance && interactor == PlayerFPSController.Instance.gameObject &&
-                AuditFile.Reading(GameStateManager.Instance)) return;
+                UI.GameUIManager.AuditCoversInput(GameStateManager.Instance)) return;
             if (d.HasHostReport || d.Finished || RequestTeamTask(d)) return;
             switch (Kind)
             {

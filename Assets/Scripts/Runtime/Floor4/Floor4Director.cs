@@ -260,7 +260,7 @@ namespace HowToVibeCoder.Floor4
                         Banner("[K] Снабдить команду за $1200", "[K] Resupply team for $1200", "[K] 花费 $1200 为全队补给");
                     else Banner("[K] Здоровье и припасы за $1200", "[K] Health and supplies for $1200", "[K] 花费 $1200 恢复生命并补充物资");
                 }
-                if (GameInput.GetKeyDown(KeyCode.K) && !AuditFile.Reading(g))
+                if (GameInput.GetKeyDown(KeyCode.K) && !UI.GameUIManager.AuditCoversInput(g))
                 {
                     TryBuyTacticalPrepPackage();
                 }

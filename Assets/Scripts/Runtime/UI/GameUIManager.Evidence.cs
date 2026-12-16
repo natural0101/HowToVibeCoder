@@ -10,6 +10,11 @@ namespace HowToVibeCoder.UI
     public sealed partial class GameUIManager
     {
         private GameObject _evidenceDesk;
+        // Player and local purchase input run in Update, the folder closes
+        // in LateUpdate. Never submit the hidden stand on that release frame.
+        internal static bool AuditCoversInput(GameStateManager game) =>
+            AuditFile.Reading(game) || (Instance && Instance._evidenceDesk && Instance._evidenceDesk.activeInHierarchy);
+
         private CanvasGroup _fileOverCaption, _fileOverPrompt;
         private Text _auditQuestion;
         private readonly Text[] _fileTime = new Text[3], _fileBody = new Text[3], _fileKeys = new Text[2];
