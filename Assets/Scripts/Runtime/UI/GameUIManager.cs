@@ -2078,6 +2078,9 @@ namespace HowToVibeCoder.UI
                         Floor3.BatchNotes.Heading,
                     _ when upperFloor => FloorLabel(),
                     _ when TicketSeventeen.Running(gsm) => TicketSeventeen.Heading,
+                    _ when TicketSeventeen.Interrupted(gsm) => TicketSeventeen.PowerHeading,
+                    _ when TicketSeventeen.Paused(gsm) && TicketSeventeen.Pending(gsm) &&
+                        TicketSeventeen.Available(gsm) => TicketSeventeen.ShelvedHeading,
                     _ when !gsm.WestUnlocked && !checklist && !gsm.IsFloor2Unlocked => LocalizationDB.T("ПЕРВАЯ СМЕНА", "FIRST SHIFT", "首次值班"),
                     _ => LocalizationDB.T("НА ВТОРОЙ ЭТАЖ", "REACH FLOOR 2", "前往二楼")
                 };

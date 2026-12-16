@@ -416,8 +416,9 @@ namespace HowToVibeCoder.Entities
                 state.TechDebt = Mathf.Max(0f, state.TechDebt - 45f);
                 state.ProdStability = Mathf.Clamp(100f - state.TechDebt * 0.65f, 55f, 100f);
                 state.RequestBanner(LocalizationDB.T(
-                    "Хотфикс P1 установлен в Серверной: −45 Техдолга, прод восстановлен!",
-                    "P1 Hotfix deployed in Server Room: −45 Tech Debt, prod restored!"), 3.2f);
+                    "P1 закрыт. Прод в порядке. Снова платят по полной.",
+                    "P1 resolved. Production is back up. Full payouts restored.",
+                    "P1 故障已排除，生产环境已恢复。报酬已恢复全额。"), 3.2f);
             }
             else
             {

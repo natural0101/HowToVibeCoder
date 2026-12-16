@@ -938,9 +938,9 @@ namespace HowToVibeCoder.Core
                     {
                         _p1OutageBannerShown = true;
                         RequestBanner(LocalizationDB.T(
-                            "АВАРИЯ P1! Техдолг 100% — выплаты -50% до хотфикса в Серверной!",
-                            "P1 OUTAGE! Tech Debt 100% — payouts -50% until Hotfix in Server Room!",
-                            "P1 故障！技术债达 100%——在机房完成热修复前，报酬减半！"), 4.6f);
+                            "Авария P1. Техдолг 100%, выплаты вдвое ниже.\nХотфикс [E]: серверная стойка или баг-трекер.",
+                            "P1 outage. Tech debt at 100%, payouts halved.\nHotfix [E] at a server rack or the bug tracker.",
+                            "P1 故障！技术债达 100%，报酬减半。\n到服务器机柜或漏洞追踪器按 [E] 修复。"), 4.6f);
                     }
                 }
                 else if (!InOutage)
@@ -1843,7 +1843,7 @@ namespace HowToVibeCoder.Core
                 "Open the panel left of the doors [E]. Solder all four pins.", "打开电梯门左侧的控制箱 [E]，焊好四个触点。");
         }
 
-        internal enum ObjectiveStop { None, Reception, DeskFrog, Tracker, Jobs, Beacon, Panel }
+        internal enum ObjectiveStop { None, Reception, DeskFrog, Tracker, Jobs, Beacon, Panel, WestRack }
 
         public string GetCurrentObjectiveText() => ResolveObjective(out _);
 
@@ -1926,6 +1926,18 @@ namespace HowToVibeCoder.Core
             }
             if (Narrative.TicketSeventeen.Running(this))
                 return Narrative.TicketSeventeen.Directions(this);
+            if (Narrative.TicketSeventeen.Interrupted(this))
+            {
+                if (Narrative.TicketSeventeen.NearWestRack)
+                {
+                    stop = ObjectiveStop.WestRack;
+                    return LocalizationDB.T("Устрани P1 на серверной стойке\nу ксерокса 17 [E].",
+                        "Fix P1 at the server rack\nby copier 17 [E].", "到 17 号复印机旁的服务器机柜\n修复 P1 故障 [E]。");
+                }
+                stop = ObjectiveStop.Tracker;
+                return LocalizationDB.T("Устрани P1 в баг-трекере [E].\nЗаявка 17 сохранена.",
+                    "Fix P1 at the bug tracker [E].\nTicket 17 is on hold.", "在漏洞追踪器修复 P1 故障 [E]。\n工单 17 进度已保留。");
+            }
             if (NorthUnlocked)
             {
                 stop = ObjectiveStop.Panel;

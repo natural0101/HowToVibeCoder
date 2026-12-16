@@ -433,7 +433,7 @@ namespace HowToVibeCoder.UI
 
         private void UpdateTaskItems(GameStateManager game)
         {
-            bool kit = Job.Running(game);
+            bool kit = Job.Running(game) || Job.Interrupted(game);
             bool left = game.HasSolderingIron, right = game.HasElevatorKeycard;
             if (kit)
             {

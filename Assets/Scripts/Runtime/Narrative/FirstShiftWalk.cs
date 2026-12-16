@@ -12,7 +12,7 @@ namespace HowToVibeCoder.Narrative
     internal sealed class FirstShiftWalk
     {
         private readonly PlayerFPSController _player;
-        private readonly InteractableStation _board, _tracker, _beacon, _panel;
+        private readonly InteractableStation _board, _tracker, _beacon, _panel, _westRack;
         private readonly DispatchWalk _office;
 
         internal FirstShiftWalk(PlayerFPSController player, DispatchWalk office)
@@ -28,6 +28,9 @@ namespace HowToVibeCoder.Narrative
                     case StationKind.ContractBoard: _board = s; break;
                     case StationKind.MacBookBaitDesk: _beacon = s; break;
                     case StationKind.NorthElevatorPanel: _panel = s; break;
+                    case StationKind.ServerRack when s.transform.position is { x: > -13f and < -11f, z: > .5f and < 2f }:
+                        _westRack = s;
+                        break;
                 }
             }
         }
@@ -69,6 +72,14 @@ namespace HowToVibeCoder.Narrative
                     aim = new(-4.78f, 1.15f, 13.23f);
                     foot = new(-4.78f, 11.27f);
                     label = T("БАГ-ТРЕКЕР", "TRACKER", "漏洞追踪器");
+                    break;
+                case Stop.WestRack:
+                    if (!_westRack) return false;
+                    target = _westRack;
+                    // Above the copier lid, on the face visible from its tray.
+                    aim = new(-12.2f, 1.47f, 1.82f);
+                    foot = new(-11.55f, 3.75f);
+                    label = T("СЕРВЕР P1", "P1 RACK", "P1 机柜");
                     break;
                 case Stop.Jobs:
                     if (!_board) return false;

@@ -27,15 +27,26 @@ namespace HowToVibeCoder.Narrative
             Enabled && game && FloorOneShiftNote.HasPair && game.CurrentFloor == 1 && game.HasStartedShift && game.WestUnlocked &&
             !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive && !GameSaveSystem.PersonalSlotProtected &&
             !game.ElevatorRepaired && !game.BossDefeated && !game.BossEscapedPursuit && !game.IsFloor2Unlocked;
-        internal static bool Available(GameStateManager game)
+        private static bool HandsFree(GameStateManager game)
         {
-            if (!InOffice(game) || game.CarriedCoder || game.InOutage) return false;
             var player = Player.PlayerFPSController.Instance;
-            return player && !player.IsDowned && !player.CarriedPartner;
+            return !game.CarriedCoder && player && !player.IsDowned && !player.CarriedPartner;
         }
+
+        internal static bool Available(GameStateManager game) =>
+            InOffice(game) && !game.InOutage && HandsFree(game);
 
         internal static bool Pending(GameStateManager game) =>
             InOffice(game) && Step(game) is > Leg.Idle and < Leg.Paid;
+
+        // P1 blocks the paper and the keypad, not the underlying assignment.
+        // A deliberately shelved ticket must not divert a player from the lift.
+        internal static bool Interrupted(GameStateManager game) =>
+            game && game.InOutage && Pending(game) && !Paused(game) && HandsFree(game);
+
+        internal static bool NearWestRack =>
+            Player.PlayerFPSController.Instance && Player.PlayerFPSController.Instance.transform.position is
+                { x: < -9.75f, y: >= -.34f, z: < 8f };
 
         internal static bool Running(GameStateManager game) =>
             Available(game) && Step(game) is > Leg.Idle and < Leg.Paid && !Paused(game);
@@ -108,6 +119,8 @@ namespace HowToVibeCoder.Narrative
 
         internal static string Title => T("ЗАЯВКА 17", "TICKET 17", "工单 17");
         internal static string Heading => T("ЗАЯВКА 17     [N] ЗАПИСКИ", "TICKET 17     [N] NOTES", "工单 17     [N] 便条");
+        internal static string PowerHeading => T("ЗАЯВКА 17     АВАРИЯ P1", "TICKET 17     P1 OUTAGE", "工单 17     P1 故障");
+        internal static string ShelvedHeading => T("НА ВТОРОЙ ЭТАЖ     [N] ЗАЯВКА 17", "REACH FLOOR 2     [N] TICKET 17", "前往二楼     [N] 工单 17");
         internal static string Prompt(GameStateManager game, bool cabinet)
         {
             Leg step = Step(game);
@@ -154,11 +167,15 @@ namespace HowToVibeCoder.Narrative
             if (player && player.transform.position.y < -.34f)
                 return T("Вернись к лестнице у входа.\nПоднимись в офис.",
                     "Take the stairs by the entrance\nback up to the office.", "回到入口旁的楼梯。\n上楼回到办公室。");
-            if (player && Step(game) == Leg.Sheet && player.transform.position.z > -4.98f && player.transform.position.x < -9.75f)
-                return T("Обойди шкаф 17 со стороны столов.\nНа дверце записка и клавиши [E].",
-                    "Go around locker 17 past the desks.\nRead the note on its front [E].",
-                    "从工位一侧绕到 17 号柜正面。\n阅读柜门上的便条 [E]。");
-            return Goal(Step(game), player && player.transform.position.x > -9.75f);
+            if (player && step is Leg.Sheet or Leg.Unlocked && player.transform.position.z > -4.98f && player.transform.position.x < -9.75f)
+                return step == Leg.Unlocked
+                    ? T("Обойди шкаф 17 со стороны столов.\nЗабери ключ из открытого ящика [E].",
+                        "Go around locker 17 past the desks.\nTake the key from the open drawer [E].",
+                        "从工位一侧绕到 17 号柜正面。\n从打开的抽屉取出钥匙 [E]。")
+                    : T("Обойди шкаф 17 со стороны столов.\nНа дверце записка и клавиши [E].",
+                        "Go around locker 17 past the desks.\nRead the note on its front [E].",
+                        "从工位一侧绕到 17 号柜正面。\n阅读柜门上的便条 [E]。");
+            return Goal(step, player && player.transform.position.x > -9.75f);
         }
 
         internal static string Goal(Leg step, bool gate = false) => (step, gate) switch
@@ -173,8 +190,8 @@ namespace HowToVibeCoder.Narrative
                 "Locker 17 is open.\nTake the stamp key from the drawer [E].", "17 号柜已打开。\n从抽屉里取出印章钥匙 [E]。"),
             (Leg.CarryBoth, _) => T("Вернись к западному ксероксу 17.\nВставь ключ-печать в гнездо [E].",
                 "Return to west copier 17.\nInsert the stamp key in its slot [E].", "返回西翼 17 号复印机。\n将印章钥匙插入凹槽 [E]。"),
-            (Leg.Docked, _) => T("Ключ встал. Здесь же, на ксероксе,\nвложи бланк в лоток [E].",
-                "Key fitted. At the same copier,\nfeed the form into the tray [E].", "已插入钥匙。在这台复印机上\n将表格放入纸盘 [E]。"),
+            (Leg.Docked, _) => T("Ключ в гнезде ксерокса 17.\nВложи бланк в его лоток [E].",
+                "Key fitted in copier 17.\nFeed the form into its tray [E].", "钥匙已插入 17 号复印机。\n将表格放入纸盘 [E]。"),
             (Leg.Printed, _) => T("Забери акт с ксерокса 17 [E].\nЗа сверку заплатят $250.",
                 "Collect the report at copier 17 [E].\nThe audit pays $250.", "在 17 号复印机取走核对单 [E]。\n核对报酬为 $250。"),
             _ => T("Акт принят. В работе одна заявка.\nЛифт всё ещё ждёт ремонта.",
