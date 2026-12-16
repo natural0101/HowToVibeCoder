@@ -548,7 +548,7 @@ namespace HowToVibeCoder.Floor2
 
         // The floor has one record per role. One side of an older save may
         // remember the signature even if the other lost its actor or check mark.
-        private bool OnFile(Floor2EmployeeRole role) => role switch
+        internal bool OnFile(Floor2EmployeeRole role) => role switch
         {
             Floor2EmployeeRole.OfficeManager or Floor2EmployeeRole.FoosballChampion or Floor2EmployeeRole.PajamaSenior =>
                 (EmployeeRecords & (1 << (int)role)) != 0,
@@ -673,6 +673,11 @@ namespace HowToVibeCoder.Floor2
         {
             var audio = StudioAudioSystem.Instance;
             if (audio) audio.PlayMusic(MusicTrack.Office90s);
+            if (GameSaveSystem.HostOwnsCheckpoint)
+            {
+                GameStateManager.Instance?.RequestBanner(MeetingMinutes.HostHint, 4.5f);
+                return;
+            }
             Banner("Созвон окончен. Подпиши акт у северного лифта.", "Meeting ended. Sign the report by the north lift.", "会议结束。请在北侧电梯旁签署报告。");
         }
         // A wallet received on THIS floor cannot tell us whether Max already

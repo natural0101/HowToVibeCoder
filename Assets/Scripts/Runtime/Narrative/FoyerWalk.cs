@@ -25,7 +25,8 @@ namespace HowToVibeCoder.Narrative
                 GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive) return false;
 
             var feet = player.transform.position;
-            bool call = game.ArrivalStage == GameStateManager.Arrival.Lobby;
+            // The hire takes priority in ResolveObjective even before the first lift call.
+            bool call = !game.CarriedCoder && game.ArrivalStage == GameStateManager.Arrival.Lobby;
             if (call && (game.TriedLobbyLift || player.CurrentInteractable is LobbyLiftCall)) return false;
             (point, label) = Next(feet, call);
             if (call && !moved)
