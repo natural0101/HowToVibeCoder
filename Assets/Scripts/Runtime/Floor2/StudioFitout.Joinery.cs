@@ -11,7 +11,7 @@ namespace HowToVibeCoder.Floor2
         // Only edit a per-instance copy. Retain the UVs, hard edges and
         // collider, including any sibling proxy bound by the scene installer.
         private void Refit(Transform item, System.Func<Vector3, Vector3> form, bool turn = false,
-            System.Func<Vector3, Vector3> fringe = null)
+            System.Func<Vector3, Vector3> fringe = null, System.Action<Mesh, Vector3[]> beforeMount = null)
         {
             if (!item || !item.TryGetComponent<MeshFilter>(out var filter) ||
                 !filter.sharedMesh || !filter.sharedMesh.isReadable ||
@@ -19,6 +19,7 @@ namespace HowToVibeCoder.Floor2
             var mesh = keep.Own(Object.Instantiate(filter.sharedMesh));
             mesh.name = item.name + " mounted";
             var points = mesh.vertices;
+            beforeMount?.Invoke(mesh, points);
             for (int i = 0; i < points.Length; ++i) points[i] = form(points[i]);
             if (fringe != null)
             {
@@ -101,11 +102,11 @@ namespace HowToVibeCoder.Floor2
             });
         }
 
-        private void ReverseFace(Transform item)
+        private void ReverseFace(Transform item, System.Action<Mesh, Vector3[]> beforeMount = null)
         {
             if (!item || !item.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh) return;
             var twice = filter.sharedMesh.bounds.center * 2;
-            Refit(item, v => new Vector3(twice.x - v.x, v.y, twice.z - v.z), true);
+            Refit(item, v => new Vector3(twice.x - v.x, v.y, twice.z - v.z), true, beforeMount: beforeMount);
         }
     }
 }

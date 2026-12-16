@@ -5,11 +5,28 @@ namespace HowToVibeCoder.Floor2
 {
     internal sealed partial class StudioFitout
     {
+        private static void SeatOutputLiner(Mesh mesh, Vector3[] points)
+        {
+            // The dark liner and the light shell have coincident faces at
+            // z=.020 behind the frog. Move the entire insert, not the roller,
+            // on the instance copy, before the cabinet is turned to the aisle.
+            if (mesh.subMeshCount < 2) return;
+            var moved = new bool[points.Length];
+            foreach (int i in mesh.GetTriangles(1))
+            {
+                if (moved[i]) continue;
+                var p = points[i];
+                if (p.x is < -.271f or > .591f || p.y is < .749f or > .931f || p.z is < .019f or > .061f) continue;
+                moved[i] = true;
+                points[i].z -= .002f;
+            }
+        }
+
         private void Records()
         {
             var archive = Room("Zone_06_ArchivePrintServer");
             if (!archive) return;
-            ReverseFace(archive.Find("Archive_MFD"));
+            ReverseFace(archive.Find("Archive_MFD"), SeatOutputLiner);
             var p = new ArchitecturalProfiles();
             // The rear feet overhang the old sill once the controls face
             // the aisle. Join a projecting steel edge with a matte insert.
