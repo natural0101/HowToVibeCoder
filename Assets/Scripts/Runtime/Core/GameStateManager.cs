@@ -1309,11 +1309,14 @@ namespace HowToVibeCoder.Core
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 1);
         }
 
-        public string ContractProgress(bool compact = false)
+        public string ContractProgress(bool compact = false, bool seatsInObjective = false)
         {
             if (ActiveContractIndex < 0) return "";
             string progress = ActiveContractIndex switch
             {
+                0 when compact && seatsInObjective => TotalEarned >= 450
+                    ? LocalizationDB.T("План по доходу выполнен", "Earnings target met", "已达到收入目标")
+                    : string.Format(LocalizationDB.T("Осталось заработать ${0}", "Earn ${0} more", "还需赚取 ${0}"), 450 - TotalEarned),
                 0 => LocalizationDB.FormatT("За столами {0}/2   За смену ${1}/450", "Seated {0}/2   Shift earnings ${1}/450", SeatedCodersCount, TotalEarned),
                 1 when !WestUnlocked || !InteractableStation.HasVacantDesk =>
                     string.Format(LocalizationDB.T("Rare+ к Веронике   СБ {0:0} (нужно <45)",

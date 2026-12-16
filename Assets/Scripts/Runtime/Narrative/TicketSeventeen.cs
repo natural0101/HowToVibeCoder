@@ -118,6 +118,9 @@ namespace HowToVibeCoder.Narrative
         }
 
         internal static string Title => T("ЗАЯВКА 17", "TICKET 17", "工单 17");
+        internal static string CopierReply => T("Ксерокс: Сделать ещё пять копий?\nПетрович: Сначала скажи, за них тоже платят?",
+            "Copier: Five more copies?\nPetrovich: Do I get paid for those too?",
+            "复印机：再印五份？\n彼得罗维奇：先说好，这五份也给钱吗？");
         internal static string Heading => T("ЗАЯВКА 17     [N] ЗАПИСКИ", "TICKET 17     [N] NOTES", "工单 17     [N] 便条");
         internal static string PowerHeading => T("ЗАЯВКА 17     АВАРИЯ P1", "TICKET 17     P1 OUTAGE", "工单 17     P1 故障");
         internal static string ShelvedHeading => T("НА ВТОРОЙ ЭТАЖ     [N] ЗАЯВКА 17", "REACH FLOOR 2     [N] TICKET 17", "前往二楼     [N] 工单 17");
@@ -247,9 +250,7 @@ namespace HowToVibeCoder.Narrative
                     // Commit before any accounting observer (including nested contract payouts).
                     Set(game, Leg.Paid);
                     game.PayReport(Fee, T("Сверка дубликатов", "Duplicate check", "核对重复工单"));
-                    game.QueueBanner(T("Ксерокс: Сделать ещё пять копий?\nПетрович: Я тебя сейчас в окно вынесу.",
-                        "Copier: Five more copies?\nPetrovich: You’re going out the window.",
-                        "复印机：再印五份？\n彼得罗维奇：信不信我把你扔出窗外？"), 4.2f);
+                    game.QueueBanner(CopierReply, 4.2f);
                     break;
                 default:
                     Diary(game);

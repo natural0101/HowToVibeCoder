@@ -199,12 +199,14 @@ namespace HowToVibeCoder.Entities
                     return;
                 }
                 Guru = Spawn("Гуру Табсора", 11, position, true, false);
-                state.RequestBanner(state.HasElevatorKeycard
+                string notice = state.HasElevatorKeycard
                     ? LocalizationDB.T("В западное крыло пришёл Гуру Табсора.",
                         "The Tabsor Guru just entered the west wing.", "Tabsor 大师刚进入西翼。")
                     : LocalizationDB.T("Вероника: В западном крыле Гуру. С его чипом пропуск обойдётся вдвое дешевле.",
                         "Veronika: The Guru just arrived in the west wing. His chip halves the pass price.",
-                        "维罗妮卡：大师刚到西翼。拿到他的芯片，通行证就能打五折。"), 5f);
+                        "维罗妮卡：大师刚到西翼。拿到他的芯片，通行证就能打五折。");
+                var ui = UI.GameUIManager.Instance;
+                if (!ui || !ui.WarnAtCopier(state, notice)) state.RequestBanner(notice, 5f);
             }
         }
 

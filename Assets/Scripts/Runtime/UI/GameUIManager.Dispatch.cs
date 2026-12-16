@@ -491,6 +491,27 @@ namespace HowToVibeCoder.UI
             _jobArrow.SetActive(false);
         }
 
+        // The report itself can bring the Guru over the income threshold.
+        // The alert must be immediate, but mustn't cancel the copier exchange.
+        internal bool WarnAtCopier(GameStateManager game, string notice)
+        {
+            if (!Job.Enabled || Job.Step(game) != Leg.Paid) return false;
+            string current = VisibleBanner;
+            if (string.IsNullOrEmpty(current)) return false;
+            string reply = Job.CopierReply;
+            if (current == reply)
+            {
+                // A failed first spawn may retry after the receipt expired.
+                DisplayBannerImmediate(reply + "\n" + notice, 5.8f);
+                return true;
+            }
+            if (_bannerQueue.Count == 0 || _bannerQueue.Peek().text != reply) return false;
+            bool onCard = _receiptTime > 0f && _receiptGainStamp == game.LastCashGainTime &&
+                _receiptTotal > _receiptBonus && game.Cash < int.MaxValue;
+            DisplayBannerImmediate(onCard ? notice : current + "\n" + notice, 5f);
+            return true;
+        }
+
         // Ground-space bends, not a ray to the item through the back of a rack.
         // The printer faces +Z; locker 17 opens on the opposite side (-Z).
         internal static (Vector3 point, string label) DispatchTarget(Vector3 here, bool filing)

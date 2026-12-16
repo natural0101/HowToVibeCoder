@@ -2097,7 +2097,8 @@ namespace HowToVibeCoder.UI
                     {
                         _contractClock.rectTransform.anchoredPosition = new Vector2(18f, 5f - height);
                         _contractClock.color = showReceipt ? IndieEmerald : IndieAmber;
-                        _contractClock.text = showReceipt ? ReceiptText() : gsm.ContractProgress(compact: true);
+                        _contractClock.text = showReceipt ? ReceiptText() : gsm.ContractProgress(compact: true,
+                            seatsInObjective: !compactJob && _officeStop == GameStateManager.ObjectiveStop.Seat);
                         height += 26f;
                     }
                     ((RectTransform)_objectiveCard.transform).sizeDelta = new Vector2(436f, height);
