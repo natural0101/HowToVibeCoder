@@ -119,7 +119,6 @@ namespace HowToVibeCoder.Floor3
             : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostSettlementHint
             : Boss && Boss.Defeated ? (Verdict == 0 ? SettlementObjective : LocalizationDB.T("Акт подписан. Вызови лифт [E].", "Report signed. Call the lift [E].", "已签署结算单。呼叫电梯 [E]。"))
             : BossActive ? BossHint
-            : !Briefed && FuseMask == 0 && !PowerOnline ? LocalizationDB.T("От лифта направо по золотой линии. Поговори с Кристиной.", "Follow the gold line right from the lift. Talk to Kristina.", "出电梯沿金线右转，与克里斯蒂娜交谈。")
             : ReadyForBoss ? LocalizationDB.T("Войди в стеклянный зал «Ферма». Запусти ферму на центральном пульте.", "Enter the glass hall marked FARM. Start the farm at the central console.", "进入标有“矿场”的玻璃大厅，在中央控制台启动矿场。")
             : !PlantOnline ? ProgressObjective()
             : LocalizationDB.T("Иди по золотой линии к пульту «Котировки» и подтверди курс [E].", "Follow the gold line to the QUOTES desk. Confirm the feed [E].", "沿金线前往行情终端，确认行情 [E]。");
@@ -148,6 +147,11 @@ namespace HowToVibeCoder.Floor3
 
         private string ProgressObjective()
         {
+            // The panel, quote terminal and unpowered valves can all be
+            // reached before the exchange. Inspecting one is not a briefing.
+            if (!Briefed && FuseMask == 0 && !PowerOnline)
+                return LocalizationDB.T("По золотой линии на биржу.\nПоговори с Кристиной [E].",
+                    "Gold line to the exchange.\nTalk to Kristina [E].", "沿金线前往交易区。\n与克里斯蒂娜交谈 [E]。");
             if (!PowerOnline && FuseMask == 7 && BatchNotes.Local(this))
             {
                 if (_panelObjective.language != LocalizationDB.CurrentLanguage || _panelObjective.seated != Batch.Seated)
@@ -568,7 +572,7 @@ namespace HowToVibeCoder.Floor3
         private void RestoreCircuit()
         {
             if (PowerOnline) return;
-            if ((FuseMask & 7) != 7) { GameStateManager.Instance?.RequestBanner(Floor3Wayfinding.FuseObjective(FuseMask, Count(FuseMask)), 4f); return; }
+            if ((FuseMask & 7) != 7) { GameStateManager.Instance?.RequestBanner(ProgressObjective(), 4f); return; }
             if (GameStateManager.Instance == null || !GameStateManager.Instance.HasSolderingIron) { Banner("Паяльник лежит у сервисной стойки.", "A soldering iron is available at the service counter."); return; }
             PowerOnline = true;
             Batch = NightBatch.Restore(Batch.SaveCode, 7, true);
@@ -602,7 +606,7 @@ namespace HowToVibeCoder.Floor3
         public bool RegisterCooling(int index)
         {
             if (index < 0 || index > 2 || GameSaveSystem.DetachedGuest) return false;
-            if (!PowerOnline) { Banner("Сначала восстанови питание сервисной панели.", "Restore power at the service panel first.", "先在检修面板接通电源。"); return false; }
+            if (!PowerOnline) { GameStateManager.Instance?.RequestBanner(ProgressObjective(), 4f); return false; }
             if (CoolingMask == 7) return true;
             if (CoolingLatched(index)) { CoolingInstructions(); return false; }
             CircuitRevision++;

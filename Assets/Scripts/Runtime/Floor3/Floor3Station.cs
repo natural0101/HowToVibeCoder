@@ -93,7 +93,7 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket or Floor3StationKind.Exit
                 when GameSaveSystem.HostOwnsCheckpoint => Floor3Director.Instance.HostSettlementHint,
             Floor3StationKind.UpgradeTerminal => GameStateManager.Instance.GetArsenalPrompt(Floor3Director.Instance.BossActive),
-            Floor3StationKind.Briefing => LocalizationDB.T("[E] Кристина: состояние GPU-фермы", "[E] Kristina: GPU farm status"),
+            Floor3StationKind.Briefing => LocalizationDB.T("[E] Кристина: состояние GPU-фермы", "[E] Kristina: GPU farm status", "[E] 克里斯蒂娜：GPU 矿场状态"),
             Floor3StationKind.ExchangeFeed when Floor3Director.Instance.FeedOnline =>
                 Floor3Director.Instance.FeedPrompt(),
             Floor3StationKind.ExchangeFeed when !Floor3Director.Instance.PlantOnline =>
@@ -111,6 +111,8 @@ namespace HowToVibeCoder.Floor3
                 LocalizationDB.T("[E] Проверить щит. Чеки [N]", "[E] Check panel. Slips [N]", "[E] 查看配电箱。小票 [N]"),
             Floor3StationKind.PowerPanel => LocalizationDB.T("[E] Восстановить питание фермы", "[E] Restore farm power", "[E] 恢复矿场供电"),
             Floor3StationKind.CryoValve when Floor3Director.Instance.BossActive => string.Format(LocalizationDB.T("[E] Стравить тепло через клапан {0}", "[E] Vent heat through valve {0}", "[E] 通过阀门 {0} 散热"), Floor3Director.ValveMark(Index)),
+            Floor3StationKind.CryoValve when !Floor3Director.Instance.PowerOnline =>
+                LocalizationDB.T("[E] Клапан без питания. Что делать?", "[E] Valve has no power. What next?", "[E] 阀门没电。下一步怎么办？"),
             Floor3StationKind.CryoValve when Floor3Director.Instance.CoolingLatched(Index) =>
                 string.Format(LocalizationDB.T("[E] Клапан {0} открыт. Где следующий?", "[E] Valve {0} is open. Where’s the next one?", "[E] 阀门 {0} 已开启。下一个在哪？"), Floor3Director.ValveMark(Index)),
             Floor3StationKind.CryoValve when Floor3Director.Instance.CoolingMask == 7 =>
