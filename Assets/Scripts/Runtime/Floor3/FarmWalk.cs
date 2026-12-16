@@ -12,7 +12,7 @@ namespace HowToVibeCoder.Floor3
         private readonly PlayerFPSController _player;
         private readonly DeskWalk _route;
         private readonly Floor3Station[] _stations;
-        private readonly BatchControl[] _columns = new BatchControl[3];
+        private readonly BatchControl[] _controls = new BatchControl[4];
         private Floor3Station _station;
         private Stop _stop;
 
@@ -21,8 +21,8 @@ namespace HowToVibeCoder.Floor3
             _player = player;
             _stations = Object.FindObjectsByType<Floor3Station>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var key in Object.FindObjectsByType<BatchControl>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (key && key.gameObject.scene == player.gameObject.scene && (uint)key.Index < 3)
-                    _columns[key.Index] = key;
+                if (key && key.gameObject.scene == player.gameObject.scene && (uint)key.Index < _controls.Length)
+                    _controls[key.Index] = key;
             _route = new DeskWalk(player, Mobile);
             // Don't lead a player through live wires or have them open a
             // valve while standing on its own exhaust, even before the puff.
@@ -57,15 +57,16 @@ namespace HowToVibeCoder.Floor3
         {
             point = default;
             label = "";
-            int socket = batch.Ready ? 1 : batch.Seated;
-            // E can already reach the correct socket before our short final
-            // approach. Once fitted, all three dials and CHECK are valid.
+            // After the third fuse, point a returning player at CHECK (3),
+            // never a dial. E must not change the PIN they just entered.
+            // Same target for every guess: no hint about whether it is right.
+            int socket = batch.Seated;
             if (_player.CurrentInteractable is BatchControl focused && focused && focused.CanInteract() &&
                 (batch.Ready || focused.Index == socket)) return false;
-            var key = _columns[socket];
+            var key = _controls[socket];
             if (!key || !key.CanInteract()) return false;
             var aim = key.transform.position;
-            aim.y = batch.Ready ? 1.218f : .905f;
+            if (!batch.Ready) aim.y = .905f;
             aim.z = 7.49f;
             label = batch.Ready ? T("ПИН", "PIN", "密码") : socket switch
             {
