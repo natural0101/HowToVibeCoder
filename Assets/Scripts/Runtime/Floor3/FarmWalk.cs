@@ -88,7 +88,7 @@ namespace HowToVibeCoder.Floor3
             label = "";
             var stop = Floor3Wayfinding.NextStop(floor);
             if (stop == Stop.None) return false;
-            if (stop == Stop.Power) return Panel(floor.Batch, out point, out label);
+            if (stop == Stop.Power && !floor.LegacyPanel) return Panel(floor.Batch, out point, out label);
             var target = Destination(stop);
             if (stop != _stop)
             {
@@ -103,6 +103,9 @@ namespace HowToVibeCoder.Floor3
                 }
             }
             if (!_station || !_station.CanInteract()) return false;
+            if (stop == Stop.Power)
+                return _route.Sight(_station, target.aim, target.foot, target.label, out point, out label, out _,
+                    2.23f, .79f);
             // Keep the entire player inside the room before the gate closes.
             return _route.Sight(_station, target.aim, target.foot, target.label, out point, out label, out _,
                 stop == Stop.Start ? 1.62f : 3.14f,

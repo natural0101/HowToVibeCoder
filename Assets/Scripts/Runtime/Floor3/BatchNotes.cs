@@ -11,9 +11,13 @@ namespace HowToVibeCoder.Floor3
         internal static readonly bool Enabled = !System.Array.Exists(System.Environment.GetCommandLineArgs(),
             value => string.Equals(value, "-storyClassicPower", System.StringComparison.OrdinalIgnoreCase));
 
-        internal static bool Local(Floor3Director d) =>
-            Enabled && d && d.HasMeter && !d.LegacyPanel && !d.HasTeamTasks &&
+        // Old solo saves keep a one-press panel. They still need a guide
+        // to that panel, then to cooling, the exchange and the start desk.
+        internal static bool Guided(Floor3Director d) =>
+            Enabled && d && d.HasMeter && !d.HasTeamTasks &&
             !GameSaveSystem.PersonalSlotProtected && (!LanCoopSession.Instance || !LanCoopSession.Instance.IsCoopActive);
+
+        internal static bool Local(Floor3Director d) => Guided(d) && !d.LegacyPanel;
 
         internal static bool Available(Floor3Director d) =>
             Local(d) && !d.Finished && !d.BossActive && !(d.Boss && d.Boss.Defeated) && d.Verdict == 0 &&

@@ -35,7 +35,17 @@ namespace HowToVibeCoder.Floor2
         internal int SignatureSeconds => ReadyForDirector ? 0 : PendingContact().seconds;
         internal bool NeedsAgenda => ReadyForDirector && RetroNotes.Local(this) && !Agenda.Filed;
         private float _magnetReady;
+        private string _magnetConflict;
         internal bool BoardSettled => Time.time >= _magnetReady;
+
+        private void ClearMagnetConflict()
+        {
+            if (string.IsNullOrEmpty(_magnetConflict)) return;
+            // The language can change between placement and removal. Only
+            // dismiss the actual line we issued, never the next speaker.
+            UI.GameUIManager.Instance?.DismissBannerIfCurrent(_magnetConflict);
+            _magnetConflict = null;
+        }
 
         internal bool MoveMagnet(int topic)
         {
@@ -49,6 +59,7 @@ namespace HowToVibeCoder.Floor2
             _magnetReady = Time.time + .25f;
             // Publish the final arrangement before any cash/notification callbacks.
             Agenda = next;
+            ClearMagnetConflict();
             if (AudioListener.volume > 0f)
                 StudioAudioSystem.Instance?.PlaySfx("ui_click", .75f, next.Slot(topic) < 0 ? .8f : 1f + .11f * next.Count);
             if (next.Filed)
@@ -57,7 +68,10 @@ namespace HowToVibeCoder.Floor2
                 game.QueueBanner(RetroNotes.Signed, 4.5f);
             }
             else if (next.Count == 3)
-                game.RequestBanner(RetroNotes.Diagnosis(next), 3f);
+            {
+                _magnetConflict = RetroNotes.Diagnosis(next);
+                game.RequestBanner(_magnetConflict, 3f);
+            }
             return true;
         }
 
@@ -714,6 +728,7 @@ namespace HowToVibeCoder.Floor2
                 (saved.AgendaCode == 0 && ReadyForDirector);
             Agenda = RetroPlan.Restore(saved.AgendaCode, pastDesk, CompletedNodes);
             _magnetReady = 0f;
+            ClearMagnetConflict();
             MeetingMinutes.Remember(GameStateManager.Instance, Verdict);
             Floor2PlungerPickup.RestoreSavedState(saved.HasPlunger);
             Floor2ClaudeCrabToilet.RestoreStalls(saved);

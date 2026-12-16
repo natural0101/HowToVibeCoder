@@ -67,7 +67,7 @@ namespace HowToVibeCoder.UI
         {
             var d = Floor3Director.Instance;
             var p = Player.PlayerFPSController.Instance;
-            if (WalkEnabled && BatchNotes.Local(d) && !d.Finished && !d.BossActive &&
+            if (WalkEnabled && BatchNotes.Guided(d) && !d.Finished && !d.BossActive &&
                 !(d.Arena && d.Arena.IsClosing) && !GameSaveSystem.IsLoadPending && !CampaignLiftTransition.IsActive &&
                 game.CurrentFloor == 3 && p && p.PlayerCamera && !p.IsDowned && !p.CarriedPartner &&
                 _objectiveTitleText && _objectiveTitleText.gameObject.activeInHierarchy)
