@@ -303,7 +303,10 @@ namespace HowToVibeCoder.Core
             owner.Track(asset);
         }
 
-        public static void FixWindingAndMaterials(GameObject root, string label = null)
+        public static void FixWindingAndMaterials(GameObject root, string label = null) =>
+            CalibrateModel(root, label, immutableRig: false);
+
+        internal static void CalibrateModel(GameObject root, string label, bool immutableRig)
         {
             if (!root) return;
             if (!TryPrepareModel(root))
@@ -323,7 +326,7 @@ namespace HowToVibeCoder.Core
             {
                 if (mf.sharedMesh == null) continue;
                 totalMeshes++;
-                if (EnsureOutwardWinding(mf.sharedMesh, out Mesh fixedMesh))
+                if (EnsureOutwardWinding(mf.sharedMesh, out Mesh fixedMesh, immutableRig))
                 {
                     mf.sharedMesh = fixedMesh;
                     TrackInstanceAsset(root, fixedMesh);
@@ -336,7 +339,7 @@ namespace HowToVibeCoder.Core
                 // Preserve the imported offscreen setting; bounds are checked by ModelReviewImportSettings.
                 if (smr.sharedMesh == null) continue;
                 totalMeshes++;
-                if (EnsureOutwardWinding(smr.sharedMesh, out Mesh fixedMesh))
+                if (EnsureOutwardWinding(smr.sharedMesh, out Mesh fixedMesh, immutableRig))
                 {
                     smr.sharedMesh = fixedMesh;
                     TrackInstanceAsset(root, fixedMesh);
@@ -811,10 +814,16 @@ namespace HowToVibeCoder.Core
             return null;
         }
 
-        private static bool EnsureOutwardWinding(Mesh src, out Mesh outMesh)
+        // Only a previously verified, unmodified hire prefab can reuse this
+        // result. Corrected meshes and materials still belong to each instance.
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Mesh, object>
+            CleanWinding = new System.Runtime.CompilerServices.ConditionalWeakTable<Mesh, object>();
+
+        private static bool EnsureOutwardWinding(Mesh src, out Mesh outMesh, bool immutableRig)
         {
             outMesh = null;
             if (src == null || !src.isReadable) return false;
+            if (immutableRig && CleanWinding.TryGetValue(src, out _)) return false;
             var verts = src.vertices;
             if (verts == null || verts.Length < 3) return false;
 
@@ -853,7 +862,11 @@ namespace HowToVibeCoder.Core
             Vector3 size = src.bounds.size;
             bool flip = signedVol < -1e-6 * size.x * size.y * size.z && IsSingleClosedShell(src, verts);
             bool invertNormals = !missingNormals && (flip ? agreement > 0.5 * surfaceArea : agreement < -0.5 * surfaceArea);
-            if (!flip && !missingNormals && !invertNormals) return false;
+            if (!flip && !missingNormals && !invertNormals)
+            {
+                if (immutableRig) CleanWinding.Add(src, new object());
+                return false;
+            }
             // Never replace a morph target's normal basis independently of its authored deltas.
             if ((missingNormals || invertNormals) && src.blendShapeCount != 0) return false;
 

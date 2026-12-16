@@ -6,10 +6,10 @@ namespace HowToVibeCoder.Entities
     internal static class DeskReach
     {
         public static void Place(Transform hand, Transform fingertip, Vector3 key, Vector3 forward,
-            Vector3 right, float side, float weight, float slope = 1f, Transform pinky = null)
+            Vector3 right, float side, float weight, float slope = 1f, Transform pinky = null, float flare = .32f)
         {
             Vector3 wrist = key - (forward - Vector3.up * slope).normalized * Vector3.Distance(hand.position, fingertip.position);
-            if (!PlaceWrist(hand, wrist, right, side, weight)) return;
+            if (!PlaceWrist(hand, wrist, right, side, weight, flare)) return;
             Quaternion handTurn = Quaternion.FromToRotation(fingertip.position - hand.position, key - hand.position);
             hand.rotation = Quaternion.Slerp(Quaternion.identity, handTurn, weight) * hand.rotation;
             if (pinky)
@@ -22,7 +22,7 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        internal static bool PlaceWrist(Transform hand, Vector3 wrist, Vector3 right, float side, float weight)
+        internal static bool PlaceWrist(Transform hand, Vector3 wrist, Vector3 right, float side, float weight, float flare = .32f)
         {
             Transform elbow = hand.parent;
             Transform shoulder = elbow.parent;
@@ -35,7 +35,7 @@ namespace HowToVibeCoder.Entities
             float length = Mathf.Clamp(reach.magnitude, Mathf.Abs(upper - lower) + 0.001f, upper + lower - 0.008f);
             Vector3 axis = reach.normalized;
             float along = (upper * upper - lower * lower + length * length) / (2f * length);
-            Vector3 bend = Vector3.ProjectOnPlane(-Vector3.up + right * (side * 0.32f), axis).normalized;
+            Vector3 bend = Vector3.ProjectOnPlane(-Vector3.up + right * (side * flare), axis).normalized;
             Vector3 toElbow = axis * along + bend * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
             Quaternion shoulderTurn = Quaternion.FromToRotation(elbow.position - shoulder.position, toElbow);
             shoulder.rotation = Quaternion.Slerp(Quaternion.identity, shoulderTurn, weight) * shoulder.rotation;

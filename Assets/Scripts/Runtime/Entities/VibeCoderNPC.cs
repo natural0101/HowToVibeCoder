@@ -328,11 +328,13 @@ namespace HowToVibeCoder.Entities
 
         private void OnEnable()
         {
+            WatchPoseClock();
             LocalizationDB.OnLanguageChanged += HandleLanguageChanged;
         }
 
         private void OnDisable()
         {
+            UnwatchPoseClock();
             HideThrowCue();
             ClearDeskReflection();
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
@@ -764,6 +766,11 @@ namespace HowToVibeCoder.Entities
 
         private void LateUpdate()
         {
+            if (_frozen)
+            {
+                HoldOfficeRig();
+                return;
+            }
             var gsm = GameStateManager.Instance;
             if (IsShiny && LocalHirePose)
             {
@@ -791,11 +798,17 @@ namespace HowToVibeCoder.Entities
                 ApplyDistractionGaze(gsm);
             if (gsm && gsm.CurrentScreen == GameScreen.Playing && LocalHirePose)
             {
+                if (IsThrown || seated || State == CoderAIState.Carried) _feet?.Release();
                 if (IsThrown && _shoulderFlight) PoseShoulderFlight();
                 else if (State == CoderAIState.Subdued && !IsThrown) LowerIntoCrouch();
-                else if (!IsThrown && !seated && State != CoderAIState.Carried) GroundJog();
+                else if (!IsThrown && !seated && State != CoderAIState.Carried && _feet == null) GroundJog();
                 if (seated) BlendHandoff(.09f);
-                else if (!IsThrown && State != CoderAIState.Carried) UpdateSoles();
+                else if (!IsThrown && State != CoderAIState.Carried)
+                {
+                    _feet?.Step(this, State == CoderAIState.Subdued);
+                    if (_feet != null) FreeSleeves();
+                    UpdateSoles();
+                }
             }
             if (_isWindingUpThrow && State == CoderAIState.Combat &&
                 (IsEnforcer || IsGuru || Species.Rarity == VibeCoderRarity.Elite))
@@ -862,6 +875,7 @@ namespace HowToVibeCoder.Entities
                 Vector3 expectedSeat = station.SeatPosition;
                 if ((seat - expectedSeat).sqrMagnitude > .45f * .45f) continue;
 
+                FindChair(desk);
                 _keyboard = desk.Find("f1_keyboard_75");
                 _mouse = desk.Find("f1_mouse");
                 _wideReflection = DeskScreenReflection.Attach(desk.Find("f1_monitor_38"), false);
@@ -877,6 +891,7 @@ namespace HowToVibeCoder.Entities
             if (_portraitReflection) _portraitReflection.Remove();
             _wideReflection = _portraitReflection = null;
             _keyboard = _mouse = null;
+            ParkChair();
         }
 
         private void ApplyDeskPose()
@@ -902,6 +917,11 @@ namespace HowToVibeCoder.Entities
                 _leftPinky = FindPart(_deskLeftHand, "pinky_01_l");
                 _rightPinky = FindPart(_deskRightHand, "pinky_01_r");
                 _deskBonesCached = true;
+            }
+            if (LocalHirePose && _feet != null && _deskLeftTip && _deskRightTip)
+            {
+                SettleAtDesk(breath);
+                return;
             }
             Vector3 forward = transform.forward;
             Vector3 down = Vector3.down;
@@ -990,7 +1010,7 @@ namespace HowToVibeCoder.Entities
                     {
                         NormalizeAaaRuntimeModel(aaaCoder, 1.78f);
                     }
-                    AaaGlbMeshFixer.FixWindingAndMaterials(aaaCoder, aaaName);
+                    AaaGlbMeshFixer.CalibrateModel(aaaCoder, aaaName, immutableRig: LocalHirePose && Application.isPlaying);
                     if (LocalHirePose && Application.isPlaying) OfficeCoat.Fit(aaaCoder, OfficeRig);
                     if (Application.isPlaying)
                     {
@@ -1322,7 +1342,14 @@ namespace HowToVibeCoder.Entities
                 {
                     _lastAaaClipKeyword = desiredKeyword;
                     if (!LocalHirePose || !BlendOfficeStride(desiredKeyword))
+                    {
                         AaaGlbMeshFixer.EnsureAnimationPlaying(_aaaAnimation.gameObject, desiredKeyword, -1f);
+                        if (_feet != null && LocalHirePose)
+                        {
+                            if (desiredKeyword == "walk|jog" && _officeWalk != null) _officeWalk.normalizedTime = .14f;
+                            if (desiredKeyword == "jog|run|walk" && _officeJog != null) _officeJog.normalizedTime = .01f;
+                        }
+                    }
                 }
             }
 
@@ -1515,13 +1542,13 @@ namespace HowToVibeCoder.Entities
                 if (_isMovingThisFrame && _currentMoveSpeed > 2.1f)
                 {
                     if (_officeJog != null)
-                        _officeJog.speed = Mathf.Clamp(_currentMoveSpeed * _officeJog.length / 1.94f, 1.15f, 1.68f);
+                        _officeJog.speed = Mathf.Clamp(_currentMoveSpeed * _officeJog.length / 1.68f, 1.22f, 1.98f);
                     return "jog|run|walk";
                 }
                 if (_isMovingThisFrame && _currentMoveSpeed > .38f)
                 {
                     // Both rigs cover roughly 1.3 m in their 1.33 s walking cycle.
-                    if (_officeWalk != null) _officeWalk.speed = Mathf.Clamp(_currentMoveSpeed, .68f, 1.62f);
+                    if (_officeWalk != null) _officeWalk.speed = Mathf.Clamp(.85f + _currentMoveSpeed * .59f, .99f, 2.06f);
                     return "walk|jog";
                 }
                 if (State == CoderAIState.LuredAtBait || State == CoderAIState.Fleeing) return rest;
@@ -2156,6 +2183,9 @@ namespace HowToVibeCoder.Entities
                     }
                 }
             }
+
+            _feet?.Plan(!faceOverride.HasValue && Vector3.Dot(movedDir, _smoothedMoveDir) > .98f
+                ? steerDir.normalized * speed : Vector3.zero);
 
             // 3. Smooth rotation toward actual movement (or faceOverride when backpedaling in Combat)
             Vector3 faceDir = faceOverride.HasValue && faceOverride.Value.sqrMagnitude > 0.01f ? faceOverride.Value.normalized : movedDir;

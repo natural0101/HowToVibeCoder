@@ -207,6 +207,8 @@ namespace HowToVibeCoder.Entities
         private bool _onShoulder;
         private Transform[] _handoffJoints;
         private Quaternion[] _handoffFrom;
+        private Vector3 _pelvisFrom;
+        private float _startGather;
         private Vector3 _handoffSide;
         private Vector3 _pickupOffset;
         private Quaternion _pickupLean;
@@ -222,15 +224,19 @@ namespace HowToVibeCoder.Entities
                 _deskRightFoot = FindPart(VisualRoot, "foot_r");
                 _deskLeftHand = FindPart(VisualRoot, "hand_l");
                 _deskRightHand = FindPart(VisualRoot, "hand_r");
-                _handoffJoints = new Transform[8];
-                _handoffFrom = new Quaternion[_handoffJoints.Length];
-                int index = 0;
-                foreach (var end in new[] { _deskLeftFoot, _deskRightFoot, _deskLeftHand, _deskRightHand })
+                static Transform Parent(Transform bone) => bone ? bone.parent : null;
+                _handoffJoints = new[]
                 {
-                    _handoffJoints[index++] = end ? end.parent : null;
-                    _handoffJoints[index++] = end && end.parent ? end.parent.parent : null;
-                }
+                    Parent(_deskLeftFoot), Parent(Parent(_deskLeftFoot)),
+                    Parent(_deskRightFoot), Parent(Parent(_deskRightFoot)),
+                    _deskLeftFoot, _deskRightFoot, Parent(_leftToe), Parent(_rightToe), _jogPelvis,
+                    Parent(_deskLeftHand), Parent(Parent(_deskLeftHand)),
+                    Parent(_deskRightHand), Parent(Parent(_deskRightHand)),
+                    _deskLeftHand, _deskRightHand
+                };
+                _handoffFrom = new Quaternion[_handoffJoints.Length];
             }
+            if (_jogPelvis) _pelvisFrom = _jogPelvis.localPosition;
             for (int i = 0; i < _handoffJoints.Length; i++)
                 if (_handoffJoints[i]) _handoffFrom[i] = _handoffJoints[i].localRotation;
         }
@@ -247,6 +253,7 @@ namespace HowToVibeCoder.Entities
                 // Capture before the player can turn. Keep the world pose above for
                 // a release in this very frame, before the first shoulder update.
                 var inverseYaw = Quaternion.AngleAxis(-player.CurrentYaw, Vector3.up);
+                _startGather = Mathf.SmoothStep(0f,1f,_crouchAge/.18f);
                 _pickupOffset = inverseYaw * (_handoffCentre - player.transform.position);
                 var facing = inverseYaw * _handoffRotation;
                 var forward = facing * Vector3.forward;
@@ -292,6 +299,8 @@ namespace HowToVibeCoder.Entities
                 rotation = Quaternion.Slerp(_handoffRotation, VisualRoot.rotation, t);
             }
             BlendHandoffJoints(t, 0, _onShoulder ? FirstArmJoint : _handoffJoints.Length);
+            if (!_onShoulder && _feet != null && _rollingSeat)
+                EaseIntoSeat(ref center,ref rotation,_handoffAge / _handoffDuration);
             VisualRoot.SetPositionAndRotation(center - rotation * Vector3.up * BodyCentre, rotation);
             return t;
         }
@@ -310,10 +319,14 @@ namespace HowToVibeCoder.Entities
             return tilt * pivot * lean * Quaternion.AngleAxis((roll - 5f) * t, Vector3.forward);
         }
 
-        private const int FirstArmJoint = 4;
+        // Calves, thighs, shoes, toes and pelvis must all start at the actual
+        // crouch pose, not at the unmodified first frame of the idle take.
+        private const int FirstArmJoint = 9;
 
         private void BlendHandoffJoints(float t, int start, int end)
         {
+            if (start == 0 && _jogPelvis)
+                _jogPelvis.localPosition = Vector3.Lerp(_pelvisFrom,_jogPelvis.localPosition,t);
             for (int i = start; i < end; i++)
             {
                 var joint = _handoffJoints[i];
@@ -356,7 +369,13 @@ namespace HowToVibeCoder.Entities
             AimDeskLimb(_deskRightHand, down - forward * (.61f - sway) + right * .15f,
                 down + forward * (.46f + sway + 1.62f * fold) + right * .07f);
             if (t < 1f)
+            {
                 BlendHandoffJoints(Mathf.SmoothStep(0f, 1f, t * 1.6f), FirstArmJoint, _handoffJoints.Length);
+                float age = _handoffAge / _handoffDuration;
+                float close = Mathf.Lerp(_startGather,1f,Mathf.SmoothStep(0f,1f,age/.28f));
+                GatherArms(close * (1f - Mathf.SmoothStep(0f,1f,(age-.47f)/.39f)),
+                    close * (1f - Mathf.SmoothStep(0f,1f,(age-.34f)/.47f)));
+            }
         }
 
         private bool _shoulderFlight;
@@ -504,8 +523,63 @@ namespace HowToVibeCoder.Entities
         private Transform _jogPelvis;
         private Quaternion _leftSole, _rightSole;
 
+        // Legacy Animation writes the source clip even at zero delta time.
+        // Capture at the pause event, before Unity can wipe the last IK pass.
+        // Do not write to the actor, its seat, or gameplay physics.
+        private GameStateManager _poseClock;
+        private Transform[] _holdBones;
+        private UnityEngine.Pose[] _holdPose;
+        private bool _frozen;
+
+        private void WatchPoseClock()
+        {
+            var clock = GameStateManager.Instance;
+            if (!_aaaAnimation || !clock || _poseClock == clock || !LocalHirePose) return;
+            UnwatchPoseClock();
+            _poseClock = clock;
+            _poseClock.OnScreenChanged += FreezeOfficeRig;
+        }
+
+        private void UnwatchPoseClock()
+        {
+            if (_poseClock) _poseClock.OnScreenChanged -= FreezeOfficeRig;
+            _poseClock = null;
+            _frozen = false;
+        }
+
+        private void FreezeOfficeRig(GameScreen screen)
+        {
+            if (Time.timeScale > 0f || screen == GameScreen.Playing || !LocalHirePose)
+            {
+                _frozen = false;
+                return;
+            }
+            if (_frozen) return;
+            if (_holdBones == null || !_holdBones[0] || _holdBones[0] != VisualRoot)
+            {
+                _holdBones = VisualRoot.GetComponentsInChildren<Transform>(true);
+                _holdPose = new UnityEngine.Pose[_holdBones.Length];
+            }
+            for (int i = 0; i < _holdBones.Length; ++i)
+            {
+                var joint = _holdBones[i];
+                if (joint) _holdPose[i] = new UnityEngine.Pose(joint.localPosition,joint.localRotation);
+            }
+            _frozen = true;
+        }
+
+        private void HoldOfficeRig()
+        {
+            for (int i = 0; i < _holdBones.Length; ++i)
+            {
+                var joint = _holdBones[i];
+                if (joint) joint.SetLocalPositionAndRotation(_holdPose[i].position,_holdPose[i].rotation);
+            }
+        }
+
         private void BindOfficeJog()
         {
+            WatchPoseClock();
             _officeJog = _aaaAnimation["jog_fwd_loop_fit"];
             _jogPelvis = FindPart(VisualRoot, "pelvis");
             _deskLeftFoot = FindPart(VisualRoot, "foot_l");
@@ -520,6 +594,9 @@ namespace HowToVibeCoder.Entities
                 _contactQuad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
                 _contactTint ??= new MaterialPropertyBlock();
             }
+            _deskLeftHand = FindPart(VisualRoot, "hand_l");
+            _deskRightHand = FindPart(VisualRoot, "hand_r");
+            BindFootwork();
             _leftSole = Quaternion.Inverse(transform.rotation) * _deskLeftFoot.rotation;
             _rightSole = Quaternion.Inverse(transform.rotation) * _deskRightFoot.rotation;
         }
@@ -545,8 +622,9 @@ namespace HowToVibeCoder.Entities
             {
                 // Cross-fading two planted poses can arc the toes below the
                 // floor even when the incoming and outgoing clips both fit.
-                float clearance = Mathf.Min(ankle.position.y - .135f, toe.position.y - .031f);
-                if (blending && clearance < 0f && State != CoderAIState.Subdued)
+                float clearance = _feet != null && _feet.Valid ? _feet.Clearance(ankle == _deskLeftFoot) :
+                    Mathf.Min(ankle.position.y - .135f, toe.position.y - .031f);
+                if (_feet == null && blending && clearance < 0f && State != CoderAIState.Subdued)
                     SolveLeg(ankle, ankle.position - Vector3.up * clearance, ankle.rotation);
                 if (!visible || clearance > .22f) return;
                 Vector3 centre = Vector3.Lerp(ankle.position, toe.position, .34f);
@@ -556,7 +634,9 @@ namespace HowToVibeCoder.Entities
                 float alpha = Mathf.SmoothStep(.95f, 0f, clearance / .22f);
                 _contactTint.SetColor(ContactColor, new Color(1f, 1f, 1f, alpha));
                 var draw = new RenderParams(_floorContact) { matProps = _contactTint };
-                var pose = Matrix4x4.TRS(hit.point + Vector3.up * .008f,
+                var point = hit.point;
+                point.y = Mathf.Max(point.y, FinishAt(point.x,point.z));
+                var pose = Matrix4x4.TRS(point + Vector3.up * .002f,
                     transform.rotation * Quaternion.Euler(90f, 0f, 0f), new Vector3(.52f, .84f, 1f));
                 Graphics.RenderMesh(draw, _contactQuad, 0, pose);
             }
@@ -611,6 +691,52 @@ namespace HowToVibeCoder.Entities
             }
         }
 
+        // Keep the forearms outside the rib cage while the upper body
+        // changes its frame of reference from world up to the carrier.
+        private void GatherArms(float left, float right)
+        {
+            if (!_deskLeftHand || !_deskRightHand || !_jogPelvis) return;
+            Vector3 l = _deskLeftHand.parent.parent.position;
+            Vector3 r = _deskRightHand.parent.parent.position;
+            Vector3 across = (r - l).normalized;
+            Vector3 forward = Vector3.Cross(across, (l + r) * .5f - _jogPelvis.position).normalized;
+            Vector3 up = Vector3.Cross(forward, across);
+            if (up.sqrMagnitude < .9f) return;
+            Gather(_deskLeftHand, -up - .59f*across + .20f*forward,
+                -up - .32f*across + 1.20f*forward, left);
+            Gather(_deskRightHand, -up + .54f*across + .12f*forward,
+                -up + .18f*across + .58f*forward, right);
+        }
+
+        private static void Gather(Transform hand, Vector3 upper, Vector3 lower, float amount)
+        {
+            if (amount <= 0f) return;
+            Transform elbow = hand.parent;
+            var arm = (elbow.position - elbow.parent.position).normalized;
+            var wrist = (hand.position - elbow.position).normalized;
+            AimDeskLimb(hand, Vector3.Lerp(arm, upper.normalized, amount),
+                Vector3.Lerp(wrist, lower.normalized, amount));
+        }
+
+        // Make room for the sleeves without damping the forward swing.
+        // The running clip already carries the elbows wide. On a stop,
+        // hand the correction over to the folding pose as the hips lower.
+        private void FreeSleeves()
+        {
+            if (!_deskLeftHand || !_deskRightHand || !_jogPelvis) return;
+            float jog = _officeJog != null && _officeJog.enabled ? _officeJog.weight : 0f;
+            float weight = 1f - Mathf.SmoothStep(0f,1f,jog);
+            if (State == CoderAIState.Subdued)
+                weight *= 1f - Mathf.SmoothStep(0f,1f,_crouchAge/.18f);
+            if (weight <= .001f) return;
+            var left = _deskLeftHand.parent.parent;
+            var right = _deskRightHand.parent.parent;
+            Vector3 axis = Vector3.Cross(right.position-left.position,
+                .5f*(left.position+right.position) - _jogPelvis.position);
+            left.rotation = Quaternion.AngleAxis(-9.25f * weight,axis) * left.rotation;
+            right.rotation = Quaternion.AngleAxis(9.5f * weight,axis) * right.rotation;
+        }
+
         private void LowerIntoCrouch()
         {
             // Recover each authored ankle in standing space before lowering the hips.
@@ -624,8 +750,248 @@ namespace HowToVibeCoder.Entities
             VisualRoot.SetLocalPositionAndRotation(
                 new Vector3(0f, -.31f + sway * .009f, -.25f) * crouch,
                 Quaternion.Euler((10f + 1.2f * sway) * crouch, 0f, 0f));
+            float catchUp = Mathf.SmoothStep(0f,1f,_crouchAge/.18f);
+            GatherArms(catchUp,catchUp);
+            if (_feet != null) return;
             PlantFoot(_deskLeftFoot);
             PlantFoot(_deskRightFoot);
+        }
+
+        // Keep the seat anchor and all physics bodies fixed. Only the wheeled
+        // chair's render child follows the weight coming off the carrier.
+        private Transform _rollingSeat, _lowerBack;
+        private Vector3 _parked;
+        private bool _restoredDesk;
+        private float _reachAge, _reachSpeed;
+        private KeyHand _typingLeft, _typingRight;
+
+        private void FindChair(Transform desk)
+        {
+            _restoredDesk = _handoffDuration <= 0f;
+            _reachAge = _reachSpeed = 0f;
+            if (!LocalHirePose) return;
+            var seat = desk.Find(InteractableStation.WorkSeat);
+            var mesh = seat ? seat.GetComponentInChildren<MeshFilter>(true) : null;
+            if (!mesh || mesh.transform == seat || mesh.GetComponentInChildren<Collider>(true)) return;
+            _rollingSeat = mesh.transform;
+            _parked = _rollingSeat.localPosition;
+        }
+
+        private void ParkChair()
+        {
+            if (_rollingSeat) _rollingSeat.localPosition = _parked;
+            _rollingSeat = null;
+        }
+
+        private void RollChair(float u)
+        {
+            if (!_rollingSeat || !_rollingSeat.parent) return;
+            float travel = .269f * Mathf.SmoothStep(0f,1f,u/.695f)
+                - .159f * Mathf.SmoothStep(0f,1f,(u-.747f)/.253f);
+            _rollingSeat.localPosition = _parked - _rollingSeat.parent.InverseTransformVector(transform.forward * travel);
+        }
+
+        private float ReachForMouse()
+        {
+            float phase = Mathf.Repeat(Time.time + NetId * 1.73f, 6.4f);
+            bool browsing = _handoffDuration <= 0f && (IsSlacking || phase >= 3.45f && phase < 5.63f);
+            float want = browsing ? 1f : 0f;
+            if (_restoredDesk)
+            {
+                _restoredDesk = false;
+                _reachAge = want;
+            }
+            // Keep the tangential velocity on reversals (a reminder can land
+            // while the hand is still moving). Don't start a second arc.
+            _reachSpeed = Mathf.MoveTowards(_reachSpeed, (browsing ? 2.2f : -2.2f), 24f * Time.deltaTime);
+            _reachAge = Mathf.Clamp01(_reachAge + _reachSpeed * Time.deltaTime);
+            if (_reachAge == 0f || _reachAge == 1f) _reachSpeed = 0f;
+            return _reachAge;
+        }
+
+        private void SettleAtDesk(float breath)
+        {
+            bool second = OfficeRig == 2;
+            if (_typingLeft == null)
+            {
+                _lowerBack = FindPart(VisualRoot, "spine_01");
+                _typingLeft = new KeyHand(_deskLeftHand,_deskLeftTip,_leftPinky,-1,second);
+                _typingRight = new KeyHand(_deskRightHand,_deskRightTip,_rightPinky,1,second);
+            }
+            float u = _handoffDuration > 0f ? Mathf.Clamp01((_handoffAge + Time.deltaTime) / _handoffDuration) : 1f;
+            RollChair(u);
+            float reach = ReachForMouse();
+            VisualRoot.localPosition = new Vector3(0f,second ? -.149f : -.156f,.101f);
+            VisualRoot.localRotation = Quaternion.Euler(9.5f,2f,0f);
+            var leftHip = _deskLeftFoot.parent.parent;
+            var rightHip = _deskRightFoot.parent.parent;
+            var centre = (leftHip.position + rightHip.position) * .5f;
+            Quaternion straighten = _lowerBack ? _lowerBack.rotation : Quaternion.identity;
+            // Tilt the pelvis about the two hip sockets, then remove the tilt
+            // from the lumbar spine. The two jackets do not have the same hem.
+            var lean = Quaternion.AngleAxis(second ? 5.5f : 8f, transform.forward);
+            var offset = _jogPelvis.position-centre;
+            centre.y = transform.position.y + (second ? .7153f : .7120f);
+            _jogPelvis.SetPositionAndRotation(centre + lean * offset,lean * _jogPelvis.rotation);
+            float read = Mathf.SmoothStep(0f,1f,reach);
+            float reachLean = Mathf.SmoothStep(0f,1f,reach / .84f);
+            if (_lowerBack)
+                _lowerBack.rotation = Quaternion.AngleAxis(2.4f * read,transform.up)
+                    * Quaternion.AngleAxis(.56f * breath + 12f * reachLean,transform.right) * straighten;
+            _feet.Sit(this,second);
+            if (!_keyboard || !_keyboard.parent || !_keyboard.gameObject.activeInHierarchy) return;
+            bool mouseReady = _mouse && _mouse.parent == _keyboard.parent && _mouse.gameObject.activeInHierarchy;
+            float keys = (1f - read) * Mathf.SmoothStep(0f,1f,(u-.92f)/.08f);
+            float t = Time.time + NetId * 1.73f;
+            float phrase = t * 13f + Mathf.Sin(t * 2.1f);
+            float silent = IsSlacking ? 0f : 1f - Mathf.SmoothStep(0f,1f,DeskReviewWeight() * 1.8f);
+            float leftTap = Pulse(phrase) * silent;
+            float rightTap = Pulse(phrase * 1.17f + 2.2f) * silent;
+            static float Pulse(float a)
+            {
+                float height = Mathf.SmoothStep(0f,1f,Mathf.Max(0f,Mathf.Sin(a)));
+                return Mathf.FloorToInt(a/(2f*Mathf.PI)) % 2 == 0 ? height : -height;
+            }
+            _typingLeft.Play(this,leftTap * keys,0f);
+            _typingRight.Play(this,rightTap * keys,mouseReady ? reach : 0f);
+        }
+
+        // Roll the palm about the index, rather than lowering the curled
+        // outer fingers through the keyboard. Calibration is to the dressed
+        // fingers, not the endpoints of the skeleton.
+        private sealed class KeyHand
+        {
+            private readonly Transform _hand, _index, _little, _thumb;
+            private readonly Quaternion _rest;
+            private readonly float _side;
+            private readonly bool _second;
+
+            public KeyHand(Transform hand, Transform index, Transform little, float side, bool second)
+            {
+                BindKeys(hand,side < 0f);
+                _hand = hand;
+                _index = index;
+                _little = little;
+                _side = side;
+                _second = second;
+                _thumb = FindPart(hand,side < 0f ? "thumb_01_l" : "thumb_01_r");
+                if (_thumb) _rest = _thumb.localRotation;
+            }
+
+            private readonly Transform[] _segments = new Transform[15];
+            private readonly Quaternion[] _resting = new Quaternion[15];
+
+            private void BindKeys(Transform hand, bool left)
+            {
+                string suffix = left ? "_l" : "_r";
+                string[] fingers = { "index", "middle", "ring", "pinky", "thumb" };
+                for (int d = 0; d < fingers.Length; d++)
+                    for (int knuckle = 0; knuckle < 3; knuckle++)
+                    {
+                        Transform bone = FindPart(hand,fingers[d] + "_0" + (knuckle+1) + suffix);
+                        int i = d*3+knuckle;
+                        _segments[i] = bone;
+                        if (bone) _resting[i] = bone.localRotation;
+                    }
+            }
+
+            // Keep the keyboard strokes distal. The index leads on the near
+            // keys, the next stroke rolls onto its neighbour. Thumb and pinky
+            // follow without driving the wrist through the desk.
+            private void Stroke(float tap)
+            {
+                bool left = _side < 0f;
+                bool first = tap > 0;
+                float force = Mathf.Abs(tap);
+                if (force < .001f) return;
+                Vector3 bends;
+                if (_second)
+                    bends = left
+                        ? (first ? new Vector3(1.5f,2.4f,1.1f) : new Vector3(.6f,.6f,3.55f))
+                        : (first ? new Vector3(5.4f,.8f,.4f) : new Vector3(1f,4.1f,.9f));
+                else
+                    bends = left
+                        ? (first ? new Vector3(4.7f,.95f,.25f) : new Vector3(.85f,5.3f,.55f))
+                        : (first ? new Vector3(5.4f,.9f,.3f) : new Vector3(1f,5.1f,.7f));
+                float pinky = left && _second ? (first ? 1.3f : 2f) : (first ? 1f : left ? 1.5f : 1f);
+                float thumb = first ? 1.45f : .9f;
+                for (int j = 0; j < _segments.Length; ++j)
+                {
+                    if (!_segments[j]) continue;
+                    int d = j / 3;
+                    float angle = d < 3 ? bends[d] : d == 3 ? pinky : thumb;
+                    float falloff = j%3 == 0 ? 1f : j%3 == 1 ? .25f : .12f;
+                    _segments[j].localRotation *= Quaternion.AngleAxis(angle*falloff*force,Vector3.right);
+                }
+            }
+
+            public void Play(VibeCoderNPC owner, float tap, float t)
+            {
+                for (int j = 0; j < _segments.Length; j++)
+                    if (_segments[j]) _segments[j].localRotation = _resting[j];
+                var place = owner.transform;
+                var forward = place.forward;
+                var right = place.right;
+                bool left = _side < 0f;
+                float keyDepth = left ? (_second ? .004f : 0f) : (_second ? -.020f : -.015f);
+                float above = _second ? (left ? .031f : .022f) : (left ? .0038f : .0035f);
+                // A short sweep along the key row.
+                float across = .069f * _side + .011f * Mathf.Sin(Time.time * 2.4f + owner.NetId);
+                var target = owner._keyboard.position + right * across + forward * keyDepth
+                    + Vector3.up * (.044f + above + (_second ? .002f : .004f));
+                float slide = Mathf.InverseLerp(.15f,.90f,t);
+                float w = slide * slide * slide * (10f + slide * (-15f + 6f * slide));
+                if (t > 0f)
+                {
+                    // The mesh sits on a 6.5 mm leather pad above its anchor.
+                    var grasp = owner._mouse.position + right * (_second ? -.023f : -.017f)
+                        + Vector3.up * (.0065f + (_second ? .0561f : .0307f)) + forward * (_second ? .036f : .025f);
+                    float arc = 4f * t * (1f - t);
+                    target = Vector3.Lerp(target,grasp,w) + Vector3.up * (.050f * arc * arc);
+                }
+
+                // The boxier jacket needs a wider elbow path, not a wider hand span.
+                DeskReach.Place(_hand,_index,target,forward,right,_side,1f,.35f,_little,_second ? .32f : left ? .65f : Mathf.Lerp(1.63f,.65f,w));
+                float roll = left ? (_second ? -21f : -16f) : Mathf.Lerp(19f,16f,w);
+                _hand.rotation = Quaternion.AngleAxis(roll, _index.position - _hand.position) * _hand.rotation;
+                if (_thumb)
+                {
+                    float lift = left ? (_second ? -6f : -29f) : Mathf.Lerp(_second ? -5f : -28f, _second ? -1f : -8f,w);
+                    _thumb.localRotation = _rest;
+                    _thumb.rotation = Quaternion.AngleAxis(lift, right) * _thumb.rotation;
+                }
+                Stroke(tap * (1f-w));
+            }
+        }
+
+        // Tuck the knees over the armrest, reach forward, then give back the
+        // last few centimetres as the chair rolls under the hire.
+        private void EaseIntoSeat(ref Vector3 centre, ref Quaternion rotation, float u)
+        {
+            Vector3 axis = transform.right;
+            float arrive = Mathf.SmoothStep(0f,1f,(u-.43f)/.279f);
+            float settle = Mathf.SmoothStep(0f,1f,(u-.746f)/.254f);
+            float tuck = arrive * (1f - settle);
+            float coast = Mathf.SmoothStep(0f,1f,(u-.735f)/.265f);
+            centre += Vector3.up * (.097f * tuck) + transform.forward * (.009f * tuck - .057f * coast * (1f - coast) * 4f);
+            float release = 2.8f * Mathf.SmoothStep(0f,1f,(u-.49f)/.26f)
+                * (1f - Mathf.SmoothStep(0f,1f,(u-.748f)/.115f));
+            float brace = 3.8f * tuck - release;
+            rotation = Quaternion.AngleAxis(brace,axis) * rotation;
+            float left = 22f * tuck;
+            float right = 16f * Mathf.SmoothStep(0f,1f,(u-.53f)/.235f)
+                * (1f - Mathf.SmoothStep(0f,1f,(u-.79f)/.197f));
+            var localAxis = VisualRoot.rotation * Quaternion.Inverse(rotation) * axis;
+            Fold(_deskLeftFoot, left + release, -12f * tuck + release);
+            Fold(_deskRightFoot, right + release, -18f * tuck + release);
+
+            void Fold(Transform foot, float hip, float shin)
+            {
+                Transform calf = foot.parent;
+                var lower = calf.rotation;
+                calf.parent.rotation = Quaternion.AngleAxis(hip,localAxis) * calf.parent.rotation;
+                calf.rotation = Quaternion.AngleAxis(shin,localAxis) * lower;
+            }
         }
 
         private void PlantFoot(Transform foot, float seatReach = 0f)
