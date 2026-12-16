@@ -499,6 +499,16 @@ namespace HowToVibeCoder.Floor3
         // E is edge-triggered. Deduplicate callbacks for the same frame, not
         // deliberate quick presses on the six-position dials.
         private int _pressFrame = -1;
+        private string _panelConflict;
+
+        private void ClearPanelConflict()
+        {
+            if (string.IsNullOrEmpty(_panelConflict)) return;
+            // The last CHECK quotes the old digits. A new turn invalidates
+            // that sum, not a later line of dialogue (or its queued reply).
+            UI.GameUIManager.Instance?.DismissBannerIfCurrent(_panelConflict);
+            _panelConflict = null;
+        }
 
         internal bool PressPanel(int control)
         {
@@ -516,7 +526,11 @@ namespace HowToVibeCoder.Floor3
                 game.RequestBanner(BatchNotes.Next(after), 3f);
                 if (before.Seated == after.Seated) return false;
             }
-            else if (control < 3) Batch = before.Turn(control);
+            else if (control < 3)
+            {
+                Batch = before.Turn(control);
+                ClearPanelConflict();
+            }
             else
             {
                 // Finish any visible stroke before publishing a result, even if
@@ -525,7 +539,8 @@ namespace HowToVibeCoder.Floor3
                 if (before.Mismatch >= 0)
                 {
                     Batch = before.Retry();
-                    game.RequestBanner(BatchNotes.Error(Batch), 4f);
+                    _panelConflict = BatchNotes.Error(Batch);
+                    game.RequestBanner(_panelConflict, 4f);
                     return false;
                 }
                 RestoreCircuit();
@@ -904,6 +919,7 @@ namespace HowToVibeCoder.Floor3
             LegacyPanel = data.BatchState == -1 || (data.BatchState == 0 && FuseMask == 7);
             Batch = NightBatch.Restore(data.BatchState, FuseMask, PowerOnline);
             _pressFrame = -1;
+            ClearPanelConflict();
             _receiptKind = ReceiptFits(data.ReceiptKind, Verdict) && data.Credited >= 0 ? data.ReceiptKind : 0;
             _credited = _receiptKind == 0 ? 0 : data.Credited;
             _recordedBasis = FeedOnline && PlantOnline && data.RecordedBasis > Par && data.RecordedBasis <= High
