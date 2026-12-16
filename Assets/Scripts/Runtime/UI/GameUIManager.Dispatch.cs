@@ -216,13 +216,29 @@ namespace HowToVibeCoder.UI
             _jobPad.SetActive(pad);
             _jobPocket.text = DispatchPocket(step);
             _jobLimit.gameObject.SetActive(step != Leg.Paid);
-            bool door = Job.SawLock(game) && !_jobFirstNote;
+            bool invite = _jobView == View.Invite;
+            bool canFlip = !invite && Job.SawLock(game);
+            bool door = canFlip && !_jobFirstNote;
             _jobBy.text = door ? T("НА ДВЕРЦЕ", "ON THE LOCKER", "柜门上的便条") :
                 T("ОТ ВЕРОНИКИ", "FROM VERONIKA", "维罗妮卡的留言");
-            _jobFlip.gameObject.SetActive(Job.SawLock(game));
+            _jobFlip.gameObject.SetActive(canFlip);
             _jobFlipLabel.text = door ? T("ПЕРВАЯ ЗАПИСКА [Q]", "FIRST NOTE [Q]", "第一张便条 [Q]") :
                 T("ЗАПИСКА С ПИНОМ [Q]", "PIN REMINDER [Q]", "密码提示 [Q]");
-            _jobRule.text = DispatchRule(game, door);
+            _jobRule.text = invite
+                ? T("Петрович, я пять раз написала боту, что лифт всё ещё стоит. Теперь у нас по документам шесть сломанных лифтов. Оставь мне один, ладно?",
+                    "Petrovich, I told the bot five times the lift was still out. On paper we now have six broken lifts. Can you get me back down to one?",
+                    "彼得罗维奇，我跟机器人说了五次，电梯还是坏的。现在账面上有六台坏电梯了。帮我把它们改回一台，好吗？")
+                : DispatchRule(game, door);
+            if (invite)
+            {
+                _jobWhere.text = T("Стрелка приведёт к ксероксу за бланком. Разгадай ПИН по двум запискам и достань ключ-печать.",
+                    "Follow the marker to the copier for a form. Use two notes to work out the PIN and get the stamp key.",
+                    "跟随标记去复印机取表格。根据两张便条推算密码，拿到印章钥匙。");
+                _jobReturn.text = T("[N] Вернуться в офис", "[N] Return to the office", "[N] 返回办公室");
+                _jobPrimary.gameObject.SetActive(true);
+                _jobAction.text = T("ПРИНЯТЬ ЗАЯВКУ   [E]", "ACCEPT TICKET   [E]", "接受工单   [E]");
+                return;
+            }
             if (pad) RefreshDispatchPin(game);
             else
             {
@@ -366,7 +382,7 @@ namespace HowToVibeCoder.UI
             {
                 RefreshDispatchArrow(game);
                 if (game.ScreenChangedFrame != Time.frameCount && !JobInputBlocked() &&
-                    GameInput.GetKeyDown(KeyCode.N)) Job.Diary(game);
+                    GameInput.GetKeyDown(KeyCode.N) && !GameInput.GetKeyDown(KeyCode.E)) Job.Diary(game);
                 return;
             }
             if (game.CurrentScreen != GameScreen.Dispatch) return;
@@ -401,7 +417,7 @@ namespace HowToVibeCoder.UI
             }
             if (command == Flip)
             {
-                if (Job.SawLock(game))
+                if (_jobView != View.Invite && Job.SawLock(game))
                 {
                     _jobFirstNote = !_jobFirstNote;
                     ShowDispatch(GameScreen.Dispatch);

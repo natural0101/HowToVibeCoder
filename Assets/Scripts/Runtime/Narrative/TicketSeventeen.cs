@@ -11,7 +11,7 @@ namespace HowToVibeCoder.Narrative
     internal static class TicketSeventeen
     {
         internal enum Leg { Idle, Sent, Sheet, Unlocked, CarryBoth, Docked, Printed, Paid }
-        internal enum View { Counter, Lock, Notes }
+        internal enum View { Counter, Lock, Notes, Invite }
         internal const int Fee = 250;
         const int State = 7 << 20;
         const int Series = 3 << 23;
@@ -35,6 +35,13 @@ namespace HowToVibeCoder.Narrative
 
         internal static bool Available(GameStateManager game) =>
             InOffice(game) && !game.InOutage && HandsFree(game);
+
+        // The shop can leave enough cash to bypass the corkboard altogether.
+        // Offer the letter without taking the lift marker or interrupting a timed job.
+        internal static bool CanInvite(GameStateManager game) =>
+            Available(game) && Step(game) == Leg.Idle && game.ActiveContractIndex < 0 &&
+            !game.TeachingFirstCatch && !game.NeedsTrackerVisit &&
+            !(Entities.VeronikaBoothController.Instance && Entities.VeronikaBoothController.Instance.ExplainingLift);
 
         internal static bool Pending(GameStateManager game) =>
             InOffice(game) && Step(game) is > Leg.Idle and < Leg.Paid;
@@ -79,8 +86,10 @@ namespace HowToVibeCoder.Narrative
 
         internal static bool Diary(GameStateManager game)
         {
-            if (!Available(game) || game.CurrentScreen != GameScreen.Playing || Step(game) == Leg.Idle) return false;
-            GameUIManager.Instance?.OpenDispatch(View.Notes);
+            if (!Available(game) || game.CurrentScreen != GameScreen.Playing) return false;
+            bool invite = Step(game) == Leg.Idle;
+            if (invite && !CanInvite(game)) return false;
+            GameUIManager.Instance?.OpenDispatch(invite ? View.Invite : View.Notes);
             return true;
         }
 
@@ -90,7 +99,9 @@ namespace HowToVibeCoder.Narrative
             {
                 View.Lock => Step(game) == Leg.Sheet && SawLock(game),
                 View.Counter => Step(game) <= Leg.Sent,
-                _ => Step(game) != Leg.Idle
+                View.Invite => CanInvite(game),
+                View.Notes => Step(game) != Leg.Idle,
+                _ => false
             });
 
         internal static bool Confirm(GameStateManager game, View view, string entered)
@@ -98,6 +109,9 @@ namespace HowToVibeCoder.Narrative
             if (!CanRead(game, view)) return false;
             switch (view)
             {
+                case View.Invite:
+                    Set(game, Leg.Sent); // Only the copier can issue the paper and select the PIN.
+                    break;
                 case View.Counter:
                     game.StoryBeatsMask = (game.StoryBeatsMask & ~(Series | ReadLock)) |
                         (((Time.frameCount & int.MaxValue) % 3) << 23);
@@ -122,6 +136,7 @@ namespace HowToVibeCoder.Narrative
             "Copier: Five more copies?\nPetrovich: Do I get paid for those too?",
             "复印机：再印五份？\n彼得罗维奇：先说好，这五份也给钱吗？");
         internal static string Heading => T("ЗАЯВКА 17     [N] ЗАПИСКИ", "TICKET 17     [N] NOTES", "工单 17     [N] 便条");
+        internal static string InviteHeading => T("НАВЕРХ     [N] ЗАЯВКА 17   +$250", "GO UP     [N] TICKET 17   +$250", "前往二楼     [N] 工单 17   +$250");
         internal static string PowerHeading => T("ЗАЯВКА 17     АВАРИЯ P1", "TICKET 17     P1 OUTAGE", "工单 17     P1 故障");
         internal static string ShelvedHeading => T("НА ВТОРОЙ ЭТАЖ     [N] ЗАЯВКА 17", "REACH FLOOR 2     [N] TICKET 17", "前往二楼     [N] 工单 17");
         internal static string Prompt(GameStateManager game, bool cabinet)

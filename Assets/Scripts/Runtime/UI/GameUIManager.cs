@@ -2082,6 +2082,7 @@ namespace HowToVibeCoder.UI
                     _ when TicketSeventeen.Interrupted(gsm) => TicketSeventeen.PowerHeading,
                     _ when TicketSeventeen.Paused(gsm) && TicketSeventeen.Pending(gsm) &&
                         TicketSeventeen.Available(gsm) => TicketSeventeen.ShelvedHeading,
+                    _ when TicketSeventeen.CanInvite(gsm) => TicketSeventeen.InviteHeading,
                     _ when !gsm.WestUnlocked && !checklist && !gsm.IsFloor2Unlocked => LocalizationDB.T("ПЕРВАЯ СМЕНА", "FIRST SHIFT", "首次值班"),
                     _ => LocalizationDB.T("НА ВТОРОЙ ЭТАЖ", "REACH FLOOR 2", "前往二楼")
                 };
