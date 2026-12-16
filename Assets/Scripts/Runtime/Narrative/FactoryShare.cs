@@ -65,6 +65,14 @@ namespace HowToVibeCoder.Narrative
             "Alice: All three confirmed your share. One signed twice and fell asleep on the deed. Archive printer, on the right.",
             "爱丽丝：三只都为您的股份作证了。有一只签了两次，在股权证明上睡着了。去档案室右手边的打印机找他。");
 
+        // This line waits behind the payout and the magnet. Tab may already
+        // mean "cancel" by the time it appears. Keep the toggle in the notebook.
+        internal static string WitnessReport(Floor2Director office) => office.DeedOffered
+            ? LocalizationDB.T("Алиса: Жабыч подписал выписку о доле и уснул на ней.\nПринтер в архиве. Маршрут в блокноте [N].",
+                "Alice: A frog signed your deed and fell asleep on it.\nArchive printer. Check your notes [N] for the route.",
+                "爱丽丝：一只蛙签完字，趴在您的股权证明上睡着了。\n就在档案室的打印机上。按 [N] 查看路线。")
+            : Witnesses;
+
         internal static string WitnessHint(Floor2Director office) => office.DeedOffered && !office.DeedRequested
             ? LocalizationDB.T("Алиса: Жабыч подписал выписку о доле и лёг на неё.\nЗажмите N и нажмите Tab. Покажу, где он спит.",
                 "Alice: One frog signed your deed and fell asleep on it.\nHold N and press Tab. I’ll show you where he’s napping.",

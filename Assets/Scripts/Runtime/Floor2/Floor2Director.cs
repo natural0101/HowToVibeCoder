@@ -223,24 +223,26 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
+        private static string ContactName(Floor2EmployeeRole role, int stop) => role switch
+        {
+            Floor2EmployeeRole.OfficeManager when stop == 1 => LocalizationDB.T(
+                "Коуч в зелёном у матча-бара", "Coach in green at the matcha bar", "抹茶吧旁穿绿衣的教练"),
+            Floor2EmployeeRole.OfficeManager when stop == 0 => LocalizationDB.T(
+                "Коуч в зелёном за стойкой Алисы", "Coach in green behind Alice’s desk", "爱丽丝柜台后穿绿衣的教练"),
+            Floor2EmployeeRole.OfficeManager => LocalizationDB.T(
+                "Коуч в зелёном", "Coach in green", "穿绿衣的教练"),
+            Floor2EmployeeRole.FoosballChampion when stop == 1 => LocalizationDB.T(
+                "Чемпион у стойки на кухне", "Champion by the kitchen counter", "厨房吧台旁的冠军"),
+            Floor2EmployeeRole.FoosballChampion => LocalizationDB.T(
+                "Чемпион питчей", "Pitch champion", "路演冠军"),
+            Floor2EmployeeRole.PajamaSenior => LocalizationDB.T(
+                "Лид дизайн-системы", "Design system lead", "设计系统主管"),
+            _ => LocalizationDB.T("Удалёнщик без камеры", "Camera-off remote worker", "没开摄像头的远程员工")
+        };
+
         private static string ContactObjective(Floor2EmployeeRole role, int seconds, int stop)
         {
-            string person = role switch
-            {
-                Floor2EmployeeRole.OfficeManager when stop == 1 => LocalizationDB.T(
-                    "Коуч в зелёном у матча-бара", "Coach in green at the matcha bar", "抹茶吧旁穿绿衣的教练"),
-                Floor2EmployeeRole.OfficeManager when stop == 0 => LocalizationDB.T(
-                    "Коуч в зелёном за стойкой Алисы", "Coach in green behind Alice’s desk", "爱丽丝柜台后穿绿衣的教练"),
-                Floor2EmployeeRole.OfficeManager => LocalizationDB.T(
-                    "Коуч в зелёном", "Coach in green", "穿绿衣的教练"),
-                Floor2EmployeeRole.FoosballChampion when stop == 1 => LocalizationDB.T(
-                    "Чемпион у стойки на кухне", "Champion by the kitchen counter", "厨房吧台旁的冠军"),
-                Floor2EmployeeRole.FoosballChampion => LocalizationDB.T(
-                    "Чемпион питчей", "Pitch champion", "路演冠军"),
-                Floor2EmployeeRole.PajamaSenior => LocalizationDB.T(
-                    "Лид дизайн-системы", "Design system lead", "设计系统主管"),
-                _ => LocalizationDB.T("Удалёнщик без камеры", "Camera-off remote worker", "没开摄像头的远程员工")
-            };
+            string person = ContactName(role, stop);
             return person + "\n" + (seconds > 0
                 ? string.Format(LocalizationDB.T("[E] Взять подпись за {0} с", "[E] Get signature within {0}s", "[E] 请对方签字，剩余 {0} 秒"), seconds)
                 : LocalizationDB.T("[E] Оформить сотрудника", "[E] Process employee", "[E] 办理手续"));
@@ -552,11 +554,29 @@ namespace HowToVibeCoder.Floor2
             return true;
         }
 
+        // A terminal can be used from the very spot where a signature is due.
+        // Match the live marker, including the shorter of two simultaneous windows.
+        // Only the HUD owns the countdown: never put a frozen number in a subtitle.
+        internal bool PointToSigner(bool atTerminal = false)
+        {
+            if (Wayfinding != IntakeDirectory.Stop.Sign || !CurrentContact) return false;
+            var (role, seconds, stop) = _objectiveKey.contact;
+            string line = atTerminal && seconds > 0 && role == Floor2EmployeeRole.CameraOffRemote
+                ? LocalizationDB.T("Удалёнщик: У терминала ручки нет. У меня есть.\nПодойди за подписью ко мне [E].",
+                    "Remote worker: The terminal has no pen. I do.\nCome to me for the signature [E].",
+                    "远程员工：终端没笔，我有。\n到我这儿来签字 [E]。")
+                : ContactName(role.Value, stop) + "\n" + (seconds > 0
+                    ? LocalizationDB.T("Подойди за подписью [E].", "Get close for a signature [E].", "上前请对方签字 [E]。")
+                    : LocalizationDB.T("Подойди к сотруднику [E].", "Go to the employee [E].", "走到员工身边 [E]。"));
+            GameStateManager.Instance?.RequestBanner(line, seconds > 0 ? Math.Min(3, seconds) : 3f);
+            return true;
+        }
+
         public bool SubmitArchive()
         {
             if (RecordCount < 3)
             {
-                GameStateManager.Instance?.RequestBanner(MissingRecordHint(), 5f);
+                if (!PointToSigner()) GameStateManager.Instance?.RequestBanner(MissingRecordHint(), 5f);
                 return false;
             }
             return CompleteNode(1);
@@ -577,7 +597,14 @@ namespace HowToVibeCoder.Floor2
         }
         public bool SubmitInterview()
         {
-            if (!InterviewVerified) { Banner("Включи кольцевую лампу, раскрой удалёнщика и заверши оформление.", "Use a ring light to reveal the remote worker, then process them.", "用环形灯照出远程员工，再办理手续。"); return false; }
+            if (!InterviewVerified)
+            {
+                if (!PointToSigner(atTerminal: true))
+                    Banner("Включи кольцевую лампу у стола. Подойди к удалёнщику за подписью [E].",
+                        "Switch on the ring light by the desk. Get a signature from the remote worker [E].",
+                        "打开桌旁的环形灯，再走到远程员工面前请他签字 [E]。");
+                return false;
+            }
             return CompleteNode(2);
         }
         public bool CompleteNode(int node) => CompleteNode(node, 0, null);
@@ -616,7 +643,7 @@ namespace HowToVibeCoder.Floor2
                 "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
                 "Pitch arena access granted. Max awaits the mandatory retrospective.", "路演区已开放。麦克斯在等你参加复盘会。"));
             if (node == 0 && FactoryShare.CanPrint(this, gsm))
-                gsm.QueueBanner(FactoryShare.WitnessHint(this), 5.6f);
+                gsm.QueueBanner(FactoryShare.WitnessReport(this), 5.6f);
         }
         public bool BeginBoss()
         {

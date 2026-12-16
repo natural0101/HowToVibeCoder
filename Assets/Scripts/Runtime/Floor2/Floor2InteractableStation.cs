@@ -362,8 +362,13 @@ namespace HowToVibeCoder.Floor2
                         : LocalizationDB.T("Готовы все три дела. Сдай их у архивных шкафов [E].",
                             "All three records are ready. File them at the cabinets [E].", "三份档案已齐。到档案柜前按 [E] 提交。");
                     if (FactoryShare.TryPrint(director, gsm))
-                        gsm.QueueBanner(register, 5f);
-                    else
+                    {
+                        // Do not queue instructions for a signature window that
+                        // can expire while the player reads the deed.
+                        if (director.Wayfinding != IntakeDirectory.Stop.Sign)
+                            gsm.QueueBanner(register, 5f);
+                    }
+                    else if ((director.CompletedNodes & 2) != 0 || director.RecordCount == 3 || !director.PointToSigner())
                         gsm.RequestBanner(register, 5f);
                     _cooldown = 1.8f;
                     break;
