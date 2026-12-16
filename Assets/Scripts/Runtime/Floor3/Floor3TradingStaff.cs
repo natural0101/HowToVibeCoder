@@ -10,8 +10,8 @@ namespace HowToVibeCoder.Floor3
         private Transform _spine, _neck;
         private Quaternion _spineRest, _neckRest;
         private Arm _left, _right;
-        private Vector3 _keys, _mouse;
-        private float _phase, _reachTrim;
+        private Vector3 _keys;
+        private float _phase;
         private bool _lead, _paired, _secondRig;
         private Floor3Director _floor;
 
@@ -111,20 +111,26 @@ namespace HowToVibeCoder.Floor3
                 body.center = new Vector3(0f, .875f, 0f);
                 if (_clerk) return PrepareSheet(Bone("Head"));
                 _keys = desk.TransformPoint(.88f, 1.23f, .09f);
+                _signal = new ConsoleHand(Bone, true, glasses);
             }
             else
             {
                 _secondRig = glasses;
-                _reachTrim = (height - (glasses ? 1.77f : 1.795f)) * (glasses ? .044f : .016f);
-                // Chair is scaled to .9; keep the local .525 m seat reference.
-                // Desk top .795 m, keycaps .831 m, mouse crown .844 m. Put the
-                // hip sockets just over the cushion; do not lower a standing root.
+                _height = height;
+                _screen = desk;
+                // The two cuts of the jacket have different hems. Position
+                // the hip sockets relative to the cushion, in world metres.
                 Vector3 hips = (lFoot.parent.parent.position + rFoot.parent.parent.position) * .5f;
-                rig.transform.position += chair.TransformPoint(0f, .525f, .105f) + Vector3.up * .101f - hips;
+                float tall = Mathf.InverseLerp(glasses ? 1.72f : 1.77f, glasses ? 1.79f : 1.82f, height);
+                float fore = glasses ? Mathf.Lerp(.137f, .126f, tall) : Mathf.Lerp(.139f, .149f, tall);
+                float rise = glasses ? Mathf.Lerp(.231f, .218f, tall) : Mathf.Lerp(.227f, .224f, tall);
+                rig.transform.position += chair.TransformPoint(0f, .525f, .105f) - hips
+                    + chair.right * (.019f + (glasses ? 0f : .004f * tall))
+                    + chair.forward * fore + Vector3.up * rise;
                 FoldLeg(lFoot, -1f, height);
                 FoldLeg(rFoot, 1f, height);
-                _keys = desk.TransformPoint(0, .839f, .267f);
-                _mouse = desk.TransformPoint(-.274f, glasses ? .8618f : .8466f, .25f);
+                _bid = new ConsoleHand(Bone, true, glasses);
+                _ask = new ConsoleHand(Bone, false, glasses);
             }
             Pose(_floor.Elapsed + _phase);
             return true;
@@ -140,11 +146,15 @@ namespace HowToVibeCoder.Floor3
             float sole = _secondRig ? .1186f + .078f * (height - 1.72f)
                 : .1214f + .083f * (height - 1.77f);
             if (side > 0) sole -= _secondRig ? .0012f : .0017f;
-            float drop = Mathf.Clamp(hip.position.y - transform.position.y - sole - calf * .98f, 0, thigh * .45f);
-            Vector3 direction = (transform.forward + transform.right * (.12f * side)).normalized;
+            // Set one shoe slightly ahead of the other, under the desk.
+            float reach = _secondRig ? 0f : Mathf.InverseLerp(1.77f, 1.82f, height);
+            float kick = side < 0f ? (_secondRig ? .40f : .43f + .09f * reach) : 0f;
+            sole += side < 0f ? -.00175f - .0006f * reach : .00165f;
+            float drop = Mathf.Clamp(hip.position.y - transform.position.y - sole - calf / Mathf.Sqrt(1f + kick*kick), 0, thigh * .60f);
+            Vector3 direction = (transform.forward + transform.right * ((.045f - .085f * reach) * side)).normalized;
             Vector3 thighAxis = direction * Mathf.Sqrt(thigh * thigh - drop * drop) - Vector3.up * drop;
             hip.rotation = Quaternion.FromToRotation(knee.position - hip.position, thighAxis) * hip.rotation;
-            knee.rotation = Quaternion.FromToRotation(ankle.position - knee.position, Vector3.down + direction * .20f) * knee.rotation;
+            knee.rotation = Quaternion.FromToRotation(ankle.position - knee.position, Vector3.down + direction * kick) * knee.rotation;
             ankle.rotation = footRotation;
         }
 
@@ -156,48 +166,36 @@ namespace HowToVibeCoder.Floor3
             else Pose(_floor.Elapsed + _phase);
         }
 
-        private void Pose(float t)
+        private void Pose(float time)
         {
-            float cycle = Mathf.Repeat(t, 11.6f);
-            float review = Mathf.SmoothStep(0f, 1f, (cycle - 2f) * 1.8f) *
-                           Mathf.SmoothStep(0f, 1f, (6.6f - cycle) * 1.8f);
-            float reply = Mathf.SmoothStep(0f, 1f, (cycle - 6.7f) * 2f) *
-                          Mathf.SmoothStep(0f, 1f, (9.1f - cycle) * 2f);
-            float breath = Mathf.Sin(2.07f * t);
-            float lean = (_lead ? 6f + 9f * review : 16f - 6f * review) + .75f * breath;
-            float turn = _lead ? 16f * reply - 9f * review : -9f * review;
-            _spine.rotation = Quaternion.AngleAxis(turn, Vector3.up) *
-                              Quaternion.AngleAxis(lean, transform.right) * _spineRest;
-            float glance = _lead ? 22f * reply : (_paired ? -34f : 20f) * reply - 20f * review;
-            float nod = reply * Mathf.Sin(7f * t) * 3f;
-            float pitch = (_lead ? 14f : -lean + 5f - (_paired ? 15f * reply : 0f)) + nod;
+            if (!_lead) { Quote(time); return; }
+            float t = Mathf.Repeat(time, 11.6f);
+            float focus = Window(t, 1.48f, 2.37f, 5.94f, 6.72f);
+            float point = Window(t, 1.87f, 2.58f, 5.46f, 6.32f);
+            float compare = Window(t, 3.14f, 3.88f, 4.65f, 5.26f);
+            float turn = Window(t, 6.03f, 6.74f, 8.29f, 9.02f);
+            float listen = Window(t, 6.31f, 6.99f, 8.56f, 9.36f);
+            float agree = Window(t, 7.92f, 8.13f, 8.21f, 8.55f);
+            float breath = Window(t, .12f, 1.28f, 1.5f, 3.32f)
+                + Window(t, 3.66f, 4.74f, 4.88f, 6.64f) + Window(t, 7.6f, 8.86f, 8.98f, 11.27f);
+            float lean = 6f + 10f * focus + 2f * listen - 1.12f * breath;
+            var chest = Quaternion.AngleAxis(12f * listen - 10f * focus, Vector3.up);
+            _spine.rotation = chest * Quaternion.AngleAxis(lean, transform.right) * _spineRest;
             _neck.localRotation = _neckRest;
-            _neck.rotation = Quaternion.AngleAxis(glance, Vector3.up) *
-                             Quaternion.AngleAxis(pitch, transform.right) * _neck.rotation;
+            _neck.rotation = Quaternion.AngleAxis(28f * turn - 11f * focus + 5.5f * compare, Vector3.up) *
+                Quaternion.AngleAxis(9f - 15f * focus + 3f * listen + 5f * agree, chest * transform.right) * _neck.rotation;
 
-            if (_lead)
-            {
-                Vector3 resting = transform.TransformPoint(-.27f, .89f, .15f);
-                _left.Reach(Vector3.Lerp(resting, _keys, review), transform, -1f, 2.6f - 2.4f * review);
-                return;
-            }
-            float typing = (1f - review) * (1f - reply);
-            Vector3 Key(float side)
-            {
-                // The end bone is inside the hand, not on the pad of the
-                // finger. Offsets include the clearance for each thumb.
-                float pad = _secondRig ? (side < 0f ? .032f + _reachTrim : .0205f)
-                    : (side < 0f ? .0097f : .0115f) + _reachTrim;
-                float stroke = Mathf.Sin(t * (side < 0f ? 19f : 23f)) * typing;
-                return _keys + transform.right * (.082f * side + .033f * Mathf.Sin(t * 3f) * typing)
-                    + transform.forward * (.022f * Mathf.Sin(t * 4f + side))
-                    + Vector3.up * (pad + .009f + .009f * stroke);
-            }
-            _left.Reach(Key(-1f), transform, -1f, .70f);
-            // Lift over the outside edge of the keyboard on both strokes.
-            var transfer = Vector3.Lerp(Key(1f), _mouse, review)
-                + Vector3.up * ((.096f + (_secondRig ? .10f * Mathf.Pow(review, 6f) : 0f)) * review * (1f - review));
-            _right.Reach(transfer, transform, 1f, .70f);
+            var resting = transform.TransformPoint(-.27f, .89f + .012f * breath, .15f);
+            float lift = Window(t, 1.77f, 2.13f, 2.23f, 2.61f) + Window(t, 5.51f, 5.93f, 6.03f, 6.44f);
+            Vector3 trace = _keys + new Vector3(.054f - .154f * compare, -.04f + .082f * compare, .046f);
+            // Pose the finger first: its length and line are inputs to the elbow solve.
+            float show = Window(t, 1.91f, 2.49f, 5.5f, 6.08f);
+            _signal.Indicate(show);
+            _left.Reach(Vector3.Lerp(resting, trace, point) + Vector3.up * (.024f * lift),
+                transform, -1f, Mathf.Lerp(2.6f, .035f, point * (2f - point)));
+            _signal.TurnToChart(show);
+            _right.Reach(transform.TransformPoint(.33f + .014f * focus, .894f + .016f * listen,
+                .16f + .062f * focus - .023f * turn), transform, 1f, 2.91f);
         }
 
         private readonly struct Arm
@@ -229,7 +227,7 @@ namespace HowToVibeCoder.Floor3
 
             // Target the underside with the palm, or a single row with the index.
             // The elbow pole follows the body, even as the hand turns palm-up.
-            public void Present(Vector3 target, Quaternion basis, Vector3 right, float side, bool support)
+            public void Present(Vector3 target, Quaternion basis, Vector3 right, float side, bool support, float show = 0f)
             {
                 Reset();
                 var axis = (_tip.position - _hand.position).normalized;
@@ -238,14 +236,20 @@ namespace HowToVibeCoder.Floor3
                 var contact = support ? Vector3.Lerp(_hand.position, (_tip.position + _pinky.position) * .5f, .8f) : _tip.position;
                 var wrist = target - turn * (contact - _hand.position);
                 var orientation = turn * _hand.rotation;
-                if (!DeskReach.PlaceWrist(_hand, wrist, right, side, 1f)) return;
+                if (!DeskReach.PlaceWrist(_hand, wrist, right, side, 1f, support ? .65f : 1.25f)) return;
                 var forearm = _hand.parent;
                 var axisOfRoll = _hand.position - forearm.position;
-                var span = _tip.position - _pinky.position;
-                var desired = orientation * _hand.InverseTransformDirection(span);
-                float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(span, axisOfRoll),
-                    Vector3.ProjectOnPlane(desired, axisOfRoll), axisOfRoll);
-                forearm.rotation = Quaternion.AngleAxis(roll * .75f, axisOfRoll) * forearm.rotation;
+                // The reading hand turns from palm-down to an open invitation.
+                // Keep one continuous arc through the signed-angle boundary.
+                float roll = Mathf.Lerp(120f, 42f, show);
+                if (support)
+                {
+                    var span = _tip.position - _pinky.position;
+                    var desired = orientation * _hand.InverseTransformDirection(span);
+                    roll = .75f * Vector3.SignedAngle(Vector3.ProjectOnPlane(span, axisOfRoll),
+                        Vector3.ProjectOnPlane(desired, axisOfRoll), axisOfRoll);
+                }
+                forearm.rotation = Quaternion.AngleAxis(roll, axisOfRoll) * forearm.rotation;
                 _hand.rotation = orientation;
             }
         }

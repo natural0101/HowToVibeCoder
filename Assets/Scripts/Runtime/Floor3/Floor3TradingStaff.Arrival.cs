@@ -126,9 +126,15 @@ namespace HowToVibeCoder.Floor3
             {
                 _seen = true;
                 var entry = player.transform.position - _floor.RespawnPosition;
-                if (!pending || entry.sqrMagnitude > 20f || _floor.Elapsed > 10f) _gesture = End;
+                if (!pending || entry.sqrMagnitude > 20f) _gesture = End;
             }
-            if (_seen) _gesture = Mathf.Min(End, _gesture + dt);
+            // The save may be applied after the first frame of the new scene.
+            // Catch up to an existing greeting, never restart an old one.
+            if (_seen && dt > 0f)
+            {
+                float now = _floor.Elapsed;
+                _gesture = now - _gesture > .25f ? Mathf.Min(End, now) : Mathf.Min(End, _gesture + dt);
+            }
             float Beat(float a, float b) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, _gesture));
             float greeting = Beat(.08f, .5f) * Beat(End, 2.85f);
             float show = Beat(LeadIn, 1.4f) * Beat(3.43f, 2.6f);
@@ -163,19 +169,27 @@ namespace HowToVibeCoder.Floor3
             var facing = chest * transform.rotation;
             Vector3 World(float x, float y, float z) => transform.position + facing * new Vector3(x, y, z);
             var tilt = facing * Quaternion.Euler(-26f + breath + _check * 10f, -8f, 0f);
-            _sheet.SetPositionAndRotation(World(.085f, 1.20f + breath * .006f - _check * .045f, .455f), tilt);
+            _sheet.SetPositionAndRotation(World(.085f, 1.20f + breath * .006f - _check * .045f, .537f), tilt);
             var right = facing * Vector3.right;
-            _right.Present(_sheet.TransformPoint(.062f, -.0085f, -.035f),
-                tilt * Quaternion.Euler(0, -30, 0), right, 1f, true);
+            _right.Present(_sheet.TransformPoint(.057f, -.019f, -.114f),
+                tilt * Quaternion.Euler(16f, -14f, -31f), right, 1f, true);
 
             float scan = Mathf.PingPong(read * (6f / 9.5f), 3f);
             scan = Mathf.Floor(scan) + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.72f, 1f, scan % 1f));
-            Vector3 row = _sheet.TransformPoint(-.046f, .055f, .057f - .023f * scan);
+            Vector3 row = _sheet.TransformPoint(-.084f, .0425f, .0545f - .023f * scan);
             var indicate = transform.position + Vector3.up * 1.315f + toward * .65f - transform.right * .10f;
             var open = Quaternion.LookRotation(toward, Vector3.up) * Quaternion.Euler(-9, 0, 136);
-            var finger = Quaternion.Slerp(facing * Quaternion.Euler(16, 40, -6), open, show);
+            var page = tilt * Quaternion.Euler(24, 62, 8);
+            var finger = Quaternion.Slerp(page, open, show);
+            // The short arc between the two palm frames would turn the hand
+            // against the sleeve. Unwind about the pointing axis, keeping the
+            // same path for the fingertip and the same two endpoint poses.
+            finger *= Quaternion.AngleAxis(-360f * show, Vector3.forward);
+            var line = Vector3.Lerp(page * Vector3.forward, open * Vector3.forward, show).normalized;
+            var straighten = Quaternion.FromToRotation(finger * Vector3.forward, line);
+            finger = Quaternion.Slerp(Quaternion.identity, straighten, .5f) * finger;
             _left.Present(Vector3.Lerp(row, indicate, show) + Vector3.up * (.115f * Mathf.Sin(Mathf.PI * show)),
-                finger, right, -1f, false);
+                finger, right, -1f, false, show);
         }
     }
 }
