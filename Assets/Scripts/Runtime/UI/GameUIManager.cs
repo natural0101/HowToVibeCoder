@@ -2633,9 +2633,12 @@ namespace HowToVibeCoder.UI
             var game = GameStateManager.Instance;
             if (!game) return;
             if (TicketSeventeen.Enabled) DispatchInput(game);
-            if (_evidenceDesk) ReadEvidence(game);
-            if (_agendaDesk) ReadAgenda(game);
-            if (_batchDesk) ReadBatch(game);
+            if (!PointToReports(game))
+            {
+                if (_evidenceDesk) ReadEvidence(game);
+                if (_agendaDesk) ReadAgenda(game);
+                if (_batchDesk) ReadBatch(game);
+            }
             if (game.CurrentScreen != GameScreen.Playing) return;
             UpdateBossBar();
             // Always sample department prices AFTER Player.Update has processed

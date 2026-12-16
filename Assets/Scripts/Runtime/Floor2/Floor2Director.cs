@@ -211,7 +211,7 @@ namespace HowToVibeCoder.Floor2
         {
             get
             {
-                if (BossActive) return IntakeDirectory.Stop.None;
+                if (BossActive || Finished || Boss && Boss.Defeated) return IntakeDirectory.Stop.None;
                 _ = Objective;
                 return _destination;
             }
@@ -628,6 +628,11 @@ namespace HowToVibeCoder.Floor2
         {
             // The host's lift boards guests via TryBegin, not a local signature.
             if (GameSaveSystem.HostOwnsCheckpoint) return false;
+            if (Verdict == 0 && Boss && Boss.Defeated)
+            {
+                GameStateManager.Instance?.RequestBanner(MeetingMinutes.Objective, 4f);
+                return false;
+            }
             if (Verdict == 0) { Banner("Для лифта нужен подписанный акт. Заверши бой и выбери решение у арены.", "The lift requires a signed report. Finish the fight and choose an arena verdict.", "签署报告才能使用电梯。战斗结束后，在场地旁作出选择。"); return false; }
             if (Finished) return false;
             Finished = true;

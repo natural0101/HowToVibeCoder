@@ -37,7 +37,7 @@ namespace HowToVibeCoder.Floor3
                 else
                 {
                     Row(0, .268f, 2.68f, .177f, "Рыночная выплата", "Market payout", "市价结算");
-                    Row(0, -.076f, 2.68f, .14f, "По курсу в момент подписи", "Rate at signing", "按签署时的汇率计算");
+                    Row(0, -.076f, 2.68f, .14f, "Сверь сумму до подписи", "Check the quote first", "签署前核对金额");
                 }
                 Row(-.937f, -.733f, .806f, .157f, "Подпись", "Signature", "签名");
                 Plate(page, new Vector3(.479f, -.846f, -.002f), 1.664f, .013f, .002f, _ink);

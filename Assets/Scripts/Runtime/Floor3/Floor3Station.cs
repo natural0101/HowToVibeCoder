@@ -125,7 +125,7 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.SettlementMarket => Floor3Director.Instance.SettlementPrompt(market: true),
             Floor3StationKind.Exit when Floor3Director.Instance.Verdict == 0 =>
                 LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
-            Floor3StationKind.Exit => LocalizationDB.T("[E] Лифт в отдел кибербезопасности", "[E] Lift to Cybersecurity"),
+            Floor3StationKind.Exit => LocalizationDB.T("[E] Лифт в отдел кибербезопасности", "[E] Lift to Cybersecurity", "[E] 乘电梯前往网络安全部"),
             _ => string.Empty
         };
         internal static bool IsTeamTask(Floor3StationKind kind) => kind is Floor3StationKind.Briefing

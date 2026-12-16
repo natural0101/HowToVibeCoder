@@ -97,6 +97,8 @@ namespace HowToVibeCoder.Narrative
             }
         }
 
+        internal bool InConversation => phase is Phase.Dialogue or Phase.Opening or Phase.Complete;
+
         void ShowSignal()
         {
             if (!isActiveAndEnabled) return;

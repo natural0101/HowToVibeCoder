@@ -115,9 +115,9 @@ namespace HowToVibeCoder.Floor3
         private static float MarketRateAt(float time) => 1f + Mathf.Sin(time * MarketSpeed) * .32f;
         private const float VentHeat = 75f;
         internal bool ThermalThrottle => BossActive && Boss.Heat >= VentHeat && !Boss.CoreExposed;
-        public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 3 закрыт. Лифт готов.", "Floor 3 cleared. Lift ready.")
+        public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 3 закрыт. Вызови лифт [E].", "Floor 3 cleared. Call the lift [E].", "第 3 层已完成。呼叫电梯 [E]。")
             : Boss && Boss.Defeated && GameSaveSystem.HostOwnsCheckpoint ? HostSettlementHint
-            : Boss && Boss.Defeated ? (Verdict == 0 ? SettlementObjective : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift."))
+            : Boss && Boss.Defeated ? (Verdict == 0 ? SettlementObjective : LocalizationDB.T("Акт подписан. Вызови лифт [E].", "Report signed. Call the lift [E].", "已签署结算单。呼叫电梯 [E]。"))
             : BossActive ? BossHint
             : !Briefed && FuseMask == 0 && !PowerOnline ? LocalizationDB.T("От лифта направо по золотой линии. Поговори с Кристиной.", "Follow the gold line right from the lift. Talk to Kristina.", "出电梯沿金线右转，与克里斯蒂娜交谈。")
             : ReadyForBoss ? LocalizationDB.T("Войди в стеклянный зал «Ферма». Запусти ферму на центральном пульте.", "Enter the glass hall marked FARM. Start the farm at the central console.", "进入标有“矿场”的玻璃大厅，在中央控制台启动矿场。")
@@ -824,7 +824,14 @@ namespace HowToVibeCoder.Floor3
         public void CompleteFloor()
         {
             if (WaitForHost()) return;
-            if (Verdict == 0) { Banner("Для лифта нужен подписанный расчёт. Победи Левиафана и вернись к расчётным стойкам.", "The lift requires a signed settlement. Defeat the Leviathan and return to the settlement desks."); return; }
+            if (Verdict == 0)
+            {
+                if (Boss && Boss.Defeated)
+                    GameStateManager.Instance?.RequestBanner(SettlementObjective, 4f);
+                else Banner("Победи Левиафана и подпиши акт у лифта.",
+                    "Defeat the Leviathan and sign a report by the lift.", "击败利维坦，在电梯旁签署结算单。");
+                return;
+            }
             if (Finished) return;
             Finished = true; OnCompleted?.Invoke();
         }

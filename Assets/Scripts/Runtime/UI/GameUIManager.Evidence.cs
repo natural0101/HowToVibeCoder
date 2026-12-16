@@ -70,10 +70,10 @@ namespace HowToVibeCoder.UI
             return true;
         }
 
-        private RectTransform OptionPin(string name, string title)
+        private RectTransform OptionPin(string name, string title, GameObject layer = null)
         {
             var mid = Vector2.one * .5f;
-            var tab = CreateBox(_choicePins.transform, name, Vector2.zero, new(153, 40), mid, mid, mid, IndieAmber);
+            var tab = CreateBox((layer ? layer : _choicePins).transform, name, Vector2.zero, new(153, 40), mid, mid, mid, IndieAmber);
             TicketEdge.Cut(tab, IndieInk, 12, 2);
             CreateIndieText(tab.transform, "Option", title, 18, IndieInk, Vector2.zero, new(142, 35),
                 TextAnchor.MiddleCenter, mid, mid);
