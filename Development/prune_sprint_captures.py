@@ -1,17 +1,46 @@
 #!/usr/bin/env python3
 """Prune redundant intermediate PNG/JPG captures after a sprint milestone.
 
-Keeps only the latest 1 file per canonical scene/shot stem (scene_menu, f1_spawn,
-scene_F1..F4, before_*, after_*, final_*) and removes older intermediate bursts
-so 12-24h autonomous runs never explode to 10+ GB / 40,000 images.
+Normalizes trailing numeric/timestamp/attempt suffixes (e.g. before_m1_01,
+before_m1_20261216_1744, scene_F3_v2 -> before_m1, scene_f3) so only the single
+newest image per logical shot is kept, plus at most 6 newest ad-hoc shots.
 """
 import argparse
 import os
-import sys
+import re
 from pathlib import Path
 
-KEEP_PREFIXES = ("scene_menu", "f1_spawn", "scene_f1", "scene_f2", "scene_f3", "scene_f4", "before_", "after_", "final_")
+CANONICAL_PREFIXES = (
+    "scene_menu",
+    "f1_spawn",
+    "scene_f1",
+    "scene_f2",
+    "scene_f3",
+    "scene_f4",
+    "before_",
+    "after_",
+    "final_",
+)
 IMG_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".tga"}
+
+# Strip trailing timestamps, attempt/frame numbers, resolution tags, or copy indices
+SUFFIX_RE = re.compile(
+    r"(?:[-_\s]+(?:\d{4,}|v?\d+|try\d+|pass\d+|iter\d+|shot\d+|frame\d+|1920x1080|1280x720|1080p|720p|\(\d+\)))+$",
+    re.IGNORECASE,
+)
+
+
+def canonical_key(stem: str) -> str | None:
+    low = stem.lower()
+    for pref in CANONICAL_PREFIXES:
+        if low.startswith(pref):
+            if pref.endswith("_"):
+                # e.g. before_m1_02 -> before_m1
+                norm = SUFFIX_RE.sub("", low)
+                return norm if len(norm) > len(pref) else pref.rstrip("_")
+            # Fixed canonical scene names (scene_f1, f1_spawn, scene_menu): collapse all variants
+            return pref
+    return None
 
 
 def prune_dir(target: Path, dry_run: bool = False) -> tuple[int, int, int]:
@@ -26,22 +55,20 @@ def prune_dir(target: Path, dry_run: bool = False) -> tuple[int, int, int]:
             p = Path(root) / fn
             if p.suffix.lower() not in IMG_EXTS:
                 continue
-            low = p.stem.lower()
-            matched = next((pref for pref in KEEP_PREFIXES if low.startswith(pref)), None)
-            if matched:
-                by_key.setdefault(f"{matched}_{low}", []).append(p)
+            key = canonical_key(p.stem)
+            if key:
+                by_key.setdefault(key, []).append(p)
             else:
                 others.append(p)
 
     to_delete: list[Path] = []
     kept = 0
-    for key, paths in by_key.items():
-        paths.sort(key=lambda x: x.stat().st_mtime, reverse=True)
+    for key, paths in sorted(by_key.items()):
+        paths.sort(key=lambda x: (x.stat().st_mtime, x.name), reverse=True)
         kept += 1
         to_delete.extend(paths[1:])
 
-    # For non-canonical burst shots, keep only the 6 newest
-    others.sort(key=lambda x: x.stat().st_mtime, reverse=True)
+    others.sort(key=lambda x: (x.stat().st_mtime, x.name), reverse=True)
     kept += min(6, len(others))
     to_delete.extend(others[6:])
 
@@ -58,7 +85,7 @@ def prune_dir(target: Path, dry_run: bool = False) -> tuple[int, int, int]:
             pass
 
     mode = "DRY-RUN" if dry_run else "PRUNED"
-    print(f"[{mode}] kept={kept} removed={removed} freed_mb={freed / 1048576:.1f}")
+    print(f"[{mode}] groups={len(by_key)} kept={kept} removed={removed} freed_mb={freed / 1048576:.2f}")
     return kept, removed, freed
 
 
