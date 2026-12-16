@@ -14,6 +14,7 @@ namespace HowToVibeCoder.Floor4
         private Quaternion _chestRest, _neckRest, _idleHead, _lastHead;
         private Arm _left, _right;
         private bool _briefed;
+        private float _reply = 1f;
         private float _gestureTime = 3f, _yaw, _pitch, _clock;
         // The GLB uses +Y along the middle metacarpal, +Z towards the index.
         // Interpolate complete wrist frames: blending the two opposed finger
@@ -52,6 +53,21 @@ namespace HowToVibeCoder.Floor4
             pose._idleHead = head.localRotation;
         }
 
+        // A restored objective isn't a new conversation. Only the local
+        // spoken line should invite a gesture, including a return visit.
+        internal static void Explain(Floor4Director director)
+        {
+            if (!director || !director.EntryAnchor || !director.EntryAnchor.parent) return;
+            var actor = director.EntryAnchor.parent.Find("f4_hr_viktoria");
+            var visitor = PlayerFPSController.Instance;
+            if (!actor || !visitor || (visitor.transform.position - actor.position).sqrMagnitude >= 25f ||
+                !actor.TryGetComponent<ViktoriaBriefingPose>(out var pose)) return;
+            if (pose._gestureTime >= 2.55f)
+                pose._gestureTime = 0f;
+            else if (pose._reply >= 1f)
+                pose._reply = 0f;
+        }
+
         private void LateUpdate()
         {
             if (!_director) return;
@@ -62,16 +78,19 @@ namespace HowToVibeCoder.Floor4
             var camera = player ? player.PlayerCamera : null;
             Vector3 eye = _head.position + transform.up * .092f;
             Vector3 toGuest = camera ? transform.InverseTransformDirection(camera.transform.position - eye) : Vector3.zero;
-            if (!_briefed && _director.Briefed && toGuest.sqrMagnitude < 25f && camera)
-                _gestureTime = 0f;
             _briefed = _director.Briefed;
             _gestureTime += dt;
+            _reply = Mathf.Min(1f, _reply + dt);
 
             // Eyes lead, then the open right hand indicates the polygraph aisle.
             // Keep the movement local, including when a guest walks behind her.
-            float glance = Pulse(.12f, .52f, 1.06f, 1.55f);
-            float offer = Pulse(.28f, .93f, 1.55f, 2.43f);
-            float nod = Pulse(0f, .16f, .19f, .43f);
+            float answer = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .20f, _reply)) *
+                           Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.61f, .23f, _reply));
+            float glance = Pulse(.10f, .55f, 1.20f, 1.84f);
+            float offer = Pulse(.19f, 1.04f, 1.58f, 2.49f);
+            float reach = Pulse(.24f, 1.11f, 1.57f, 2.50f);
+            float palm = Pulse(.25f, 1.16f, 1.53f, 2.46f);
+            float nod = Pulse(0f, .16f, .19f, .48f) + .9f * answer;
             float angle = Mathf.Atan2(toGuest.x, toGuest.z) * Mathf.Rad2Deg;
             float interest = Mathf.InverseLerp(95f, 55f, Mathf.Abs(angle)) *
                              Mathf.InverseLerp(11f, 6f, toGuest.magnitude);
@@ -103,9 +122,13 @@ namespace HowToVibeCoder.Floor4
                 LeftRest, -16f);
             _right.Pose(basis,
                 Vector3.Lerp(new Vector3(.052f, -.25f, .098f), new Vector3(.112f, -.221f, .056f), offer),
-                Vector3.Lerp(new Vector3(-.145f, -.115f, .183f), new Vector3(.174f, .054f, .15f), offer),
-                Quaternion.Slerp(RightRest, RightOpen, offer),
-                -64f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.2f, .85f, offer)));
+                Vector3.Lerp(new Vector3(-.145f, -.115f, .183f), new Vector3(.174f, .054f, .15f), reach),
+                Quaternion.Slerp(RightRest, RightOpen, palm), -64f * palm);
+
+            // The index opens first. Little and ring fingers keep a soft curl;
+            // reverse the sequence as the hand comes back to the other cuff.
+            _right.Open(Pulse(.37f, 1.07f, 1.58f, 2.34f), Pulse(.48f, 1.19f, 1.47f, 2.26f));
+            _left.Open(.21f * reach, .14f * palm);
         }
 
         private float Pulse(float start, float peak, float release, float end) =>
@@ -117,6 +140,24 @@ namespace HowToVibeCoder.Floor4
             public Transform Root;
             private Transform _elbow, _hand;
             private Quaternion _upperRest, _lowerRest;
+            private Transform[] _digits;
+            private Quaternion[] _rest;
+
+            public void Open(float lead, float trail)
+            {
+                if (_digits == null) return;
+                for (int digit = 0; digit < 5; digit++)
+                {
+                    float open = Mathf.Lerp(lead, trail, digit == 0 ? .55f : (digit - 1) / 3f);
+                    float amount = digit == 0 ? .36f : 1f - .105f * (digit - 1);
+                    for (int joint = 0; joint < 3; joint++)
+                    {
+                        int i = digit * 3 + joint;
+                        float bend = joint == 0 ? 16f : joint == 1 ? 17f : 8f;
+                        _digits[i].localRotation = _rest[i] * Quaternion.AngleAxis(-bend * open * amount, Vector3.right);
+                    }
+                }
+            }
 
             public static bool Bind(Transform chest, string side, out Arm arm)
             {
@@ -128,6 +169,24 @@ namespace HowToVibeCoder.Floor4
                 arm.Root = arm._elbow.parent;
                 arm._upperRest = arm.Root.localRotation;
                 arm._lowerRest = arm._elbow.localRotation;
+                var names = new[] { "Thumb", "Index", "Middle", "Ring", "Little" };
+                var links = new[] { "Proximal", "Intermediate", "Distal" };
+                var digits = new Transform[15];
+                var rest = new Quaternion[15];
+                int index = 0;
+                foreach (string digit in names)
+                {
+                    var joint = wrist;
+                    foreach (string link in links)
+                    {
+                        joint = joint.Find(side + digit + link);
+                        if (!joint) return true;
+                        digits[index] = joint;
+                        rest[index++] = joint.localRotation;
+                    }
+                }
+                arm._digits = digits;
+                arm._rest = rest;
                 return true;
             }
 

@@ -350,6 +350,7 @@ namespace HowToVibeCoder.Floor4
 
         internal static void ShowBriefing()
         {
+            ViktoriaBriefingPose.Explain(Instance);
             if (AuditFile.Enabled)
             {
                 var game = GameStateManager.Instance;
