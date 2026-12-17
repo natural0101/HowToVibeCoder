@@ -249,8 +249,8 @@ namespace HowToVibeCoder.Editor
             settings.FindPropertyRelative("Samples").intValue = 1;
             settings.FindPropertyRelative("BlurQuality").intValue = 0;
             settings.FindPropertyRelative("AfterOpaque").boolValue = true;
-            settings.FindPropertyRelative("Intensity").floatValue = .62f;
-            settings.FindPropertyRelative("Radius").floatValue = .29f;
+            settings.FindPropertyRelative("Intensity").floatValue = .53f;
+            settings.FindPropertyRelative("Radius").floatValue = .25f;
             settings.FindPropertyRelative("DirectLightingStrength").floatValue = .15f;
             settings.FindPropertyRelative("Falloff").floatValue = 38f;
             serialized.ApplyModifiedPropertiesWithoutUndo();

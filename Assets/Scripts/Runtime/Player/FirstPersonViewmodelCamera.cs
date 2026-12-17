@@ -50,6 +50,19 @@ namespace HowToVibeCoder.Player
             OverlayCamera.allowMSAA = world.allowMSAA;
             OverlayCamera.useOcclusionCulling = false;
             var data = OverlayCamera.GetUniversalAdditionalCameraData();
+            // The overlay clears depth. Its occlusion radius is measured in
+            // finger widths, not furniture widths. Never edit the world's
+            // renderer for a frame: other cameras can render in between.
+            if (UniversalRenderPipeline.asset is { } pipeline)
+            {
+                var passes = pipeline.rendererDataList;
+                for (int i = 0; i < passes.Length; i++)
+                {
+                    if (!passes[i] || passes[i].name != "PC_Hands") continue;
+                    data.SetRenderer(i);
+                    break;
+                }
+            }
             data.renderType = CameraRenderType.Overlay;
             data.renderShadows = false;
             data.renderPostProcessing = false;
