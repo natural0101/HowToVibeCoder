@@ -1,4 +1,4 @@
-﻿using HowToVibeCoder.Entities;
+using HowToVibeCoder.Entities;
 using System;
 using System.Collections;
 using HowToVibeCoder.Audio;
@@ -1137,7 +1137,7 @@ namespace HowToVibeCoder.Player
             if (GameInput.GetKeyDown(KeyCode.C) && gsm.HasUpgrade(Sidegrade.PortableCo2) && _co2Cooldown <= 0f)
             {
                 _co2Cooldown = Co2CooldownSeconds;
-                gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 25f);
+                if (!CoopWorldSync.MirrorsVitals) gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 25f);
                 gsm.SecurityLevel = Mathf.Max(0f, gsm.SecurityLevel - 8f);
                 if (WeaponSystem.Instance != null) WeaponSystem.Instance.SolderingHeat = 0f;
 

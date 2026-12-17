@@ -533,6 +533,16 @@ namespace HowToVibeCoder.Progression
             if (GetConsumableCount(id) <= 0) return false;
             if (GetConsumableCooldownRemaining(id) > 0f) return false;
 
+            // A guest cannot debit the team's ledger with a private
+            // consumable. Never spend the disk for a one-frame local fix.
+            if (id == ConsumableId.BackupFloppy1998 && Coop.CoopWorldSync.MirrorsVitals)
+            {
+                GameStateManager.Instance?.RequestBanner(LocalizationDB.T(
+                    "Бэкап запускает ведущий. Дискета осталась у тебя.",
+                    "Only the host can restore a backup. You kept the disk.",
+                    "只有房主能恢复备份。软盘仍在你的背包中。"), 2.5f);
+                return false;
+            }
             _consumables[id] = GetConsumableCount(id) - 1;
             if (def.CooldownSeconds > 0f)
                 _consumableCooldowns[id] = def.CooldownSeconds;

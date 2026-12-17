@@ -1196,6 +1196,11 @@ namespace HowToVibeCoder.QA
                 CheckEntryCard(Arrival.Lobby, false);
                 yield return CaptureFrame("f1_spawn.png", GameScreen.Playing);
                 var cli = Environment.GetCommandLineArgs();
+                if (Array.IndexOf(cli, "-reviewTeamVitals") >= 0)
+                {
+                    yield return ReviewTeamVitals(PressE);
+                    yield break;
+                }
                 int pace = Array.IndexOf(cli, "-reviewPacing");
                 if (pace >= 0)
                 {

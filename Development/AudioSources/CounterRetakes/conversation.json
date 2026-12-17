@@ -1,0 +1,122 @@
+{
+  "tool": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+  "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+  "settings": "qwen-tts 0.1.1, PyTorch 2.8.0 CPU FP32 SDPA, ICL, temperature 0.78, top_k 32, subtalker_temperature 0.8, max_new_tokens 110",
+  "master": "24 kHz mono. High pass 70 Hz, nominal RMS 0.158, soft knee above 0.70, peak below 0.881, PCM16.",
+  "takes": {
+    "en/vo_veronika_director": {
+      "seed": 17,
+      "reference": "vo_veronika_shop_open",
+      "reference_sha256": "40a12bf7f2ba18986b5e9cce8f219e7984963c13d543ae9025d0ac35a8b0d5c9",
+      "reference_seconds": "full",
+      "output_blob": "60fb07341d1e848efb8c542628543e9d3950b90a",
+      "output_sha256": "ede57da5a0c12f68ec889daf35716d1f4422a49b46777d66ab51d26ed89edbff",
+      "text": "Our director’s an AI now. Laid off all the lifts. We can still fix the north one."
+    },
+    "en/vo_petrovich_factory": {
+      "seed": 17,
+      "reference": "vo_petrovich_quarantine",
+      "reference_sha256": "cdd937a2183ec5d69032832da2aceae57ce3154e7dab30efb6f2595a589cd1e2",
+      "reference_seconds": [
+        0.1,
+        4.55
+      ],
+      "output_blob": "c894dd11420f787353595830e416a1ec16b0d065",
+      "output_sha256": "16bb4d9192260fe0c804847a023e8f1309155a49a02030b38778fc88dc94165d",
+      "text": "I’m here for my share of the factory. How do I get up there?"
+    },
+    "en/vo_petrovich_lift": {
+      "seed": 17,
+      "reference": "vo_petrovich_quarantine",
+      "reference_sha256": "cdd937a2183ec5d69032832da2aceae57ce3154e7dab30efb6f2595a589cd1e2",
+      "reference_seconds": [
+        0.1,
+        4.55
+      ],
+      "output_blob": "fb94452d3cb69351f4887cde221e30324777a33d",
+      "output_sha256": "31eaef6ab067b29d1f6b075c23f654f9a9168ed3ba8cd22a10956e0279de45d7",
+      "text": "I need the director. It’s about my share. Lift’s dead."
+    },
+    "en/vo_petrovich_solder": {
+      "seed": 17,
+      "reference": "vo_petrovich_quarantine",
+      "reference_sha256": "cdd937a2183ec5d69032832da2aceae57ce3154e7dab30efb6f2595a589cd1e2",
+      "reference_seconds": [
+        0.1,
+        4.55
+      ],
+      "output_blob": "ab6938841aa2624349db55cb7b415e7ea13cfdb2",
+      "output_sha256": "3f3ffa5cc5e0b6967a7c9a25225d8185d0f5630b90915a303d13c45b1d323a0c",
+      "text": "Got a soldering iron? I speak hardware."
+    },
+    "en/vo_petrovich_staff": {
+      "seed": 17,
+      "reference": "vo_petrovich_quarantine",
+      "reference_sha256": "cdd937a2183ec5d69032832da2aceae57ce3154e7dab30efb6f2595a589cd1e2",
+      "reference_seconds": [
+        0.1,
+        4.55
+      ],
+      "output_blob": "10b1b1e80d886e1ad19311fc3b4f7e2acbc6b47f",
+      "output_sha256": "029e81e1cfeda96d9a27dc7a03d7ae65a71da7d35ba33ae5d66b677a466b33db",
+      "text": "I’ll fix it. Who put the frogs on payroll?"
+    },
+    "ru/vo_veronika_director": {
+      "seed": 22,
+      "reference": "vo_veronika_intro",
+      "reference_sha256": "bc2974f3a80de413918aed8341b27bc02c1113ac2d4fcfaa3420921b0588b807",
+      "reference_seconds": "full",
+      "output_blob": "f673e403c59bb26443333dd44e89a525d101fe92",
+      "output_sha256": "7232ec9af0a6a9b92fe75a8256aede6a9b956bd23a7f9adad31f626c10877514",
+      "text": "Директор теперь — искусственный интеллект. Сократил все лифты. Северный ещё можно починить."
+    },
+    "ru/vo_petrovich_factory": {
+      "seed": 33,
+      "reference": "vo_petrovich_quarantine",
+      "reference_sha256": "d164dbab039c8a6c5d8ce66b6b4d45e0de3f84aabc3fa09961f5f31fbb3aa9eb",
+      "reference_seconds": [
+        0.1,
+        2.63
+      ],
+      "output_blob": "c2fea1e6844d0bd19402ecaf1cea9935ad9ae542",
+      "output_sha256": "16c6bcaf7450ec6cbfba7aeece558da52ae1e833ced702a13ab6272d4fb5dd80",
+      "text": "Я к директору. У меня доля в заводе. Как наверх?"
+    },
+    "ru/vo_petrovich_lift": {
+      "seed": 33,
+      "reference": "vo_petrovich_quarantine",
+      "reference_sha256": "d164dbab039c8a6c5d8ce66b6b4d45e0de3f84aabc3fa09961f5f31fbb3aa9eb",
+      "reference_seconds": [
+        0.1,
+        2.63
+      ],
+      "output_blob": "d5ed543830112d00077c4b8edc7583e3d560e82f",
+      "output_sha256": "94f59b4bd745542622128c30eb317d0b2f5951b7a9e6a17215ac35fcc3fab992",
+      "text": "Я к директору. У меня доля в заводе. Лифт даже не дёрнулся."
+    },
+    "ru/vo_petrovich_solder": {
+      "seed": 17,
+      "reference": "vo_petrovich_quarantine",
+      "reference_sha256": "d164dbab039c8a6c5d8ce66b6b4d45e0de3f84aabc3fa09961f5f31fbb3aa9eb",
+      "reference_seconds": [
+        0.1,
+        2.63
+      ],
+      "output_blob": "9a861552b5ac2963ec5896f2c97058584ea20b34",
+      "output_sha256": "3835ed94760d9efd3736338a329148e4b8a7f7eeb6a6e72ff6acc5baeb033c54",
+      "text": "Паяльник найдётся? С железом я договорюсь."
+    },
+    "ru/vo_petrovich_staff": {
+      "seed": 33,
+      "reference": "vo_petrovich_quarantine",
+      "reference_sha256": "d164dbab039c8a6c5d8ce66b6b4d45e0de3f84aabc3fa09961f5f31fbb3aa9eb",
+      "reference_seconds": [
+        0.1,
+        2.63
+      ],
+      "output_blob": "3716cecd2740ec1e69dd9240f7c4cb3141c78775",
+      "output_sha256": "5ac6ce0ef41ab4f96a4d54c6584637f3cb6f8bc4292ad7b373c78bed6f1ddafb",
+      "text": "Лифт починю. А лягушек кто в штат взял?"
+    }
+  }
+}

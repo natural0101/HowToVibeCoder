@@ -118,14 +118,16 @@ namespace HowToVibeCoder.QA
             OpenReviewMix();
             var voice = _mixOwner.VeronikaVoiceSource;
 
-            IEnumerator Hear(string id, string caption)
+            IEnumerator Hear(string id, string caption, bool reply = false)
             {
+                var channel = reply ? _mixOwner.NarrationVoiceSource : voice;
+                var other = reply ? voice : _mixOwner.NarrationVoiceSource;
                 var clip = Require(GameAssetRegistry.Instance.GetVoAudio(lang, id), "voice bank " + id);
                 int start = _mixFrames;
-                while ((!voice.isPlaying || voice.clip != clip) && _mixFrames < start + 2 * _mixRate)
+                while ((!channel.isPlaying || channel.clip != clip) && _mixFrames < start + 2 * _mixRate)
                     yield return null;
-                EntryCheck(voice.isPlaying && voice.clip == clip && voice.volume > 0f &&
-                    voice.ignoreListenerVolume && !voice.mute, "expected " + id);
+                EntryCheck(channel.isPlaying && channel.clip == clip && channel.volume > 0f &&
+                    channel.ignoreListenerVolume && !channel.mute, "expected " + id);
                 int begin = _mixFrames;
                 string line = ui.VisibleBanner;
                 EntryCheck(!string.IsNullOrEmpty(line) && line.Contains(caption), id + " subtitle: " + line);
@@ -134,19 +136,20 @@ namespace HowToVibeCoder.QA
                 int last = 0;
                 var lips = Require(booth.LipSync, "counter visemes");
                 float energy = 0;
-                while (voice.isPlaying && voice.clip == clip && _mixFrames < begin + (clip.length + .8f) * _mixRate)
+                while (channel.isPlaying && channel.clip == clip && _mixFrames < begin + (clip.length + .8f) * _mixRate)
                 {
-                    last = Mathf.Max(last, voice.timeSamples);
-                    if (lips.IsSpeaking && lips.VoiceSource == voice)
+                    EntryCheck(!other.isPlaying, "overlapping voices " + id);
+                    last = Mathf.Max(last, channel.timeSamples);
+                    if (lips.IsSpeaking && lips.VoiceSource == channel)
                         energy = Mathf.Max(energy, lips.SpeechEnergy);
                     if (last < clip.samples - clip.frequency * .2f)
                         EntryCheck(ui.VisibleBanner == line, "caption replaced " + id);
                     yield return null;
                 }
-                EntryCheck(last > clip.samples - clip.frequency * .20f && !voice.isPlaying, "truncated " + id);
-                EntryCheck(energy > .04f, "silent face " + id);
+                EntryCheck(last > clip.samples - clip.frequency * .20f && !channel.isPlaying, "truncated " + id);
+                EntryCheck(reply || energy > .04f, "silent face " + id);
                 _report.entryChecks.Add($"{id} {lang} frames {begin} to {_mixFrames} samples {last}/{clip.samples}");
-                for (int i = 0; i < 12; ++i) yield return null;
+                for (int i = 0; i < 3; ++i) yield return null;
             }
 
             try
@@ -155,13 +158,29 @@ namespace HowToVibeCoder.QA
                 yield return Hear("vo_veronika_intro", lang == "ru" ? "хозяин" : "boss");
                 AimPlayerAt(player, counter, face);
                 for (int i = 0; i < 6; ++i) yield return null;
-                for (int i = 0; i < 4; ++i)
+                bool lift = Array.IndexOf(Environment.GetCommandLineArgs(), "-auditLift") >= 0;
+                if (lift)
                 {
-                    yield return press(booth);
-                    if (i < 3) for (int j = 0; j < 8; ++j) yield return null;
+                    // Older shifts can reach reception with a net and a frog.
+                    game.TriedLobbyLift = true;
+                    game.OwnedWeaponsMask |= 1 << (int)WeaponType.CaptureNet;
+                    game.PocketFrogCount = 1;
                 }
-                EntryCheck(game.HasWeapon(WeaponType.CaptureNet) && game.Cash == 0, "not a gift");
-                yield return Hear("vo_veronika_buynet", "$15");
+                yield return press(booth);
+                EntryCheck(game.HasWeapon(WeaponType.CaptureNet) && game.Cash == 0, "net or wallet");
+                if (lift) yield return Hear("vo_petrovich_lift", lang == "ru" ? "Лифт даже" : "Lift’s dead", true);
+                else yield return Hear("vo_petrovich_factory", lang == "ru" ? "Как наверх" : "How do I get up", true);
+                yield return Hear("vo_veronika_director", lang == "ru" ? "Сократил" : "Laid off");
+                if (lift)
+                {
+                    yield return Hear("vo_petrovich_staff", lang == "ru" ? "лягушек" : "frogs", true);
+                    while (booth.ExplainingLift) yield return null;
+                }
+                else
+                {
+                    yield return Hear("vo_petrovich_solder", lang == "ru" ? "Паяльник" : "soldering", true);
+                    yield return Hear("vo_veronika_buynet", "$15");
+                }
                 AimPlayerAt(player, aisle, face);
                 for (int i = 0; i < 18; ++i) yield return null;
                 game.PocketFrogCount = 1;

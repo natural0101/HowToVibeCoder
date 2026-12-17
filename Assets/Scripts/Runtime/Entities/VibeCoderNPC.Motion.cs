@@ -80,6 +80,14 @@ namespace HowToVibeCoder.Entities
             new Vector3(-.42f, .01f, 7.40f), new Vector3(-.35f, .01f, 4.35f),
         };
 
+        // Return from the lift lobby via the same gap. The straight line
+        // to the Wi-Fi dock runs into the glass behind the coffee bar.
+        private static readonly Vector3[] ReturnAisle =
+        {
+            LandingAisle[5], LandingAisle[4], LandingAisle[3],
+            LandingAisle[2], LandingAisle[1]
+        };
+
         // Northern entrance to the west aisle. Go past the tracker on
         // its open side, then between the shop counter and the divider.
         private static readonly Vector3[] ShopAisle =
@@ -105,6 +113,9 @@ namespace HowToVibeCoder.Entities
                 aisle = LandingAisle;
             else if (bait.x < -10f && here.z > 10f && here.x > -10.22f)
                 aisle = ShopAisle;
+            else if (bait.x < -10f && bait.z > 5f && here.x > -10.22f && here.x < 1.75f &&
+                here.z > .6f && here.z <= 10f)
+                aisle = ReturnAisle;
             else return false;
 
             if (_aisle != aisle || Time.time - _lastAisleStep > .5f)

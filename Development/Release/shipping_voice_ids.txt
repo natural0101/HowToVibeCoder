@@ -11,3 +11,8 @@ vo_veronika_slot_spin
 vo_veronika_frogs
 vo_veronika_buynet
 vo_veronika_done
+vo_veronika_director
+vo_petrovich_factory
+vo_petrovich_lift
+vo_petrovich_solder
+vo_petrovich_staff

@@ -79,7 +79,7 @@ namespace HowToVibeCoder.Entities
         private float _hitFlashTimer;
         private bool _hitFlashActive;
         private float _flinchT;
-        private float _nextBurnVoiceTime;
+        private float _nextBurnVoiceTime, _nextReaction, _nextCall;
         private Vector3 _knockbackVel;
         private VolumetricLightningVFX _stunArc;
         private Light _shinyLight;
@@ -257,7 +257,7 @@ namespace HowToVibeCoder.Entities
             SpeciesIndex = Mathf.Clamp(speciesIdx, 0, GameStateManager.VibeCoderSpecies.Length - 1);
             Species = GameStateManager.VibeCoderSpecies[SpeciesIndex];
             IsEnforcer = enforcer;
-            _nextBurnVoiceTime = 0f;
+            _nextBurnVoiceTime = _nextReaction = _nextCall = 0f;
             IsShiny = isShiny;
             IsThrown = false;
             ResetAbilityDelay();
@@ -1766,7 +1766,7 @@ namespace HowToVibeCoder.Entities
                             transform.position + Vector3.up * 2.50f,
                             LocalizationDB.T("ААА! МЕНЯ СПАЛИЛИ!", "AAAH! SPOTTED!"),
                             1.9f);
-                        StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.8f, 1.45f);
+                        StudioAudioSystem.Instance?.PlayCoderReaction(ref _nextReaction, transform.position, 0.8f, 1.45f);
                     }
                 }
             }
@@ -1828,7 +1828,7 @@ namespace HowToVibeCoder.Entities
                             LocalizationDB.T("ОЙ, СПОТКНУЛСЯ!", "WHOA, TRIPPED!"),
                             1.8f);
                         StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", transform.position, 0.55f, 1.25f);
-                        StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.70f, 1.52f);
+                        StudioAudioSystem.Instance?.PlayCoderReaction(ref _nextReaction, transform.position, 0.70f, 1.52f);
                     }
                 }
             }
@@ -1901,7 +1901,16 @@ namespace HowToVibeCoder.Entities
                 ? LocalizationDB.T("ВСЕМ НА СИНК! РАЗБЕГАЙСЯ!", "ALL HANDS ALERT! SCATTER!")
                 : LocalizationDB.T("КОЛЛЕГИ, ТРЕВОГА! В ДЖИРУ!", "TEAM, ALERT! LOG IT IN JIRA!");
             Speak(transform.position + Vector3.up * 2.55f, rallyText, 2.5f);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("anxiety_alarm", transform.position, 0.78f, 1.15f);
+            RingForTeam(1.15f);
+        }
+
+        // First sight, first hit and the meeting itself can all happen
+        // inside the same 480 ms chime. One call per lead, not per event.
+        private void RingForTeam(float pitch)
+        {
+            if (Time.time < _nextCall) return;
+            _nextCall = Time.time + .48f / pitch;
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("anxiety_alarm", transform.position, .34f, pitch);
         }
 
         private void TickCombat(float dt)
@@ -1997,7 +2006,7 @@ namespace HowToVibeCoder.Entities
                 _throwWindupDuration = (IsGuru && (_burstRemaining % 3 != 0)) ? 0.14f : ThrowWindupSeconds;
                 _throwWindupTimer = _throwWindupDuration;
                 _pendingThrowTarget = player.transform.position + Vector3.up * 1.25f;
-                StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.76f, UnityEngine.Random.Range(1.22f, 1.42f));
+                StudioAudioSystem.Instance?.PlayCoderReaction(ref _nextReaction, transform.position, 0.76f, UnityEngine.Random.Range(1.22f, 1.42f));
             }
         }
 
@@ -2486,7 +2495,7 @@ namespace HowToVibeCoder.Entities
             if (Ego <= 0.01f || Health <= 1.5f)
             {
                 GameStateManager.Instance?.RegisterFinish(info.Kind,State==CoderAIState.LuredAtBait);
-                EnterSubduedState();
+                EnterSubduedState(info.Kind);
             }
             else if (State == CoderAIState.Patrolling || State == CoderAIState.LuredAtBait)
             {
@@ -2517,17 +2526,20 @@ namespace HowToVibeCoder.Entities
             // Continuous contact should not stack a new voice on every damage tick.
             if (thermalContact && Time.time < _nextBurnVoiceTime) return;
             if (thermalContact) _nextBurnVoiceTime = Time.time + 0.8f;
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.72f, UnityEngine.Random.Range(0.88f, 1.18f));
+            StudioAudioSystem.Instance?.PlayCoderReaction(ref _nextReaction, transform.position, 0.72f, UnityEngine.Random.Range(0.88f, 1.18f));
         }
 
-        private void EnterSubduedState()
+        private void EnterSubduedState(DamageKind cause)
         {
             ClearActiveClassBuffs();
             _isWindingUpThrow = false;
             _throwWindupTimer = 0f;
             State = CoderAIState.Subdued;
             _knockbackVel = Vector3.zero;
-            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.9f, 0.78f);
+            // The net already plays this transient on release. Stacking the
+            // same 2D hit again per victim clips over the spatial reaction.
+            if (cause != DamageKind.Net)
+                StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.9f, 0.78f);
             // The first-floor card already changes from pickup to delivery on E.
             // A timed pickup banner would still be visible while carrying the hire.
             if (GameStateManager.Instance && GameStateManager.Instance.CurrentFloor == 1 &&
@@ -2609,7 +2621,7 @@ namespace HowToVibeCoder.Entities
                     if (c != null) c.enabled = true;
 
             StudioAudioSystem.Instance?.PlaySfxAtPoint("belt_whip", origin, 0.72f, 1.18f);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", origin, 0.75f, 1.38f);
+            StudioAudioSystem.Instance?.PlayCoderReaction(ref _nextReaction, origin, 0.75f, 1.38f);
         }
 
         private void TickThrownFlight(float dt)
@@ -2943,7 +2955,7 @@ namespace HowToVibeCoder.Entities
             string line = LocalizationDB.T(JuniorLinesRu[lineIdx], JuniorLinesEn[lineIdx]);
             Speak(transform.position + Vector3.up * 2.55f, line, 2.5f);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(spawnPos, toPlayer, 10, new Color(1f, 0.62f, 0.22f));
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.85f, 1.48f);
+            StudioAudioSystem.Instance?.PlayCoderReaction(ref _nextReaction, transform.position, 0.85f, 1.48f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("water_splash", spawnPos, 0.55f, 1.35f);
         }
 
@@ -2992,8 +3004,8 @@ namespace HowToVibeCoder.Entities
 
             string line = LocalizationDB.T(TeamLeadLinesRu[lineIdx], TeamLeadLinesEn[lineIdx]);
             Speak(transform.position + Vector3.up * 2.55f, line, 2.7f);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("anxiety_alarm", transform.position, 0.72f, 1.18f);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("case_tick", transform.position, 0.78f, 1.05f);
+            RingForTeam(1.18f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("case_tick", transform.position, .46f, 1.05f);
         }
 
         private void ExecuteCryptoPumpAndDump(int lineIdx)
@@ -3042,7 +3054,7 @@ namespace HowToVibeCoder.Entities
             string line = LocalizationDB.T(SeniorLinesRu[lineIdx], SeniorLinesEn[lineIdx]);
             Speak(transform.position + Vector3.up * 2.55f, line, 2.7f);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", transform.position, 0.86f, 0.82f);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.78f, 0.78f);
+            StudioAudioSystem.Instance?.PlayCoderReaction(ref _nextReaction, transform.position, 0.78f, 0.78f);
         }
 
         public bool CanInteract()

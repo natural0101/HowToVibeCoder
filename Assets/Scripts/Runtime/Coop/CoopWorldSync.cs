@@ -40,6 +40,24 @@ namespace HowToVibeCoder.Coop
             float.IsFinite(seconds) && seconds >= 0f && seconds < int.MaxValue;
     }
 
+    // Optional on the wire. Zero debt and zero stability are real values,
+    // so an old peer must be distinguishable from a tripped circuit.
+    [Serializable]
+    public struct SharedVitals
+    {
+        public bool present;
+        public float techDebt, prodStability, maxHp, maxShieldHp;
+
+        internal bool ValidFor(WorldSnapshotDto world)
+        {
+            if (!(techDebt >= 0f && techDebt <= 100f && prodStability >= 0f && prodStability <= 100f)) return false;
+            if (maxHp == 0f && maxShieldHp == 0f)
+                return world.bossState == (int)ElevatorBossState.Inactive && world.bossHp == 0f && world.bossShield == 0f;
+            return float.IsFinite(maxHp) && float.IsFinite(maxShieldHp) && maxHp >= 1f && maxShieldHp >= 1f &&
+                world.bossHp <= maxHp && world.bossShield <= maxShieldHp;
+        }
+    }
+
     [Serializable]
     public sealed class WorldSnapshotDto
     {
@@ -47,6 +65,7 @@ namespace HowToVibeCoder.Coop
         public string sceneName;
         public int arrivedFrom;
         public SharedFinalReport finalReport;
+        public SharedVitals vitals;
         public bool factoryCopy;
         public Floor3Director.TeamTasks farmTasks;
         public Floor4Director.TeamTasks securityTasks;
@@ -87,6 +106,27 @@ namespace HowToVibeCoder.Coop
         private LanCoopSession _session;
         private float _sendTimer;
         private long _lastReceivedSequence;
+        private bool _receivedVitals;
+        private long _servicedThrough;
+        internal static bool MirrorsVitals => Instance && Instance._receivedVitals &&
+            Instance._session && Instance._session.Role == CoopRole.Guest;
+        internal long ObservedWorld => _lastReceivedSequence;
+
+        // Both peers can press E against one world. Only a strictly newer
+        // view of the rack may authorise another 30-point service.
+        internal bool AcceptService(long observed)
+        {
+            long latest = _outgoingSnapshot.sequence;
+            if (!_session || _session.Role != CoopRole.Host || observed <= _servicedThrough ||
+                observed > latest || latest - observed > 20) return false;
+            _servicedThrough = latest;
+            return true;
+        }
+
+        internal void MarkService()
+        {
+            if (_session && _session.Role == CoopRole.Host) _servicedThrough = _outgoingSnapshot.sequence;
+        }
         internal int AppliedSnapshots { get; private set; }
         private long _outgoingPingSequence;
         private SatirePointerAndRitual _pager;
@@ -157,6 +197,8 @@ namespace HowToVibeCoder.Coop
         {
             ClearPartnerPings();
             _lastReceivedSequence = 0;
+            _receivedVitals = false;
+            _servicedThrough = _outgoingSnapshot.sequence;
             AppliedSnapshots = 0;
             _sendTimer = 0f;
             _hasBossTarget = false;
@@ -411,6 +453,11 @@ namespace HowToVibeCoder.Coop
             _outgoingSnapshot.factoryCopy = gsm.CurrentFloor >= 2 && FactoryShare.HasCopy(gsm);
             _outgoingSnapshot.cash = gsm.Cash;
             _outgoingSnapshot.seated = gsm.SeatedCodersCount;
+            _outgoingSnapshot.vitals = new SharedVitals
+            {
+                present = true, techDebt = gsm.TechDebt, prodStability = gsm.ProdStability,
+                maxHp = boss ? boss.MaxHp : 0f, maxShieldHp = boss ? boss.MaxShieldHp : 0f
+            };
             _outgoingSnapshot.hasKeycard = gsm.HasElevatorKeycard;
             _outgoingSnapshot.elevatorRepaired = gsm.ElevatorRepaired;
             _outgoingSnapshot.wifiActive = gsm.FreeWifiBaitActive;
@@ -541,6 +588,12 @@ namespace HowToVibeCoder.Coop
             FactoryShare.ReceivedCopy(gsm, gsm.CurrentFloor >= 2 && snap.factoryCopy);
             gsm.Cash = snap.cash;
             gsm.SeatedCodersCount = snap.seated;
+            if (snap.vitals.present)
+            {
+                _receivedVitals = true;
+                gsm.TechDebt = snap.vitals.techDebt;
+                gsm.ProdStability = snap.vitals.prodStability;
+            }
             gsm.HasElevatorKeycard = snap.hasKeycard;
             gsm.ElevatorRepaired = snap.elevatorRepaired;
             var bait = new Vector3(snap.baitX, snap.baitY, snap.baitZ);
@@ -568,6 +621,8 @@ namespace HowToVibeCoder.Coop
 
         private bool IsValidSnapshot(WorldSnapshotDto snap)
         {
+            if (snap.vitals.present && (snap.sequence <= 0 || !snap.vitals.ValidFor(snap))) return false;
+            if (_receivedVitals && !snap.vitals.present) return false;
             if (snap.farmTasks.present && (snap.sceneName != GameSaveSystem.SceneForFloor(3) ||
                 snap.sequence <= 0 || !snap.farmTasks.Valid)) return false;
             if (snap.securityTasks.present && (snap.sceneName != GameSaveSystem.SceneForFloor(4) ||
@@ -637,6 +692,8 @@ namespace HowToVibeCoder.Coop
 
             bool changed = boss.State != (ElevatorBossState)snap.bossState;
             boss.State = (ElevatorBossState)snap.bossState;
+            if (snap.vitals.present && snap.vitals.maxHp > 0f)
+                boss.ReceiveCapacities(snap.vitals.maxHp, snap.vitals.maxShieldHp);
             boss.Hp = snap.bossHp;
             boss.ShieldHp = snap.bossShield;
             boss.Phase = snap.bossPhase;

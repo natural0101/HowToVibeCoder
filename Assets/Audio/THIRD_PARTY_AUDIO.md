@@ -96,3 +96,7 @@ Matching localized captions use digits for prices. Chinese uses localized captio
 | `vo_veronika_intro`, EN only | Replace an unintelligible recording of the greeting. |
 
 The replacement evidence does not establish licensing of the original material or clearance for distribution on Steam.
+
+The [reception conversation](../../Development/AudioSources/CounterRetakes/conversation.json)
+adds five lines in each language with the same offline tool. The references are this game's
+Veronika (RU greeting or EN shop invitation) and Petrovich (the quarantine warning).

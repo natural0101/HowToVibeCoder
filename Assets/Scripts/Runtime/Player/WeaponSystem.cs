@@ -985,7 +985,11 @@ namespace HowToVibeCoder.Player
             {
                 _parryWindowTimer = gsm.HasUpgrade(Sidegrade.DirectorBelt) ? 0.42f : 0.26f;
                 if (!_meleeContactPending) _swingAnimT = 1f;
-                StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.7f, 1.25f);
+                if (Time.time >= _nextGuardSound)
+                {
+                    _nextGuardSound = Time.time + .30f;
+                    StudioAudioSystem.Instance?.PlaySfx("belt_whip", .26f, 1.25f);
+                }
             }
             if (_parryWindowTimer > 0f && EquippedWeapon == WeaponType.Belt) TryParryProjectiles();
 
@@ -1038,7 +1042,7 @@ namespace HowToVibeCoder.Player
             else
             {
                 _attackCooldown = 0.40f / Mathf.Max(0.25f, GetWeaponStats(weapon).FireRateMultiplier);
-                StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.95f, UnityEngine.Random.Range(0.94f, 1.08f));
+                StudioAudioSystem.Instance?.PlaySfx("belt_whip", .65f, UnityEngine.Random.Range(0.94f, 1.08f));
             }
         }
 
@@ -1166,7 +1170,7 @@ namespace HowToVibeCoder.Player
             else
                 _attackCooldown = 0.36f / Mathf.Max(0.25f, stats.FireRateMultiplier);
             _swingAnimT = 1f;
-            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.85f, bolasMode ? 1.32f : 1.15f);
+            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.68f, bolasMode ? 1.32f : 1.15f);
             SynergyReactions.EnsureInstance().RegisterProjectileLaunch(WeaponType.CaptureNet, origin, forward);
 
             float mult = gsm.HasUpgrade(Sidegrade.NetPro90s) ? 3f : (gsm.HasUpgrade(Sidegrade.NetReinforced) ? 2f : 1f);
@@ -2247,6 +2251,11 @@ namespace HowToVibeCoder.Player
                 2.0f);
         }
 
+        // A right click, a lash and a returned volley used to stack
+        // full-level copies of the same whip sample. Keep the guard
+        // quiet and leave one clear, higher note for a real deflection.
+        private float _nextGuardSound, _nextDeflectionSound;
+
         private void TryParryProjectiles()
         {
             Camera cam = Player != null ? Player.PlayerCamera : Camera.main;
@@ -2257,7 +2266,11 @@ namespace HowToVibeCoder.Player
                 var parryable = cols[i].GetComponentInParent<IParryable>();
                 if (parryable != null && parryable.TryParry(cam.transform.forward, gameObject))
                 {
-                    StudioAudioSystem.Instance?.PlaySfx("belt_whip", 1f, 1.4f);
+                    if (Time.time >= _nextDeflectionSound)
+                    {
+                        _nextDeflectionSound = Time.time + .15f;
+                        StudioAudioSystem.Instance?.PlaySfx("belt_whip", .53f, 1.4f);
+                    }
                     CombatJuiceVFX.Instance?.SpawnImpactSparks(cols[i].transform.position, cam.transform.forward, 24, new Color(1f, 0.85f, 0.3f));
                     Player?.AddCameraShake(0.24f);
                     Player?.AddFovKick(2.4f);

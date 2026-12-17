@@ -663,6 +663,18 @@ namespace HowToVibeCoder.Audio
             if (_gameplayPaused && !ui) PauseSource(source);
         }
 
+        // A hit can start a stumble, a cry and a fall on the same actor
+        // in one frame. Keep the impact, but let one voice finish per actor.
+        // Pitch is drawn by the caller even on a suppressed reaction.
+        internal void PlayCoderReaction(ref float ready, Vector3 worldPos, float level, float pitch)
+        {
+            if (!_initialized || Time.time < ready) return;
+            var clip = LoadRequestedSfx("voice_vibecoder");
+            if (!clip) return;
+            ready = Time.time + clip.length / SafePitch(pitch);
+            PlaySfxAtPoint(clip, worldPos, level * .68f, pitch);
+        }
+
         public void PlaySfxAtPoint(string clipName, Vector3 worldPos, float volumeScale = 1f, float pitch = 1f)
         {
             if (!_initialized) return;

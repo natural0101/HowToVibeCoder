@@ -1454,6 +1454,16 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: c21fc05e90da3ee4cb2237e7099cbeab, type: 3}
   - Key: VO/en/vo_veronika_done
     Clip: {fileID: 8300000, guid: 4b65ad40143193947840e8204ca7cbe6, type: 3}
+  - Key: VO/en/vo_veronika_director
+    Clip: {fileID: 8300000, guid: 3b67ebac49d55c0a9fab41997685cea0, type: 3}
+  - Key: VO/en/vo_petrovich_factory
+    Clip: {fileID: 8300000, guid: 81edfdd9bfbe5bd0831f0f65fe2de9fc, type: 3}
+  - Key: VO/en/vo_petrovich_lift
+    Clip: {fileID: 8300000, guid: 223f3f3a17df54fda22de25eaac570a2, type: 3}
+  - Key: VO/en/vo_petrovich_solder
+    Clip: {fileID: 8300000, guid: 2f9fa276cf5b5e57b98278ecb9bcbe91, type: 3}
+  - Key: VO/en/vo_petrovich_staff
+    Clip: {fileID: 8300000, guid: 3a30dfab816a5d0193103a855f7c5e29, type: 3}
   - Key: VO/ru/vo_boss_defeat_twist
     Clip: {fileID: 8300000, guid: ce172776d1946ab458046f84f24e6e12, type: 3}
   - Key: VO/ru/vo_boss_mock_0
@@ -1480,6 +1490,16 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: f012bdb1ae539c54cb39735c5aa65e6f, type: 3}
   - Key: VO/ru/vo_veronika_done
     Clip: {fileID: 8300000, guid: bef602492a5f06f43863518bd71f73ea, type: 3}
+  - Key: VO/ru/vo_veronika_director
+    Clip: {fileID: 8300000, guid: ad71a15079a9586aa16050b3fddb7c3f, type: 3}
+  - Key: VO/ru/vo_petrovich_factory
+    Clip: {fileID: 8300000, guid: 623542c686ad5cdca3607adea5075f31, type: 3}
+  - Key: VO/ru/vo_petrovich_lift
+    Clip: {fileID: 8300000, guid: 97df767b23dc539192ace19cd7a502c5, type: 3}
+  - Key: VO/ru/vo_petrovich_solder
+    Clip: {fileID: 8300000, guid: 586fce7f8980524c9db502de3294a780, type: 3}
+  - Key: VO/ru/vo_petrovich_staff
+    Clip: {fileID: 8300000, guid: b2771d92e01058949be095ac3f4d1c24, type: 3}
   - Key: SFX/anxiety_alarm
     Clip: {fileID: 8300000, guid: 34017477cecabb2409710332887f9a5b, type: 3}
   - Key: SFX/belt_whip

@@ -579,9 +579,12 @@ namespace HowToVibeCoder.Core
             HubDecorProgression.Instance?.RestoreForArrival(gsm, data.HubDecorOwnedMask);
             gsm.CoffeeCharges = Mathf.Clamp(data.CoffeeCharges, 0, gsm.MaxCoffeeCharges);
             gsm.BaitStock = Mathf.Max(0, data.BaitStock);
-            gsm.TechDebt = Mathf.Clamp(data.TechDebt, 0f, 100f);
+            if (!CoopWorldSync.MirrorsVitals)
+            {
+                gsm.TechDebt = Mathf.Clamp(data.TechDebt, 0f, 100f);
+                gsm.ProdStability = Mathf.Clamp(data.ProdStability, 0f, 100f);
+            }
             gsm.SecurityLevel = Mathf.Clamp(data.SecurityLevel, 0f, 100f);
-            gsm.ProdStability = Mathf.Clamp(data.ProdStability, 0f, 100f);
             gsm.Onboarding = (OnboardingStep)Mathf.Clamp(data.Onboarding, 0, (int)OnboardingStep.Done);
             gsm.ShiftTimer = Mathf.Max(0f, data.ShiftTimer);
             gsm.StoryBeatsMask = data.StoryBeatsMask;

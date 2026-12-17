@@ -25,6 +25,7 @@ namespace HowToVibeCoder.Entities
         private VolumetricLightningVFX _puddleLightning;
         private enum RackStatus { Nominal, NeedsService, Outage }
         private const float RackServiceThreshold = 20f;
+        private const float RackRelief = 30f;
         private RackStatus _rackStatus;
         private List<(MeshRenderer renderer, int index)> _lamps;
         private MaterialPropertyBlock _lampBlock;
@@ -395,8 +396,11 @@ namespace HowToVibeCoder.Entities
             return Kind switch
             {
                 StationKind.BugTerminal when gsm != null && gsm.InOutage => LocalizationDB.T("[E] P1: установить хотфикс", "[E] P1: deploy hotfix"),
-                StationKind.ServerRack when gsm != null && gsm.InOutage => LocalizationDB.T("[E] СЕРВЕРНАЯ: АВАРИЯ P1 — УСТАНОВИТЬ ХОТФИКС!", "[E] SERVER ROOM: P1 OUTAGE — DEPLOY HOTFIX!"),
-                StationKind.ServerRack when gsm != null && gsm.TechDebt >= RackServiceThreshold => LocalizationDB.FormatT("[E] Серверная: сбросить Техдолг ({0}%)", "[E] Server Room: clear Tech Debt ({0}%)", Mathf.RoundToInt(gsm.TechDebt)),
+                StationKind.ServerRack when gsm != null && gsm.InOutage => LocalizationDB.T("[E] Поставить хотфикс", "[E] Deploy hotfix", "[E] 部署热修复"),
+                StationKind.ServerRack when gsm != null && gsm.TechDebt >= RackServiceThreshold => string.Format(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    LocalizationDB.T("[E] Снизить техдолг с {0}% до {1:0.#}%", "[E] Cut tech debt from {0}% to {1:0.#}%", "[E] 将技术债务从 {0}% 降至 {1:0.#}%"),
+                    gsm.DebtReadout, GameStateManager.ReadDebt(gsm.TechDebt - RackRelief)),
                 StationKind.ServerRack => LocalizationDB.T("[E] Серверная: всё в норме (проверить статус)", "[E] Server Room: all systems nominal (check status)"),
                 StationKind.BugTerminal => TrackerPrompt(gsm),
                 StationKind.CoffeeMachine => LocalizationDB.T("[E] Заварить эспрессо (полный запас)", "[E] Brew Espresso (full refill)"),
@@ -505,10 +509,27 @@ namespace HowToVibeCoder.Entities
                     "[E] 本层剩余漏洞蛙：{0} 只"), left);
         }
 
+        internal bool CanService(GameStateManager game)
+        {
+            if (game.CurrentFloor != 1 || (Kind != StationKind.ServerRack && Kind != StationKind.BugTerminal)) return false;
+            if (game.InOutage) return true;
+            return Kind == StationKind.ServerRack && game.TechDebt >= RackServiceThreshold &&
+                (!FloorThreatDirector.Instance || !FloorThreatDirector.Instance.CanCommission(this));
+        }
+
         public void Interact(GameObject interactor)
         {
             var gsm = GameStateManager.Instance;
             if (!CanInteract()) return;
+            if (CanService(gsm))
+            {
+                if (Coop.CoopWorldSync.MirrorsVitals)
+                {
+                    Coop.LanCoopSession.Instance.RequestService(this, gsm.InOutage, Coop.CoopWorldSync.Instance.ObservedWorld);
+                    return;
+                }
+                Coop.CoopWorldSync.Instance?.MarkService();
+            }
 
             switch (Kind)
             {
@@ -542,23 +563,23 @@ namespace HowToVibeCoder.Entities
                     else if (gsm.TechDebt >= RackServiceThreshold)
                     {
                         gsm.NotifyPlayerActivity();
-                        gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 30f);
+                        gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - RackRelief);
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.82f, 1.08f);
                         CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 10, new Color(0.28f, 0.92f, 1f));
-                        gsm.RequestBanner(LocalizationDB.FormatT(
-                            "Серверная: Техдолг сброшен! Текущий Техдолг: {0}%.",
-                            "Server Room: Tech Debt cleared! Current Tech Debt: {0}%.",
-                            Mathf.RoundToInt(gsm.TechDebt)), 2.6f);
+                        gsm.RequestBanner(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                            LocalizationDB.T("После обслуживания техдолг: {0:0.#}%.",
+                                "Tech debt after maintenance: {0:0.#}%.", "维护后的技术债务：{0:0.#}%。"),
+                            gsm.DebtReadout), 2.6f);
                     }
                     else
                     {
                         gsm.NotifyPlayerActivity();
                         StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.22f);
                         CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 7, new Color(0.28f, 0.96f, 0.55f));
-                        gsm.RequestBanner(LocalizationDB.FormatT(
-                            "Серверная в норме: прод {0}%, Техдолг {1}%.",
-                            "Server Room nominal: prod {0}%, Tech Debt {1}%.",
-                            Mathf.RoundToInt(gsm.ProdStability), Mathf.RoundToInt(gsm.TechDebt)), 2.4f);
+                        gsm.RequestBanner(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                            LocalizationDB.T("Серверная в норме. Стабильность: {0}%, техдолг: {1:0.#}%.",
+                                "Systems nominal. Stability: {0}%, tech debt: {1:0.#}%.", "机房运行正常。稳定性：{0}%，技术债务：{1:0.#}%。"),
+                            Mathf.RoundToInt(gsm.ProdStability), gsm.DebtReadout), 2.4f);
                     }
                     break;
 

@@ -506,6 +506,7 @@ namespace HowToVibeCoder.Core
         private float _afkTimer;
         private bool _afkBannerShown;
         private bool _p1OutageBannerShown;
+        private string _outageNotice;
         private float _openSpaceIncomePerSec;
         private float _seatedTechDebtPerSec;
         private float _openSpaceCashBuffer;
@@ -919,6 +920,58 @@ namespace HowToVibeCoder.Core
             }
             StyleMultiplier = EconomyProgressionConfig.GetStyleMultiplier(StylePoints);
 
+            // The guest must not reach P1 a frame early, cool an empty
+            // office or accrue income on top of the host's cash snapshot.
+            if (CoopWorldSync.MirrorsVitals)
+            {
+                if (InOutage) AnnounceOutage();
+                else if (_p1OutageBannerShown)
+                {
+                    _p1OutageBannerShown = false;
+                    var ui = UI.GameUIManager.Instance;
+                    if (ui && ui.CanUseRadio(_outageNotice))
+                        RequestBanner(LocalizationDB.T("Авария устранена. Столы снова приносят доход.",
+                            "Outage resolved. Desks are earning again.", "故障已解决，工位恢复收入。"), 2.4f);
+                    else if (ui) ui.DismissBannerIfCurrent(_outageNotice);
+                    _outageNotice = null;
+                }
+            }
+            else TickOffice(dt);
+
+            // Anti-softlock HR Micro-Grant ($150 on Floor 1, $350 on Floors 2-4) when Cash < $50
+            _microGrantCooldown = Mathf.Max(0f, _microGrantCooldown - dt);
+            // On F1 emergency funds belong to the shop, never to the tracker receipt.
+            if (CurrentFloor > 1) TryIssueMicroGrant();
+
+            if (FreeWifiBaitActive)
+            {
+                if (CurrentFloor == 1 && ReceivedLiftWorld && FreeWifiBaitTimer <= 0f)
+                    VibeCoderManager.AdoptOffice(this);
+                FreeWifiBaitTimer -= dt;
+                if (FreeWifiBaitTimer <= 0f)
+                {
+                    FreeWifiBaitActive = CurrentFloor == 1 && ReceivedLiftWorld &&
+                        LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest;
+                    FreeWifiBaitTimer = 0f;
+                }
+            }
+        }
+
+        private void AnnounceOutage()
+        {
+            if (!_p1OutageBannerShown)
+            {
+                _p1OutageBannerShown = true;
+                _outageNotice = LocalizationDB.T(
+                    "Столы больше не приносят денег. Выплаты за поимку упали вдвое.\nНужен хотфикс на серверной стойке или в баг-трекере.",
+                    "Desk income stopped. Capture payouts halved.\nDeploy a hotfix at a server rack or the bug tracker.",
+                    "工位收入已中断，抓捕报酬减半。\n请在服务器机柜或漏洞追踪器部署热修复。");
+                RequestBanner(_outageNotice, 4.6f);
+            }
+        }
+
+        private void TickOffice(float dt)
+        {
             // Anti-AFK 45s tracking
             var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
             if (player != null && player.HorizontalSpeed > 0.12f)
@@ -958,14 +1011,7 @@ namespace HowToVibeCoder.Core
                 if (TechDebt >= 100f)
                 {
                     ProdStability = 0f;
-                    if (!_p1OutageBannerShown)
-                    {
-                        _p1OutageBannerShown = true;
-                        RequestBanner(LocalizationDB.T(
-                            "Авария P1. Техдолг 100%, выплаты вдвое ниже.\nХотфикс [E]: серверная стойка или баг-трекер.",
-                            "P1 outage. Tech debt at 100%, payouts halved.\nHotfix [E] at a server rack or the bug tracker.",
-                            "P1 故障！技术债达 100%，报酬减半。\n到服务器机柜或漏洞追踪器按 [E] 修复。"), 4.6f);
-                    }
+                    AnnounceOutage();
                 }
                 else if (!InOutage)
                 {
@@ -992,24 +1038,6 @@ namespace HowToVibeCoder.Core
                 _p1OutageBannerShown = false;
                 TechDebt = Mathf.Max(0f, TechDebt - dt * 0.25f);
                 ProdStability = Mathf.Clamp(100f - TechDebt * 0.65f, 35f, 100f);
-            }
-
-            // Anti-softlock HR Micro-Grant ($150 on Floor 1, $350 on Floors 2-4) when Cash < $50
-            _microGrantCooldown = Mathf.Max(0f, _microGrantCooldown - dt);
-            // On F1 emergency funds belong to the shop, never to the tracker receipt.
-            if (CurrentFloor > 1) TryIssueMicroGrant();
-
-            if (FreeWifiBaitActive)
-            {
-                if (CurrentFloor == 1 && ReceivedLiftWorld && FreeWifiBaitTimer <= 0f)
-                    VibeCoderManager.AdoptOffice(this);
-                FreeWifiBaitTimer -= dt;
-                if (FreeWifiBaitTimer <= 0f)
-                {
-                    FreeWifiBaitActive = CurrentFloor == 1 && ReceivedLiftWorld &&
-                        LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest;
-                    FreeWifiBaitTimer = 0f;
-                }
             }
         }
 
@@ -1057,6 +1085,13 @@ namespace HowToVibeCoder.Core
         // displayed total after the outage and its payout penalty already fired.
         internal static float DeskDebtMultiplier(float personal) =>
             personal * (HubDecorProgression.Instance?.TechDebtMultiplier ?? 1f);
+
+        // Match the live threshold. A single worker takes another 12.5 s
+        // to go from 99.5 to 100. Show the early desk ticks in tenths.
+        internal float DebtReadout => ReadDebt(TechDebt);
+        internal static float ReadDebt(float value) => value < 10f
+            ? Mathf.Floor(Mathf.Max(0f, value) * 10f) * .1f
+            : Mathf.Floor(Mathf.Min(100f, value));
 
         public bool InOutage => ProdStability < 35f || TechDebt >= 100f;
         public bool WestUnlocked => MetVeronika && (HasWeapon(WeaponType.CaptureNet) || Onboarding >= OnboardingStep.ActivateBait);
@@ -2043,6 +2078,12 @@ namespace HowToVibeCoder.Core
             }
             if (Narrative.TicketSeventeen.Running(this))
                 return Narrative.TicketSeventeen.Directions(this);
+            // Don't send the player away from the working repair prompt.
+            if (InOutage && Player.PlayerFPSController.Instance &&
+                Player.PlayerFPSController.Instance.CurrentInteractable is InteractableStation repair &&
+                repair.Kind is StationKind.ServerRack or StationKind.BugTerminal && repair.CanInteract())
+                return LocalizationDB.T("После ремонта столы снова\nначнут приносить доход.",
+                    "After the repair your desks\nwill earn money again.", "修复后，工位将恢复收入。");
             if (Narrative.TicketSeventeen.Interrupted(this))
             {
                 if (Narrative.TicketSeventeen.NearWestRack)
@@ -2055,13 +2096,21 @@ namespace HowToVibeCoder.Core
                 return LocalizationDB.T("Устрани P1 в баг-трекере [E].\nЗаявка 17 сохранена.",
                     "Fix P1 at the bug tracker [E].\nTicket 17 is on hold.", "在漏洞追踪器修复 P1 故障 [E]。\n工单 17 进度已保留。");
             }
-            if (NorthUnlocked)
+            // The pass is not a repair. In the west office keep the
+            // nearby P1 rack visible; at the lift leave the panel usable.
+            if (NorthUnlocked && !(InOutage && Narrative.TicketSeventeen.NearWestRack))
             {
                 stop = ObjectiveStop.Panel;
                 return NorthLiftDirections();
             }
             if (InOutage)
             {
+                if (Narrative.TicketSeventeen.NearWestRack)
+                {
+                    stop = ObjectiveStop.WestRack;
+                    return LocalizationDB.T("Поставь хотфикс на стойке\nу ксерокса 17 [E].",
+                        "Deploy a hotfix on the rack\nby copier 17 [E].", "在 17 号复印机旁的机柜\n部署热修复 [E]。");
+                }
                 stop = ObjectiveStop.Tracker;
                 return LocalizationDB.T("Устрани аварию P1 в Баг-трекере у ресепшена [E].",
                     "Fix the P1 outage at the Bug Tracker by reception [E].", "在前台旁的漏洞追踪器修复 P1 故障 [E]。");

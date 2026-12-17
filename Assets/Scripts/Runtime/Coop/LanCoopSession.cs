@@ -846,6 +846,9 @@ namespace HowToVibeCoder.Coop
             }, true);
         }
 
+        internal void RequestService(InteractableStation station, bool outage, long observed) =>
+            RequestStation(station, outage ? "p1_repair" : "rack_service", (int)station.Kind, observed);
+
         internal void RequestFarmTask(Floor3Station station, long revision) =>
             RequestStation(station, "farm_task", (int)station.Kind, revision);
 
@@ -876,6 +879,15 @@ namespace HowToVibeCoder.Coop
             Vector3 target = new Vector3(packet.px, packet.py, packet.pz);
             if (!player.TryInteractionHit(new Ray(eye, target - eye), out var hit)) return;
             if ((hit.collider.bounds.center - target).sqrMagnitude > .0001f) return;
+            if (packet.kind is "p1_repair" or "rack_service")
+            {
+                var rack = hit.collider.GetComponentInParent<InteractableStation>();
+                if (!rack || !rack.CanInteract() || !rack.CanService(game) || (int)rack.Kind != packet.intArg ||
+                    game.InOutage != (packet.kind == "p1_repair") || CampaignLiftTransition.IsActive ||
+                    GameSaveSystem.IsLoadPending || !CoopWorldSync.Instance || !CoopWorldSync.Instance.AcceptService(packet.sequence)) return;
+                rack.Interact(avatar.gameObject);
+                return;
+            }
             if (packet.kind == "farm_task")
             {
                 var farm = Floor3Director.Instance;
@@ -1081,6 +1093,11 @@ namespace HowToVibeCoder.Coop
                 case "revive":
                 case "full":
                     return pkt.targetPlayerId > 0;
+                case "p1_repair":
+                    return pkt.floor == 1 && pkt.sequence > 0 &&
+                        (pkt.intArg == (int)StationKind.ServerRack || pkt.intArg == (int)StationKind.BugTerminal);
+                case "rack_service":
+                    return pkt.floor == 1 && pkt.sequence > 0 && pkt.intArg == (int)StationKind.ServerRack;
                 case "farm_task":
                     return pkt.floor == 3 && Floor3Station.IsTeamTask((Floor3StationKind)pkt.intArg);
                 case "security_task":
@@ -1371,7 +1388,7 @@ namespace HowToVibeCoder.Coop
                              (!_remoteAvatars.ContainsKey(pkt.playerId) && (!presence || _remoteAvatars.Count >= MaxPlayers - 1)))
                         continue;
                     // RemovePeer relays a single bye for both explicit leaves and timeouts.
-                    if (pkt.kind is not ("bye" or "remind" or "farm_task" or "security_task"))
+                    if (pkt.kind is not ("bye" or "remind" or "p1_repair" or "rack_service" or "farm_task" or "security_task"))
                         RelayPeerPacket(pkt, ep != null);
                 }
 
@@ -1481,6 +1498,8 @@ namespace HowToVibeCoder.Coop
                         HandleDownedPacket(pkt);
                         break;
                     }
+                    case "p1_repair":
+                    case "rack_service":
                     case "farm_task":
                     case "security_task":
                         HandleStationRequest(pkt);

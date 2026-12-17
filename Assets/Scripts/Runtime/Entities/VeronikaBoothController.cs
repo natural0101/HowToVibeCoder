@@ -229,19 +229,23 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        // Use the subtitle already on screen as the transport for the gift.
-        // Advancing the conversation interrupts only that line, not a later hire.
-        private bool _quotedNet, _giftHeard, _trackerHeard, _passHeard;
+        // A visible subtitle owns at most one take. Never stop a quest,
+        // a cutscene or a later voice that has already claimed the channel.
+        private bool _quotedNet, _trackerHeard, _passHeard;
+        private string[] _replyIds;
+        private int _nextReply;
         private string _priceCaption;
-        private AudioClip _priceClip;
+        private AudioClip _priceClip, _invitation;
+        private AudioSource _counterVoice;
 
-        private void VoiceCaption(string id, string caption, bool visible)
+        private void VoiceCaption(string id, string caption, bool visible, bool petrovich = false)
         {
             var studio = StudioAudioSystem.Instance;
-            if (!studio) return;
-            float seconds = studio.PlayVeronikaVo(id);
+            if (!studio || string.IsNullOrEmpty(id)) return;
+            float seconds = petrovich ? studio.PlayNarratorVo(id) : studio.PlayVeronikaVo(id);
             if (seconds <= 0f) return;
-            _priceClip = studio.VeronikaVoiceSource.clip;
+            _counterVoice = petrovich ? studio.NarrationVoiceSource : studio.VeronikaVoiceSource;
+            _priceClip = _counterVoice.clip;
             _priceCaption = caption;
             if (!visible) GameStateManager.Instance.RequestBanner(caption, seconds + .2f);
         }
@@ -252,30 +256,46 @@ namespace HowToVibeCoder.Entities
             var ui = UI.GameUIManager.Instance;
             if (!game || !ui || !studio || game.CurrentFloor != 1) return;
             if (game.CurrentScreen == GameScreen.Pause || game.CurrentScreen == GameScreen.Settings) return;
+            int line = BriefingLine;
+            if (_invitation && game.MetVeronika)
+            {
+                var welcome = studio.VeronikaVoiceSource;
+                if (welcome && welcome.isPlaying && welcome.clip == _invitation)
+                {
+                    if (atDesk && line == 0) return;
+                    welcome.Stop();
+                }
+                _invitation = null;
+            }
+            if (!atDesk && _replyIds != null) _nextReply = _replyIds.Length;
             if (_priceClip)
             {
-                if (_priceClip == studio.VeronikaVoiceSource.clip && studio.IsVeronikaPlaying)
+                if (_counterVoice && _counterVoice.clip == _priceClip && _counterVoice.isPlaying)
                 {
-                    if (_priceCaption == ui.VisibleBanner) return;
-                    studio.VeronikaVoiceSource.Stop();
+                    if (atDesk && _priceCaption == ui.VisibleBanner) return;
+                    _counterVoice.Stop();
                 }
                 _priceClip = null;
                 _priceCaption = null;
+                _counterVoice = null;
             }
-            if (game.CurrentScreen != GameScreen.Playing || !game.MetVeronika || game.InOutage ||
+            if (!atDesk || game.CurrentScreen != GameScreen.Playing || !game.MetVeronika || game.InOutage ||
                 studio.IsVeronikaPlaying || studio.IsComicNarrationPlaying || CampaignLiftTransition.IsActive ||
                 GameSaveSystem.IsLoadPending || game.CarriedCoder || (ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive))
                 return;
-            if (_quotedNet && !_giftHeard && BriefingLine == 3)
+            if (line >= 0 && _replyIds != null)
             {
-                _giftHeard = true;
-                VoiceCaption("vo_veronika_buynet", _briefing[3].text, true);
+                if (line >= _nextReply)
+                {
+                    _nextReply = line + 1;
+                    VoiceCaption(_replyIds[line], _briefing[line].text, true, line == 0 || line == 2);
+                }
                 return;
             }
 
             // Optional counter remarks wait for a gap. Never displace a story
             // beat, a receipt, the first catch or a discounted/co-op quote.
-            if (!atDesk || _yieldToCatch || !ui.CanUseRadio(null) || !game.WestUnlocked) return;
+            if (_yieldToCatch || !ui.CanUseRadio(null) || !game.WestUnlocked) return;
             if (!_passHeard && game.HasSolderingIron && !game.HasElevatorKeycard &&
                 !game.HasGuruAccessChip && game.CurrentKeycardPrice == 1500)
             {
@@ -602,9 +622,22 @@ namespace HowToVibeCoder.Entities
                 bool caught = gsm.PocketFrogCount > 0;
                 bool atDesk = BugFrogManager.Instance && BugFrogManager.Instance.HasDeskFrog;
                 if (!starter) gsm.AdvanceOnboarding(caught ? OnboardingStep.DepositFrogs : OnboardingStep.CatchFrogs);
-                // Interrupt only the invitation, so that the reply cannot overlap it.
-                if (_callingOver && StudioAudioSystem.Instance)
-                    StudioAudioSystem.Instance.VeronikaVoiceSource?.Stop();
+                // Issue equipment immediately. If only the last few words
+                // remain, give them a breath before the reply. E still skips.
+                var studio = StudioAudioSystem.Instance;
+                var welcome = studio ? studio.VeronikaVoiceSource : null;
+                float tail = 0f;
+                if (_callingOver && welcome && welcome.isPlaying &&
+                    welcome.clip == studio.LoadVoClip("vo_veronika_intro", LocalizationDB.CurrentLanguage))
+                {
+                    float remaining = welcome.clip.length - welcome.time;
+                    if (remaining > 0f && remaining <= 1.15f)
+                    {
+                        _invitation = welcome.clip;
+                        tail = remaining;
+                    }
+                    else welcome.Stop();
+                }
                 _callingOver = false;
                 bool frogs = false;
                 _quotedNet = starter && gsm.GetEffectivePrice(GameStateManager.WeaponCatalog[0]) == 15;
@@ -618,26 +651,37 @@ namespace HowToVibeCoder.Entities
                         "维罗妮卡：拿好捕网。去咖啡吧后面打开免费 Wi-Fi。\n谁先跑来就抓谁。")
                     : FirstAssignment(gsm, atDesk, out frogs);
                 _pointWest = starter;
-                var gift = _quotedNet ? StudioAudioSystem.Instance?.LoadVoClip("vo_veronika_buynet", LocalizationDB.CurrentLanguage) : null;
-                float reply = gift ? Mathf.Max(4.8f, gift.length + .2f) : 4.8f;
+                _replyIds = new[]
+                {
+                    gsm.TriedLobbyLift ? "vo_petrovich_lift" : "vo_petrovich_factory",
+                    "vo_veronika_director",
+                    frogs ? "vo_petrovich_staff" : "vo_petrovich_solder",
+                    _quotedNet ? "vo_veronika_buynet" : null
+                };
+                _nextReply = 0;
+                float Duration(int index, float minimum)
+                {
+                    var take = studio && _replyIds[index] != null ? studio.LoadVoClip(_replyIds[index], LocalizationDB.CurrentLanguage) : null;
+                    return take ? Mathf.Max(minimum, take.length + .24f) : minimum;
+                }
                 _briefing = new (string text, float duration)[]
                 {
                     (gsm.TriedLobbyLift
-                        ? LocalizationDB.T("Петрович: Я к директору за долей. Лифт даже не дёрнулся.",
+                        ? LocalizationDB.T("Петрович: Я к директору. У меня доля в заводе.\nЛифт даже не дёрнулся.",
                             "Petrovich: I need the director. It’s about my share. Lift’s dead.", "彼得罗维奇：我找总监要回我的股份。电梯动都没动。")
-                        : LocalizationDB.T("Петрович: Я к директору за долей в заводе. Как наверх?",
-                            "Petrovich: I’m here for my share of the factory. How do I get up there?", "彼得罗维奇：我找总监要回我的股份。怎么上楼？"), 2.9f),
-                    (LocalizationDB.T("Вероника: Директор теперь ИИ. Сократил все лифты. Северный ещё можно починить.",
+                        : LocalizationDB.T("Петрович: Я к директору. У меня доля в заводе. Как наверх?",
+                            "Petrovich: I’m here for my share of the factory. How do I get up there?", "彼得罗维奇：我找总监要回我的股份。怎么上楼？"), Duration(0, 2.9f) + tail),
+                    (LocalizationDB.T("Вероника: Директор теперь — искусственный интеллект.\nСократил все лифты. Северный ещё можно починить.",
                         "Veronika: Our director’s an AI now. Laid off all the lifts. We can still fix the north one.",
-                        "维罗妮卡：现在总监是人工智能。把电梯全裁了。北边那台还能修。"), 4.2f),
+                        "维罗妮卡：现在总监是人工智能。把电梯全裁了。北边那台还能修。"), Duration(1, 4.2f)),
                     (frogs
                         ? LocalizationDB.T("Петрович: Лифт починю. А лягушек кто в штат взял?",
                             "Petrovich: I’ll fix it. Who put the frogs on payroll?",
                             "彼得罗维奇：电梯我来修。谁把青蛙招进公司的？")
                         : LocalizationDB.T("Петрович: Паяльник найдётся? С железом я договорюсь.",
                         "Petrovich: Got a soldering iron? I speak hardware.",
-                        "彼得罗维奇：有烙铁吗？跟机器我聊得来。"), 3.2f),
-                    (assignment, frogs ? 5.8f : reply)
+                        "彼得罗维奇：有烙铁吗？跟机器我聊得来。"), Duration(2, 3.2f)),
+                    (assignment, frogs ? 5.8f : Duration(3, 4.8f))
                 };
                 _yieldToCatch = starter || (!gsm.HasUsedTracker && !gsm.WestUnlocked && gsm.Cash == 0);
                 gsm.QueueDialogue(_briefing);

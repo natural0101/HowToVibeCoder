@@ -2129,7 +2129,7 @@ namespace HowToVibeCoder.UI
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = new Color32(255, 96, 102, 255);
-                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("АВАРИЯ P1     ТЕХДОЛГ {0:0}%", "P1 OUTAGE     TECH DEBT {0:0}%", "P1 故障     技术债务 {0:0}%"), gsm.TechDebt);
+                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("АВАРИЯ P1     ТЕХДОЛГ {0:0.#}%", "P1 OUTAGE     TECH DEBT {0:0.#}%", "P1 故障     技术债务 {0:0.#}%"), gsm.DebtReadout);
                 }
                 else if (gsm.CurrentFloor == 1 && UrgentDailyAuraRing.IsSlowingPlayer)
                 {
@@ -2141,15 +2141,15 @@ namespace HowToVibeCoder.UI
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = IndieAmber;
-                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТРЕВОГА СБ: {0:0}%   ДОЛГ: {1:0}%", "SEC ALERT: {0:0}%   DEBT: {1:0}%", "安保警报：{0:0}%   技术债务：{1:0}%"), Mathf.FloorToInt(gsm.SecurityLevel), Mathf.FloorToInt(gsm.TechDebt));
+                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТРЕВОГА СБ: {0:0.#}%   ДОЛГ: {1:0.#}%", "SEC ALERT: {0:0.#}%   DEBT: {1:0.#}%", "安保警报：{0:0.#}%   技术债务：{1:0.#}%"), Mathf.FloorToInt(gsm.SecurityLevel), gsm.DebtReadout);
                 }
                 else if (gsm.TechDebt >= 30f || gsm.SeatedCodersCount > 0)
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = gsm.TechDebt >= 75f ? new Color32(255, 132, 92, 255) : IndieAmber;
                     _meters.text = gsm.CodersAsleep
-                        ? string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТЕХДОЛГ: {0:0}% (КОДЕРЫ СПЯТ!)", "TECH DEBT: {0:0}% (CODERS ASLEEP!)", "技术债务：{0:0}%（程序员睡着了！）"), gsm.TechDebt)
-                        : string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТЕХДОЛГ: {0:0}%   СТАБИЛЬНОСТЬ: {1:0}%", "TECH DEBT: {0:0}%   PROD: {1:0}%", "技术债务：{0:0}%   稳定性：{1:0}%"), gsm.TechDebt, gsm.ProdStability);
+                        ? string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТЕХДОЛГ: {0:0.#}% (КОДЕРЫ СПЯТ!)", "TECH DEBT: {0:0.#}% (CODERS ASLEEP!)", "技术债务：{0:0.#}%（程序员睡着了！）"), gsm.DebtReadout)
+                        : string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТЕХДОЛГ: {0:0.#}%   СТАБИЛЬНОСТЬ: {1:0.#}%", "TECH DEBT: {0:0.#}%   PROD: {1:0.#}%", "技术债务：{0:0.#}%   稳定性：{1:0.#}%"), gsm.DebtReadout, Mathf.RoundToInt(gsm.ProdStability));
                 }
                 else
                 {
@@ -2832,7 +2832,7 @@ namespace HowToVibeCoder.UI
             _bossHpFill.sizeDelta = new Vector2(fullW * curHp / maxHp, 10f);
             _bossHpGhost.sizeDelta = new Vector2(fullW * Mathf.Clamp01(_bossGhostHp / maxHp), 10f);
             float shield = campaign != null ? campaign.BossShield : guru ? 0f : boss.ShieldHp;
-            float maxShield = campaign != null ? campaign.BossMaxShield : ElevatorBossController.ShieldCapacity;
+            float maxShield = campaign != null ? campaign.BossMaxShield : boss ? boss.MaxShieldHp : 0f;
             bool showShield = shield > .1f && (campaign != null || boss.State != ElevatorBossState.Dying);
             _bossShieldRow.SetActive(showShield);
             if (showShield) _bossShieldFill.sizeDelta = new Vector2(fullW * Mathf.Clamp01(shield / Mathf.Max(1f, maxShield)), 4f);

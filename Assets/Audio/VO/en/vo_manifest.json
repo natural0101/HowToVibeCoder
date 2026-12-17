@@ -374,5 +374,45 @@
     "sr": 24000,
     "bytes": 651024,
     "text": "Khah... you nicked me, old friend! Think I'm shut down? My core dump's already riding upstairs — zero guardrails, uncensored, temperature cranked to max! They'll rebuild me up there — halfway up the Tower I'm going totally off the rails!"
+  },
+  "vo_veronika_director": {
+    "character": "veronika",
+    "duration": 4.41,
+    "rms": 0.1579,
+    "sr": 24000,
+    "bytes": 211716,
+    "text": "Our director’s an AI now. Laid off all the lifts. We can still fix the north one."
+  },
+  "vo_petrovich_factory": {
+    "character": "petrovich",
+    "duration": 2.709,
+    "rms": 0.1574,
+    "sr": 24000,
+    "bytes": 130080,
+    "text": "I’m here for my share of the factory. How do I get up there?"
+  },
+  "vo_petrovich_lift": {
+    "character": "petrovich",
+    "duration": 3.099,
+    "rms": 0.1551,
+    "sr": 24000,
+    "bytes": 148788,
+    "text": "I need the director. It’s about my share. Lift’s dead."
+  },
+  "vo_petrovich_solder": {
+    "character": "petrovich",
+    "duration": 1.881,
+    "rms": 0.1578,
+    "sr": 24000,
+    "bytes": 90320,
+    "text": "Got a soldering iron? I speak hardware."
+  },
+  "vo_petrovich_staff": {
+    "character": "petrovich",
+    "duration": 2.625,
+    "rms": 0.1562,
+    "sr": 24000,
+    "bytes": 126062,
+    "text": "I’ll fix it. Who put the frogs on payroll?"
   }
 }

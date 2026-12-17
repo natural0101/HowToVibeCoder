@@ -58,6 +58,14 @@ namespace HowToVibeCoder.Entities
         public float MaxHp = 11850f;
         public float Hp = 11850f;
         public float MaxShieldHp { get; private set; } = ShieldCapacity;
+
+        internal void ReceiveCapacities(float hp, float shield)
+        {
+            // The party size at the start of the fight sets both bars.
+            // A spectator joining later must not rescale them from the lobby.
+            MaxHp = hp;
+            MaxShieldHp = shield;
+        }
         public float ShieldHp = ShieldCapacity;
         public int Phase = 1;
         public float StateTimer;
@@ -621,7 +629,7 @@ namespace HowToVibeCoder.Entities
             }
 
             // Use Round 2 HexEnergyShield.shader defaults (fine tactical hex=13.5, saturated electric cyan rim, clear center)
-            if (mat.HasProperty(ShieldHealthPropId)) mat.SetFloat(ShieldHealthPropId, Mathf.Clamp01(ShieldHp / ShieldCapacity));
+            if (mat.HasProperty(ShieldHealthPropId)) mat.SetFloat(ShieldHealthPropId, Mathf.Clamp01(ShieldHp / Mathf.Max(1f, MaxShieldHp)));
             if (mat.HasProperty(ShieldHitTimePropId)) mat.SetFloat(ShieldHitTimePropId, -99f);
             return mat;
         }
