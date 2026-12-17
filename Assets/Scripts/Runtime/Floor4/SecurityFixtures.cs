@@ -35,6 +35,7 @@ namespace HowToVibeCoder.Floor4
             room.Gallery(director);
             room.Flight(director.Boss);
             room.Exit();
+            DepartmentLighting.Fit(director, 4);
         }
 
         private SecurityFixtures(Transform structure, Transform stations)

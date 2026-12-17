@@ -240,13 +240,19 @@ namespace HowToVibeCoder.Editor
             feature.SetActive(true);
             var serialized = new SerializedObject(feature);
             var settings = serialized.FindProperty("m_Settings");
-            settings.FindPropertyRelative("Source").intValue = 1; // DepthNormals
-            settings.FindPropertyRelative("Samples").intValue = 1; // Medium
-            settings.FindPropertyRelative("AfterOpaque").boolValue = false;
-            settings.FindPropertyRelative("Intensity").floatValue = .42f;
-            settings.FindPropertyRelative("Radius").floatValue = .52f;
+            // Match PC_Renderer. Reconstruct from depth so the GLB and Lit
+            // surfaces share the same contacts without another normals pass.
+            settings.FindPropertyRelative("AOMethod").intValue = 0;
+            settings.FindPropertyRelative("Downsample").boolValue = false;
+            settings.FindPropertyRelative("Source").intValue = 0;
+            settings.FindPropertyRelative("NormalSamples").intValue = 1;
+            settings.FindPropertyRelative("Samples").intValue = 1;
+            settings.FindPropertyRelative("BlurQuality").intValue = 0;
+            settings.FindPropertyRelative("AfterOpaque").boolValue = true;
+            settings.FindPropertyRelative("Intensity").floatValue = .62f;
+            settings.FindPropertyRelative("Radius").floatValue = .29f;
             settings.FindPropertyRelative("DirectLightingStrength").floatValue = .15f;
-            settings.FindPropertyRelative("Falloff").floatValue = 65f;
+            settings.FindPropertyRelative("Falloff").floatValue = 38f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(feature);
             EditorUtility.SetDirty(renderer);

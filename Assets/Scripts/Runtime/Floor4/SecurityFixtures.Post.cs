@@ -8,6 +8,25 @@ namespace HowToVibeCoder.Floor4
         private void Post()
         {
             var p = new ArchitecturalProfiles();
+            // The staffed post has a return of its own. Wrap the canopy's
+            // exposed edge and hide a warm line of light under the lip.
+            p.Panel(oak, new(-2.732f, 3.229f, 14f), new(3.986f,.154f,.038f), .015f,.005f, Across);
+            p.Panel(oak, new(-4.739f, 3.229f, 16.012f), new(4.015f,.154f,.036f), .014f,.005f);
+            p.Panel(bronze, new(-2.733f,3.151f,14f), new(3.996f,.029f,.054f), .009f,.004f, Across);
+            p.Panel(bronze, new(-4.736f,3.151f,16.013f), new(4.026f,.029f,.049f), .009f,.004f);
+            p.Panel(opal, new(-2.769f,3.134f,14f), new(3.858f,.031f,.033f), .009f,.004f, Across);
+            p.Panel(opal, new(-4.748f,3.134f,15.964f), new(3.924f,.031f,.033f), .009f,.004f);
+            // Bronze blade returns on the two suspension rods carry the
+            // soffit finish up to the ceiling, clear of the suspended signs.
+            foreach (float z in new[] { 12.30f, 15.70f })
+            {
+                p.Panel(oak,new(-3.23f,5.074f,z), new(.226f,3.52f,.051f), .018f,.006f);
+                p.Panel(bronze,new(-3.108f,5.074f,z), new(.026f,3.52f,.055f), .008f,.003f);
+                foreach (float y in new[] { 3.37f, 6.79f })
+                    p.Panel(nickel,new(-3.094f,y,z), new(.137f,.062f,.062f), .009f,.004f);
+            }
+            p.Rod(black,new(-4.77f,3.112f,15.58f),new(-4.77f,3.157f,15.58f),.129f,.004f,32);
+            p.Rod(opal,new(-4.77f,3.102f,15.58f),new(-4.77f,3.124f,15.58f),.109f,.004f,32);
             for (float z = 12.5f; z < 16; z += 1f)
             {
                 foreach (float y in new[] { .6f, 2.9f })

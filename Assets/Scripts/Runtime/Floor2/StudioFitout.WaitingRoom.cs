@@ -10,6 +10,7 @@ namespace HowToVibeCoder.Floor2
             if (!roots.TryGetValue("F2_ArrivalAndWaiting", out var waiting)) return;
             var seating = props.Find("DepartmentFunctionalFitout");
             if (!seating) return;
+            IntakeLight();
             var fabric = Finish("Sage wool piping", 130, 143, 111, .02f, .29f, .117f);
             var wool = Finish("Blue serge", 84, 99, 118, .01f, .26f, .18f);
             var facing = Finish("Folded wool facing", 113, 127, 147, .01f, .25f, .179f);
@@ -72,10 +73,60 @@ namespace HowToVibeCoder.Floor2
                 }
                 else if (item.name == "prop_coat_rack")
                 {
-                    DressStand(item, wool, facing);
+                    if (item.position.x > 0) DressStand(item, wool, facing);
+                    else
+                    {
+                        // Free pegs for visitors. Keep the stand, including its
+                        // five arms, weighted foot and original collision.
+                        foreach (var piece in item.GetComponentsInChildren<MeshRenderer>())
+                            if (piece.name is "DrapedCoat" or "Torus" or "Torus.001" ||
+                                piece.name.StartsWith("CoatSleeve_")) piece.enabled = false;
+                    }
                 }
             }
         }
+
+        // The reception side is for applicants filling in forms. Keep the opposite
+        // glass clear so that the route into the lounge is visible on arrival.
+        private void IntakeLight()
+        {
+            var fixture = new ArchitecturalProfiles();
+            var felt = Finish("Rust wool acoustic fins", 155, 99, 69, .012f, .22f, .046f);
+            // The rails fix to the glazing uprights at 13.49 and 15.65 m,
+            // behind the settee. Nothing occupies the door swing at 11.12 m.
+            foreach (float y in new[] { 1.18f, 2.45f })
+                fixture.Panel(charcoal, new(-3.90f,y,14.57f), new(2.21f,.043f,.037f), .008f,.003f, Across);
+            for (int i = 0; i < 17; i++)
+            {
+                float z = 13.58f + i * .123f;
+                float length = 1.44f + .39f * Mathf.SmoothStep(0f,1f,i / 16f);
+                fixture.Panel(i % 3 == 0 ? timber : felt, new(-3.841f, 1.121f + length * .5f, z),
+                    new(.072f,length,.081f), .019f,.004f, Quaternion.Euler(0, 14f, 0));
+            }
+            // Suspended reading light with a turned green shade and opal lens.
+            var lamp = new Vector3(-2.87f,2.14f,14.53f);
+            fixture.Rod(charcoal, new(lamp.x,4.27f,lamp.z), new(lamp.x,4.40f,lamp.z), .083f,.006f);
+            fixture.Rod(charcoal, lamp + Vector3.up * .225f, new(lamp.x,4.28f,lamp.z), .007f);
+            fixture.Rod(brass, lamp + Vector3.up * .188f, lamp + Vector3.up * .267f, .037f,.002f);
+            fixture.Shell(charcoal,lamp,Quaternion.Euler(-90,0,0),
+                (.004f,.592f,.592f,.295f), (.018f,.618f,.618f,.308f), (.043f,.612f,.612f,.305f),
+                (.062f,.598f,.598f,.298f), (.129f,.52f,.52f,.259f), (.171f,.391f,.391f,.195f),
+                (.194f,.236f,.236f,.117f), (.202f,.071f,.071f,.035f));
+            fixture.Rod(brass, lamp - Vector3.up * .006f, lamp + Vector3.up * .012f, .299f,.003f,48);
+            fixture.Rod(light, lamp - Vector3.up * .027f, lamp, .276f,.006f,48);
+            var installed = fixture.Install(props, "Intake reading booth", renderOnly:true);
+            var spot = new GameObject("Applicant task lamp").AddComponent<Light>();
+            spot.transform.SetParent(installed.transform, false);
+            spot.transform.SetPositionAndRotation(lamp - Vector3.up * .05f, Quaternion.Euler(90f,0f,0f));
+            spot.type = LightType.Spot;
+            spot.intensity = 5.2f;
+            spot.spotAngle = 110f;
+            spot.innerSpotAngle = 52f;
+            spot.color = new Color(1f, .826f, .624f);
+            spot.range = 3.55f;
+            spot.shadows = LightShadows.None;
+        }
+
 
         private void DressStand(Transform stand, Material wool, Material facing)
         {
