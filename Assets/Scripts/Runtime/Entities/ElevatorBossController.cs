@@ -67,9 +67,11 @@ namespace HowToVibeCoder.Entities
         public bool IsInCombat => State == ElevatorBossState.Combat || State == ElevatorBossState.Charging || State == ElevatorBossState.StunnedWallCrash;
         public bool IsDefeated => State == ElevatorBossState.Defeated;
         // The opportunity exists before the player reaches the controls. Range and aim stay with the station.
-        // Compare whole percentages. On Mono a .35f product kept at higher
-        // precision can be just below the identical value rounded into the save.
-        public bool AtEscapeThreshold => Hp * 100f <= MaxHp * 35f;
+        // A permanent exit halfway through the second phase. The last full
+        // shield at 33% is a separate beat; earlier relay openings stay timed.
+        internal const float ExitFraction = .50f;
+        internal const float FinalShieldFraction = .33f;
+        public bool AtEscapeThreshold => Hp <= MaxHp * ExitFraction;
         // A short circuit trips the lift relay separately from the AI's stun.
         // From the west dispenser the physical sprint alone takes over 4 s;
         // leave time to cross the threshold and turn to the actual right-hand panel.
@@ -1837,7 +1839,7 @@ namespace HowToVibeCoder.Entities
                 ShieldHp = MaxShieldHp * 0.75f;
                 StudioAudioSystem.Instance?.PlayBossVo("vo_boss_mock_1");
             }
-            else if (Phase == 2 && frac <= 0.33f)
+            else if (Phase == 2 && frac <= FinalShieldFraction)
             {
                 Phase = 3;
                 _slamCooldown = 2.0f;

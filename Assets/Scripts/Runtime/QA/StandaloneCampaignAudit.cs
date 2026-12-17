@@ -1577,7 +1577,7 @@ namespace HowToVibeCoder.QA
                 encounter.State = escape ? ElevatorBossState.Combat : ElevatorBossState.Defeated;
                 if (escape)
                 {
-                    encounter.Hp = encounter.MaxHp * .36f;
+                    encounter.Hp = encounter.MaxHp * .50f + 1f;
                     boss.RestoreState(encounter);
                     boss.TriggerCleverElevatorEscape();
                     EntryCheck(!boss.CabinEscapeWindowOpen && !g.BossEscapedPursuit, "escaped before window");
@@ -1608,7 +1608,7 @@ namespace HowToVibeCoder.QA
                     EntryCheck(boss.CabinEscapeWindowOpen, "missing crash window");
                     encounter.State = ElevatorBossState.Combat;
                 }
-                encounter.Hp = escape ? encounter.MaxHp * .35f : 0f;
+                encounter.Hp = escape ? encounter.MaxHp * .50f : 0f;
                 boss.RestoreState(encounter);
                 EntryCheck(boss.CabinEscapeWindowOpen == escape,
                     $"critical escape threshold: {boss.State} {boss.Hp:R}/{boss.MaxHp:R}");
@@ -1629,9 +1629,11 @@ namespace HowToVibeCoder.QA
                     "opening the act changed the balance or lost the outcome");
                 string id = escape ? "escape" : "defeat";
                 string outcome = escape ? "Двери закрыты. Агент остался в шахте." : "Агент остановлен у северного лифта.";
-                int a = g.ComputeActivePayout(1500, false), b = g.ComputeActivePayout(900, false);
+                int extra = escape ? 0 : 500;
+                int a = g.ComputeActivePayout(1500, false) + extra;
+                int b = g.ComputeActivePayout(900, false) + extra;
                 int paid = escape ? b : a;
-                EntryCheck(escape ? b < 900 : a > 1500, "missing style or outage fixture");
+                EntryCheck(escape ? b < 900 : a > 2000, "missing style or outage fixture");
                 GameSaveSystem.ClearSave();
                 previous = g.gameObject.scene.handle;
                 EntryCheck(GameSaveSystem.SaveNow() && GameSaveSystem.LoadNow(), "pending save rejected");
@@ -1694,7 +1696,7 @@ namespace HowToVibeCoder.QA
                 }
                 // A receipt must not be re-priced at the restored multiplier, even after a language change.
                 g.TechDebt = escape ? 12f : 100f;
-                EntryCheck(g.ComputeActivePayout(escape ? 900 : 1500, false) != paid, "fixture did not change payout");
+                EntryCheck(g.ComputeActivePayout(escape ? 900 : 1500, false) + extra != paid, "fixture did not change payout");
                 foreach (bool legacy in new[] { false, true })
                 {
                     GameSaveSystem.ClearSave();

@@ -1835,6 +1835,9 @@ namespace HowToVibeCoder.UI
             rt.sizeDelta = new Vector2(820f, 84f);
             _bossBarGroup = _bossBarRoot.AddComponent<CanvasGroup>();
             _bossBarGroup.alpha = 0f;
+            // Do not keep retired children through a language-driven HUD rebuild.
+            _liftDecision = null;
+            _campaignBossHint = null;
 
             // Floating title (left) + plain status whisper (right)
             _bossTitleText = CreateText(_bossBarRoot.transform, "BossTitle", LocalizationDB.T("ИИ-АГЕНТ v0.1", "AI AGENT v0.1"),
@@ -2695,6 +2698,81 @@ namespace HowToVibeCoder.UI
             return guru;
         }
 
+        // The panel remains an in-world interaction. This strip compares
+        // outcomes; it never pauses combat, captures input or chooses an act.
+        private GameObject _liftDecision;
+        private Text _liftWindow, _liftRoute, _agentPremium, _cashAtRisk;
+        private int _quotedCash, _quotedSeconds, _quotedLoss;
+        private bool _quotedInside, _quotedCap;
+        private string _quotedLocale;
+        private float _nextRiskQuote;
+
+        private void CreateLiftDecision()
+        {
+            var top = new Vector2(0f, 1f);
+            _liftDecision = CreateBox(_bossBarRoot.transform, "LiftDecision", new Vector2(0, -68),
+                new Vector2(820, 68), top, top, top, new Color32(16, 13, 14, 224));
+            _liftDecision.GetComponent<Image>().raycastTarget = false;
+            var mint = new Color32(123, 236, 206, 255);
+            var gold = new Color32(255, 202, 105, 255);
+            Text Column(string id, int x, int y, Color colour, int size) =>
+                CreateText(_liftDecision.transform, id, "", size, colour, new Vector2(x, -y),
+                    new Vector2(382, 30), TextAnchor.MiddleLeft, false);
+
+            _liftWindow = Column("LiftExit", 16, 2, mint, 21);
+            _liftRoute = Column("LiftPanel", 16, 33, ColIvory, 18);
+            _agentPremium = Column("StopAgent", 426, 2, gold, 21);
+            _cashAtRisk = Column("CashAtRisk", 426, 33, ColIvory, 18);
+            var divider = CreateBox(_liftDecision.transform, "Divider", new Vector2(410, -10),
+                new Vector2(1, 48), top, top, top, new Color32(255, 243, 217, 72));
+            divider.GetComponent<Image>().raycastTarget = false;
+            _liftDecision.SetActive(false);
+        }
+
+        private void ShowLiftDecision(ElevatorBossController encounter)
+        {
+            if (!encounter)
+            {
+                if (_liftDecision && _liftDecision.activeSelf) _liftDecision.SetActive(false);
+                return;
+            }
+            if (!_liftDecision) CreateLiftDecision();
+            var game = GameStateManager.Instance;
+            bool inside = InteractableStation.InsideNorthCabin(PlayerFPSController.Instance.transform.position);
+            int seconds = encounter.AtEscapeThreshold ? 0 : Mathf.Max(1, Mathf.CeilToInt(encounter.TimedAccess));
+            string language = LocalizationDB.CurrentLanguage;
+            bool first = !_liftDecision.activeSelf;
+            if (first || game.Cash != _quotedCash || Time.unscaledTime >= _nextRiskQuote)
+            {
+                _nextRiskQuote = Time.unscaledTime + .5f;
+                int loss = game.KnockoutQuote();
+                bool capped = game.LiftPayoutCapped;
+                if (loss != _quotedLoss || capped != _quotedCap) first = true;
+                _quotedCap = capped;
+                _quotedLoss = loss;
+            }
+            if (!first && _quotedCash == game.Cash && _quotedInside == inside &&
+                _quotedSeconds == seconds && _quotedLocale == language) return;
+            _quotedCash = game.Cash;
+            _quotedInside = inside;
+            _quotedSeconds = seconds;
+            _quotedLocale = language;
+            _liftDecision.SetActive(true);
+            _liftWindow.text = seconds > 0
+                ? LocalizationDB.T($"Лифт: {seconds} с. Унести ${game.Cash}", $"Lift: {seconds}s. Keep ${game.Cash}", $"电梯还剩 {seconds} 秒：带走 ${game.Cash}")
+                : LocalizationDB.T($"Уехать с ${game.Cash}", $"Leave with ${game.Cash}", $"带走 ${game.Cash}");
+            _liftRoute.text = inside
+                ? LocalizationDB.T("Пульт у дверей", "Panel by the doors", "使用门旁的面板")
+                : LocalizationDB.T("Лифт открыт. Пульт внутри справа.", "Lift open. Panel inside on the right.", "电梯已开，面板在里面右侧。");
+            int bonus = GameStateManager.AgentStopPremium;
+            _agentPremium.text = _quotedCap
+                ? LocalizationDB.T("Премия: лимит кассы", "Bonus: wallet limit", "奖金受钱包限额限制")
+                : LocalizationDB.T($"За победу ещё ${bonus}", $"Win: ${bonus} extra", $"击败特工额外获得 ${bonus}");
+            _cashAtRisk.text = _quotedLoss > 0
+                ? LocalizationDB.T($"Нокаут: минус ${_quotedLoss}", $"Knockout costs ${_quotedLoss}", $"倒下会损失 ${_quotedLoss}")
+                : LocalizationDB.T("При нокауте касса цела", "No cash lost on knockout", "倒下不会损失现金");
+        }
+
         private void UpdateBossBar()
         {
             if (_bossBarGroup == null) return;
@@ -2738,22 +2816,6 @@ namespace HowToVibeCoder.UI
                 string hint = campaign?.BossHint ?? string.Empty;
                 if (guru && !GameStateManager.Instance.HasElevatorKeycard)
                     hint = LocalizationDB.T("Чип Гуру вдвое снизит цену пропуска.", "The Guru’s chip halves the pass price.", "大师的芯片能让通行证价格减半。");
-                else if (boss && boss.ShowCabinEscapeCue)
-                {
-                    bool inside = InteractableStation.InsideNorthCabin(PlayerFPSController.Instance.transform.position);
-                    bool atPanel = PlayerFPSController.Instance.CurrentInteractable is InteractableStation station &&
-                        station.Kind == StationKind.NorthElevatorCabinEscape;
-                    hint = atPanel ? "" : inside
-                        ? LocalizationDB.T("Пульт у дверей [E].", "Use the panel beside the doors [E].", "按 [E] 使用门旁的面板。")
-                        : LocalizationDB.T("Беги в лифт. Пульт внутри справа [E].",
-                            "Run to the lift. The panel is inside on the right [E].", "跑进电梯，按 [E] 使用右侧面板。");
-                    if (!boss.AtEscapeThreshold)
-                    {
-                        string timer = string.Format(LocalizationDB.T("Лифт доступен {0} с.", "Lift unlocked for {0}s.", "电梯解锁还剩 {0} 秒。"),
-                            Mathf.CeilToInt(boss.TimedAccess));
-                        hint = atPanel ? timer : timer + " " + hint;
-                    }
-                }
                 else if (boss && boss.ShowWaterHint)
                     hint = boss.CoolerTipped
                         ? LocalizationDB.T("Замани Агента в воду. Лифт на время разблокируется.",
@@ -2761,6 +2823,8 @@ namespace HowToVibeCoder.UI
                         : LocalizationDB.T("Опрокинь кулер слева [E]. Замани Агента в воду.",
                             "Tip the cooler on the left [E]. Lure the Agent into the water.",
                             "按 [E] 推倒左侧饮水机，把特工引到水洼里。");
+                bool decision = boss && !guru && boss.ShowCabinEscapeCue;
+                ShowLiftDecision(decision ? boss : null);
                 _campaignBossHint.text = hint;
                 bool visibleHint = fade > .01f && !string.IsNullOrEmpty(hint);
                 _campaignBossHint.gameObject.SetActive(visibleHint);
@@ -5733,6 +5797,11 @@ namespace HowToVibeCoder.UI
                     "You’re the host now. Decide the Agent’s fate.\nShared balance. No extra payout.",
                     "现在你是房主。请决定特工的命运。\n余额共享，签字不会额外发钱。")
                 : VerdictOutcome(pursuit);
+            if (_dossierStampText && gsm && gsm.HasAgentPremium)
+            {
+                _dossierStampText.text = LocalizationDB.Tr(gsm.LiftPayoutCapped
+                    ? "ЛИМИТ КАССЫ" : LocalizationDB.AgentStopStamp);
+            }
             if (_dossierOpt1Text != null) _dossierOpt1Text.text = LocalizationDB.Tr("Изолировать агента");
             if (_dossierOpt2Text != null) _dossierOpt2Text.text = LocalizationDB.Tr("Отпустить агента в сеть");
             if (gsm && _dossierOpt1Payout) _dossierOpt1Payout.text = shared ? "" : "+$" + gsm.QuoteBossVerdict(AgentVerdict.Contained);

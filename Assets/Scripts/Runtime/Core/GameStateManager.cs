@@ -637,11 +637,18 @@ namespace HowToVibeCoder.Core
         private static int RoundPositivePayout(float amount) =>
             amount >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(amount));
 
+        private float WipeRetention => Mathf.Clamp(GetActivePassiveStats().SoftWipeRetention, .25f, 1f);
+
+        private int WipeLoss(float retention) => Mathf.Max(0,
+            Cash - EconomyProgressionConfig.ComputeSoftWipeRemainingCash(Cash, retention));
+
+        internal int KnockoutQuote() => WipeLoss(WipeRetention);
+
         public int ApplySoftWipe()
         {
-            float retention = Mathf.Clamp(GetActivePassiveStats().SoftWipeRetention, 0.25f, 1f);
-            int kept = EconomyProgressionConfig.ComputeSoftWipeRemainingCash(Cash, retention);
-            int lost = Mathf.Max(0, Cash - kept);
+            float retention = WipeRetention;
+            int lost = WipeLoss(retention);
+            int kept = Cash - lost;
             Cash = kept;
             TechDebt = 12f;
             ProdStability = 100f;
@@ -1780,10 +1787,21 @@ namespace HowToVibeCoder.Core
             return false;
         }
 
+        // Flat premium on the single signed receipt. Neither opening the act
+        // nor restoring a shared/paid act can mint a second cash event.
+        internal const int AgentStopPremium = 500;
+        internal bool HasAgentPremium => BossDefeated && !BossEscapedPursuit && !SharedLiftAct;
+
+        // Both signatures include the premium, but the wallet can fill up.
+        // Show the real credits on the act rather than promise money that won't fit.
+        internal bool LiftPayoutCapped =>
+            (long)Cash + ComputeActivePayout(1500, false) + AgentStopPremium > int.MaxValue;
+
         private (int reward, int credit) VerdictPayment(AgentVerdict verdict)
         {
             int basis = verdict == AgentVerdict.Contained ? 1500 : verdict == AgentVerdict.Released ? 900 : 0;
             int reward = ComputeActivePayout(basis, false);
+            if (basis > 0 && HasAgentPremium) reward = AddClamped(reward, AgentStopPremium);
             return (reward, AddClamped(Cash, reward) - Cash);
         }
 
@@ -1816,7 +1834,7 @@ namespace HowToVibeCoder.Core
             var payment = VerdictPayment(verdict);
             VerdictPayout = payment.credit;
             ReportNeedsSave = HasStartedShift && !GameSaveSystem.PersonalSlotProtected;
-            AddCash(payment.reward, contained
+            PayReport(payment.reward, contained
                 ? LocalizationDB.T("Протокол контейнирования", "Containment protocol", "收容协议")
                 : LocalizationDB.T("Тревога СБ сброшена", "Security alert wiped", "安保警报已解除"));
             TryTriggerStoryBeat(1 << 7, LocalizationDB.T("Петрович: Подписал.", "Petrovich: Signed.", "彼得罗维奇：签好了。")

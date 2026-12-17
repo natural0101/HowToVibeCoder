@@ -232,8 +232,14 @@ namespace HowToVibeCoder.Core
             RefreshLanguage(language);
         }
 
+        // Baked JSON labels are static. Keep this numeric label in step with
+        // the premium in the economy and register it in both language tables.
+        internal static readonly string AgentStopStamp = $"ПРЕМИЯ ${GameStateManager.AgentStopPremium} ВКЛЮЧЕНА";
+
         private static void SeedBuiltInZhFallbacks(Dictionary<string, string> zh)
         {
+            zh[AgentStopStamp] = $"已含 ${GameStateManager.AgentStopPremium} 奖金";
+            zh["ЛИМИТ КАССЫ"] = "钱包限额";
             zh["Играть"] = "开始上班";
             zh["Начать смену"] = "开始上班";
             zh["Продолжить"] = "继续";
@@ -259,6 +265,8 @@ namespace HowToVibeCoder.Core
 
         private static void SeedBuiltInFallbacks(Dictionary<string, string> en)
         {
+            en[AgentStopStamp] = $"${GameStateManager.AgentStopPremium} BONUS INCLUDED";
+            en["ЛИМИТ КАССЫ"] = "WALLET LIMIT";
             en["Начать смену"] = "Start Shift";
             en["Продолжить"] = "Continue";
             en["Персонаж"] = "Character";
