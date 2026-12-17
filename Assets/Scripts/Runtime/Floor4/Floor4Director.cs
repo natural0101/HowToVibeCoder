@@ -549,7 +549,7 @@ namespace HowToVibeCoder.Floor4
             int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
             int amount = gsm.ComputeActivePayout(scaled, false);
             int credited = gsm.ReportCredit(amount);
-            return gsm.PayReport(amount, LocalizationDB.T(ru, en, zh)) ? credited : null;
+            return gsm.PayStyled(amount, LocalizationDB.T(ru, en, zh)) ? credited : null;
         }
         private static void Reward() => AwardCash(2450, "Контур защиты восстановлен", "Security circuit restored", "安全回路已恢复");
         private static void Banner(string ru, string en, string zh = null)

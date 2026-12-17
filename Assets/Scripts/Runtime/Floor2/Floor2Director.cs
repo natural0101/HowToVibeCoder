@@ -101,7 +101,7 @@ namespace HowToVibeCoder.Floor2
                 StudioAudioSystem.Instance?.PlaySfx("ui_click", .75f, next.Slot(topic) < 0 ? .8f : 1f + .11f * next.Count);
             if (next.Filed)
             {
-                game.PayReport(ScaleFloor2Payout(300), RetroNotes.Reward);
+                game.PayStyled(ScaleFloor2Payout(300), RetroNotes.Reward);
                 game.QueueBanner(next.Transcript ? RetroNotes.Correction(next) : RetroNotes.Signed, 4.5f);
             }
             else if (next.Count == 3)
@@ -550,7 +550,7 @@ namespace HowToVibeCoder.Floor2
                 FrogInterview.Pay(gsm, amount, reason, FrogInterview.Answer(gsm, FrogsDelivered));
                 return;
             }
-            if (!gsm.PayReport(amount, reason))
+            if (!gsm.PayStyled(amount, reason))
                 Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.", "候选人手续已办妥。档案已存入平板。");
         }
 
@@ -668,13 +668,13 @@ namespace HowToVibeCoder.Floor2
                 int bonus = ScaleFloor2Payout(650);
                 if (frogPayout > 0)
                     gsm.AddCashWithBonus(frogPayout, frogReason, bonus,
-                        LocalizationDB.T("Премия за онбординг 3/3", "Onboarding bonus 3/3", "入职奖励 3/3"));
+                        LocalizationDB.T("Премия за онбординг 3/3", "Onboarding bonus 3/3", "入职奖励 3/3"), gsm.CurrentRate);
                 else
                 {
                     string reason = LocalizationDB.T("Кадровый узел восстановлен", "Department system restored", "部门系统已恢复");
                     if (node == 2 && FrogInterview.Recorded(gsm))
                         FrogInterview.Pay(gsm, bonus, reason, FrogInterview.Minutes);
-                    else gsm.PayReport(bonus, reason);
+                    else gsm.PayStyled(bonus, reason);
                 }
             }
             var audio = StudioAudioSystem.Instance;
@@ -761,10 +761,9 @@ namespace HowToVibeCoder.Floor2
             {
                 // There is no cash event for a transferred report. Retire
                 // the previous popup so it cannot look like a signature fee.
-                game.LastCashGainAmount = 0;
-                game.LastCashGainTime = Time.unscaledTime;
+                game.ClearCredit();
             }
-            else capped = game.PayReport(amount, LocalizationDB.T("Акт продуктового отдела", "Product department report", "产品部报告"));
+            else capped = game.PayStyled(amount, LocalizationDB.T("Акт продуктового отдела", "Product department report", "产品部报告"), quote?.Rate);
             MeetingMinutes.Signed(game, Verdict == 1, capped);
             return true;
         }

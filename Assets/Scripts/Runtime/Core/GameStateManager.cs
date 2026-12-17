@@ -793,6 +793,23 @@ namespace HowToVibeCoder.Core
         public event Action OnEconomyChanged;
         public event Action<int,int> OnContractPaid;
         public event Action<int,string> OnCashEarned;
+
+        // A receipt is not an earnings event. The latter is gross and feeds
+        // contracts; the former is the net amount posted to the wallet.
+        internal readonly struct StyleStamp
+        {
+            internal readonly string Rank;
+            internal readonly float Multiplier;
+
+            internal StyleStamp(GameStateManager game)
+            {
+                Rank = game.StyleRank;
+                Multiplier = game.StyleMultiplier;
+            }
+        }
+
+        internal StyleStamp CurrentRate => new(this);
+        internal event Action<int, StyleStamp, bool> OnCreditPosted;
         public event Action<string, float> OnBannerRequested;
         public event Action<string, float> OnBannerQueued;
         public int StoryBeatsMask { get; set; }
@@ -967,7 +984,7 @@ namespace HowToVibeCoder.Core
                     double payable = Math.Min(_openSpaceCashBuffer + incomePerSec * dt, int.MaxValue);
                     int whole = payable >= 5d ? (int)payable : 0;
                     _openSpaceCashBuffer = (float)(payable - whole);
-                    if (whole > 0) AddCash(whole, null);
+                    if (whole > 0) ChangeCash(whole, null, earned: true, passive: true);
                 }
             }
             else if (!InOutage)
@@ -1311,7 +1328,7 @@ namespace HowToVibeCoder.Core
             CompletedMask |= 1 << index;
             CompletedContracts++;
             if (index == 3) SecurityLevel = Mathf.Min(100f, SecurityLevel + 18f * passives.SecurityMultiplier);
-            AddCash(reward, LocalizationDB.FormatT("Контракт выполнен: {0}", "Contract completed: {0}", LocalizationDB.Tr(Contracts[index].TitleRu)));
+            PayStyled(reward, LocalizationDB.FormatT("Контракт выполнен: {0}", "Contract completed: {0}", LocalizationDB.Tr(Contracts[index].TitleRu)));
             OnContractPaid?.Invoke(index, reward);
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 1);
         }
@@ -1495,15 +1512,28 @@ namespace HowToVibeCoder.Core
         private static int AddClamped(int balance, int amount) =>
             (int)Math.Max(0L, Math.Min(int.MaxValue, (long)balance + amount));
 
+        private void PostCredit(int amount, StyleStamp style = default, bool passive = false)
+        {
+            LastCashGainAmount = amount;
+            LastCashGainTime = Time.unscaledTime;
+            OnCreditPosted?.Invoke(amount, amount > 0 ? style : default, passive);
+        }
+
+        internal void ClearCredit() => PostCredit(0);
+
+        // Only call for amounts calculated by ComputeActivePayout. Looking
+        // at a desk does not post a credit, even when it quotes a new price.
+        internal bool PayStyled(int amount, string reason, StyleStamp? quoted = null) =>
+            PayReport(amount, reason, quoted ?? CurrentRate);
+
         // Preserve the two accounting events but show one itemized receipt in the HUD.
-        internal void AddCashWithBonus(int amount, string reason, int bonus, string bonusReason)
+        internal void AddCashWithBonus(int amount, string reason, int bonus, string bonusReason, StyleStamp bonusRate)
         {
             int credited = ReportCredit(amount);
             ChangeCash(amount, reason, earned: true, announce: false);
             int bonusCredit = ReportCredit(bonus);
             ChangeCash(bonus, bonusReason, earned: true, announce: false);
-            LastCashGainAmount = AddClamped(credited, bonusCredit);
-            LastCashGainTime = Time.unscaledTime;
+            PostCredit(AddClamped(credited, bonusCredit), bonusCredit > 0 ? bonusRate : default);
             string limit = credited < amount || bonusCredit < bonus
                 ? "\n" + LocalizationDB.T("Касса заполнена", "Wallet full", "钱包已满")
                 : string.Empty;
@@ -1513,10 +1543,10 @@ namespace HowToVibeCoder.Core
         internal int ReportCredit(int amount) => AddClamped(Cash, amount) - Cash;
 
         // A capped wallet changes the receipt, not the gross income event.
-        internal bool PayReport(int amount, string reason)
+        internal bool PayReport(int amount, string reason, StyleStamp style = default)
         {
             int credit = ReportCredit(amount);
-            ChangeCash(amount, reason, earned: true, displayedCredit: credit);
+            ChangeCash(amount, reason, earned: true, displayedCredit: credit, style: style);
             return credit < amount;
         }
 
@@ -1527,16 +1557,18 @@ namespace HowToVibeCoder.Core
             if (amount > 0) ChangeCash(amount, reason, earned: false, displayedCredit: ReportCredit(amount));
         }
 
-        private void ChangeCash(int amount, string reason, bool earned, bool announce = true, int? displayedCredit = null)
+        private void ChangeCash(int amount, string reason, bool earned, bool announce = true,
+            int? displayedCredit = null, StyleStamp style = default, bool passive = false)
         {
             if (amount == 0) return;
+            int before = Cash;
             Cash = AddClamped(Cash, amount);
             if (amount > 0)
             {
                 if (announce)
                 {
-                    LastCashGainAmount = displayedCredit ?? amount;
-                    LastCashGainTime = Time.unscaledTime;
+                    displayedCredit ??= Cash - before;
+                    PostCredit(displayedCredit.Value, style, passive);
                 }
                 if (earned)
                 {
@@ -1824,7 +1856,7 @@ namespace HowToVibeCoder.Core
             if (!contained) SecurityLevel = 0f;
             if (SharedLiftAct)
             {
-                LastCashGainAmount = 0;
+                ClearCredit();
                 VerdictPayout = null;
                 ReportNeedsSave = false;
                 SetScreen(GameScreen.Victory);
@@ -1834,7 +1866,7 @@ namespace HowToVibeCoder.Core
             var payment = VerdictPayment(verdict);
             VerdictPayout = payment.credit;
             ReportNeedsSave = HasStartedShift && !GameSaveSystem.PersonalSlotProtected;
-            PayReport(payment.reward, contained
+            PayStyled(payment.reward, contained
                 ? LocalizationDB.T("Протокол контейнирования", "Containment protocol", "收容协议")
                 : LocalizationDB.T("Тревога СБ сброшена", "Security alert wiped", "安保警报已解除"));
             TryTriggerStoryBeat(1 << 7, LocalizationDB.T("Петрович: Подписал.", "Petrovich: Signed.", "彼得罗维奇：签好了。")

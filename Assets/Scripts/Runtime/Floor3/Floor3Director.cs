@@ -562,8 +562,8 @@ namespace HowToVibeCoder.Floor3
             if (gsm)
             {
                 int credit = ScaleFloor3Payout(350);
-                if (BatchNotes.Local(this)) gsm.PayReport(credit, BatchNotes.Found(index));
-                else gsm.PayReport(credit, LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
+                if (BatchNotes.Local(this)) gsm.PayStyled(credit, BatchNotes.Found(index));
+                else gsm.PayStyled(credit, LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
             }
             return true;
         }
@@ -591,7 +591,7 @@ namespace HowToVibeCoder.Floor3
             if (GameStateManager.Instance == null || !GameStateManager.Instance.HasSolderingIron) { Banner("Паяльник лежит у сервисной стойки.", "A soldering iron is available at the service counter."); return; }
             PowerOnline = true;
             Batch = NightBatch.Restore(Batch.SaveCode, 7, true);
-            if (BatchNotes.Local(this)) GameStateManager.Instance.PayReport(ScaleFloor3Payout(1650),
+            if (BatchNotes.Local(this)) GameStateManager.Instance.PayStyled(ScaleFloor3Payout(1650),
                 LocalizationDB.T("Ночная сверка", "Overnight reconciliation", "夜间对账"));
             else Reward();
             CoolingInstructions();
@@ -855,9 +855,9 @@ namespace HowToVibeCoder.Floor3
             Verdict = choice;
             _receiptKind = !market ? FixedSlip : usedNote ? FrogSlip : MarketSlip;
             _credited = gsm.ReportCredit(amount);
-            gsm.PayReport(amount, usedNote
+            gsm.PayStyled(amount, usedNote
                 ? LocalizationDB.T("По записи жабыча", "Bug-frog’s saved rate", "按漏洞蛙记录的汇率")
-                : LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement", "金融科技部结算"));
+                : LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement", "金融科技部结算"), quote?.Rate);
             if (usedNote) gsm.QueueBanner(FrogSignature, 4f);
         }
         public void CompleteFloor()
@@ -894,7 +894,7 @@ namespace HowToVibeCoder.Floor3
         private static void Reward()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm) gsm.PayReport(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored", "矿场回路已恢复"));
+            if (gsm) gsm.PayStyled(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored", "矿场回路已恢复"));
         }
         private static void Banner(string ru, string en, string zh = null)
         {

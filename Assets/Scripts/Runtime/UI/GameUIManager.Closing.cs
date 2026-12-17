@@ -156,16 +156,10 @@ namespace HowToVibeCoder.UI
                 one.y = middle + above;
                 two.y = middle - above;
             }
-            if (floor == 1 && (_needleOne.anchoredPosition.x != 0 || _needleTwo.anchoredPosition.x != 0) &&
-                ReceptionPortrait(camera, field, out var face))
-            {
-                if (_needleOne.anchoredPosition.x != 0)
-                    one.y = EdgeHeight(one, _reportOne.anchoredPosition, face, two);
-                if (_needleTwo.anchoredPosition.x != 0)
-                    two.y = EdgeHeight(two, _reportTwo.anchoredPosition, face, one);
-            }
-            _reportOne.anchoredPosition = one;
-            _reportTwo.anchoredPosition = two;
+            ReadSigns(camera, field);
+            _reportOne.anchoredPosition = ClearBearing(ref _leftLane, one, _reportOne, _needleOne.anchoredPosition.x != 0, two);
+            _reportTwo.anchoredPosition = ClearBearing(ref _rightLane, two, _reportTwo, _needleTwo.anchoredPosition.x != 0,
+                _reportOne.anchoredPosition);
             if (!_reports.activeSelf) _reports.SetActive(true);
         }
     }

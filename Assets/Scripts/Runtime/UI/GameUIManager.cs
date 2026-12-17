@@ -89,16 +89,16 @@ namespace HowToVibeCoder.UI
         private Text _hudCashPopupText;
         private RectTransform _hudCashPopupRect;
         private float _cashPopupTimer;
-        private float _lastSeenCashGainTime = -999f;
-        private int _lastSeenCashGainAmount;
+        private GameStateManager.StyleStamp _cashRate;
+        private int _postedAmount;
+        private bool _creditPending;
+        private float PopupDuration => _cashRate.Rank != null ? 1.8f : 1.35f;
         private GameObject _objectiveCard;
         private Text _hudObjectiveText;
         private Text _hudWeaponText;
         private float _itemLabelAge;
         private GameObject _hudDropCoderRow;
         private GameObject _hudMetersPill;
-        private GameObject _hudStylePill;
-        private Text _hudStyleText;
         private GameObject _hudPagerPill;
         private Text _hudPagerText;
         private const float HudPromptBottom = 188f;
@@ -382,7 +382,7 @@ namespace HowToVibeCoder.UI
                 gsm.OnBannerRequested += ShowBanner;
                 gsm.OnBannerQueued += EnqueueBanner;
                 gsm.OnEconomyChanged += RefreshShopIfOpen;
-                gsm.OnCashEarned += CountShiftIncome;
+                gsm.OnCreditPosted += PostReceipt;
                 gsm.OnContractPaid += ShowContractReceipt;
                 HandleScreenChanged(gsm.CurrentScreen);
             }
@@ -405,7 +405,7 @@ namespace HowToVibeCoder.UI
                 GameStateManager.Instance.OnBannerRequested -= ShowBanner;
                 GameStateManager.Instance.OnBannerQueued -= EnqueueBanner;
                 GameStateManager.Instance.OnEconomyChanged -= RefreshShopIfOpen;
-                GameStateManager.Instance.OnCashEarned -= CountShiftIncome;
+                GameStateManager.Instance.OnCreditPosted -= PostReceipt;
                 GameStateManager.Instance.OnContractPaid -= ShowContractReceipt;
             }
             // Art textures belong to the loader; only the sprite wrappers belong to this UI.
@@ -520,7 +520,13 @@ namespace HowToVibeCoder.UI
 
         private void HandleScreenChanged(GameScreen screen)
         {
-            if (screen == GameScreen.MainMenu) _receiptTime = 0f;
+            if (screen == GameScreen.MainMenu)
+            {
+                _receiptTime = _cashPopupTimer = 0f;
+                _creditPending = false;
+                _cashRate = default;
+                if (_hudCashPopupText) _hudCashPopupText.gameObject.SetActive(false);
+            }
             var gsm = GameStateManager.Instance;
             foreach (var kv in _panels)
             {
@@ -879,7 +885,7 @@ namespace HowToVibeCoder.UI
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            var txt = go.AddComponent<Text>();
+            var txt = HudKeyLabel.Add(go, color);
             txt.text = content;
             txt.font = overrideFont != null ? overrideFont : (heavy ? (fontSize >= 20 ? GetIndieHeavyFont() : GetIndieBoldFont()) : BodyFont);
             if (overrideFont == null && !heavy && IsGameplayText(parent)) txt.font = LocalizationDB.GetGameplayFont();
@@ -1580,21 +1586,8 @@ namespace HowToVibeCoder.UI
             FitLabelWithinCell(_meters, 12);
             _hudMetersPill.SetActive(false);
 
-            // Top-right Style Rank + Cash Multiplier + TechDebt pill
-            _hudStylePill = CreateBox(root.transform, "StyleRankPill", new Vector2(-24f, -24f), new Vector2(320f, 36f),
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Color32(20, 17, 16, 224));
-            _hudStylePill.GetComponent<Image>().raycastTarget = false;
-            var stOut = _hudStylePill.AddComponent<Outline>();
-            stOut.effectColor = IndieInk;
-            stOut.effectDistance = new Vector2(2f, -2f);
-            _hudStyleText = CreateIndieText(_hudStylePill.transform, "StyleText", "D  ×0.85", 15, IndieAmber,
-                new Vector2(0f, 0f), new Vector2(304f, 30f), TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
-            _hudStyleText.font = GetLocalizedReadoutFont();
-            FitLabelWithinCell(_hudStyleText, 12);
-
             // Top-right Pager [P] Cooldown pill (visible when Pager upgrade owned)
-            _hudPagerPill = CreateBox(root.transform, "PagerCooldownPill", new Vector2(-24f, -66f), new Vector2(210f, 30f),
+            _hudPagerPill = CreateBox(root.transform, "PagerCooldownPill", new Vector2(-24f, -24f), new Vector2(210f, 30f),
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Color32(22, 20, 18, 220));
             _hudPagerPill.GetComponent<Image>().raycastTarget = false;
             var pgOut = _hudPagerPill.AddComponent<Outline>();
@@ -1744,9 +1737,10 @@ namespace HowToVibeCoder.UI
             _hudConsumableHint.gameObject.SetActive(false);
 
             _hudCashPopupText = CreateIndieText(parent, "CashGainPopup", "", 22, IndieEmerald,
-                new Vector2(250f, 60f), new Vector2(180f, 30f), TextAnchor.MiddleLeft,
+                new Vector2(250f, 60f), new Vector2(432f, 30f), TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.zero, heavy: true, keyline: IndieInk);
-            _hudCashPopupText.font = LocalizationDB.GetMonoFont();
+            _hudCashPopupText.font = GetLocalizedReadoutFont();
+            _hudCashPopupText.supportRichText = true;
             _hudCashPopupRect = _hudCashPopupText.rectTransform;
             _hudCashPopupText.gameObject.SetActive(false);
 
@@ -1915,13 +1909,26 @@ namespace HowToVibeCoder.UI
 
         // A hire can trigger completion before the HR payment (target coder) or
         // inside it (cash milestone). Preserve both credits independent of banners.
-        private void CountShiftIncome(int amount, string reason)
+        private void PostReceipt(int amount, GameStateManager.StyleStamp rate, bool passive)
         {
-            if (GameStateManager.Instance.CurrentFloor != 1) return;
+            // Desk ticks update the balance, but may neither crowd out a
+            // pending active receipt nor extend its lifetime.
+            if (passive && (_creditPending || _cashPopupTimer > 0) && _cashRate.Rank != null) return;
             if (_incomeFrame != Time.frameCount) _frameIncome = 0;
             _incomeFrame = Time.frameCount;
             _frameIncome += amount;
             if (_receiptFrame == _incomeFrame) _receiptTotal = _frameIncome;
+            if (_receiptFrame != _incomeFrame || amount == 0 || rate.Rank != null) _cashRate = rate;
+            _postedAmount = amount;
+            _creditPending = true;
+        }
+
+        private string CashLine(long gain)
+        {
+            if (_cashRate.Rank == null) return "+$" + gain;
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "+${0}   <color=#FFCC63>{1} {2} ×{3:0.00}</color>", gain,
+                LocalizationDB.T("СТИЛЬ", "STYLE", "风格"), _cashRate.Rank, _cashRate.Multiplier);
         }
 
         private void ShowContractReceipt(int index, int bonus)
@@ -1929,7 +1936,7 @@ namespace HowToVibeCoder.UI
             var game = GameStateManager.Instance;
             if (!game || game.CurrentFloor != 1) return;
             _receiptFrame = Time.frameCount;
-            _receiptBonus = bonus;
+            _receiptBonus = Mathf.Min(bonus, game.LastCashGainAmount);
             _receiptTotal = _incomeFrame == _receiptFrame ? _frameIncome : bonus;
             _receiptGainStamp = game.LastCashGainTime;
             _receiptTime = 3.8f;
@@ -1967,7 +1974,6 @@ namespace HowToVibeCoder.UI
             bool visitor = !combat && gsm.CurrentFloor == 1 && !gsm.WestUnlocked && !gsm.HasElevatorKeycard &&
                 !gsm.IsFloor2Unlocked && !gsm.HasSolderingIron && gsm.CarriedCoder == null;
             bool emptyHands = visitor && ws && ws.EquippedWeapon == WeaponType.Belt && ws.BeltAtRest;
-            if (_hudStylePill) _hudStylePill.SetActive(!visitor);
             if (_weaponDock) _weaponDock.gameObject.SetActive(!emptyHands);
             if (_hudWeaponText) _hudWeaponText.gameObject.SetActive(!emptyHands);
             float dt = GameStateManager.UnscaledStep;
@@ -2011,32 +2017,27 @@ namespace HowToVibeCoder.UI
                 _hudCashText.text = $"${gsm.Cash}";
             }
 
-            // Animated +$XX floating cash gain pop-up whenever gsm.LastCashGainTime updates
-            if (gsm.LastCashGainTime > _lastSeenCashGainTime || (gsm.LastCashGainTime == _lastSeenCashGainTime &&
-                gsm.LastCashGainAmount != _lastSeenCashGainAmount))
+            if (_creditPending)
             {
-                _lastSeenCashGainTime = gsm.LastCashGainTime;
-                _lastSeenCashGainAmount = gsm.LastCashGainAmount;
-                // A zero credit must dismiss the previous payment, including
-                // one shown earlier in the very same frame.
-                long gain = gsm.LastCashGainAmount <= 0 ? 0 :
-                    _receiptTime > 0 && _receiptGainStamp == gsm.LastCashGainTime ? _receiptTotal : gsm.LastCashGainAmount;
-                _cashPopupTimer = gain > 0 ? 1.35f : 0f;
-                if (_hudCashPopupText != null)
+                _creditPending = false;
+                long gain = _postedAmount == 0 ? 0 :
+                    _receiptFrame == _incomeFrame ? _receiptTotal : _postedAmount;
+                _cashPopupTimer = gain > 0 ? PopupDuration : 0f;
+                if (_hudCashPopupText)
                 {
-                    if (gain > 0) _hudCashPopupText.text = $"+${gain}";
-                    _hudCashPopupText.gameObject.SetActive(gain > 0 && !combat);
+                    _hudCashPopupText.text = gain > 0 ? CashLine(gain) : string.Empty;
+                    _hudCashPopupText.gameObject.SetActive(gain > 0 && (!combat || _cashRate.Rank != null));
                 }
             }
             if (_cashPopupTimer > 0f && _hudCashPopupText != null && _hudCashPopupRect != null)
             {
                 _cashPopupTimer -= dt;
-                float norm = 1f - Mathf.Clamp01(_cashPopupTimer / 1.35f);
+                float norm = 1f - Mathf.Clamp01(_cashPopupTimer / PopupDuration);
                 float easeOut = 1f - (1f - norm) * (1f - norm);
-                _hudCashPopupRect.anchoredPosition = new Vector2(250f, 60f + easeOut * 18f);
+                _hudCashPopupRect.anchoredPosition = new Vector2(gsm.PocketFrogCount > 0 ? 250f : 178f, 60f + easeOut * 10f);
                 float popScale = norm < 0.14f ? Mathf.Lerp(0.75f, 1.18f, norm / 0.14f) : Mathf.Lerp(1.18f, 1f, Mathf.Clamp01((norm - 0.14f) / 0.22f));
                 _hudCashPopupRect.localScale = Vector3.one * popScale;
-                if (combat || _cashPopupTimer <= 0f) _hudCashPopupText.gameObject.SetActive(false);
+                if (_cashPopupTimer <= 0f || combat && _cashRate.Rank == null) _hudCashPopupText.gameObject.SetActive(false);
             }
 
             if (gsm.CurrentFloor != 1 || gsm.ActiveContractIndex >= 0) _receiptTime = 0f;
@@ -2156,20 +2157,6 @@ namespace HowToVibeCoder.UI
                 }
                 var cardRect = (RectTransform)_objectiveCard.transform;
                 cardRect.anchoredPosition = new Vector2(24f, compactJob && _hudMetersPill.activeSelf ? -80f : -22f);
-            }
-
-            if (_hudStylePill != null && _hudStyleText != null)
-            {
-                float payoutMult = EconomyProgressionConfig.ComputeActivePayoutMultiplier(gsm.StyleMultiplier, gsm.SeatedCodersCount, gsm.InOutage);
-                string rank = gsm.StyleRank;
-                _hudStyleText.color = rank == "S+" || rank == "S"
-                    ? IndieAmber
-                    : (gsm.InOutage ? new Color32(255, 106, 106, 255) : IndieEmerald);
-                _hudStyleText.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T(
-                    "СТИЛЬ {0} (×{1:0.00})   КЭШ ×{2:0.00}",
-                    "STYLE {0} (×{1:0.00})   CASH ×{2:0.00}",
-                    "风格 {0} (×{1:0.00})   现金 ×{2:0.00}"),
-                    rank, gsm.StyleMultiplier, payoutMult);
             }
 
             if (_hudPagerPill != null && _hudPagerText != null)
@@ -8478,7 +8465,7 @@ namespace HowToVibeCoder.UI
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            var txt = go.AddComponent<Text>();
+            var txt = HudKeyLabel.Add(go, color);
             txt.font = displayFont && DisplayFont != null ? DisplayFont : BodyFont;
             txt.text = content;
             if (IsGameplayText(parent)) txt.font = displayFont ? LocalizationDB.GetDisplayFont(DisplayFont) : LocalizationDB.GetGameplayFont();
@@ -8588,4 +8575,3 @@ namespace HowToVibeCoder.UI
         }
     }
 }
-

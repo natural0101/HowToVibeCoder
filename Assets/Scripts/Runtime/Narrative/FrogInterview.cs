@@ -65,7 +65,7 @@ namespace HowToVibeCoder.Narrative
         {
             // Keep the existing earnings tag. The reply rides the same receipt;
             // it never sits behind an instruction to start the next scene.
-            if (game.PayReport(amount, reason)) game.QueueBanner(reply, 4.8f);
+            if (game.PayStyled(amount, reason)) game.QueueBanner(reply, 4.8f);
             else game.RequestBanner(reply + "  +$" + amount, 4.8f);
         }
     }

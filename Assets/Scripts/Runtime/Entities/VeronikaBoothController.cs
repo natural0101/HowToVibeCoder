@@ -723,6 +723,7 @@ namespace HowToVibeCoder.Entities
             gsm.NotifyPlayerActivity();
             var spec = coder.Species;
             bool isShiny = coder.IsShiny;
+            var rate = gsm.CurrentRate;
             int bounty = gsm.HrOffer(coder);
             if (isShiny) gsm.ShinyCodersCaught++;
 
@@ -750,7 +751,7 @@ namespace HowToVibeCoder.Entities
             string cashTag = isShiny
                 ? $"{LocalizationDB.Tr(spec.NameRu)} ×1.5 [{gsm.StyleRank}] ({gsm.LastTarotVerdict})"
                 : $"{LocalizationDB.Tr(spec.NameRu)} [{gsm.StyleRank}] ({gsm.LastTarotVerdict})";
-            gsm.AddCash(bounty, cashTag);
+            gsm.PayStyled(bounty, cashTag, rate);
 
             // Trigger 777 HR-Roulette STRICTLY for Shiny (1-in-10 glowing) coders ONLY!
             // Regular coders (even Rare+) give crisp cash + Tarot verdict and never spin the slot machine.

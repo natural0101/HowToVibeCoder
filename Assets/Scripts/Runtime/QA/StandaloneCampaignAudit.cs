@@ -1195,6 +1195,15 @@ namespace HowToVibeCoder.QA
                 yield return WaitSeconds(.8f);
                 CheckEntryCard(Arrival.Lobby, false);
                 yield return CaptureFrame("f1_spawn.png", GameScreen.Playing);
+                var cli = Environment.GetCommandLineArgs();
+                int hud = Array.IndexOf(cli, "-reviewHud");
+                if (hud >= 0)
+                {
+                    if (hud + 2 >= cli.Length || !int.TryParse(cli[hud + 1], out int hudFloor))
+                        throw new ArgumentException("Expected HUD floor and language");
+                    yield return ReviewHud(hudFloor, cli[hud + 2], keyboard, PressE);
+                    yield break;
+                }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-audibleAudit") >= 0)
                 {
                     string[] args = Environment.GetCommandLineArgs();

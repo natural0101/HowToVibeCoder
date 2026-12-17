@@ -377,7 +377,7 @@ namespace HowToVibeCoder.Entities
                 GuruDefeated = true;
                 state.HasGuruAccessChip = true;
                 int bonus = state.ComputeActivePayout(EconomyProgressionConfig.GuruDefeatCashBonus, false);
-                state.AddCash(bonus, state.HasElevatorKeycard
+                state.PayStyled(bonus, state.HasElevatorKeycard
                     ? LocalizationDB.T("Гуру повержен", "Guru defeated", "已击败大师")
                     : string.Format(LocalizationDB.T("Чип Гуру: пропуск теперь стоит ${0}",
                         "Guru chip: pass price now ${0}", "大师芯片：通行证现价 ${0}"), state.CurrentKeycardPrice));

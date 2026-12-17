@@ -5,6 +5,16 @@ using UnityEngine.Rendering;
 
 namespace HowToVibeCoder.Core
 {
+    // Physical type only, never HUD text. The owners already know every plate;
+    // share that index rather than searching the scene from the render loop.
+    internal static class SignPlates
+    {
+        internal static readonly HashSet<TextMeshPro> Active = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Reset() => Active.Clear();
+    }
+
     // One profile cache and type atlas per floor. The zero enum value denotes static text.
     public abstract class OfficeDirectory<TStop> : MonoBehaviour where TStop : struct, System.Enum
     {
@@ -67,6 +77,7 @@ namespace HowToVibeCoder.Core
 
         protected void OnDestroy()
         {
+            foreach (var entry in _labels) SignPlates.Active.Remove(entry.label);
             foreach (var asset in _owned) if (asset) Destroy(asset);
         }
 
@@ -95,6 +106,7 @@ namespace HowToVibeCoder.Core
             text.fontSizeMin = .1f;
             text.fontSizeMax = height * 11f;
             text.enableAutoSizing = true;
+            SignPlates.Active.Add(text);
             _labels.Add((text, ru, en ?? ru, zh ?? ru, stop));
         }
 

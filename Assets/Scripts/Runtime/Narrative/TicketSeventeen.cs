@@ -211,6 +211,12 @@ namespace HowToVibeCoder.Narrative
         {
             var player = Player.PlayerFPSController.Instance;
             var step = Step(game);
+            // At the right station the reticle already describes the next press
+            // or the moving part. Keep the work order stable until the player turns away.
+            if (game.CurrentScreen == GameScreen.Playing && player &&
+                player.CurrentInteractable is FloorOneShiftNote station &&
+                station.AtStation(step is Leg.Sheet or Leg.Unlocked) && !string.IsNullOrEmpty(player.CurrentPromptText))
+                return T("Сверка дубликатов    $250", "Duplicate check    $250", "核对重复工单    $250");
             if (step is Leg.Unlocked or Leg.Docked or Leg.Printed && Entities.LobbyDirectory.DispatchMoving(step))
             {
                 // Notes freeze the press. Waiting here cannot finish a movement,

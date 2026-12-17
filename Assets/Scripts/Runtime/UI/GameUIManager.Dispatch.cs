@@ -764,8 +764,6 @@ namespace HowToVibeCoder.UI
             return Mathf.Clamp(Mathf.Min(centre - 76f, aboveFloor), -199f, 224f);
         }
 
-        // Only a sideways arrow has no vertical bearing. Never move a tip
-        // anchored to a destination, or the actual point used for walking.
         private static bool ReceptionPortrait(Camera camera, Rect field, out Vector3 face)
         {
             face = default;
@@ -776,25 +774,6 @@ namespace HowToVibeCoder.UI
             float radius = Mathf.Clamp(.1f * field.height * camera.projectionMatrix.m11 / p.z, 32f, 119f);
             face = new Vector3((p.x - .5f) * field.width, (p.y - .5f) * field.height, radius);
             return true;
-        }
-
-        private static float EdgeHeight(Vector2 pin, Vector2 previous, Vector3 face, Vector2? neighbour = null)
-        {
-            // Hold the chosen lane until the face has cleared the original
-            // marker. A nod, blink or small change in yaw shouldn't move it.
-            bool held = previous.x == pin.x && previous.y != pin.y;
-            float gap = face.z + 28f, margin = held ? 20f : 0f;
-            if (Mathf.Abs(pin.x - face.x) > face.z + 126f + margin ||
-                Mathf.Abs(pin.y - face.y) > gap + margin) return pin.y;
-            bool Clear(float y) => Mathf.Abs(y - face.y) > gap &&
-                (!neighbour.HasValue || Mathf.Abs(neighbour.Value.x - pin.x) > 185f ||
-                 Mathf.Abs(neighbour.Value.y - y) >= 84f);
-            if (held && Clear(previous.y)) return previous.y;
-            // The face can occupy at most three lanes and the second pin
-            // at most two. The sixth is still above the caption strip.
-            for (float y = 216f; y > -284f; y -= 100f)
-                if (Clear(y)) return y;
-            return -284f;
         }
 
         private void ShowWaypoint(PlayerFPSController player, Vector3 destination, string label, bool officeRoute = false)
@@ -809,9 +788,8 @@ namespace HowToVibeCoder.UI
             var pin = side == 0
                 ? new Vector2((point.x - .5f) * field.width, PathSignY(camera, destination, point.y, field.height, officeRoute, 103f))
                 : new Vector2(side * (field.width * .5f - 154), 86);
-            if (officeRoute && side != 0 && ReceptionPortrait(camera, field, out var face))
-                pin.y = EdgeHeight(pin, marker.anchoredPosition, face);
-            marker.anchoredPosition = pin;
+            ReadSigns(camera, field);
+            marker.anchoredPosition = ClearBearing(ref _singleLane, pin, marker, side != 0);
             _jobChevron.anchoredPosition = side == 0 ? new Vector2(0, -32) : new Vector2(side * 108, 0);
             _jobChevron.localRotation = Quaternion.Euler(0, 0, side * 90);
             int metres = Mathf.Max(1, Mathf.CeilToInt(new Vector2(here.x - destination.x, here.z - destination.z).magnitude));

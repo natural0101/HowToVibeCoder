@@ -14,6 +14,7 @@ namespace HowToVibeCoder.Core
             internal readonly string Label;
             internal readonly int Amount;
             internal readonly bool FromNotebook;
+            internal readonly GameStateManager.StyleStamp Rate;
 
             internal Offer(Action kind, string label, int amount, bool fromNotebook)
             {
@@ -21,6 +22,9 @@ namespace HowToVibeCoder.Core
                 Label = label;
                 Amount = amount;
                 FromNotebook = fromNotebook;
+                // The price is locked to the previous visible frame. Style
+                // can cross a grade boundary between that frame and E.
+                Rate = GameStateManager.Instance ? GameStateManager.Instance.CurrentRate : default;
             }
         }
 

@@ -280,6 +280,7 @@ namespace HowToVibeCoder.Core
             // A replacement localizer must read authored text, not the previous translation.
             foreach (var entry in _texts)
             {
+                if (!ReferenceEquals(entry.Plate, null)) SignPlates.Active.Remove(entry.Plate);
                 if (entry.Plate && _fitLocalizedPlateInk)
                 {
                     entry.Plate.OnPreRenderText -= FitPlateInk;
@@ -409,6 +410,7 @@ namespace HowToVibeCoder.Core
             {
                 if (string.IsNullOrWhiteSpace(plate.text) || IsControllerOwnedText(plate)) continue;
                 if (!plate.name.EndsWith("Inscription", StringComparison.Ordinal) && !WorldTextOverrides.ContainsKey(CanonicalSignText(plate.text))) continue;
+                SignPlates.Active.Add(plate);
                 _texts.Add(new WorldTextEntry
                 {
                     Plate = plate, PlateFont = plate.font, OrigText = plate.text, AuthoredSize = plate.fontSize,

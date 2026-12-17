@@ -34,7 +34,6 @@ namespace HowToVibeCoder.Core
             if (!hudRoot) return;
             StyleObjectiveText(hudRoot);
             StyleMetricRow(hudRoot, "MetricsPill/Metrics", 436f, .52f);
-            StyleMetricRow(hudRoot, "StyleRankPill/StyleText", 320f, .60f);
 
             var pager = hudRoot.Find("PagerCooldownPill/PagerText");
             if (pager && pager.TryGetComponent<Text>(out var label))
@@ -130,7 +129,8 @@ namespace HowToVibeCoder.Core
 
         private Text CreateCell(string name, TextAnchor alignment)
         {
-            var label = new GameObject(name, typeof(RectTransform)).AddComponent<Text>();
+            var cell = new GameObject(name, typeof(RectTransform));
+            Text label = _objective ? cell.AddComponent<UI.HudKeyLabel>() : cell.AddComponent<Text>();
             var rect = label.rectTransform;
             rect.SetParent(transform, false);
             rect.anchorMin = Vector2.zero;
@@ -149,25 +149,19 @@ namespace HowToVibeCoder.Core
             return label;
         }
 
-        // Only explicit controls are keys. In particular, "key 1", "3/3" and "(1)" are ordinary copy.
-        private const string Control = @"(?<key>[0-9EGHQ]|ЛКМ|LMB|左键)";
-        private static readonly Regex ObjectiveKey = new Regex(
-            @"\[" + Control + @"\]|【" + Control + "】|［" + Control + @"］|\((?<key>[EGHQ])\)|（(?<key>[EGHQ])）");
         private static readonly Regex ObjectiveSeparator = new Regex(@"[ \t]*[·•∙‧][ \t·•∙‧]*");
-        private static readonly string KeyTint = "<color=#" +
-            ColorUtility.ToHtmlStringRGB(HowToVibeCoder.UI.ShellTheme.Amber) + ">[${key}]</color>";
 
         internal static string FormatObjective(string value, out bool richText)
         {
             richText = false;
             if (string.IsNullOrEmpty(value)) return string.Empty;
             string plain = ObjectiveSeparator.Replace(value, " ").Trim();
-            // Legacy UI.Text is not HTML: do not escape comparisons such as "SEC <45" as &lt;.
-            // If the source might contain markup, render it literally, including its key brackets.
-            if (plain.IndexOf('<') >= 0) return plain;
-            string marked = ObjectiveKey.Replace(plain, KeyTint);
+            // A comparison like "SEC <45" is plain text, not an opening tag.
+            if (plain.IndexOf('<') >= 0 && Regex.IsMatch(plain, @"</?[a-zA-Z]")) return plain;
+            string marked = UI.HudKeyLabel.Mark(plain);
             richText = marked != plain;
-            return marked;
+            // A key at the end of an instruction is its own stop.
+            return richText ? Regex.Replace(marked, @"</color>  [.。](?=\n|$)", "</color>") : marked;
         }
 
         internal static string WithoutMarkers(string value)

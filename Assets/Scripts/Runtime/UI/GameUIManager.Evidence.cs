@@ -75,8 +75,9 @@ namespace HowToVibeCoder.UI
                     Mathf.Abs(position.y) < field.height * .5f - 196;
             }
             if (!Fit(keys, out var a) || !Fit(pass, out var b) || Mathf.Abs(a.x - b.x) < 169) return false;
-            _keysPin.anchoredPosition = a;
-            _passPin.anchoredPosition = b;
+            ReadSigns(camera, field);
+            _keysPin.anchoredPosition = ClearBearing(ref _leftLane, a, _keysPin, false, b);
+            _passPin.anchoredPosition = ClearBearing(ref _rightLane, b, _passPin, false, _keysPin.anchoredPosition);
             if (!_choicePins.activeSelf) _choicePins.SetActive(true);
             return true;
         }
