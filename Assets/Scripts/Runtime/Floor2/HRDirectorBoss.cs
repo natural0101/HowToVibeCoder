@@ -119,6 +119,7 @@ namespace HowToVibeCoder.Floor2
                 _ => Color.black
             };
             // The pool contracts with each lost wing; the grounded chair has no hover power.
+            _seat?.SetRing(tint, wings > 0);
             _phaseGlow.color = tint;
             _phaseGlow.range = 1.2f + .7f * wings;
             _phaseGlow.intensity = .8f + .4f * wings;
@@ -425,6 +426,7 @@ namespace HowToVibeCoder.Floor2
         }
         private void OnDisable()
         {
+            _seat?.SetRing(Color.black, false);
             if (_phaseGlow) _phaseGlow.enabled = false;
             if (Active)
             {
@@ -513,4 +515,3 @@ namespace HowToVibeCoder.Floor2
         }
     }
 }
-

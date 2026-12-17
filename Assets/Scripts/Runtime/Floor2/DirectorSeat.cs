@@ -11,6 +11,7 @@ namespace HowToVibeCoder.Floor2
         private const float Landed = Deck - .0405f;
         private const float TravelTime = .29f;
         private readonly Transform root;
+        private readonly Light beam;
         private readonly Transform[] parts;
         private readonly Vector3[] anchors;
         private float start, clock, drop;
@@ -50,12 +51,43 @@ namespace HowToVibeCoder.Floor2
             new SeatedSuit().Tailor(frame, p, wool, leather, rubber, alloy, bronze);
             var flat = Quaternion.Euler(90, 0, 0);
 
-            // The ring light keeps its original stand. Its three feet land
-            // on a cantilevered writing shelf, well clear of both knees.
-            lamp.localPosition += Vector3.up * .136f;
-            p.Panel(steel, new(0, 1.019f, .398f), new(.616f, .354f, .029f), .047f, .006f, flat);
-            p.Panel(leather, new(0, 1.0348f, .398f), new(.584f, .327f, .004f), .036f, .001f, flat);
-            p.Panel(bronze, new(0, 1.017f, .574f), new(.476f, .005f, .005f), .002f, .001f);
+            // The ring should frame Max in his webcam, not obscure his eyes
+            // from the player's viewpoint. Carry its tripod on the outer leaf.
+            lamp.localPosition = new Vector3(.426f, 1.036f, .398f);
+            lamp.localRotation = Quaternion.Euler(0, -138f, 0);
+            p.Panel(steel, new(.156f, 1.019f, .398f), new(.928f, .364f, .029f), .047f, .006f, flat);
+            p.Panel(leather, new(.156f, 1.0348f, .398f), new(.896f, .346f, .004f), .036f, .001f, flat);
+            p.Panel(bronze, new(.156f, 1.017f, .580f), new(.788f, .005f, .005f), .002f, .001f);
+            p.Rod(steel, new(.291f, .944f, .273f), new(.553f, 1.01f, .372f), .012f);
+            // The camera-facing status band repeats the existing phase colour
+            // on the back of the lamp. The bright side actually lights the sitter.
+            var lampMesh = lamp.GetComponent<MeshRenderer>();
+            var lens = lampMesh ? System.Array.Find(lampMesh.sharedMaterials,
+                m => m && m.name.StartsWith("Warm white diffuser", System.StringComparison.Ordinal)) : null;
+            if (lens)
+            {
+                var rim = new ArchitecturalProfiles();
+                var loop = new System.Collections.Generic.List<(Vector3 center, Vector3 outside)>(49);
+                for (int i = 0; i <= 48; ++i)
+                {
+                    float angle = (i % 48) * Mathf.PI / 24;
+                    var dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                    loop.Add((dir * .235f, dir));
+                }
+                rim.Band(lens, loop, -.031f, -.021f, -.012f, .012f, .004f, flat, Vector3.up * 1.65f);
+                rim.Install(lamp, "Phase return", shadows: false);
+            }
+            beam = new GameObject("Director ring bounce").AddComponent<Light>();
+            beam.transform.SetParent(lamp, false);
+            beam.transform.localPosition = new Vector3(0, 1.65f, .048f);
+            beam.transform.localRotation = Quaternion.Euler(28f, 0, 0);
+            beam.type = LightType.Spot;
+            beam.enabled = false;
+            beam.intensity = .32f;
+            beam.range = 1.41f;
+            beam.spotAngle = 99f;
+            beam.innerSpotAngle = 54f;
+            beam.shadows = LightShadows.None;
             // The footboard bridges the drive ring, not the room floor.
             p.Panel(steel, new(0, .292f, .443f), new(.539f, .339f, .019f), .043f, .004f, flat);
             p.Panel(rubber, new(0, .303f, .443f), new(.521f, .324f, .006f), .038f, .002f, flat);
@@ -160,8 +192,16 @@ namespace HowToVibeCoder.Floor2
             Shift((pickupHeight - root.localPosition.y) * follow);
         }
 
+        internal void SetRing(Color signal, bool powered)
+        {
+            if (!beam) return;
+            beam.color = Color.Lerp(new Color(1f, .94f, .87f), signal, .24f);
+            beam.enabled = powered;
+        }
+
         internal void Reset()
         {
+            if (beam) beam.enabled = false;
             hoverClock = Pickup;
             clock = TravelTime;
             drop = 0;

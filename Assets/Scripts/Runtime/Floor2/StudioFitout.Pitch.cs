@@ -9,6 +9,21 @@ namespace HowToVibeCoder.Floor2
         private void Pitch()
         {
             if (!roots.TryGetValue("DepartmentArenaAuthored", out var court)) return;
+            // Aim one of the real track lights through the landing zone.
+            // Find by name: the authored socket label itself contains a slash.
+            if (roots.TryGetValue("Floor2_HR_Architecture", out var hall) && hall.Find("PitchTrack") is Transform track)
+                foreach (var lamp in track.GetComponentsInChildren<Light>())
+                {
+                    if (lamp.name != "Stage crosslight 1/1" || lamp.type != LightType.Spot) continue;
+                    lamp.transform.rotation = Quaternion.LookRotation(new Vector3(0, 1.24f, -15f) - lamp.transform.position);
+                    lamp.range = 9.4f;
+                    lamp.intensity = 39f;
+                    lamp.spotAngle = 91f;
+                    lamp.innerSpotAngle = 38f;
+                    DepartmentLighting.KeyLight(lamp, new Color(.90f, .945f, 1f));
+                    // A monitor can pass between this lamp and the actor.
+                    lamp.shadowStrength = .52f;
+                }
             foreach (string gate in new[] { "PitchEntry", "PitchExit" })
                 foreach (string section in new[] { "MovingLeafLeft", "MovingLeafRight" })
                 {

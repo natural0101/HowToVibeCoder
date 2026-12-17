@@ -28,7 +28,7 @@ namespace HowToVibeCoder.Floor3
             building.Settlement(floor);
             building.ServerRoom();
             building.Cooling();
-            DepartmentLighting.Fit(floor, 3);
+            DepartmentLighting.Fit(floor, 3, floor.Boss ? floor.Boss.VisualRoot : null);
         }
 
         private TradingFixtures(Floor3Director floor)

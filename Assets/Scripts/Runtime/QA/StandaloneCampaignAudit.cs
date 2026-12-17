@@ -1196,6 +1196,14 @@ namespace HowToVibeCoder.QA
                 CheckEntryCard(Arrival.Lobby, false);
                 yield return CaptureFrame("f1_spawn.png", GameScreen.Playing);
                 var cli = Environment.GetCommandLineArgs();
+                int pace = Array.IndexOf(cli, "-reviewPacing");
+                if (pace >= 0)
+                {
+                    if (pace + 1 >= cli.Length || !int.TryParse(cli[pace + 1], out int pacedFloor))
+                        throw new ArgumentException("Expected pacing floor");
+                    yield return ReviewPacing(pacedFloor, keyboard);
+                    yield break;
+                }
                 int hud = Array.IndexOf(cli, "-reviewHud");
                 if (hud >= 0)
                 {

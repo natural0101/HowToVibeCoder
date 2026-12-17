@@ -10,6 +10,15 @@ namespace HowToVibeCoder.Floor3
         {
             var boss = floor.Boss;
             if (!boss || !boss.VisualRoot || !boss.CoreAnchor || !boss.ShaftHatch) return;
+            // An inspection strip on the approach side. The amber pendant
+            // behind the shaft remains the arrival cue and the warm rim.
+            var rail = new ArchitecturalProfiles();
+            var diffuser = Finish("Inspection glass", 202, 230, 255, .02f, .43f, 2.26f);
+            rail.Panel(ink, new(-3.05f, 4.627f, -10.64f), new(1.856f, .251f, .087f), .082f, .012f, Flat);
+            rail.Panel(nickel, new(-3.05f, 4.578f, -10.64f), new(1.754f, .211f, .022f), .074f, .008f, Flat);
+            rail.Panel(diffuser, new(-3.05f, 4.559f, -10.64f), new(1.703f, .168f, .019f), .061f, .004f, Flat);
+            rail.Install(structure, "Shaft inspection rail");
+            Wash("Inspection wash", new(-3.05f, 4.503f, -10.64f), new(0, 1.52f, -14.52f), 48f, 10.8f, 72f);
             var shell = Finish("Deep graphite", 40, 46, 55, .81f, .40f);
             var sleeves = Finish("Worn copper", 152, 84, 55, .71f, .47f);
             var alloy = Finish("Blued titanium", 106, 124, 142, .81f, .38f);

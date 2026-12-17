@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -10,7 +11,7 @@ namespace HowToVibeCoder.Core
     // check-in is the pool of amber light, not another scanner.
     internal static class DepartmentLighting
     {
-        internal static void Fit(MonoBehaviour owner, int floor)
+        internal static void Fit(MonoBehaviour owner, int floor, Transform boss)
         {
             if (!Application.isPlaying || floor is not (3 or 4)) return;
             var scene = owner.gameObject.scene;
@@ -28,9 +29,48 @@ namespace HowToVibeCoder.Core
                 foreach (var lamp in root.GetComponentsInChildren<Light>())
                     Shape(lamp, trading);
             }
+            if (boss) Dress(boss);
             Spill(owner.transform, trading);
             if (QualitySettings.realtimeReflectionProbes)
                 owner.StartCoroutine(Glazing(owner.transform, trading));
+        }
+
+        // The glTF blue channel is close to 1 even on the warden's lining
+        // and painted steel. Keep the packed map, but give the finish a diffuse lobe.
+        // Clone once per source per rig (not per limb); the room owns these copies.
+        static void Dress(Transform visual)
+        {
+            ProfileResources keep = null;
+            var finishes = new Dictionary<Material, Material>();
+            foreach (var renderer in visual.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                string rig = renderer.transform.parent.name;
+                bool coat = rig == "f4_boss_nda_warden_Rig";
+                if (!coat && rig != "f3_boss_leviathan_Rig") continue;
+                var slots = renderer.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < slots.Length; ++i)
+                {
+                    var src = slots[i];
+                    if (!src || !src.HasProperty("metallicFactor") || !src.HasProperty("roughnessFactor") ||
+                        !src.HasProperty("baseColorFactor") || !src.HasProperty("metallicRoughnessTexture") ||
+                        !src.GetTexture("metallicRoughnessTexture")) continue;
+                    if (!finishes.TryGetValue(src, out var finish))
+                    {
+                        if (!keep) keep = visual.gameObject.AddComponent<ProfileResources>();
+                        finish = keep.Own(new Material(src) { name = src.name + (coat ? " / oxblood" : " / blued steel") });
+                        finish.SetFloat("metallicFactor", coat ? .22f : .54f);
+                        finish.SetFloat("roughnessFactor", coat ? 1.24f : 1.05f);
+                        finish.SetVector("baseColorFactor", coat
+                            ? new Vector4(1.46f, 1.48f, 1.53f, 1f)
+                            : new Vector4(1.21f, 1.29f, 1.36f, 1f));
+                        finishes.Add(src, finish);
+                    }
+                    slots[i] = finish;
+                    changed = true;
+                }
+                if (changed) renderer.sharedMaterials = slots;
+            }
         }
 
         // Keep authored maps, tiling and mesh slots. One copy of each finish
@@ -144,6 +184,19 @@ namespace HowToVibeCoder.Core
             grain.intensity.Override(trading ? .057f : .042f);
         }
 
+        // One fixture per stage casts the moving penumbra; the other washes
+        // stay unshadowed. In particular don't put a point shadow on the reactor.
+        internal static void KeyLight(Light lamp, Color tint)
+        {
+            lamp.color = tint;
+            lamp.shadows = LightShadows.Soft;
+            lamp.shadowStrength = .89f;
+            lamp.shadowBias = .035f;
+            lamp.shadowNormalBias = .15f;
+            lamp.shadowCustomResolution = 512;
+            lamp.GetUniversalAdditionalLightData().usePipelineSettings = false;
+        }
+
         private static void Shape(Light lamp, bool trading)
         {
             string key = lamp.name;
@@ -159,6 +212,21 @@ namespace HowToVibeCoder.Core
             var amber = new Color(1f,.766f,.527f);
             var paper = new Color(1f,.884f,.738f);
             var steel = new Color(.605f,.833f,1f);
+            if (trading && key == "Inspection wash")
+            {
+                KeyLight(lamp, new Color(.715f, .875f, 1f));
+                return;
+            }
+            if (!trading && key == "Gallery cross light" && west && position.z > -13f)
+            {
+                lamp.transform.rotation = Quaternion.LookRotation(new Vector3(.26f, 1.4f, -14.94f) - position);
+                lamp.intensity = 147f;
+                lamp.range = 14.5f;
+                lamp.spotAngle = 65f;
+                lamp.innerSpotAngle = 28f;
+                KeyLight(lamp, new Color(.66f, .829f, 1f));
+                return;
+            }
             if (key == "CeilingLight")
             {
                 Pool(west ? paper : steel, trading ? 5.2f : 9f, 85f);
