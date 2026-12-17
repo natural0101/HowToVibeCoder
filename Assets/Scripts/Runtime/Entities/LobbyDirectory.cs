@@ -29,6 +29,7 @@ namespace HowToVibeCoder.Entities
                 if (Narrative.TicketSeventeen.Enabled) directory.FitDispatch();
                 Millwork.FitOffice(root.transform);
                 directory.Refresh();
+                if (Application.isPlaying) root.AddComponent<OutageCircuit>();
                 // Only our placed copies, and only after all furniture fitting.
                 // Keep source assets readable for other desks and future visits.
                 if (Application.isPlaying)

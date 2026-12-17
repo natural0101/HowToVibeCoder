@@ -846,6 +846,14 @@ namespace HowToVibeCoder.Entities
                 pitch = 5f + 20f * inspecting;
                 tilt = 7f * inspecting;
             }
+            else if (!IsThrown && State == CoderAIState.SeatedAtDesk && gsm.InOutage && gsm.CurrentFloor == 1)
+            {
+                float phase = Time.time * 2.45f + NetId * 2.71f;
+                float glance = Mathf.Sin(phase);
+                pitch = -11f + 6f * Mathf.Cos(phase * 1.7f);
+                yaw = Mathf.Clamp(glance * 74f, -55f, 55f);
+                tilt = -glance * 8f;
+            }
             else if (!IsThrown && State == CoderAIState.SeatedAtDesk && IsSlacking)
             {
                 // Look away from the screen, then briefly check over one shoulder.

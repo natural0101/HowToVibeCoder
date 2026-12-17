@@ -928,6 +928,8 @@ namespace HowToVibeCoder.Entities
             return _reachAge;
         }
 
+        private float _alarmLean;
+
         private void SettleAtDesk(float breath)
         {
             bool second = OfficeRig == 2;
@@ -939,7 +941,9 @@ namespace HowToVibeCoder.Entities
             }
             float u = _handoffDuration > 0f ? Mathf.Clamp01((_handoffAge + Time.deltaTime) / _handoffDuration) : 1f;
             RollChair(u);
-            float reach = ReachForMouse();
+            bool alarm = GameStateManager.Instance && GameStateManager.Instance.InOutage;
+            _alarmLean = Mathf.MoveTowards(_alarmLean, alarm ? 1f : 0f, Time.deltaTime * (alarm ? 3.8f : 1.75f));
+            float reach = ReachForMouse() * (1f - _alarmLean);
             VisualRoot.localPosition = new Vector3(0f,second ? -.149f : -.156f,.101f);
             VisualRoot.localRotation = Quaternion.Euler(9.5f,2f,0f);
             var leftHip = _deskLeftFoot.parent.parent;
@@ -956,7 +960,8 @@ namespace HowToVibeCoder.Entities
             float reachLean = Mathf.SmoothStep(0f,1f,reach / .84f);
             if (_lowerBack)
                 _lowerBack.rotation = Quaternion.AngleAxis(2.4f * read,transform.up)
-                    * Quaternion.AngleAxis(.56f * breath + 12f * reachLean,transform.right) * straighten;
+                    * Quaternion.AngleAxis(.56f * breath + 12f * reachLean -
+                        _alarmLean * (10.5f + 2.7f * Mathf.Sin(Time.time * 5.2f + NetId)), transform.right) * straighten;
             _feet.Sit(this,second);
             if (!_keyboard || !_keyboard.parent || !_keyboard.gameObject.activeInHierarchy) return;
             bool mouseReady = _mouse && _mouse.parent == _keyboard.parent && _mouse.gameObject.activeInHierarchy;
@@ -964,6 +969,7 @@ namespace HowToVibeCoder.Entities
             float t = Time.time + NetId * 1.73f;
             float phrase = t * 13f + Mathf.Sin(t * 2.1f);
             float silent = IsSlacking ? 0f : 1f - Mathf.SmoothStep(0f,1f,DeskReviewWeight() * 1.8f);
+            silent *= 1f - _alarmLean;
             float leftTap = Pulse(phrase) * silent;
             float rightTap = Pulse(phrase * 1.17f + 2.2f) * silent;
             static float Pulse(float a)
@@ -1069,8 +1075,22 @@ namespace HowToVibeCoder.Entities
                     target = Vector3.Lerp(target,grasp,w) + Vector3.up * (.050f * arc * arc);
                 }
 
+                // Break contact before recoil. One hand stays close to the desk;
+                // the other shields the eyes. Mirror the leading arm across hires.
+                float slope = .35f;
+                if (owner._alarmLean > 0f)
+                {
+                    bool leads = left == ((owner.NetId & 1) == 0);
+                    float step = Mathf.SmoothStep(0f, 1f, owner._alarmLean);
+                    float flinch = Mathf.Sin(4.5f * Time.time + owner.NetId * 2.71f + _side);
+                    float up = leads ? .43f + .065f * flinch : .105f - .024f * flinch;
+                    float pull = leads ? .235f : .092f;
+                    target += step * (Vector3.up * up - forward * pull + right * (_side * (leads ? .125f : .086f)));
+                    slope -= step * (leads ? 1.64f : .41f);
+                }
+
                 // The boxier jacket needs a wider elbow path, not a wider hand span.
-                DeskReach.Place(_hand,_index,target,forward,right,_side,1f,.35f,_little,_second ? .32f : left ? .65f : Mathf.Lerp(1.63f,.65f,w));
+                DeskReach.Place(_hand,_index,target,forward,right,_side,1f,slope,_little,_second ? .32f : left ? .65f : Mathf.Lerp(1.63f,.65f,w));
                 float roll = left ? (_second ? -21f : -16f) : Mathf.Lerp(19f,16f,w);
                 _hand.rotation = Quaternion.AngleAxis(roll, _index.position - _hand.position) * _hand.rotation;
                 if (_thumb)

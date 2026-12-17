@@ -23,7 +23,7 @@ namespace HowToVibeCoder.Audio
     /// - Crossfades 1990s jazz-noir lobby / menu / boss music with automatic voice ducking
     /// - Routes HR Veronika voice lines through dedicated VeronikaVoiceSource for real-time PCM lip-sync.
     /// </summary>
-    public sealed class StudioAudioSystem : MonoBehaviour
+    public sealed partial class StudioAudioSystem : MonoBehaviour
     {
         public static StudioAudioSystem Instance { get; private set; }
 
@@ -166,6 +166,7 @@ namespace HowToVibeCoder.Audio
         {
             EnforceReviewSilence();
             if (mode == LoadSceneMode.Additive) return;
+            EndIncident();
             // Music and ambience keep their sample positions through the lift.
             StopSource(_veronikaVoiceSource);
             StopSource(_narrationVoiceSource);
@@ -262,6 +263,8 @@ namespace HowToVibeCoder.Audio
             _gameplayPaused = paused;
             if (paused)
             {
+                PauseSource(_p1Relay);
+                for (int i = 0; i < _runningBlowers; i++) PauseSource(_blowers[i]);
                 PauseSource(_veronikaVoiceSource);
                 PauseSource(_narrationVoiceSource);
                 foreach (var source in _sfx2DPool) PauseSource(source);
@@ -294,7 +297,7 @@ namespace HowToVibeCoder.Audio
 
             _outsideCabin = Mathf.MoveTowards(_outsideCabin, CampaignLiftTransition.IsActive ? 0f : 1f,
                 GameStateManager.UnscaledStep / .75f);
-            float targetMusicVol = MasterVolume * MusicVolume * _musicDuckFactor * _outsideCabin;
+            float targetMusicVol = IncidentMix(state, MasterVolume * MusicVolume * _musicDuckFactor * _outsideCabin);
             float fade = Mathf.SmoothStep(0f, 1f, _crossfadeT);
             for (int i = 0; _musicSources != null && i < _musicSources.Length; i++)
             {

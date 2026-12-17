@@ -286,6 +286,9 @@ namespace HowToVibeCoder.Entities
                 _westSeconds = gsm.CurrentScreen == GameScreen.Playing && _visitorAtCounter && line < 0
                     ? Mathf.Max(0f, _westSeconds - dt) : 0f;
             bool assignmentWest = line == 3 && _pointWest;
+            // Direct the visitor to the tracker, not the keyboard. Leave the briefing alone.
+            bool incident = gsm && gsm.InOutage && line < 0 && counterOpen;
+            if (incident && Mathf.Repeat(Time.time, 3.7f) < 1.45f) assignmentWest = true;
             bool west = assignmentWest || (_westSeconds > 0f && gsm && gsm.CurrentScreen == GameScreen.Playing);
             _westCue = Mathf.MoveTowards(_westCue, west ? 1f : 0f, dt * (west ? 2.45f : 1.6f));
             _gesture = Mathf.SmoothDamp(_gesture, line == 3 && !assignmentWest ? 1f : 0f, ref _gestureVelocity,
@@ -326,7 +329,7 @@ namespace HowToVibeCoder.Entities
             _torsoYaw = Mathf.Lerp(_torsoYaw, yaw * 0.4f, 1f - Mathf.Exp(-3f * dt));
             bool speaking = LipSync != null && LipSync.IsSpeaking;
             // A short bout at the physical keyboard between longer waits at the counter.
-            bool typing = counterOpen && !_visitorAtCounter && !speaking && line < 0 && _gesture == 0 && _salute == 0 && _westCue == 0 && KeyboardAtCounter
+            bool typing = counterOpen && !incident && !_visitorAtCounter && !speaking && line < 0 && _gesture == 0 && _salute == 0 && _westCue == 0 && KeyboardAtCounter
                 && _leftHand != null && _rightHand != null && _leftIndexTip != null && _rightIndexTip != null
                 && Mathf.Repeat(_crystalPhase, 13.7f) < 4.2f;
             _typingWeight = Mathf.MoveTowards(_typingWeight, typing ? 1f : 0f, dt * (typing ? 0.9f : 1.8f));

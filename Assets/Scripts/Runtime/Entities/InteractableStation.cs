@@ -26,6 +26,9 @@ namespace HowToVibeCoder.Entities
         private enum RackStatus { Nominal, NeedsService, Outage }
         private const float RackServiceThreshold = 20f;
         private RackStatus _rackStatus;
+        private List<(MeshRenderer renderer, int index)> _lamps;
+        private MaterialPropertyBlock _lampBlock;
+        private float _nextLamp;
         private GameObject[] _rackLegend;
 
         internal void BindRackLegend(GameObject nominal, GameObject service, GameObject outage)
@@ -196,31 +199,33 @@ namespace HowToVibeCoder.Entities
         {
             RackStatus status = state.InOutage ? RackStatus.Outage :
                 state.TechDebt >= RackServiceThreshold ? RackStatus.NeedsService : RackStatus.Nominal;
-            if (status == _rackStatus) return;
-            _rackStatus = status;
-            ShowRackLegend();
-
-            MaterialPropertyBlock block = null;
-            if (status != RackStatus.Nominal)
+            if (status == _rackStatus && (status != RackStatus.Outage || Time.time < _nextLamp)) return;
+            if (status != _rackStatus)
             {
-                var tint = status == RackStatus.Outage
-                    ? new Color(2.4f, .16f, .025f)
-                    : new Color(1.6f, .72f, .06f);
-                block = new MaterialPropertyBlock();
-                block.SetColor("emissiveFactor", tint);
-                block.SetColor("_EmissionColor", tint);
+                _rackStatus = status;
+                ShowRackLegend();
             }
-            // Only the green status lamps change; the telemetry screen and traffic LEDs stay readable.
-            foreach (var renderer in GetComponentsInChildren<MeshRenderer>())
+            if (_lamps == null)
             {
-                var materials = renderer.sharedMaterials;
-                for (int i = 0; i < materials.Length; i++)
+                // Touch only the green status lamps, not the LCD, legend or traffic lights.
+                _lamps = new List<(MeshRenderer, int)>();
+                _lampBlock = new MaterialPropertyBlock();
+                foreach (var renderer in GetComponentsInChildren<MeshRenderer>())
                 {
-                    var material = materials[i];
-                    if (!material || !material.name.StartsWith("LedGreen", StringComparison.Ordinal)) continue;
-                    renderer.SetPropertyBlock(block, i);
+                    var materials = renderer.sharedMaterials;
+                    for (int i = 0; i < materials.Length; i++)
+                        if (materials[i] && materials[i].name.StartsWith("LedGreen", StringComparison.Ordinal))
+                            _lamps.Add((renderer, i));
                 }
             }
+            _nextLamp = Time.time + .04f;
+            var tint = status == RackStatus.Outage
+                ? new Color(2.4f, .12f, .02f) * (1.45f + Mathf.Cos(Time.time * 4.1f))
+                : new Color(1.6f, .72f, .06f);
+            _lampBlock.SetColor("emissiveFactor", tint);
+            _lampBlock.SetColor("_EmissionColor", tint);
+            foreach (var lamp in _lamps)
+                if (lamp.renderer) lamp.renderer.SetPropertyBlock(status == RackStatus.Nominal ? null : _lampBlock, lamp.index);
         }
 
         [Serializable]

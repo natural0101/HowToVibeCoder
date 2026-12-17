@@ -1186,6 +1186,11 @@ namespace HowToVibeCoder.QA
                 yield return WaitSeconds(.8f);
                 CheckEntryCard(Arrival.Lobby, false);
                 yield return CaptureFrame("f1_spawn.png", GameScreen.Playing);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewOutage") >= 0)
+                {
+                    yield return InspectOutage(PressE);
+                    yield break;
+                }
                 yield return ReloadEntry(legacy: true);
 
                 var hall = Require(GameObject.Find("Floor1_GroundHallAndTechStairs"), "Lobby").transform;
