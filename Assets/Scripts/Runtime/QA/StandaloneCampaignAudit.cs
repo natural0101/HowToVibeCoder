@@ -1197,7 +1197,15 @@ namespace HowToVibeCoder.QA
                 yield return CaptureFrame("f1_spawn.png", GameScreen.Playing);
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-audibleAudit") >= 0)
                 {
-                    yield return ReviewCounterMix(PressE);
+                    string[] args = Environment.GetCommandLineArgs();
+                    int request = Array.IndexOf(args, "-auditDepartment");
+                    if (request < 0) yield return ReviewCounterMix(PressE);
+                    else
+                    {
+                        if (request + 1 >= args.Length || !int.TryParse(args[request + 1], out int floor))
+                            throw new ArgumentException("Expected department number");
+                        yield return ReviewDepartment(floor);
+                    }
                     yield break;
                 }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewOutage") >= 0)

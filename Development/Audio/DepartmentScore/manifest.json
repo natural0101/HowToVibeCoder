@@ -1,0 +1,134 @@
+{
+  "duplex": {
+    "frames": 111040,
+    "channels": 1,
+    "master": "02d9c3a6ebe9d5bb5735aac5ec88c4efebbbf9dcfd8e572a4acfd66b455a3af9",
+    "asset": "02d9c3a6ebe9d5bb5735aac5ec88c4efebbbf9dcfd8e572a4acfd66b455a3af9"
+  },
+  "file_tray": {
+    "frames": 67840,
+    "channels": 1,
+    "master": "0d89e0668fc727d0960ae59622baa9a8e6aba94ca476d7189495188659c2433e",
+    "asset": "0d89e0668fc727d0960ae59622baa9a8e6aba94ca476d7189495188659c2433e"
+  },
+  "key_a": {
+    "frames": 4928,
+    "channels": 1,
+    "master": "7387f72cff806a823dd89c1c9fea9c6946efefe29d10f89734d170a8bc32d0ee",
+    "asset": "7387f72cff806a823dd89c1c9fea9c6946efefe29d10f89734d170a8bc32d0ee"
+  },
+  "key_b": {
+    "frames": 4928,
+    "channels": 1,
+    "master": "462a9eacb0aa5d84fa61c20d77b56f6e91f1ee8dfce9fafe0a8b2299c1b0dbe8",
+    "asset": "462a9eacb0aa5d84fa61c20d77b56f6e91f1ee8dfce9fafe0a8b2299c1b0dbe8"
+  },
+  "mouse_edge": {
+    "frames": 4928,
+    "channels": 1,
+    "master": "d19ddc5454c1655dc8efadcb8cf5909880d2486f81eee42b40200453fa742dd4",
+    "asset": "d19ddc5454c1655dc8efadcb8cf5909880d2486f81eee42b40200453fa742dd4"
+  },
+  "music_agent_p2": {
+    "frames": 4844147,
+    "channels": 2,
+    "master": "b65405da153eb50ba95a80efdbaba67ee8954209c8a303f71a894a1903bbda31",
+    "asset": "32f8d8478000797623845f9b516ed96083ba60514acfdd803e0fb033b3181b3b"
+  },
+  "music_agent_p3": {
+    "frames": 4844147,
+    "channels": 2,
+    "master": "2c751d2a6b343524abe67ea4babc32785449265ad3b7b884d25334f52d0623d7",
+    "asset": "a97eaf122f9ef7a029ad3e24d9f8222b37a441856fe726195b54a0320c5c39e8"
+  },
+  "music_clearing": {
+    "frames": 3840000,
+    "channels": 2,
+    "master": "595af93bc51a2d1c34ac1c4c5aa546bfaf402a6ca0360a841a22b7816908ec7f",
+    "asset": "7ee5385ed95006ab863f57fa98d0f0da52a5e92bf88f0eb471ece1960ec85175"
+  },
+  "music_leviathan": {
+    "frames": 2457600,
+    "channels": 2,
+    "master": "a4e2f543f4fc14df944e61e0d47ff7843301de227295fdab170e140368fd16ba",
+    "asset": "c955e48929053afc2c54ce31606ee2825df0217180c92933f158179da0d9a335"
+  },
+  "music_leviathan_p2": {
+    "frames": 409600,
+    "channels": 2,
+    "master": "1c521ae4714cb8fe3542ca81dfefd4502fd736884d97b1202713ea4d3beec4fb",
+    "asset": "bc8f22f9affa14a641d7ee24460fa17819ca77564ef8b9a033efa3c2088403b6"
+  },
+  "music_leviathan_p3": {
+    "frames": 409600,
+    "channels": 2,
+    "master": "3386ea851a51acba600c379e9712625859151a1f1fc717a99a8622466abf640d",
+    "asset": "eafb84e97dbad82388b3082008951ba20cadb8d3b989842c1093611f524fea7a"
+  },
+  "music_queue": {
+    "frames": 3686400,
+    "channels": 2,
+    "master": "56d5c5ede161f1785c0ba18162c776499b6e851634fbb2f1f47db65bc929a336",
+    "asset": "b5fe2ca04a918183e0627d4eccc1da9c5b9a8fd0144a8db18e383b4b77bac73f"
+  },
+  "music_review": {
+    "frames": 2457600,
+    "channels": 2,
+    "master": "1282b8ce2f357de4fc3f806a9cbd0deaefb6bd2db536d1693204e8a02892c75b",
+    "asset": "335d3535329a64f9413807a718d632fe35ff3784354c067857be64866bd92f79"
+  },
+  "music_review_p2": {
+    "frames": 491520,
+    "channels": 2,
+    "master": "3280cb2229594dd0da5d9ef63e619e3f4b460ec6b4cc9c6d18c59918591ceec2",
+    "asset": "e310631fa95100352793bc7c96f60a1a13c204cfc4dbe63abdef3b34245fa044"
+  },
+  "music_review_p3": {
+    "frames": 491520,
+    "channels": 2,
+    "master": "3ae258121cac2ac4ca2926d49a365463374ed35ef69f3301042211747eaa3c92",
+    "asset": "f40a206e9efb26153baeae94072a055af5bb6ac3a52239f6edd094514ef98f49"
+  },
+  "music_signature": {
+    "frames": 3840000,
+    "channels": 2,
+    "master": "7796158ff282d07cc8911fda778aabec7e90bd915f89c6a885a31d14f34399f1",
+    "asset": "d484aeabeca299ca50fe9cfc274c78a3d127d2e24de25cf8773d55e74b42bbba"
+  },
+  "music_warden": {
+    "frames": 2194286,
+    "channels": 2,
+    "master": "92de93f1dbc4eccbb318a1c8b02a30058a20595e5ed9ef5b9aa68438d4d4946a",
+    "asset": "4720f6172d3bceb5e37983a313ab4ba31eb78ab5e6ee336a112a269e34e82af1"
+  },
+  "music_warden_p2": {
+    "frames": 438857,
+    "channels": 2,
+    "master": "1f2783e31fd9f71f6b5b385f4269d3f6bc0d889780ae01c147024a8da59193f4",
+    "asset": "8a45d1bc79668757e4ed2f7c0ffe7dda09dd977a9e60d3e62609153aa3b04561"
+  },
+  "music_warden_p3": {
+    "frames": 438857,
+    "channels": 2,
+    "master": "f842d8cf9426bef55d992fd97bd3cd494b51bac7a39d67d83735c1dfb83f5c00",
+    "asset": "466b9c60338528af5522675037507d1754273ec08390ac54d609e7a40687f0cb"
+  },
+  "rack_intake": {
+    "frames": 320000,
+    "channels": 1,
+    "master": "bca56d3cc96bd611cbbd23195906ee203c196842af4b81c5ff31d378f14e2ab6",
+    "asset": "bca56d3cc96bd611cbbd23195906ee203c196842af4b81c5ff31d378f14e2ab6"
+  },
+  "spacebar": {
+    "frames": 4928,
+    "channels": 1,
+    "master": "c0a82db469c9d2b5f37ce3480399673fdeda78d38b6b5c585fff49a50749524f",
+    "asset": "c0a82db469c9d2b5f37ce3480399673fdeda78d38b6b5c585fff49a50749524f"
+  },
+  "steam": {
+    "frames": 100480,
+    "channels": 1,
+    "master": "a86b2d9f97b100bc71d8e649f31396bb0d7a813fda463c0b383110528663c015",
+    "asset": "a86b2d9f97b100bc71d8e649f31396bb0d7a813fda463c0b383110528663c015"
+  }
+}

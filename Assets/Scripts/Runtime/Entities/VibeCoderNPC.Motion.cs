@@ -1050,6 +1050,8 @@ namespace HowToVibeCoder.Entities
                 }
             }
 
+            private bool _keyDown;
+
             public void Play(VibeCoderNPC owner, float tap, float t)
             {
                 for (int j = 0; j < _segments.Length; j++)
@@ -1100,6 +1102,7 @@ namespace HowToVibeCoder.Entities
                     _thumb.rotation = Quaternion.AngleAxis(lift, right) * _thumb.rotation;
                 }
                 Stroke(tap * (1f-w));
+                Audio.StudioAudioSystem.Contact(ref _keyDown, target, Mathf.Abs(tap) * (1f - w), false);
             }
         }
 

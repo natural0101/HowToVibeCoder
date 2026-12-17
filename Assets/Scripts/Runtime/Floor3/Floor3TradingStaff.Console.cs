@@ -105,6 +105,8 @@ namespace HowToVibeCoder.Floor3
                 _hand.rotation = Quaternion.AngleAxis(56f * amount, _index.position - _hand.position) * _hand.rotation;
             }
 
+            private bool _keyDown;
+
             internal void Type(Transform desk, Transform body, float beat, float line, float reach, float click, float stature)
             {
                 _hand.parent.parent.localRotation = _shoulder;
@@ -138,6 +140,7 @@ namespace HowToVibeCoder.Floor3
                 float roll = _v2 ? (_left ? -22f : 18f + slide) : 13f * side;
                 _hand.rotation = Quaternion.AngleAxis(roll, _index.position - _hand.position) * _hand.rotation;
                 float amount = Mathf.Abs(beat);
+                Audio.StudioAudioSystem.Contact(ref _keyDown, target, Mathf.Max(amount * (1f - slide), click), click > 0f);
                 float first = Mathf.Max(0f, beat), next = Mathf.Max(0f, -beat);
                 float indexStroke = _v2 ? (_left ? 15f : 11f) : (_left ? Mathf.Lerp(6f, 6.65f, height) : 9.5f);
                 float middleStroke = _v2 ? (_left ? 3f : 9f) : (_left ? Mathf.Lerp(2.5f, 3.2f, height) : 3.1f);

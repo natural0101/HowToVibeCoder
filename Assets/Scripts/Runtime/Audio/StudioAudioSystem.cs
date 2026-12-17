@@ -17,10 +17,10 @@ namespace HowToVibeCoder.Audio
     }
 
     /// <summary>
-    /// Complete Floor 1 Audio System:
+    /// Persistent tower audio:
     /// - Auto-discovers VO language folders (ru, en, and any future locale) under StreamingAssets/Audio/VO/<lang>/ or Resources/Audio/VO/<lang>/
     /// - Decodes 16-bit PCM WAVs synchronously on demand for zero-latency studio voice playback
-    /// - Crossfades 1990s jazz-noir lobby / menu / boss music with automatic voice ducking
+    /// - Crossfades menu, department themes and phased boss music with automatic voice ducking
     /// - Routes HR Veronika voice lines through dedicated VeronikaVoiceSource for real-time PCM lip-sync.
     /// </summary>
     public sealed partial class StudioAudioSystem : MonoBehaviour
@@ -84,6 +84,7 @@ namespace HowToVibeCoder.Audio
         private AudioSource[] _sfx2DPool;
         private readonly float[] _sfx2DScales = new float[Sfx2DPoolSize];
         private int _sfx2DNextIndex;
+        private readonly int[] _receiptFrames = new int[GameplaySfx2DSlots];
         private readonly HashSet<AudioSource> _pausedSources = new HashSet<AudioSource>();
         private bool _gameplayPaused;
         private bool _initialized;
@@ -168,7 +169,8 @@ namespace HowToVibeCoder.Audio
             EnforceReviewSilence();
             if (mode == LoadSceneMode.Additive) return;
             EndIncident();
-            // Music and ambience keep their sample positions through the lift.
+            LeaveOffice();
+            // The outgoing decks stay alive through the ride. Bind the new floor under the cabin fade.
             StopSource(_veronikaVoiceSource);
             StopSource(_narrationVoiceSource);
             foreach (var source in _sfx2DPool) StopSource(source);
@@ -314,6 +316,9 @@ namespace HowToVibeCoder.Audio
             _gameplayPaused = paused;
             if (paused)
             {
+                if (_details != null)
+                    foreach (var detail in _details) detail.Pause(this);
+                foreach (var key in _keystrokes) PauseSource(key);
                 PauseSource(_p1Relay);
                 for (int i = 0; i < _runningBlowers; i++) PauseSource(_blowers[i]);
                 PauseSource(_veronikaVoiceSource);
@@ -334,6 +339,10 @@ namespace HowToVibeCoder.Audio
             EnforceReviewSilence();
             NormalizeVolumes();
             ApplyGameplayPause(ShouldPauseGameplay());
+            if (GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing &&
+                (_currentTrack == MusicTrack.Office90s || _currentTrack == MusicTrack.BossFight) &&
+                _musicFloor != MusicFloor(_currentTrack))
+                PlayMusic(_currentTrack);
             if (_crossfadeT < 1f)
             {
                 _crossfadeT = Mathf.Min(1f, _crossfadeT + HowToVibeCoder.Core.GameStateManager.UnscaledStep / CrossfadeDuration);
@@ -355,8 +364,11 @@ namespace HowToVibeCoder.Audio
                 var source = _musicSources[i];
                 if (source == null) continue;
                 _musicGains[i] = Mathf.Lerp(_fadeStartGains[i], i == _activeMusicSource ? 1f : 0f, fade);
-                source.volume = targetMusicVol * _musicGains[i] * _musicTrackGains[i];
-                if (_crossfadeT >= 1f && i != _activeMusicSource && source.isPlaying) source.Stop();
+                float gain = targetMusicVol * _musicGains[i] * _musicTrackGains[i];
+                if (_battle[i] != null && _battle[i].Running)
+                    _battle[i].Mix(source, gain, _musicFloor, i == _activeMusicSource);
+                else source.volume = gain;
+                if (_crossfadeT >= 1f && i != _activeMusicSource && source.clip) ReleaseDeck(i);
             }
 
             UpdateOneShot(_veronikaVoiceSource, MasterVolume * VoiceVolume);
@@ -368,6 +380,7 @@ namespace HowToVibeCoder.Audio
                 UpdateOneShot(_sfx3DPool[i], sfxGain * _sfx3DScales[i]);
 
             UpdateOfficeAmbient();
+            MixOffice(state);
         }
 
         private void UpdateOfficeAmbient()
@@ -414,7 +427,11 @@ namespace HowToVibeCoder.Audio
             _musicSourceA = CreateSource("Music_A", loop: true, spatial: false);
             _musicSourceB = CreateSource("Music_B", loop: true, spatial: false);
             _musicSources = new[] { _musicSourceA, _musicSourceB, CreateSource("Music_C", loop: true, spatial: false) };
-            foreach (var source in _musicSources) source.volume = 0f;
+            foreach (var source in _musicSources)
+            {
+                source.priority = 48;
+                source.volume = 0f;
+            }
             _veronikaVoiceSource = CreateSource("VO_Veronika", loop: false, spatial: false);
             _narrationVoiceSource = CreateSource("VO_Narration", loop: false, spatial: false);
             _sfx2DPool = new AudioSource[Sfx2DPoolSize];
@@ -539,29 +556,33 @@ namespace HowToVibeCoder.Audio
                 _crossfadeT = 0f;
                 return;
             }
-            if (_currentTrack == track && _activeMusicSource >= 0 && _musicSources[_activeMusicSource].isPlaying) return;
+            int floor = MusicFloor(track);
+            if (_currentTrack == track && floor == _musicFloor && _activeMusicSource >= 0 &&
+                _musicSources[_activeMusicSource].isPlaying) return;
 
-            string clipName = track switch
-            {
-                MusicTrack.MainMenu => "music_main_menu",
-                MusicTrack.Office90s => "music_office_90s",
-                MusicTrack.BossFight => "music_boss_fight",
-                _ => null
-            };
-
-            AudioClip clip = LoadMusicClip(clipName);
-            if (clip == null || _musicSources == null) return;
-            int nextIndex = Array.FindIndex(_musicSources, source => source.clip == clip);
-            if (nextIndex < 0) nextIndex = Array.FindIndex(_musicSources, source => source.clip == null);
-            if (nextIndex < 0) return; // Three authored tracks have three stable decks.
-            Array.Copy(_musicGains, _fadeStartGains, _musicGains.Length);
+            AudioClip clip = LoadMusicClip(Score(track, floor));
+            if (!clip || _musicSources == null) return;
+            int nextIndex = DeckFor(clip);
+            if (nextIndex < 0) return;
             var next = _musicSources[nextIndex];
-            if (next.clip != clip) next.clip = clip;
+            bool start = next.clip != clip || !next.isPlaying;
+            if (start)
+            {
+                ReleaseDeck(nextIndex);
+                next.clip = clip;
+            }
+            Array.Copy(_musicGains, _fadeStartGains, _musicGains.Length);
             // Keep the menu trim on its own deck, including while it fades out.
             // Set the initial level before Play so the first audio buffer is quiet.
             _musicTrackGains[nextIndex] = track == MusicTrack.MainMenu ? MainMenuMusicGain : 1f;
             next.volume = MasterVolume * MusicVolume * _musicDuckFactor * _outsideCabin * _musicGains[nextIndex] * _musicTrackGains[nextIndex];
-            if (!next.isPlaying) PlaySource(next);
+            if (start && track == MusicTrack.BossFight)
+            {
+                _battle[nextIndex] ??= new BattleMix(this, nextIndex);
+                _battle[nextIndex].Start(this, next, floor);
+            }
+            else if (start) PlaySource(next);
+            _musicFloor = floor;
             _activeMusicSource = nextIndex;
             _currentTrack = track;
             _crossfadeT = 0f;
@@ -608,13 +629,33 @@ namespace HowToVibeCoder.Audio
             ApplyGameplayPause(ShouldPauseGameplay());
             bool ui = string.Equals(clipName, "ui_click", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(clipName, "ui_hover", StringComparison.OrdinalIgnoreCase);
+            // Two desks can confirm in the same frame. Identical 2D
+            // confirmations sum coherently (+6 dB for two) and can clip.
+            // Keep different pitches, levels and every spatial hit separate.
+            bool receipt = string.Equals(clipName, "case_tick", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(clipName, "slot_win_fanfare", StringComparison.OrdinalIgnoreCase);
+            if (receipt)
+            {
+                for (int i = 0; i < GameplaySfx2DSlots; ++i)
+                {
+                    if (_receiptFrames[i] != Time.frameCount) continue;
+                    var other = _sfx2DPool[i];
+                    if (other && other.clip == clip && other.isPlaying &&
+                        Mathf.Approximately(other.pitch, SafePitch(pitch)) &&
+                        _sfx2DScales[i] == Unit(volumeScale, 1f)) return;
+                }
+            }
             int index = AcquireSfxSlot(_sfx2DPool, GameplaySfx2DSlots, ref _sfx2DNextIndex);
             if (index < 0 && ui && _gameplayPaused && !AudioListener.pause) index = GameplaySfx2DSlots;
             if (index < 0) return;
             AudioSource source = _sfx2DPool[index];
             if (source == null) return;
             StopSource(source);
-            _sfx2DScales[index] = Unit(volumeScale, 1f);
+            // The siren master sustains -6.8 dB RMS. Leave the warning in
+            // front, but don't bury the attack and score for two seconds.
+            float trim = string.Equals(clipName, "boss_siren", StringComparison.OrdinalIgnoreCase) ? .45f : 1f;
+            _sfx2DScales[index] = Unit(volumeScale, 1f) * trim;
+            if (receipt) _receiptFrames[index] = Time.frameCount;
             source.pitch = SafePitch(pitch);
             source.volume = Mathf.Clamp01(MasterVolume * SfxVolume * _sfx2DScales[index] * SfxOutputBoost);
             source.clip = clip;

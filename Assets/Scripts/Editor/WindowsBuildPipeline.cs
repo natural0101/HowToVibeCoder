@@ -128,6 +128,21 @@ namespace HowToVibeCoder.Editor
                 if (!packedPaths.Contains(source)) throw new BuildFailedException($"Missing soundtrack in player data: {source}");
                 Debug.Log($"[WindowsBuildPipeline] Packed {source}");
             }
+            foreach (var cue in new[]
+            {
+                "queue", "clearing", "signature", "agent_p2", "agent_p3",
+                "review", "review_p2", "review_p3", "leviathan", "leviathan_p2", "leviathan_p3",
+                "warden", "warden_p2", "warden_p3"
+            })
+            {
+                string file = $"Assets/Resources/Audio/Music/music_{cue}.ogg";
+                if (!packedPaths.Contains(file)) throw new BuildFailedException($"Missing department score: {file}");
+            }
+            foreach (var cue in new[] { "key_a", "key_b", "spacebar", "mouse_edge", "duplex", "steam", "rack_intake", "file_tray" })
+            {
+                string file = $"Assets/Resources/Audio/SFX/{cue}.wav";
+                if (!packedPaths.Contains(file)) throw new BuildFailedException($"Missing room detail: {file}");
+            }
             if (usesMirrorTemplate && !packedPaths.Contains(MirrorTemplatePath))
                 throw new BuildFailedException("Missing packed planar mirror template: " + MirrorTemplatePath);
             foreach (string path in visualShaders.Select(shader => AssetDatabase.GetAssetPath(shader)))

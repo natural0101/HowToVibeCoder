@@ -41,7 +41,8 @@ namespace HowToVibeCoder.Editor
         }
         static AudioSource[] Sources2 => Sources("_sfx2DPool");
         static AudioSource[] Sources3 => Sources("_sfx3DPool");
-        static AudioSource Music => Sources("_musicSources").FirstOrDefault(s => s.clip && s.clip.name.Contains("office_90s"))
+        static AudioSource Music(string cue) => Sources("_musicSources").FirstOrDefault(s =>
+            s.clip && s.clip.name == cue && s.isPlaying)
             ?? throw new InvalidOperationException("Office music is missing from the music sources.");
         static MethodInfo RequireMethod(string name, BindingFlags scope) =>
             typeof(StudioAudioSystem).GetMethod(name, BindingFlags.NonPublic | scope)
@@ -105,8 +106,9 @@ namespace HowToVibeCoder.Editor
             A.StopComicNarration();
             foreach (var source in Sources2.Concat(Sources3)) source.Stop();
         }
-        static async Task VerifyFloor(string sceneName, int floor, string ambient, int ownerId, AudioSource oldMusic)
+        static async Task<AudioSource> VerifyFloor(string sceneName, int floor, string ambient, int ownerId, AudioSource oldMusic, string cue)
         {
+            int oldSample = oldMusic.timeSamples;
             var load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single)
                 ?? throw new InvalidOperationException("Could not start scene load: " + sceneName);
             await WaitUntil(() => load.isDone && G != null && G.CurrentFloor == floor, 60, sceneName + " did not load");
@@ -114,12 +116,24 @@ namespace HowToVibeCoder.Editor
             A.PlayMusic(MusicTrack.Office90s);
             await Delay(300);
             Check(A.GetInstanceID() == ownerId, "The same dedicated audio owner survives " + sceneName);
-            Check(Music == oldMusic && Music.isPlaying, "The authored music source survives " + sceneName);
+            var incoming = Music(cue);
+            Check(Sources("_musicSources").Contains(oldMusic) && incoming != oldMusic,
+                "Persistent audio decks crossfade into " + cue);
+            Check(oldMusic.isPlaying && oldMusic.timeSamples > oldSample,
+                "The outgoing clock continues across the load of " + sceneName);
+            await WaitUntil(() => !oldMusic.isPlaying && incoming.timeSamples > 0, 5,
+                "Music transition did not complete on " + sceneName);
+            int sample = incoming.timeSamples;
+            A.PlayMusic(MusicTrack.Office90s);
+            await Delay(200);
+            Check(Music(cue) == incoming && incoming.timeSamples > sample,
+                "Repeated play request keeps the department sample position: " + cue);
             Check(G.gameObject.scene.name == sceneName && G.gameObject != A.gameObject, "New scene Systems remains scene-local and intact in " + sceneName);
             Check(A.transform.parent == null && A.gameObject.GetComponents<MonoBehaviour>().Length == 1, "Persistent root contains only the audio manager in " + sceneName);
             await WaitUntil(() => Sources("_ambientSources").Any(s => s.clip && s.clip.name == ambient && s.isPlaying), 5, "Missing department ambience " + ambient);
             Check(true, "Distinct department ambience resolves: " + ambient);
-            report.musicSamples.Add(Music.timeSamples);
+            report.musicSamples.Add(incoming.timeSamples);
+            return incoming;
         }
         static async Task VerifyReception()
         {
@@ -295,15 +309,14 @@ namespace HowToVibeCoder.Editor
                 A.StopComicNarration(); G.SetScreen(GameScreen.Playing, true); await Delay(100);
                 Check(!A.NarrationVoiceSource.isPlaying, "Stopping paused narration cannot revive it on resume");
                 A.PlayMusic(MusicTrack.Office90s); await Delay(200);
-                int id = A.GetInstanceID(); var deck = Music; int sample = deck.timeSamples;
+                int id = A.GetInstanceID(); var deck = Music("music_office_90s");
                 var shared = new GameObject("DuplicateSceneSystemsFixture"); shared.AddComponent<BoxCollider>(); shared.AddComponent<StudioAudioSystem>();
                 await Delay(80);
                 Check(shared && shared.GetComponent<BoxCollider>() && !shared.GetComponent<StudioAudioSystem>(), "Duplicate audio component leaves shared Systems object and sibling components intact");
                 Object.Destroy(shared);
-                await VerifyFloor("Floor3_Fintech", 3, "department_gpu_ambient", id, deck);
-                Check(Music.timeSamples > sample, "Music sample position continues across the first real scene load");
-                await VerifyFloor("Floor4_Security", 4, "department_security_ambient", id, deck);
-                await VerifyFloor("Floor2_HR", 2, "department_design_ambient", id, deck);
+                deck = await VerifyFloor("Floor3_Fintech", 3, "department_gpu_ambient", id, deck, "music_clearing");
+                deck = await VerifyFloor("Floor4_Security", 4, "department_security_ambient", id, deck, "music_signature");
+                await VerifyFloor("Floor2_HR", 2, "department_design_ambient", id, deck, "music_queue");
                 Check(Object.FindObjectsByType<StudioAudioSystem>(FindObjectsSortMode.None).Length == 1, "Only one audio owner remains after three scene loads");
                 await VerifyReception();
                 Check(AudioListener.volume == 0f, "Output AudioListener stays muted at 0.0 throughout audio verification");
