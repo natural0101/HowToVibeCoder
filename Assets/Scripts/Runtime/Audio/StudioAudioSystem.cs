@@ -52,7 +52,7 @@ namespace HowToVibeCoder.Audio
                 if (_firstUnexpectedReviewVolume == 0f) _firstUnexpectedReviewVolume = volume;
                 volume = 0f;
             }
-            if (Instance != null) Instance.SetStudioMuted(volume == 0f);
+            if (Instance != null) Instance.SetStudioMuted(volume == 0f && !Instance.RoutingReview);
             return _firstUnexpectedReviewVolume;
         }
 
@@ -153,6 +153,7 @@ namespace HowToVibeCoder.Audio
         private void OnDestroy()
         {
             if (!_initialized) return;
+            StopReviewMix();
             _initialized = false;
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
@@ -206,13 +207,63 @@ namespace HowToVibeCoder.Audio
             if (source != null && source.isPlaying && _pausedSources.Add(source)) source.Pause();
         }
 
+        // -audibleAudit redirects the standalone review mix to AudioRenderer.
+        // Never change the master listener. Only studio sources enter the
+        // recorder, and only while Unity has taken over the output device.
+        private bool _toRecorder;
+        private bool _changedDevice, _mixTail;
+
+        internal bool StartReviewMix()
+        {
+            if (!_initialized || !_silentReview || !GameProfile.IsCampaignAudit || !GameProfile.ReviewRequested ||
+                _toRecorder || EnforceReviewSilence() != 0f || AudioListener.pause ||
+                Array.IndexOf(Environment.GetCommandLineArgs(), "-audibleAudit") < 0 ||
+                Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewF1Entry") < 0) return false;
+            if (!AudioRenderer.Start()) return false;
+            _toRecorder = true;
+            _changedDevice = _mixTail = false;
+            AudioSettings.OnAudioConfigurationChanged += ReviewDeviceChanged;
+            SetStudioMuted(false);
+            return true;
+        }
+
+        private void ReviewDeviceChanged(bool changed)
+        {
+            _changedDevice = true;
+            SetStudioMuted(true);
+        }
+
+        internal bool RecordingReview => _toRecorder && !_changedDevice;
+        private bool RoutingReview => RecordingReview && !_mixTail;
+
+        internal void QuietReviewMix()
+        {
+            if (!_toRecorder) return;
+            _mixTail = true;
+            SetStudioMuted(true);
+        }
+
+        internal bool StopReviewMix()
+        {
+            if (!_toRecorder) return true;
+            _toRecorder = false;
+            SetStudioMuted(true);
+            AudioSettings.OnAudioConfigurationChanged -= ReviewDeviceChanged;
+            return AudioRenderer.Stop() && !_changedDevice;
+        }
+
         private void SetStudioMuted(bool muted)
         {
             if (_studioMuted == muted) return;
             _studioMuted = muted;
             // Silence inputs to the mix without interrupting VO timing, fades or pooled one-shot cleanup.
             foreach (var source in _studioSources)
-                if (source != null) source.mute = muted;
+            {
+                if (!source) continue;
+                if (muted) source.mute = true;
+                source.ignoreListenerVolume = !muted && RoutingReview;
+                if (!muted) source.mute = false;
+            }
         }
 
         private static void PlaySource(AudioSource source)
@@ -390,7 +441,7 @@ namespace HowToVibeCoder.Audio
             go.transform.SetParent(transform, false);
             var src = go.AddComponent<AudioSource>();
             src.playOnAwake = false;
-            src.ignoreListenerVolume = false;
+            src.ignoreListenerVolume = RoutingReview && !_studioMuted;
             src.mute = _studioMuted;
             _studioSources.Add(src);
             src.loop = loop;

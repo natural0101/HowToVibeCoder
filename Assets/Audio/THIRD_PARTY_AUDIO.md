@@ -79,14 +79,20 @@ These are the 24 pre-existing effects in `Assets/Audio/SFX/` not covered above. 
 | `voice_veronika.wav` | R | `062449e9401e` | `SynthesizeVoiceCadence(VeronikaTarot)`, distinct from the spoken VO |
 | `voice_vibecoder.wav` | R | `b59bea791535` | `SynthesizeVoiceCadence(VibeCoder)` |
 
-# Veronika VO: economy retakes
+# Veronika VO: counter recordings, 17 December 2026
 
-The RU and EN `vo_manifest.json` files now contain the **target recording scripts**. The six installed WAVs below are unchanged. Their byte counts, levels and durations still describe the old takes, not the corrected lines.
+The seven replacements in [the recording log](../../Development/AudioSources/CounterRetakes/recordings.json)
+use the project's own existing character takes as references: Russian greeting and English shop invitation.
+Tool: [Qwen3-TTS-12Hz-0.6B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base) (Apache-2.0),
+run offline on CPU. No external voice or music samples were added.
+The log records the original blob, reference digest, spoken script, seed and output digests.
+Matching localized captions use digits for prices. Chinese uses localized captions with English voice fallback.
 
-| Clip (both RU and EN) | Old recording script | Required retake |
-|---|---|---|
-| `vo_veronika_frogs.wav` | «по доллару-два» / “a couple bucks each” | $1 per bug-frog handed in — «За каждого дают по доллару.» / “You get one dollar per frog.” |
-| `vo_veronika_buynet.wav` | Capture Net: $3 | $15 — «пятнадцать долларов» / “fifteen bucks” |
-| `vo_veronika_done.wav` | Cloned Security Keycard: $1000 | $1500 — «полторы тысячи долларов» / “fifteen hundred bucks” |
+| Clip | Reason for replacement |
+|---|---|
+| `vo_veronika_frogs`, RU/EN | The tracker pays $1 per bug-frog. No frog quota for the first hire. |
+| `vo_veronika_buynet`, RU/EN | $15 is the list price. The first net is a gift. |
+| `vo_veronika_done`, RU/EN | The pass is $1500 solo, half price with the chip. Only quote the matching rate. |
+| `vo_veronika_intro`, EN only | Replace an unintelligible recording of the greeting. |
 
-The installed WAVs match their predecessors in [RU](https://github.com/natural0101/HowToVibeCoder/commit/f383564a8e1a3bf9a254680d7634dffb3b5cdc37) (`assets/sounds/vo/`) and [EN](https://github.com/natural0101/HowToVibeCoder/commit/af369f56555eabf10f7d4ac1a8855fba250efb56) (`assets/sounds/vo/en/`). Those recording scripts contain the old prices. Record or regenerate just these six takes from the **current** manifests; do not reuse the predecessor scripts unedited. After replacement, refresh the WAV measurements and check the spoken prices against the localized subtitles. ZH has localized text, not a separate take.
+The replacement evidence does not establish licensing of the original material or clearance for distribution on Steam.

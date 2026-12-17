@@ -1448,6 +1448,12 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 47d6a20650f038442a2e260f392377c9, type: 3}
   - Key: VO/en/vo_veronika_slot_spin
     Clip: {fileID: 8300000, guid: 2966bd795e95f044bb1ce8e77204e142, type: 3}
+  - Key: VO/en/vo_veronika_frogs
+    Clip: {fileID: 8300000, guid: 789a3a5de4a7a3a4690f44b8f122251f, type: 3}
+  - Key: VO/en/vo_veronika_buynet
+    Clip: {fileID: 8300000, guid: c21fc05e90da3ee4cb2237e7099cbeab, type: 3}
+  - Key: VO/en/vo_veronika_done
+    Clip: {fileID: 8300000, guid: 4b65ad40143193947840e8204ca7cbe6, type: 3}
   - Key: VO/ru/vo_boss_defeat_twist
     Clip: {fileID: 8300000, guid: ce172776d1946ab458046f84f24e6e12, type: 3}
   - Key: VO/ru/vo_boss_mock_0
@@ -1468,6 +1474,12 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 1e6f829de30abc245bdd578b1e8cf541, type: 3}
   - Key: VO/ru/vo_veronika_slot_spin
     Clip: {fileID: 8300000, guid: 4fa8fda766f52e2429ed6d5c0cbea286, type: 3}
+  - Key: VO/ru/vo_veronika_frogs
+    Clip: {fileID: 8300000, guid: 784eb3d82e1ed8243ab921f82a8a18de, type: 3}
+  - Key: VO/ru/vo_veronika_buynet
+    Clip: {fileID: 8300000, guid: f012bdb1ae539c54cb39735c5aa65e6f, type: 3}
+  - Key: VO/ru/vo_veronika_done
+    Clip: {fileID: 8300000, guid: bef602492a5f06f43863518bd71f73ea, type: 3}
   - Key: SFX/anxiety_alarm
     Clip: {fileID: 8300000, guid: 34017477cecabb2409710332887f9a5b, type: 3}
   - Key: SFX/belt_whip

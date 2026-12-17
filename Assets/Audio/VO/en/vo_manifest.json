@@ -9,19 +9,19 @@
   },
   "vo_veronika_intro": {
     "character": "veronika",
-    "duration": 5.073,
-    "rms": 0.2034,
+    "duration": 4.299,
+    "rms": 0.158,
     "sr": 24000,
-    "bytes": 243560,
-    "text": "Oh, the boss is back! Come over to my reception desk — I'll get you up to speed in a minute."
+    "bytes": 206402,
+    "text": "Oh, the boss is back! Come over to my reception desk. I'll get you up to speed in a minute."
   },
   "vo_veronika_frogs": {
     "character": "veronika",
-    "duration": 9.704,
-    "rms": 0.1608,
+    "duration": 3.225,
+    "rms": 0.1579,
     "sr": 24000,
-    "bytes": 465854,
-    "text": "Broke? See that bug-frog by the desk? Catch it with your bare hands and turn it in at the Bug Tracker. You get one dollar per frog."
+    "bytes": 154854,
+    "text": "The tracker pays a dollar per frog. Just keep them off my desk!"
   },
   "vo_veronika_first_frog": {
     "character": "veronika",
@@ -33,11 +33,11 @@
   },
   "vo_veronika_buynet": {
     "character": "veronika",
-    "duration": 4.339,
-    "rms": 0.1523,
+    "duration": 6.046,
+    "rms": 0.1579,
     "sr": 24000,
-    "bytes": 208294,
-    "text": "Cash in your pocket! Walk up to me and grab the Capture Net for fifteen bucks."
+    "bytes": 290272,
+    "text": "This fifteen dollar net is yours for free! Switch on Wi-Fi past the coffee bar and catch the first one in!"
   },
   "vo_veronika_bait": {
     "character": "veronika",
@@ -57,11 +57,11 @@
   },
   "vo_veronika_done": {
     "character": "veronika",
-    "duration": 10.131,
-    "rms": 0.1241,
+    "duration": 3.918,
+    "rms": 0.1576,
     "sr": 24000,
-    "bytes": 486312,
-    "text": "Now we're cooking! To reach floor two, solder the North Elevator panel and bypass the security lock — buy my cloned keycard for fifteen hundred bucks, or steal the original off a guard."
+    "bytes": 188106,
+    "text": "A pass to the second floor? Fifteen hundred dollars. Half price with the Guru's chip."
   },
   "vo_veronika_shop_open": {
     "character": "veronika",

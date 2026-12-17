@@ -160,7 +160,11 @@ namespace HowToVibeCoder.QA
             StartCoroutine(RunGuarded(RunRoutine()));
         }
 
-        private void OnDestroy() => GameSaveSystem.OnTravelArrived -= CheckArrivalIncome;
+        private void OnDestroy()
+        {
+            GameSaveSystem.OnTravelArrived -= CheckArrivalIncome;
+            CloseReviewMix();
+        }
 
         private void CheckArrivalIncome(int floor)
         {
@@ -199,6 +203,11 @@ namespace HowToVibeCoder.QA
             if (_folder == null) return;
             _report.audioListenerVolume = StudioAudioSystem.EnforceReviewSilence();
             if (_finished) return;
+            if (_mixWriter != null)
+            {
+                try { RecordReviewFrame(); }
+                catch (Exception ex) { Fail("Review recorder: " + ex.Message); return; }
+            }
             // The idle tool follows the desktop pointer in Update, even in a background player.
             if (_reviewIron) _reviewIron.anchoredPosition = _reviewIronTip;
             // Independent of the coroutine: an exception or a missed end-of-frame must still produce a receipt.
@@ -1186,6 +1195,11 @@ namespace HowToVibeCoder.QA
                 yield return WaitSeconds(.8f);
                 CheckEntryCard(Arrival.Lobby, false);
                 yield return CaptureFrame("f1_spawn.png", GameScreen.Playing);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-audibleAudit") >= 0)
+                {
+                    yield return ReviewCounterMix(PressE);
+                    yield break;
+                }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewOutage") >= 0)
                 {
                     yield return InspectOutage(PressE);
@@ -3485,6 +3499,7 @@ namespace HowToVibeCoder.QA
             if (_finished) return;
             _finished = true;
             StopAllCoroutines();
+            CloseReviewMix();
             try { GameProfile.ClearAuditData(); }
             catch (Exception ex) { _report.errors.Add("Audit profile cleanup failed: " + ex); }
             _log.Stop();

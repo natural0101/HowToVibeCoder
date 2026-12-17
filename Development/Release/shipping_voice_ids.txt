@@ -8,3 +8,6 @@ vo_veronika_intro
 vo_veronika_shop_open
 vo_veronika_tarot_1
 vo_veronika_slot_spin
+vo_veronika_frogs
+vo_veronika_buynet
+vo_veronika_done

@@ -1,0 +1,71 @@
+{
+  "tool": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+  "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+  "settings": "qwen-tts 0.1.1, PyTorch 2.8.0 CPU FP32 SDPA, ICL, temperature 0.78, top_k 32, subtalker_temperature 0.8, max_new_tokens 110",
+  "master": "24 kHz mono. High pass 70 Hz, nominal RMS 0.158, soft knee above 0.70, peak below 0.881, PCM16.",
+  "takes": {
+    "ru/vo_veronika_frogs": {
+      "seed": 17,
+      "reference": "vo_veronika_intro",
+      "reference_sha256": "bc2974f3a80de413918aed8341b27bc02c1113ac2d4fcfaa3420921b0588b807",
+      "replaced_blob": "b15ec0dbd1ab30b32925198d37f6fde5ac2616c1",
+      "output_blob": "572278d9838262c3e765f75527943b32e42858be",
+      "output_sha256": "3aad1a37dd5eb5a750343b7f234643df78013455c579d6a7daf6560d26ae0169",
+      "text": "За каждого жабыча трекер платит доллар. Только не кладите их мне на стол!"
+    },
+    "ru/vo_veronika_buynet": {
+      "seed": 41,
+      "reference": "vo_veronika_intro",
+      "reference_sha256": "bc2974f3a80de413918aed8341b27bc02c1113ac2d4fcfaa3420921b0588b807",
+      "replaced_blob": "834d62ddd871f5e15d3452832e68459fda115cd8",
+      "output_blob": "29d305ffed664a1a224aa0f2dc156b4499d9d444",
+      "output_sha256": "f30269f7bf3e5eddb48d5b3c8f7f5111f074437ca0a73d7b430ae0f166612751",
+      "text": "Вот сачок за пятнадцать долларов. Подарок от фирмы! Включите бесплатный вай-фай за кофейней и ловите первого!"
+    },
+    "ru/vo_veronika_done": {
+      "seed": 17,
+      "reference": "vo_veronika_intro",
+      "reference_sha256": "bc2974f3a80de413918aed8341b27bc02c1113ac2d4fcfaa3420921b0588b807",
+      "replaced_blob": "dd8492b296b04e2d84188e6ac935660bc1d3d639",
+      "output_blob": "66723f671fb1b5b0f00b56baae74f7b0cedf8a4a",
+      "output_sha256": "969189f957aad190fb4895d1c28807f4f8172e467eb29d64c3d814107539d8c9",
+      "text": "Пропуск на второй этаж? Полторы тысячи долларов. С чипом Гуру — вдвое дешевле."
+    },
+    "en/vo_veronika_intro": {
+      "seed": 17,
+      "reference": "vo_veronika_shop_open",
+      "reference_sha256": "40a12bf7f2ba18986b5e9cce8f219e7984963c13d543ae9025d0ac35a8b0d5c9",
+      "replaced_blob": "ffd4995047ac24c6a946c76ae5124b62a7cd7141",
+      "output_blob": "205672342244ffc7fa0e5954c26f561ed531197d",
+      "output_sha256": "9060cff426e95588fc3370832404d410a28bbca7664467cceafe13617b203c36",
+      "text": "Oh, the boss is back! Come over to my reception desk. I'll get you up to speed in a minute."
+    },
+    "en/vo_veronika_frogs": {
+      "seed": 17,
+      "reference": "vo_veronika_shop_open",
+      "reference_sha256": "40a12bf7f2ba18986b5e9cce8f219e7984963c13d543ae9025d0ac35a8b0d5c9",
+      "replaced_blob": "94e004c7945da117cb6c81624fddc4d6d5c047f2",
+      "output_blob": "0e35ba483f095cf86d1e2e0b6f94ace6e19c1aab",
+      "output_sha256": "628f705c48270a62f67bdf7ea09740733d44f886fc12c6c824f3228cee3cec96",
+      "text": "The tracker pays a dollar per frog. Just keep them off my desk!"
+    },
+    "en/vo_veronika_buynet": {
+      "seed": 17,
+      "reference": "vo_veronika_shop_open",
+      "reference_sha256": "40a12bf7f2ba18986b5e9cce8f219e7984963c13d543ae9025d0ac35a8b0d5c9",
+      "replaced_blob": "b14b35de2558b684b09a7ab3e77832192c169e65",
+      "output_blob": "a3855124e62e8142b250287df11e88544a135183",
+      "output_sha256": "189bc47918b2fb6e7c6f3d20e971ebcb64a4c97f78ec4d2d4973c10d8431b4a7",
+      "text": "This fifteen dollar net is yours for free! Switch on Wi-Fi past the coffee bar and catch the first one in!"
+    },
+    "en/vo_veronika_done": {
+      "seed": 17,
+      "reference": "vo_veronika_shop_open",
+      "reference_sha256": "40a12bf7f2ba18986b5e9cce8f219e7984963c13d543ae9025d0ac35a8b0d5c9",
+      "replaced_blob": "e2790626dc5bb6f04f2f88faf057e5e480b97aa9",
+      "output_blob": "df3c137bb3ab2e703f4496010a20730415776645",
+      "output_sha256": "8feb543a2defdcb954fdf890aa60737c2075418ef77af29e5d6afef942a9ed5b",
+      "text": "A pass to the second floor? Fifteen hundred dollars. Half price with the Guru's chip."
+    }
+  }
+}

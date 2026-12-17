@@ -229,6 +229,72 @@ namespace HowToVibeCoder.Entities
             }
         }
 
+        // Use the subtitle already on screen as the transport for the gift.
+        // Advancing the conversation interrupts only that line, not a later hire.
+        private bool _quotedNet, _giftHeard, _trackerHeard, _passHeard;
+        private string _priceCaption;
+        private AudioClip _priceClip;
+
+        private void VoiceCaption(string id, string caption, bool visible)
+        {
+            var studio = StudioAudioSystem.Instance;
+            if (!studio) return;
+            float seconds = studio.PlayVeronikaVo(id);
+            if (seconds <= 0f) return;
+            _priceClip = studio.VeronikaVoiceSource.clip;
+            _priceCaption = caption;
+            if (!visible) GameStateManager.Instance.RequestBanner(caption, seconds + .2f);
+        }
+
+        private void CheckCounterSpeech(GameStateManager game, bool atDesk)
+        {
+            var studio = StudioAudioSystem.Instance;
+            var ui = UI.GameUIManager.Instance;
+            if (!game || !ui || !studio || game.CurrentFloor != 1) return;
+            if (game.CurrentScreen == GameScreen.Pause || game.CurrentScreen == GameScreen.Settings) return;
+            if (_priceClip)
+            {
+                if (_priceClip == studio.VeronikaVoiceSource.clip && studio.IsVeronikaPlaying)
+                {
+                    if (_priceCaption == ui.VisibleBanner) return;
+                    studio.VeronikaVoiceSource.Stop();
+                }
+                _priceClip = null;
+                _priceCaption = null;
+            }
+            if (game.CurrentScreen != GameScreen.Playing || !game.MetVeronika || game.InOutage ||
+                studio.IsVeronikaPlaying || studio.IsComicNarrationPlaying || CampaignLiftTransition.IsActive ||
+                GameSaveSystem.IsLoadPending || game.CarriedCoder || (ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive))
+                return;
+            if (_quotedNet && !_giftHeard && BriefingLine == 3)
+            {
+                _giftHeard = true;
+                VoiceCaption("vo_veronika_buynet", _briefing[3].text, true);
+                return;
+            }
+
+            // Optional counter remarks wait for a gap. Never displace a story
+            // beat, a receipt, the first catch or a discounted/co-op quote.
+            if (!atDesk || _yieldToCatch || !ui.CanUseRadio(null) || !game.WestUnlocked) return;
+            if (!_passHeard && game.HasSolderingIron && !game.HasElevatorKeycard &&
+                !game.HasGuruAccessChip && game.CurrentKeycardPrice == 1500)
+            {
+                _passHeard = true;
+                VoiceCaption("vo_veronika_done", LocalizationDB.T(
+                    "Вероника: Пропуск на второй этаж? $1500.\nС чипом Гуру вдвое дешевле.",
+                    "Veronika: A pass to the second floor? $1500.\nHalf price with the Guru’s chip.",
+                    "维罗妮卡：二楼通行证？1500 美元。\n有大师的芯片就打五折。"), false);
+            }
+            else if (!_trackerHeard && game.PocketFrogCount > 0 && game.PocketFrogPayout == game.PocketFrogCount)
+            {
+                _trackerHeard = true;
+                VoiceCaption("vo_veronika_frogs", LocalizationDB.T(
+                    "Вероника: За каждого жабыча трекер платит доллар.\nТолько не кладите их мне на стол!",
+                    "Veronika: The tracker pays a dollar per frog.\nJust keep them off my desk!",
+                    "维罗妮卡：每只漏洞蛙，追踪器付一美元。\n可别往我桌上放！"), false);
+            }
+        }
+
         private void UpdateReceptionPose(float dt)
         {
             var gsm = GameStateManager.Instance;
@@ -267,12 +333,13 @@ namespace HowToVibeCoder.Entities
                     _readingPulse = Mathf.Max(_readingPulse, 0.14f);
             }
 
+            CheckCounterSpeech(gsm, _visitorAtCounter && player && !player.IsDowned);
             if (_receptionBody == null || !_receptionBody.gameObject.activeInHierarchy) return;
             float yaw = 0f;
             float pitch = 0f;
             bool greeting = _callingOver && gsm && !gsm.MetVeronika && LipSync && LipSync.IsSpeaking;
             int line = BriefingLine;
-            if ((line == 1 || line == 3) && LipSync) LipSync.TriggerFallbackSpeech(.09f);
+            if ((line == 1 || line == 3) && LipSync && !_priceClip) LipSync.TriggerFallbackSpeech(.09f);
             // Keep the offer and the call-over independent. Dismissing a line must not
             // turn an outgoing wave into a downward reach in the very next frame.
             _salute = Mathf.MoveTowards(_salute, greeting ? 1f : 0f, dt * (greeting ? 1.9f : 1.4f));
@@ -540,12 +607,19 @@ namespace HowToVibeCoder.Entities
                     StudioAudioSystem.Instance.VeronikaVoiceSource?.Stop();
                 _callingOver = false;
                 bool frogs = false;
-                string assignment = starter
+                _quotedNet = starter && gsm.GetEffectivePrice(GameStateManager.WeaponCatalog[0]) == 15;
+                string assignment = _quotedNet
+                    ? LocalizationDB.T("Вероника: Вот сачок за $15. Подарок от фирмы!\nВключите бесплатный Wi-Fi за кофейней и ловите первого!",
+                        "Veronika: This $15 net is yours for free.\nSwitch on Wi-Fi past the coffee bar and catch the first one in!",
+                        "维罗妮卡：这张捕网卖 15 美元，免费送您。\n去咖啡吧后面打开 Wi-Fi，抓住第一个跑来的人！")
+                    : starter
                     ? LocalizationDB.T("Вероника: Держите сачок. За кофейней включите бесплатный Wi-Fi.\nКто первым прибежит, того и ловите.",
                         "Veronika: Take this net. Switch on free Wi-Fi past the coffee bar.\nCatch whoever comes running first.",
                         "维罗妮卡：拿好捕网。去咖啡吧后面打开免费 Wi-Fi。\n谁先跑来就抓谁。")
                     : FirstAssignment(gsm, atDesk, out frogs);
                 _pointWest = starter;
+                var gift = _quotedNet ? StudioAudioSystem.Instance?.LoadVoClip("vo_veronika_buynet", LocalizationDB.CurrentLanguage) : null;
+                float reply = gift ? Mathf.Max(4.8f, gift.length + .2f) : 4.8f;
                 _briefing = new (string text, float duration)[]
                 {
                     (gsm.TriedLobbyLift
@@ -563,7 +637,7 @@ namespace HowToVibeCoder.Entities
                         : LocalizationDB.T("Петрович: Паяльник найдётся? С железом я договорюсь.",
                         "Petrovich: Got a soldering iron? I speak hardware.",
                         "彼得罗维奇：有烙铁吗？跟机器我聊得来。"), 3.2f),
-                    (assignment, frogs ? 5.8f : 4.8f)
+                    (assignment, frogs ? 5.8f : reply)
                 };
                 _yieldToCatch = starter || (!gsm.HasUsedTracker && !gsm.WestUnlocked && gsm.Cash == 0);
                 gsm.QueueDialogue(_briefing);

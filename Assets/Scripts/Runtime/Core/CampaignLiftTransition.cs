@@ -407,12 +407,30 @@ namespace HowToVibeCoder.Core
             _radio.volume = audio ? audio.MasterVolume * audio.MusicVolume * .84f * fade : 0;
         }
         private void Arrived(int floor) { if (floor == _nextFloor) _arrived = true; }
+        private float _travelClock, _radioLag;
+
+        // The streaming decoder can start late while the next scene activates.
+        // Measure the lag, not the sample deltas: a 1024-sample DSP block must
+        // not quantize the lift camera. Neither a missing nor a stalled device
+        // can hold the passenger here indefinitely.
+        private void AdvanceTravel(float step)
+        {
+            _travelClock += step;
+            if (_radio.clip && _radio.isPlaying)
+            {
+                const float bufferSlack = .04f, maxSlip = 1.5f;
+                float played = (float)_radio.timeSamples / _radio.clip.frequency;
+                _radioLag = Mathf.Max(_radioLag, Mathf.Min(maxSlip, _travelClock - played - bufferSlack));
+            }
+            _time = Mathf.Max(_time, _travelClock - _radioLag);
+        }
+
         private void LateUpdate()
         {
             if (_cleaned) return;
             float dt = Mathf.Min(.1f, GameStateManager.UnscaledStep);
-            // Audio continues in real time during scene activation, even with the world paused.
-            _time += _stage == Stage.Moving ? GameStateManager.UnscaledStep : dt;
+            if (_stage == Stage.Moving) AdvanceTravel(GameStateManager.UnscaledStep);
+            else _time += dt;
             if (_discoverAfterSceneStart)
             {
                 HoldScene();
@@ -430,7 +448,8 @@ namespace HowToVibeCoder.Core
                 case Stage.Closing:
                     SetDoors(1 - EaseTravel(_time / CloseSeconds));
                     if (_time < CloseSeconds) break;
-                    SetDoors(0); _stage = Stage.Moving; _time = _wait = 0;
+                    SetDoors(0); _stage = Stage.Moving;
+                    _time = _wait = _travelClock = _radioLag = 0;
                     _indicator.text = "↑  " + _nextFloor.ToString("00");
                     _camera.cullingMask = 1 << CabinLayer;
                     _motor.volume = 0;

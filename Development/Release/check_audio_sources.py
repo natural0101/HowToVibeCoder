@@ -138,13 +138,31 @@ def audit():
         language = "en" if name.startswith("en/") else "ru"
         expected[AUDIO / "VO" / language / Path(name).name] = value
     expected.update({AUDIO / "Music" / name: value for name, value in tracks.items()})
+    retakes = read(SOURCES / "CounterRetakes/recordings.json")["takes"]
+    repairs = {"ru": RETAKES, "en": RETAKES | {"vo_veronika_intro"}}
+    if set(retakes) != {lang + "/" + key for lang, ids in repairs.items() for key in ids}:
+        errors.append("Unexpected or incomplete counter replacement list")
     for language, prefix in [("ru", ""), ("en", "en/")]:
         original = json.loads(git("show", f"{LEGACY}:assets/sounds/vo/{prefix}vo_manifest.json"))
         current = read(AUDIO / "VO" / language / "vo_manifest.json")
         errors.extend(check_voice_manifest(AUDIO / "VO" / language, current))
         changed = {key for key, entry in original.items()
                    if entry["text"] != current.get(key, {}).get("text")}
-        if original.keys() != current.keys() or changed != RETAKES:
+        for key in repairs[language]:
+            entry = retakes.get(language + "/" + key, {})
+            if not entry:
+                continue
+            folder = AUDIO / "VO" / language
+            path = folder / (key + ".wav")
+            reference = folder / ("vo_veronika_intro.wav" if language == "ru" else "vo_veronika_shop_open.wav")
+            if (entry["replaced_blob"] != expected[path] or entry["reference"] != reference.stem
+                    or entry["reference_sha256"] != hashlib.sha256(reference.read_bytes()).hexdigest()
+                    or entry["text"] != current.get(key, {}).get("text")
+                    or entry["output_sha256"] != hashlib.sha256(path.read_bytes()).hexdigest()
+                    or entry["output_blob"] == expected[path]):
+                errors.append(f"{language}/{key}: counter retake does not match the recorded evidence")
+            expected[path] = entry["output_blob"]
+        if original.keys() != current.keys() or changed != repairs[language]:
             errors.append(f"{language}: check recording scripts against the actual voice takes")
 
     lift = AUDIO / "Music/music_lift_radio.wav"
@@ -167,7 +185,7 @@ def audit():
 
     print(f"Compared with source history: {len(effects)} effects, {len(voices)} voice takes, "
           f"{len(tracks)} original Unity tracks and the lift radio, {len(copies)} streaming copies.")
-    print("NOT CLEARED by this check: licenses for generated music and voices. Six outdated takes remain in the source archive.")
+    print("NOT CLEARED by this check: licenses for generated music and voices. Six price retakes and the English greeting are checked against the counter log.")
     return errors
 
 
